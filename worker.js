@@ -896,6 +896,7 @@ function parseGvizRowsToTasks(rows, spreadsheetId) {
 
     // Task Options mapping
     const isGraphic = sow.toLowerCase().includes("graphic") || prodStr.toLowerCase().includes("graphic") || prodStr.includes("กราฟฟิก") || prodStr.includes("ปก");
+    const isShortVideo = prodStr.toLowerCase().includes("short") || prodStr.includes("สั้น") || sow.toLowerCase().includes("short");
     const options = [];
     if (isGraphic) {
       if (prodStr.toLowerCase().includes("album") || prodStr.includes("อัลบั้ม")) {
@@ -957,7 +958,7 @@ function parseGvizRowsToTasks(rows, spreadsheetId) {
       draftDate: draftDate,
       coverDate: coverDate,
       finishDate: finishDate,
-      videoFormat: isShortVideo ? "short" : "long",
+      videoFormat: isGraphic ? "graphic" : (isShortVideo ? "short" : "long"),
       section: currentSection
     });
   }
