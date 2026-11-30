@@ -964,7 +964,7 @@
           </div>
         </div>
         <div class="flex items-center space-x-2">
-          <a href="https://docs.google.com/spreadsheets/d/1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+          <a href="https://docs.google.com/spreadsheets/d/18RAsnMjtDT4wrRRQP-RqOGljbC26C8ratxDCmPyygl8/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs hover:bg-slate-100 dark:hover:bg-slate-700 transition">
             <span>เปิด Google Sheet</span>
             <span>↗</span>
           </a>
@@ -5927,7 +5927,7 @@ const renderTaskCard = (task, isManager) => {
               </span>
 ${renderWorkFormatBadge(task.videoFormat || task.workFormat)}
               ${task.sheetRow ? `
-                <a href="https://docs.google.com/spreadsheets/d/1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/70 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition" title="เปิดดูรายการนี้ใน Google Sheet Process Bar แถวที่ ${task.sheetRow}">
+                <a href="https://docs.google.com/spreadsheets/d/18RAsnMjtDT4wrRRQP-RqOGljbC26C8ratxDCmPyygl8/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/70 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition" title="เปิดดูรายการนี้ใน Google Sheet Process Bar แถวที่ ${task.sheetRow}">
                   <span>📊 Process Bar แถว ${task.sheetRow}</span>
                   <span class="text-[10px]">↗</span>
                 </a>
@@ -6390,7 +6390,7 @@ ${renderWorkFormatBadge(task.videoFormat || task.workFormat)}
       // ==============================================================================
       // Google Sheets Process Bar Two-Way Sync Client State & Config
       // ==============================================================================
-      const SPREADSHEET_ID = "1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs";
+      const SPREADSHEET_ID = "18RAsnMjtDT4wrRRQP-RqOGljbC26C8ratxDCmPyygl8";
       const SPREADSHEET_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/edit?usp=sharing`;
       
       let googleSheetsConfig = {
@@ -6406,7 +6406,7 @@ ${renderWorkFormatBadge(task.videoFormat || task.workFormat)}
 
       const GOOGLE_APPS_SCRIPT_TEMPLATE = `/**
  * Google Apps Script Webhook: Taskflow ➔ Google Sheets Process Bar
- * Sheet: https://docs.google.com/spreadsheets/d/1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs/edit
+ * Sheet: https://docs.google.com/spreadsheets/d/18RAsnMjtDT4wrRRQP-RqOGljbC26C8ratxDCmPyygl8/edit
  */
 
 function doPost(e) {
@@ -6477,7 +6477,7 @@ function formatThaiSheetDate(dStr) {
     }
     var p0 = parts[0].split("-");
     var p1 = parts[1].split("-");
-    var thaiMonths = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+    var thaiMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     if (p0.length === 3 && p1.length === 3) {
       var d0 = parseInt(p0[2], 10);
       var m0 = parseInt(p0[1], 10);
@@ -6496,7 +6496,7 @@ function formatThaiSheetDate(dStr) {
     if (p.length === 3) {
       var d = parseInt(p[2], 10);
       var m = parseInt(p[1], 10);
-      var thaiMonths = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+      var thaiMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       if (m >= 1 && m <= 12) {
         return d + " " + thaiMonths[m - 1];
       }
