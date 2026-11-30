@@ -5613,7 +5613,7 @@ const renderTaskCard = (task, isManager) => {
             </div>
 
             <!-- Action Buttons: Up, Down, Edit -->
-            <div class="flex items-center space-x-0.5 shrink-0 opacity-80 sm:opacity-0 group-hover:opacity-100 transition" onclick="event.stopPropagation()">
+            <div class="flex items-center space-x-0.5 shrink-0 opacity-90 sm:opacity-60 group-hover:opacity-100 transition" onclick="event.stopPropagation()">
               ${index > 0 ? `
                 <button type="button" onclick="event.stopPropagation(); window.appActions.moveDailyTask('${task.id}', '${memberId}', '${type}', 'up')" title="เลื่อนงานขึ้น (สำคัญกว่า) ⬆️" class="p-1 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition text-[10px] leading-none">
                   ▲
@@ -5624,7 +5624,7 @@ const renderTaskCard = (task, isManager) => {
                   ▼
                 </button>
               ` : ''}
-              <button onclick="window.appActions.openEditModal('${task.id}')" title="แก้ไขงาน" class="p-1 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition text-[11px]">✏️</button>
+              <button type="button" onclick="event.stopPropagation(); window.appActions.openEditModal('${task.id}')" title="แก้ไขงาน" class="p-1 sm:p-1.5 text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition text-xs flex items-center justify-center">✏️</button>
             </div>
           </div>
         `;
@@ -5861,14 +5861,6 @@ const renderTaskCard = (task, isManager) => {
           window.appActions.updateVideoFormatUI(vFormat);
         }
 
-        const formSyncToSheet = document.getElementById('formSyncToSheet');
-        if (formSyncToSheet) {
-          if (task) {
-            formSyncToSheet.checked = task.noSheetSync ? false : (initialSheetRow ? true : (googleSheetsConfig.autoSync !== false));
-          } else {
-            formSyncToSheet.checked = (googleSheetsConfig.autoSync !== false);
-          }
-        }
         const formSheetRow = document.getElementById('formSheetRow');
         let initialSheetRow = (task && task.sheetRow) ? task.sheetRow : '';
         if (!initialSheetRow && task && task.id && task.id.startsWith('sheet-')) {
@@ -5877,6 +5869,15 @@ const renderTaskCard = (task, isManager) => {
         }
         if (formSheetRow) {
           formSheetRow.value = initialSheetRow;
+        }
+
+        const formSyncToSheet = document.getElementById('formSyncToSheet');
+        if (formSyncToSheet) {
+          if (task) {
+            formSyncToSheet.checked = task.noSheetSync ? false : (initialSheetRow ? true : (googleSheetsConfig.autoSync !== false));
+          } else {
+            formSyncToSheet.checked = (googleSheetsConfig.autoSync !== false);
+          }
         }
         document.getElementById('formStatus').value = task ? task.status : 'todo';
         document.getElementById('formPriority').value = task ? task.priority : 'normal';
@@ -8302,6 +8303,7 @@ switchUser: (newUserId) => {
           }
         },
         openEditModal: (taskId) => {
+          closeTaskDetails();
           const t = tasks.find(item => item.id === taskId);
           if (t) openModal(t);
         },
