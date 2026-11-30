@@ -453,6 +453,68 @@
           <input type="text" id="formTitle" required placeholder="เช่น ออกแบบหน้าเว็บ, ถ่ายทำคลิปรีวิว iPhone 16 Pro Max, ตัดต่อคลิปท่องเที่ยว..." class="w-full px-4 py-2.5 text-sm sm:text-base bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
         </div>
 
+        <!-- Scope of Work (SOW): Buy vs Barter vs Barter+Buy vs Organic -->
+        <div class="bg-gradient-to-r from-emerald-50/40 via-slate-50 to-amber-50/40 dark:from-emerald-950/25 dark:via-slate-800/40 dark:to-amber-950/25 p-3 sm:p-3.5 rounded-2xl border border-emerald-200/70 dark:border-emerald-800/70 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center space-x-1.5">
+              <span>💼</span>
+              <span>Scope of Work (SOW)</span>
+              <span class="text-rose-500">*</span>
+            </label>
+            <span id="selectedSowBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">💼 Buy</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <!-- Option 1: Buy -->
+            <div id="sowCardBuy" onclick="window.appActions.onSowChange('Buy')" class="flex items-center p-2 sm:p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/60 transition cursor-pointer select-none shadow-xs ring-1 ring-emerald-300/40">
+              <input type="radio" name="formSow" id="sowBuy" value="Buy" checked class="sr-only">
+              <div class="flex items-center space-x-2 min-w-0">
+                <div class="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm shrink-0">💼</div>
+                <div class="min-w-0">
+                  <div class="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 truncate">Buy</div>
+                  <div class="text-[10px] text-slate-400 dark:text-slate-500 truncate">Commercial / จ้าง</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Option 2: Barter -->
+            <div id="sowCardBarter" onclick="window.appActions.onSowChange('Barter')" class="flex items-center p-2 sm:p-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 transition cursor-pointer select-none hover:border-slate-300 dark:hover:border-slate-600">
+              <input type="radio" name="formSow" id="sowBarter" value="Barter" class="sr-only">
+              <div class="flex items-center space-x-2 min-w-0">
+                <div class="w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center text-sm shrink-0">🤝</div>
+                <div class="min-w-0">
+                  <div class="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 truncate">Barter</div>
+                  <div class="text-[10px] text-slate-400 dark:text-slate-500 truncate">แลกสินค้า / บริการ</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Option 3: Barter+Buy -->
+            <div id="sowCardBarterBuy" onclick="window.appActions.onSowChange('Barter+Buy')" class="flex items-center p-2 sm:p-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 transition cursor-pointer select-none hover:border-slate-300 dark:hover:border-slate-600">
+              <input type="radio" name="formSow" id="sowBarterBuy" value="Barter+Buy" class="sr-only">
+              <div class="flex items-center space-x-2 min-w-0">
+                <div class="w-7 h-7 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm shrink-0">⚡</div>
+                <div class="min-w-0">
+                  <div class="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 truncate">Barter+Buy</div>
+                  <div class="text-[10px] text-slate-400 dark:text-slate-500 truncate">ไฮบริด แลก+จ้าง</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Option 4: Organic -->
+            <div id="sowCardOrganic" onclick="window.appActions.onSowChange('Organic')" class="flex items-center p-2 sm:p-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 transition cursor-pointer select-none hover:border-slate-300 dark:hover:border-slate-600">
+              <input type="radio" name="formSow" id="sowOrganic" value="Organic" class="sr-only">
+              <div class="flex items-center space-x-2 min-w-0">
+                <div class="w-7 h-7 rounded-lg bg-teal-100 dark:bg-teal-950 text-teal-600 dark:text-teal-400 flex items-center justify-center text-sm shrink-0">🌿</div>
+                <div class="min-w-0">
+                  <div class="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 truncate">Organic</div>
+                  <div class="text-[10px] text-slate-400 dark:text-slate-500 truncate">คอนเทนต์ช่อง / ทั่วไป</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Work Format Selector: Long Form vs Short vs Graphic -->
         <div class="bg-gradient-to-r from-purple-50/50 via-slate-50 to-emerald-50/50 dark:from-purple-950/30 dark:via-slate-800/50 dark:to-emerald-950/30 p-3 sm:p-3.5 rounded-2xl border border-purple-200/70 dark:border-purple-800/70 space-y-2">
           <div class="flex items-center justify-between">
@@ -2502,6 +2564,7 @@
       let modalSelectedColor = 'blue';
       let modalSelectedOptions = ['Roll A'];
       let currentModalFormat = 'long';
+      let currentModalSow = 'Buy';
       let isProjectMode = false;
       let currentProjectStages = [];
 
@@ -4465,6 +4528,41 @@
         `;
       };
 
+      const renderSowBadge = (sow) => {
+        if (!sow) return "";
+        const s = String(sow).trim();
+        if (!s) return "";
+        const sLower = s.toLowerCase();
+        if (sLower === "buy") {
+          return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shadow-2xs" title="Scope of Work: Buy">
+            <span>💼</span>
+            <span>Buy</span>
+          </span>`;
+        }
+        if (sLower === "barter") {
+          return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shadow-2xs" title="Scope of Work: Barter">
+            <span>🤝</span>
+            <span>Barter</span>
+          </span>`;
+        }
+        if (sLower.includes("barter") && sLower.includes("buy")) {
+          return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 shadow-2xs" title="Scope of Work: Barter+Buy">
+            <span>⚡</span>
+            <span>Barter+Buy</span>
+          </span>`;
+        }
+        if (sLower === "organic") {
+          return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-950/80 dark:text-teal-300 border border-teal-200 dark:border-teal-800 shadow-2xs" title="Scope of Work: Organic">
+            <span>🌿</span>
+            <span>Organic</span>
+          </span>`;
+        }
+        return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shadow-2xs" title="Scope of Work: ${escapeHtml(s)}">
+          <span>🏷️</span>
+          <span>${escapeHtml(s)}</span>
+        </span>`;
+      };
+
             const renderWorkFormatBadge = (fmt) => {
         if (fmt === 'short') {
           return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300 border border-rose-200 dark:border-rose-800 shadow-2xs" title="รูปแบบงาน: Short">
@@ -4494,6 +4592,7 @@ const renderTaskCard = (task, isManager) => {
           <div draggable="true" ondragstart="window.appActions.onDragStart(event, '${task.id}')" class="bg-white dark:bg-slate-900 rounded-xl p-3 sm:p-4 border border-slate-200 dark:border-slate-800 border-l-4 ${colConf.borderL} shadow-xs hover:shadow-[0_10px_25px_-5px_rgba(147,51,234,0.18),0_4px_10px_-2px_rgba(0,0,0,0.05)] hover:border-purple-300/80 dark:hover:border-purple-800/80 hover:-translate-y-0.5 transition-all duration-200 cursor-grab active:cursor-grabbing group relative">
             <div class="flex items-center justify-between gap-2 mb-2">
               <div class="flex items-center space-x-1.5 flex-wrap gap-y-1">
+                ${renderSowBadge(task.sow)}
                 ${renderWorkFormatBadge(task.videoFormat || task.workFormat)}
                 <span class="inline-flex items-center space-x-1 text-[10px] px-2 py-0.5 rounded-full border ${colConf.badge}" title="สีกำกับในปฏิทิน: ${colConf.name}">
                   <span class="w-1.5 h-1.5 rounded-full ${colConf.dot}"></span>
@@ -4606,7 +4705,8 @@ const renderTaskCard = (task, isManager) => {
                     <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
                       <td class="py-3 px-4 max-w-xs sm:max-w-md">
                         <div class="flex items-center space-x-1.5">
-                          ${renderWorkFormatBadge(task.videoFormat || task.workFormat)}
+                          ${renderSowBadge(task.sow)}
+                ${renderWorkFormatBadge(task.videoFormat || task.workFormat)}
                           <span class="inline-flex items-center space-x-1 text-[10px] px-1.5 py-0.2 rounded-full border ${colConf.badge}">
                             <span class="w-1.5 h-1.5 rounded-full ${colConf.dot}"></span>
                             <span>${colConf.name}</span>
@@ -5477,7 +5577,8 @@ const renderTaskCard = (task, isManager) => {
               <div class="flex items-center justify-between gap-1">
                 <div class="flex items-center space-x-1.5 truncate">
                   <span class="w-2 h-2 rounded-full ${colConf.dot} shrink-0" title="สีปฏิทิน: ${colConf.name}"></span>
-                  ${renderWorkFormatBadge(task.videoFormat || task.workFormat)}
+                  ${renderSowBadge(task.sow)}
+                ${renderWorkFormatBadge(task.videoFormat || task.workFormat)}
                   <span class="text-xs font-semibold leading-snug truncate ${isDone ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400'}">${escapeHtml(task.title)}</span>
                 </div>
                 ${priorityBadge}
@@ -5745,6 +5846,12 @@ const renderTaskCard = (task, isManager) => {
         document.getElementById('formDate').value = task ? task.date : (defaultDate || getTodayStr(0));
         document.getElementById('formDeadline').value = task ? task.deadline : (defaultDeadline || getTodayStr(2));
 
+        const initialSow = (task && task.sow) ? task.sow : 'Buy';
+        currentModalSow = initialSow;
+        if (typeof window.appActions.updateSowUI === 'function') {
+          window.appActions.updateSowUI(initialSow);
+        }
+
         const vFormat = (task && (task.videoFormat || task.workFormat)) 
           ? (task.videoFormat || task.workFormat) 
           : ((task && Array.isArray(task.options) && task.options.includes('Short')) ? 'short' : 'long');
@@ -5925,7 +6032,8 @@ const renderTaskCard = (task, isManager) => {
                 <span class="w-1.5 h-1.5 rounded-full ${statusConf.dot}"></span>
                 <span>สถานะ: ${statusConf.label}</span>
               </span>
-${renderWorkFormatBadge(task.videoFormat || task.workFormat)}
+              ${renderSowBadge(task.sow)}
+              ${renderWorkFormatBadge(task.videoFormat || task.workFormat)}
               ${task.sheetRow ? `
                 <a href="https://docs.google.com/spreadsheets/d/18RAsnMjtDT4wrRRQP-RqOGljbC26C8ratxDCmPyygl8/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/70 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition" title="เปิดดูรายการนี้ใน Google Sheet Process Bar แถวที่ ${task.sheetRow}">
                   <span>📊 Process Bar แถว ${task.sheetRow}</span>
@@ -6944,6 +7052,70 @@ function doGet(e) {
             `;
           }).join('');
         },
+        updateSowUI: (sow) => {
+          const s = sow || 'Buy';
+          currentModalSow = s;
+          const radioBuy = document.getElementById('sowBuy');
+          const radioBarter = document.getElementById('sowBarter');
+          const radioBarterBuy = document.getElementById('sowBarterBuy');
+          const radioOrganic = document.getElementById('sowOrganic');
+
+          const cardBuy = document.getElementById('sowCardBuy');
+          const cardBarter = document.getElementById('sowCardBarter');
+          const cardBarterBuy = document.getElementById('sowCardBarterBuy');
+          const cardOrganic = document.getElementById('sowCardOrganic');
+          const badge = document.getElementById('selectedSowBadge');
+
+          if (radioBuy) radioBuy.checked = s === 'Buy';
+          if (radioBarter) radioBarter.checked = s === 'Barter';
+          if (radioBarterBuy) radioBarterBuy.checked = s === 'Barter+Buy';
+          if (radioOrganic) radioOrganic.checked = s === 'Organic';
+
+          const unselectedClass = "flex items-center p-2 sm:p-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 transition cursor-pointer select-none hover:border-slate-300 dark:hover:border-slate-600";
+
+          if (cardBuy) {
+            cardBuy.className = s === 'Buy'
+              ? "flex items-center p-2 sm:p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/60 transition cursor-pointer select-none shadow-xs ring-1 ring-emerald-300/40"
+              : unselectedClass;
+          }
+          if (cardBarter) {
+            cardBarter.className = s === 'Barter'
+              ? "flex items-center p-2 sm:p-2.5 rounded-xl border-2 border-amber-500 bg-amber-50/80 dark:bg-amber-950/60 transition cursor-pointer select-none shadow-xs ring-1 ring-amber-300/40"
+              : unselectedClass;
+          }
+          if (cardBarterBuy) {
+            cardBarterBuy.className = s === 'Barter+Buy'
+              ? "flex items-center p-2 sm:p-2.5 rounded-xl border-2 border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/60 transition cursor-pointer select-none shadow-xs ring-1 ring-indigo-300/40"
+              : unselectedClass;
+          }
+          if (cardOrganic) {
+            cardOrganic.className = s === 'Organic'
+              ? "flex items-center p-2 sm:p-2.5 rounded-xl border-2 border-teal-500 bg-teal-50/80 dark:bg-teal-950/60 transition cursor-pointer select-none shadow-xs ring-1 ring-teal-300/40"
+              : unselectedClass;
+          }
+
+          if (badge) {
+            if (s === 'Barter') {
+              badge.textContent = "🤝 Barter";
+              badge.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800";
+            } else if (s === 'Barter+Buy') {
+              badge.textContent = "⚡ Barter+Buy";
+              badge.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800";
+            } else if (s === 'Organic') {
+              badge.textContent = "🌿 Organic";
+              badge.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300 border border-teal-200 dark:border-teal-800";
+            } else {
+              badge.textContent = "💼 Buy";
+              badge.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800";
+            }
+          }
+        },
+
+        onSowChange: (sow) => {
+          currentModalSow = sow;
+          window.appActions.updateSowUI(sow);
+        },
+
         updateVideoFormatUI: (format) => {
           const radioLong = document.getElementById('videoFormatLong');
           const radioShort = document.getElementById('videoFormatShort');
@@ -9356,6 +9528,7 @@ switchUser: (newUserId) => {
               id: 'task-' + Date.now() + '-' + idx,
               projectId: projectId,
               projectTitle: title,
+              sow: currentModalSow || 'Buy',
               title: stageTitle,
               options: [st.id],
               note: note,
@@ -9404,7 +9577,7 @@ switchUser: (newUserId) => {
           const projectSheetData = {
             sheetRow: sheetRowVal ? parseInt(sheetRowVal, 10) : null,
             title: title,
-            sow: currentModalFormat === 'short' ? 'Short' : (currentModalFormat === 'graphic' ? 'Graphic' : 'Buy'),
+            sow: currentModalSow || 'Buy',
             videoFormat: currentModalFormat,
             workFormat: currentModalFormat,
             postDate: (stagePublish && (stagePublish.endDate || stagePublish.startDate)) || launchDate,
@@ -9446,9 +9619,11 @@ switchUser: (newUserId) => {
         const sheetRowInput = document.getElementById('formSheetRow');
         const sheetRowVal = sheetRowInput ? sheetRowInput.value.trim() : '';
         const syncToSheet = document.getElementById('formSyncToSheet') ? document.getElementById('formSyncToSheet').checked : false;
+        const selectedSow = currentModalSow || 'Buy';
 
         const taskData = {
           title,
+          sow: selectedSow,
           options: selectedOpts,
           note: note,
           description: descText,
