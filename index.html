@@ -4703,7 +4703,7 @@ const renderTaskCard = (task, isManager) => {
                   const colConf = TASK_COLORS[task.color] || TASK_COLORS['blue'];
 
                   return `
-                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                    <tr class="${task.status === 'done' ? 'bg-emerald-50/60 dark:bg-emerald-950/25' : 'hover:bg-slate-50/70 dark:hover:bg-slate-800/40'} transition">
                       <td class="py-3 px-4 max-w-xs sm:max-w-md">
                         <div class="flex items-center space-x-1.5">
                           ${renderSowBadge(task.sow)}
@@ -4712,7 +4712,7 @@ const renderTaskCard = (task, isManager) => {
                             <span class="w-1.5 h-1.5 rounded-full ${colConf.dot}"></span>
                             <span>${colConf.name}</span>
                           </span>
-                          <span onclick="window.appActions.openTaskDetails('${task.id}')" title="คลิกเพื่อดูรายละเอียดข้อมูลงาน" class="font-semibold text-slate-800 dark:text-slate-100 cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition">${escapeHtml(task.title)}</span>
+                          <span onclick="window.appActions.openTaskDetails('${task.id}')" title="คลิกเพื่อดูรายละเอียดข้อมูลงาน" class="font-semibold cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition ${task.status === 'done' ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(task.title)}</span>
                         </div>
                         ${renderTaskOptionBadges(task.options, true)}
                         ${renderNoteWithLinks(task.note, 'table')}
@@ -4737,7 +4737,7 @@ const renderTaskCard = (task, isManager) => {
                         </div>
                       </td>
                       <td class="py-3 px-4 whitespace-nowrap">
-                        <select onchange="window.appActions.quickStatus('${task.id}', this.value)" class="text-xs font-semibold py-1 px-2 rounded-lg border focus:outline-none cursor-pointer bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                        <select onchange="window.appActions.quickStatus('${task.id}', this.value)" class="text-xs font-semibold py-1 px-2 rounded-lg border focus:outline-none cursor-pointer transition ${task.status === 'done' ? 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-700 font-bold shadow-2xs' : 'bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200'}">
                           <option value="todo" ${task.status === 'todo' ? 'selected' : ''}>รอดำเนินการ</option>
                           <option value="in-progress" ${task.status === 'in-progress' ? 'selected' : ''}>กำลังทำ</option>
                           <option value="done" ${task.status === 'done' ? 'selected' : ''}>เสร็จสิ้น</option>
@@ -6464,6 +6464,9 @@ const renderTaskCard = (task, isManager) => {
             if (targetGroupType === 'completed' && oldStatus !== 'done') {
               notifyLarkTaskDone(updated);
             }
+            if (!updated.noSheetSync && (updated.sheetRow || updated.projectId || (googleSheetsConfig && googleSheetsConfig.autoSync !== false))) {
+              window.appActions.pushSingleTaskToGoogleSheets(updated, false);
+            }
           }
         }
 
@@ -6726,7 +6729,22 @@ function upsertSingleTask(sheet, data, task) {
     }
   }
 
-  // 4. Update ONLY the specific columns that were modified/provided!
+  // 4. Update ONLY the specific columns that were modified/provided & color green if completed!
+  var DONE_BG = "#b6d7a8"; // Green for completed process
+  var isDone = (task.status === "done");
+  var isReset = (task.status === "todo" || task.status === "in-progress");
+
+  function setStageCellColor(colIdx) {
+    if (!colIdx || targetRow < 2) return;
+    try {
+      if (isDone) {
+        sheet.getRange(targetRow, colIdx).setBackground(DONE_BG);
+      } else if (isReset) {
+        sheet.getRange(targetRow, colIdx).setBackground(null);
+      }
+    } catch(err) {}
+  }
+
   if (task.isNew === true && (cleanProd || productName)) {
     sheet.getRange(targetRow, colMap.product).setValue(cleanProd || productName);
   }
@@ -6751,15 +6769,24 @@ function upsertSingleTask(sheet, data, task) {
   if (task.storylineDate) {
     sheet.getRange(targetRow, colMap.storyline).setValue(formatThaiSheetDate(task.storylineDate));
   }
+  if (task.stage === 'storyline' || task.storylineDate) {
+    setStageCellColor(colMap.storyline);
+  }
 
   // Column M: ถ่าย Roll A (only if explicitly provided)
   if (task.rollA) {
     sheet.getRange(targetRow, colMap.rollA).setValue(formatThaiSheetDate(task.rollA));
   }
+  if (task.stage === 'rollA' || task.rollA) {
+    setStageCellColor(colMap.rollA);
+  }
 
   // Column N: ถ่าย Roll B (only if explicitly provided)
   if (task.rollB) {
     sheet.getRange(targetRow, colMap.rollB).setValue(formatThaiSheetDate(task.rollB));
+  }
+  if (task.stage === 'rollB' || task.rollB) {
+    setStageCellColor(colMap.rollB);
   }
 
   // Column P: ตัดต่อ (only if explicitly provided)
@@ -6771,15 +6798,26 @@ function upsertSingleTask(sheet, data, task) {
   if (task.draftDate) {
     sheet.getRange(targetRow, colMap.draft).setValue(formatThaiSheetDate(task.draftDate));
   }
+  if (task.stage === 'edit' || task.editDate || task.draftDate) {
+    setStageCellColor(colMap.edit);
+    setStageCellColor(colMap.draft);
+  }
 
   // Column R: ปกงาน (only if explicitly provided)
   if (task.coverDate) {
     sheet.getRange(targetRow, colMap.cover).setValue(formatThaiSheetDate(task.coverDate));
   }
+  if (task.stage === 'cover' || task.coverDate) {
+    setStageCellColor(colMap.cover);
+  }
 
   // Column S: All Process Finish (only if explicitly provided)
   if (task.finishDate) {
     sheet.getRange(targetRow, colMap.finish).setValue(formatThaiSheetDate(task.finishDate));
+  }
+  if (task.stage === 'finish' || task.finishDate) {
+    setStageCellColor(colMap.finish);
+    setStageCellColor(colMap.postDate);
   }
 
   return { rowIndex: targetRow, product: productName, updated: true };
@@ -7816,28 +7854,34 @@ function doGet(e) {
 
             if (isScript) {
               singlePayload.storylineDate = taskDeadline;
+              singlePayload.stage = 'storyline';
             }
             if (isRollA) {
               singlePayload.rollA = taskDate;
+              singlePayload.stage = 'rollA';
             }
             if (isRollB) {
               singlePayload.rollB = (task.date && task.deadline && task.date !== task.deadline)
                 ? `${task.date} - ${task.deadline}`
                 : (taskDate || taskDeadline);
+              singlePayload.stage = 'rollB';
             }
             if (isEdit) {
               singlePayload.editDate = (task.date && task.deadline && task.date !== task.deadline)
                 ? `${task.date} - ${task.deadline}`
                 : taskDate;
               singlePayload.draftDate = taskDeadline;
+              singlePayload.stage = 'edit';
             }
             if (isCover) {
               singlePayload.coverDate = taskDeadline;
+              singlePayload.stage = 'cover';
             }
             if (isPublish || (!isScript && !isRollA && !isRollB && !isEdit && !isCover)) {
               singlePayload.postDate = taskDeadline;
               singlePayload.finishDate = taskDeadline;
               if (task.startTime) singlePayload.postTime = task.startTime;
+              singlePayload.stage = 'finish';
             }
 
             fetch('/api/sheets-sync', {
@@ -7850,7 +7894,11 @@ function doGet(e) {
               })
             }).then(r => r.json()).then(data => {
               if (data && data.success) {
-                showToast(`อัปเดตข้อมูล "${cleanTitle || task.title}" ลง Google Sheet แถวที่ ${row || 'เดิม'} แล้ว 📊✅`, 'success');
+                if (task.status === 'done') {
+                  showToast(`อัปเดตสถานะเสร็จสิ้นลง Google Sheet (เปลี่ยนช่องเป็นสีเขียว 🟢) แล้ว!`, 'success');
+                } else {
+                  showToast(`อัปเดตข้อมูล "${cleanTitle || task.title}" ลง Google Sheet แถวที่ ${row || 'เดิม'} แล้ว 📊✅`, 'success');
+                }
               }
             }).catch(() => {});
           } catch(e) {}
@@ -8315,6 +8363,9 @@ switchUser: (newUserId) => {
           if (updated && newStatus === 'done' && oldStatus !== 'done') {
             notifyLarkTaskDone(updated);
           }
+          if (updated && !updated.noSheetSync && (updated.sheetRow || updated.projectId || (googleSheetsConfig && googleSheetsConfig.autoSync !== false))) {
+            window.appActions.pushSingleTaskToGoogleSheets(updated, false);
+          }
         },
         openEditModal: (taskId) => {
           closeTaskDetails();
@@ -8349,6 +8400,9 @@ switchUser: (newUserId) => {
           if (updated && newStatus === 'done' && oldStatus !== 'done') {
             notifyLarkTaskDone(updated);
           }
+          if (updated && !updated.noSheetSync && (updated.sheetRow || updated.projectId || (googleSheetsConfig && googleSheetsConfig.autoSync !== false))) {
+            window.appActions.pushSingleTaskToGoogleSheets(updated, false);
+          }
         },
         cycleDailyStatus: (taskId) => {
           const task = tasks.find(t => t.id === taskId);
@@ -8367,6 +8421,9 @@ switchUser: (newUserId) => {
           renderApp();
           if (updated && nextStatus === 'done' && oldStatus !== 'done') {
             notifyLarkTaskDone(updated);
+          }
+          if (updated && !updated.noSheetSync && (updated.sheetRow || updated.projectId || (googleSheetsConfig && googleSheetsConfig.autoSync !== false))) {
+            window.appActions.pushSingleTaskToGoogleSheets(updated, false);
           }
         },
         toggleModalAssignee: (memberId) => {
@@ -8414,6 +8471,9 @@ switchUser: (newUserId) => {
             renderApp();
             if (updated && targetStatus === 'done' && oldStatus !== 'done') {
               notifyLarkTaskDone(updated);
+            }
+            if (updated && !updated.noSheetSync && (updated.sheetRow || updated.projectId || (googleSheetsConfig && googleSheetsConfig.autoSync !== false))) {
+              window.appActions.pushSingleTaskToGoogleSheets(updated, false);
             }
           }
         },
