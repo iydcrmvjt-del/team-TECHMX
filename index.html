@@ -5865,8 +5865,13 @@ const renderTaskCard = (task, isManager) => {
           formSyncToSheet.checked = (task && task.sheetRow) ? true : (googleSheetsConfig.autoSync !== false);
         }
         const formSheetRow = document.getElementById('formSheetRow');
+        let initialSheetRow = (task && task.sheetRow) ? task.sheetRow : '';
+        if (!initialSheetRow && task && task.id && task.id.startsWith('sheet-')) {
+          const p = parseInt(task.id.split('-')[1], 10);
+          if (!isNaN(p) && p >= 2) initialSheetRow = p;
+        }
         if (formSheetRow) {
-          formSheetRow.value = (task && task.sheetRow) ? task.sheetRow : '';
+          formSheetRow.value = initialSheetRow;
         }
         document.getElementById('formStatus').value = task ? task.status : 'todo';
         document.getElementById('formPriority').value = task ? task.priority : 'normal';
@@ -6632,35 +6637,54 @@ function upsertSingleTask(sheet, data, task) {
   var targetRow = task.sheetRow;
   var productName = (task.title || "").trim();
 
-  // Try finding by Product Name in Column A if sheetRow not specified
+  // Clean product name by removing stage prefixes/suffixes
+  var cleanProd = productName
+    .replace(/^(Shooting❗️ |ON❗️ |Shooting! |ON! |Shooting |ON )/i, "")
+    .replace(/ \((Script|Roll A|ins|Edit|ตัดต่อ|เขียนบทสคริปต์|ปกคลิป|ปล่อยงาน|Photo Album|วันถ่ายทำ).*\)$/i, "")
+    .trim();
+
+  // 1. Find existing row by Product Name in Column A if sheetRow not specified
   if (!targetRow || targetRow < 2) {
+    var cLower = (cleanProd || productName).toLowerCase();
+    
+    // 1.1 Exact match
     for (var i = 1; i < data.length; i++) {
-      var rowName = (data[i][0] || "").toString().trim();
-      if (rowName && rowName.toLowerCase() === productName.toLowerCase()) {
+      var rowName = (data[i][0] || "").toString().trim().toLowerCase();
+      if (!rowName) continue;
+      if (rowName === cLower || rowName === productName.toLowerCase()) {
         targetRow = i + 1;
         break;
       }
     }
+
+    // 1.2 Containment match (fuzzy)
+    if (!targetRow && cLower.length >= 3) {
+      for (var i = 1; i < data.length; i++) {
+        var rowName = (data[i][0] || "").toString().trim().toLowerCase();
+        if (!rowName) continue;
+        if (rowName.indexOf(cLower) !== -1 || cLower.indexOf(rowName) !== -1) {
+          targetRow = i + 1;
+          break;
+        }
+      }
+    }
   }
 
-  // If still not found, append new row
+  // 2. CRITICAL: If targetRow still not found, DO NOT create new row when editing from calendar!
   if (!targetRow) {
-    targetRow = sheet.getLastRow() + 1;
+    if (task.isNew === true) {
+      targetRow = sheet.getLastRow() + 1;
+    } else {
+      // Skip creating a new duplicate row when editing existing tasks
+      return { skipped: true, error: "Row not found in sheet for: " + productName, product: productName };
+    }
   }
 
-  // Dynamic column header mapping with standard fallbacks
+  // 3. Dynamic column header mapping with standard fallbacks
   var colMap = {
-    product: 1,
-    sow: 2,
-    postDate: 3,
-    postTime: 4,
-    storyline: 10,
-    rollA: 13,
-    rollB: 14,
-    edit: 16,
-    draft: 17,
-    cover: 18,
-    finish: 19
+    product: 1, sow: 2, postDate: 3, postTime: 4,
+    storyline: 10, rollA: 13, rollB: 14,
+    edit: 16, draft: 17, cover: 18, finish: 19
   };
 
   if (data.length > 0 && Array.isArray(data[0])) {
@@ -6682,86 +6706,60 @@ function upsertSingleTask(sheet, data, task) {
     }
   }
 
-  // Column A: Product / ชื่อโปรเจค
-  if (productName) sheet.getRange(targetRow, colMap.product).setValue(productName);
-  
-  // Column B: Type of SOW
-  if (task.sow) sheet.getRange(targetRow, colMap.sow).setValue(task.sow);
-  
-  // Column C: Post Date (วันปล่อยงาน ON❗️)
-  var postDateVal = task.postDate || task.deadline;
-  if (postDateVal) {
-    sheet.getRange(targetRow, colMap.postDate).setValue(formatThaiSheetDate(postDateVal));
+  // 4. Update ONLY the specific columns that were modified/provided!
+  if (task.isNew === true && (cleanProd || productName)) {
+    sheet.getRange(targetRow, colMap.product).setValue(cleanProd || productName);
   }
-  
-  // Column D: Post Time (เวลาที่โพสต์คลิป)
-  var postTimeVal = task.startTime || task.postTime;
+
+  // Column B: Type of SOW (only if provided)
+  if (task.sow) {
+    sheet.getRange(targetRow, colMap.sow).setValue(task.sow);
+  }
+
+  // Column C: Post Date (only if explicitly provided)
+  if (task.postDate) {
+    sheet.getRange(targetRow, colMap.postDate).setValue(formatThaiSheetDate(task.postDate));
+  }
+
+  // Column D: Post Time (only if explicitly provided)
+  var postTimeVal = task.postTime || task.startTime;
   if (postTimeVal) {
     sheet.getRange(targetRow, colMap.postTime).setValue(formatSheetTime(postTimeVal));
   }
 
-  // Column J: Storyline ส่ง (วันส่งงานของ เขียนบทสคริปต์ Script)
-  var storylineVal = task.storylineDate || task.scriptDate;
-  if (storylineVal) {
-    sheet.getRange(targetRow, colMap.storyline).setValue(formatThaiSheetDate(storylineVal));
+  // Column J: Storyline ส่ง (only if explicitly provided)
+  if (task.storylineDate) {
+    sheet.getRange(targetRow, colMap.storyline).setValue(formatThaiSheetDate(task.storylineDate));
   }
 
-  // Column M: ถ่าย Roll A (วันถ่ายทำ Shooting❗️ Roll A)
-  var rollAVal = task.rollA;
-  if (rollAVal) {
-    sheet.getRange(targetRow, colMap.rollA).setValue(formatThaiSheetDate(rollAVal));
+  // Column M: ถ่าย Roll A (only if explicitly provided)
+  if (task.rollA) {
+    sheet.getRange(targetRow, colMap.rollA).setValue(formatThaiSheetDate(task.rollA));
   }
 
-  // Column N: ถ่าย Roll B (วันถ่ายภาพแทรก ins / B-Roll: วันเริ่ม - วันสุดท้าย)
-  var rollBVal = task.rollB;
-  if (rollBVal) {
-    sheet.getRange(targetRow, colMap.rollB).setValue(formatThaiSheetDate(rollBVal));
+  // Column N: ถ่าย Roll B (only if explicitly provided)
+  if (task.rollB) {
+    sheet.getRange(targetRow, colMap.rollB).setValue(formatThaiSheetDate(task.rollB));
   }
 
-  // Column P: ตัดต่อ (วันที่ของตัดต่อคลิป Edit: วันเริ่ม - วันสุดท้าย)
-  var editVal = task.editDate;
-  if (editVal) {
-    sheet.getRange(targetRow, colMap.edit).setValue(formatThaiSheetDate(editVal));
+  // Column P: ตัดต่อ (only if explicitly provided)
+  if (task.editDate) {
+    sheet.getRange(targetRow, colMap.edit).setValue(formatThaiSheetDate(task.editDate));
   }
 
-  // Column Q: ส่ง Draft+caption (วันสุดท้ายที่ส่งงานของตัดต่อคลิป Edit)
-  var draftVal = task.draftDate || task.editEndDate;
-  if (draftVal) {
-    sheet.getRange(targetRow, colMap.draft).setValue(formatThaiSheetDate(draftVal));
+  // Column Q: ส่ง Draft+caption (only if explicitly provided)
+  if (task.draftDate) {
+    sheet.getRange(targetRow, colMap.draft).setValue(formatThaiSheetDate(task.draftDate));
   }
 
-  // Column R: ปกงาน (ออกแบบภาพปก / ปกคลิป)
-  var coverVal = task.coverDate;
-  if (coverVal) {
-    sheet.getRange(targetRow, colMap.cover).setValue(formatThaiSheetDate(coverVal));
+  // Column R: ปกงาน (only if explicitly provided)
+  if (task.coverDate) {
+    sheet.getRange(targetRow, colMap.cover).setValue(formatThaiSheetDate(task.coverDate));
   }
 
-  // Column S: All Process Finish
-  var finishVal = task.finishDate || postDateVal;
-  if (finishVal) {
-    sheet.getRange(targetRow, colMap.finish).setValue(formatThaiSheetDate(finishVal));
-  }
-
-  // Single task fallback
-  var opts = Array.isArray(task.options) ? task.options : [];
-  var rawDate = task.date || Utilities.formatDate(new Date(), "Asia/Bangkok", "yyyy-MM-dd");
-  var thaiDate = formatThaiSheetDate(rawDate);
-
-  if ((opts.indexOf("เขียนสคริปต์") !== -1 || opts.indexOf("Script") !== -1) && !storylineVal) {
-    sheet.getRange(targetRow, colMap.storyline).setValue(thaiDate);
-  }
-  if (opts.indexOf("Roll A") !== -1 && !rollAVal) {
-    sheet.getRange(targetRow, colMap.rollA).setValue(thaiDate);
-  }
-  if (opts.indexOf("ins") !== -1 && !rollBVal) {
-    sheet.getRange(targetRow, colMap.rollB).setValue(thaiDate);
-  }
-  if ((opts.indexOf("ตัดต่อ") !== -1 || opts.indexOf("Edit") !== -1) && !editVal) {
-    sheet.getRange(targetRow, colMap.edit).setValue(thaiDate);
-    if (!draftVal) sheet.getRange(targetRow, colMap.draft).setValue(thaiDate);
-  }
-  if ((opts.indexOf("ปกคลิป") !== -1 || opts.indexOf("กราฟฟิก") !== -1 || opts.indexOf("Photo Album") !== -1) && !coverVal) {
-    sheet.getRange(targetRow, colMap.cover).setValue(thaiDate);
+  // Column S: All Process Finish (only if explicitly provided)
+  if (task.finishDate) {
+    sheet.getRange(targetRow, colMap.finish).setValue(formatThaiSheetDate(task.finishDate));
   }
 
   return { rowIndex: targetRow, product: productName, updated: true };
@@ -7752,29 +7750,87 @@ function doGet(e) {
           } catch(e) {}
         },
 
-        pushSingleTaskToGoogleSheets: async (task) => {
+        pushSingleTaskToGoogleSheets: async (task, isNew = false) => {
           if (!googleSheetsConfig.webhookUrl && !window.location.protocol.startsWith('http')) return;
           try {
+            // 1. Determine sheetRow
+            let row = task.sheetRow;
+            if (!row && task.id && task.id.startsWith('sheet-')) {
+              const p = parseInt(task.id.split('-')[1], 10);
+              if (!isNaN(p) && p >= 2) row = p;
+            }
+            if (!row && task.projectId) {
+              const sibling = tasks.find(t => t.projectId === task.projectId && t.sheetRow);
+              if (sibling) row = sibling.sheetRow;
+            }
+
+            // 2. Clean Product Name (remove prefixes like Shooting❗️, ON❗️ and suffixes like (ตัดต่อ))
+            const cleanTitle = (task.projectTitle || task.title || '')
+              .replace(/^(Shooting❗️ |ON❗️ |Shooting! |ON! |Shooting |ON )/i, '')
+              .replace(/ \((Script|Roll A|ins|Edit|ตัดต่อ|เขียนบทสคริปต์|ปกคลิป|ปล่อยงาน|Photo Album|วันถ่ายทำ).*\)$/i, '')
+              .trim();
+
+            const opts = Array.isArray(task.options) ? task.options : [];
+            const taskDate = task.date || task.deadline;
+            const taskDeadline = task.deadline || task.date;
+
+            const singlePayload = {
+              sheetRow: row || null,
+              title: cleanTitle || task.title,
+              rawTitle: task.title,
+              isNew: Boolean(isNew),
+              status: task.status
+            };
+
+            if (task.sow) {
+              singlePayload.sow = task.sow;
+            }
+
+            // 3. Map to ONLY the specific column belonging to this task/stage
+            const isScript = opts.includes('Script') || opts.includes('เขียนสคริปต์');
+            const isRollA = opts.includes('Roll A') || task.title.includes('Shooting❗️');
+            const isRollB = opts.includes('ins') || opts.includes('Roll B');
+            const isEdit = opts.includes('Edit') || opts.includes('ตัดต่อ');
+            const isCover = opts.includes('ปกคลิป') || opts.includes('Photo Album');
+            const isPublish = opts.includes('ปล่อยงาน') || task.title.includes('ON❗️');
+
+            if (isScript) {
+              singlePayload.storylineDate = taskDeadline;
+            }
+            if (isRollA) {
+              singlePayload.rollA = taskDate;
+            }
+            if (isRollB) {
+              singlePayload.rollB = (task.date && task.deadline && task.date !== task.deadline)
+                ? `${task.date} - ${task.deadline}`
+                : (taskDate || taskDeadline);
+            }
+            if (isEdit) {
+              singlePayload.editDate = (task.date && task.deadline && task.date !== task.deadline)
+                ? `${task.date} - ${task.deadline}`
+                : taskDate;
+              singlePayload.draftDate = taskDeadline;
+            }
+            if (isCover) {
+              singlePayload.coverDate = taskDeadline;
+            }
+            if (isPublish || (!isScript && !isRollA && !isRollB && !isEdit && !isCover)) {
+              singlePayload.postDate = taskDeadline;
+              singlePayload.finishDate = taskDeadline;
+              if (task.startTime) singlePayload.postTime = task.startTime;
+            }
+
             fetch('/api/sheets-sync', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 action: "push",
                 webhookUrl: googleSheetsConfig.webhookUrl,
-                tasks: [{
-                  sheetRow: task.sheetRow,
-                  title: task.title,
-                  sow: task.sow || '',
-                  postDate: task.deadline,
-                  startTime: task.startTime,
-                  status: task.status,
-                  options: task.options || [],
-                  date: task.date
-                }]
+                tasks: [singlePayload]
               })
             }).then(r => r.json()).then(data => {
               if (data && data.success) {
-                showToast(`อัปเดตข้อมูล "${task.title}" ลง Google Sheet แล้ว 📊✅`, 'success');
+                showToast(`อัปเดตข้อมูล "${cleanTitle || task.title}" ลง Google Sheet แถวที่ ${row || 'เดิม'} แล้ว 📊✅`, 'success');
               }
             }).catch(() => {});
           } catch(e) {}
@@ -8606,6 +8662,9 @@ switchUser: (newUserId) => {
 
           saveTasks(updatedTask, 'save');
           renderApp();
+          if (googleSheetsConfig && googleSheetsConfig.autoSync) {
+            window.appActions.pushSingleTaskToGoogleSheets(updatedTask, false);
+          }
 
           const targetHoliday = getThaiHoliday(newDeadline);
           const holidayNote = targetHoliday ? ` (ตรงกับวันหยุด: ${targetHoliday} 🇹🇭)` : '';
@@ -8644,6 +8703,9 @@ switchUser: (newUserId) => {
           lastMovedTaskInfo = null;
           saveTasks(revertedTask, 'save');
           renderApp();
+          if (googleSheetsConfig && googleSheetsConfig.autoSync) {
+            window.appActions.pushSingleTaskToGoogleSheets(revertedTask, false);
+          }
 
           const origText = (oldStartDate === oldDeadline)
             ? formatThaiDate(oldDeadline)
@@ -9647,7 +9709,12 @@ switchUser: (newUserId) => {
         let oldStatus = null;
         if (taskId) {
           const existing = tasks.find(t => t.id === taskId);
-          if (existing) oldStatus = existing.status;
+          if (existing) {
+            oldStatus = existing.status;
+            if (!taskData.sheetRow && existing.sheetRow) {
+              taskData.sheetRow = existing.sheetRow;
+            }
+          }
           tasks = tasks.map(t => {
             if (t.id === taskId) {
               savedTask = { ...t, ...taskData };
