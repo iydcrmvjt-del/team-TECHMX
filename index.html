@@ -2379,7 +2379,8 @@
           projectTitle: t.projectTitle || t.project_title || null,
           sheetRow: t.sheetRow !== undefined ? t.sheetRow : (t.sheet_row !== undefined ? t.sheet_row : null),
           sheetId: t.sheetId || t.sheet_id || null,
-          sow: t.sow || null
+          sow: t.sow || null,
+          noSheetSync: Boolean(t.noSheetSync || t.no_sheet_sync)
         };
       };
 
@@ -5862,7 +5863,11 @@ const renderTaskCard = (task, isManager) => {
 
         const formSyncToSheet = document.getElementById('formSyncToSheet');
         if (formSyncToSheet) {
-          formSyncToSheet.checked = (task && task.sheetRow) ? true : (googleSheetsConfig.autoSync !== false);
+          if (task) {
+            formSyncToSheet.checked = task.noSheetSync ? false : (initialSheetRow ? true : (googleSheetsConfig.autoSync !== false));
+          } else {
+            formSyncToSheet.checked = (googleSheetsConfig.autoSync !== false);
+          }
         }
         const formSheetRow = document.getElementById('formSheetRow');
         let initialSheetRow = (task && task.sheetRow) ? task.sheetRow : '';
@@ -8662,7 +8667,7 @@ switchUser: (newUserId) => {
 
           saveTasks(updatedTask, 'save');
           renderApp();
-          if (googleSheetsConfig && googleSheetsConfig.autoSync) {
+          if (googleSheetsConfig && googleSheetsConfig.autoSync && !updatedTask.noSheetSync && (updatedTask.sheetRow || updatedTask.sheetId)) {
             window.appActions.pushSingleTaskToGoogleSheets(updatedTask, false);
           }
 
@@ -8703,7 +8708,7 @@ switchUser: (newUserId) => {
           lastMovedTaskInfo = null;
           saveTasks(revertedTask, 'save');
           renderApp();
-          if (googleSheetsConfig && googleSheetsConfig.autoSync) {
+          if (googleSheetsConfig && googleSheetsConfig.autoSync && !revertedTask.noSheetSync && (revertedTask.sheetRow || revertedTask.sheetId)) {
             window.appActions.pushSingleTaskToGoogleSheets(revertedTask, false);
           }
 
@@ -9606,8 +9611,9 @@ switchUser: (newUserId) => {
               priority: priorityVal,
               videoFormat: stageFormat,
               workFormat: stageFormat,
-              sheetRow: sheetRowVal ? parseInt(sheetRowVal, 10) : null,
-              sheetId: SPREADSHEET_ID
+              noSheetSync: !syncToSheet,
+              sheetRow: syncToSheet ? (sheetRowVal ? parseInt(sheetRowVal, 10) : null) : null,
+              sheetId: syncToSheet ? SPREADSHEET_ID : null
             }, idx);
           });
 
@@ -9654,7 +9660,9 @@ switchUser: (newUserId) => {
             status: statusVal
           };
 
-          window.appActions.pushProjectToGoogleSheets(projectSheetData);
+          if (syncToSheet) {
+            window.appActions.pushProjectToGoogleSheets(projectSheetData);
+          }
           return;
         }
 
@@ -9700,8 +9708,9 @@ switchUser: (newUserId) => {
           priority: document.getElementById('formPriority').value,
           videoFormat: videoFormat,
           workFormat: videoFormat,
-          sheetRow: sheetRowVal ? parseInt(sheetRowVal, 10) : null,
-          sheetId: SPREADSHEET_ID
+          noSheetSync: !syncToSheet,
+          sheetRow: syncToSheet ? (sheetRowVal ? parseInt(sheetRowVal, 10) : null) : null,
+          sheetId: syncToSheet ? SPREADSHEET_ID : null
         };
 
         let savedTask = null;
@@ -9736,9 +9745,9 @@ switchUser: (newUserId) => {
           notifyLarkTaskDone(savedTask);
         }
 
-        // Background push to Google Sheets Process Bar if enabled
-        if (savedTask && (syncToSheet || googleSheetsConfig.autoSync)) {
-          window.appActions.pushSingleTaskToGoogleSheets(savedTask);
+        // Background push to Google Sheets Process Bar only if checkbox is checked
+        if (savedTask && syncToSheet) {
+          window.appActions.pushSingleTaskToGoogleSheets(savedTask, isNew);
         }
       };
 
