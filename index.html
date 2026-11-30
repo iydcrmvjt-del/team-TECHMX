@@ -5574,22 +5574,36 @@ const renderTaskCard = (task, isManager) => {
             </button>
 
             <!-- Task Main Content -->
-            <div class="flex-1 min-w-0" onclick="window.appActions.openTaskDetails('${task.id}')" role="button" title="คลิกเพื่อดูรายละเอียดข้อมูลงาน">
-              <div class="flex items-center justify-between gap-1">
-                <div class="flex items-center space-x-1.5 truncate">
-                  <span class="w-2 h-2 rounded-full ${colConf.dot} shrink-0" title="สีปฏิทิน: ${colConf.name}"></span>
-                  ${renderSowBadge(task.sow)}
-                ${renderWorkFormatBadge(task.videoFormat || task.workFormat)}
-                  <span class="text-xs font-semibold leading-snug truncate ${isDone ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400'}">${escapeHtml(task.title)}</span>
+            <div class="flex-1 min-w-0 cursor-pointer" onclick="window.appActions.openTaskDetails('${task.id}')" role="button" title="คลิกเพื่อดูรายละเอียดข้อมูลงาน">
+              <!-- 1. Task Title (ขึ้นก่อน เป็นหัวข้อหลัก อ่านง่าย ชัดเจน) -->
+              <div class="flex items-start justify-between gap-1.5">
+                <div class="flex items-start space-x-1.5 min-w-0 flex-1">
+                  <span class="w-2 h-2 rounded-full ${colConf.dot} shrink-0 mt-1" title="สีปฏิทิน: ${colConf.name}"></span>
+                  <span class="text-xs sm:text-[13px] font-bold leading-snug break-words ${isDone ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400'}">${escapeHtml(task.title)}</span>
                 </div>
                 ${priorityBadge}
               </div>
 
-              ${renderTaskOptionBadges(task.options, true)}
-              ${renderNoteWithLinks(task.note, 'daily')}
+              <!-- 2. Badges Row อยู่ข้างล่างชื่อ: เรียง SOW -> ประเภท -> ลักษณะ -->
+              <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                ${renderSowBadge(task.sow)}
+                ${renderWorkFormatBadge(task.videoFormat || task.workFormat)}
+                ${(Array.isArray(task.options) ? task.options : []).map(opt => {
+                  const conf = TASK_OPTIONS_CONFIG[opt] || { name: opt, icon: '🏷️', bg: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700' };
+                  return `
+                    <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${conf.bg} shadow-2xs" title="ลักษณะงาน: ${escapeHtml(conf.name)}">
+                      <span>${conf.icon}</span>
+                      <span>${escapeHtml(conf.name)}</span>
+                    </span>
+                  `;
+                }).join('')}
+              </div>
 
-              <!-- Status Switcher Controls & Info Bar -->
-              <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
+              <!-- 3. หมายเหตุ & ลิงก์ (ถ้ามี) -->
+              ${task.note ? `<div class="mt-1.5">${renderNoteWithLinks(task.note, 'daily')}</div>` : ''}
+
+              <!-- 4. Status Switcher Controls & Info Bar -->
+              <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
                 <!-- Status Switcher Pills (รอ / กำลังทำ ⚡ / เสร็จสิ้น ✓) -->
                 <div class="flex items-center space-x-1" onclick="event.stopPropagation()">
                   <button type="button" onclick="event.stopPropagation(); window.appActions.quickStatus('${task.id}', 'todo')" title="ปรับสถานะเป็น: รอดำเนินการ" class="px-2 py-0.5 rounded-md text-[9px] font-semibold border transition cursor-pointer ${task.status === 'todo' ? 'bg-blue-600 text-white border-blue-600 shadow-2xs font-bold' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'}">
