@@ -107,21 +107,8 @@
 
     /* ================= DARK MODE THEME STYLES ================= */
     html.dark body {
-      background-color: #0b0f19 !important;
+      background-color: #0b1120 !important;
       color: #f1f5f9 !important;
-    }
-    /* Studio Dark & Glassmorphism styles */
-    .glass-card {
-      background: rgba(17, 24, 39, 0.75);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .glass-card-hover:hover {
-      background: rgba(24, 33, 53, 0.85);
-      border-color: rgba(99, 102, 241, 0.4);
-      transform: translateY(-2px);
-      box-shadow: 0 12px 24px -10px rgba(99, 102, 241, 0.25);
     }
     html.dark .custom-scrollbar::-webkit-scrollbar-track {
       background: #111a2e;
@@ -2463,15 +2450,15 @@
       let dailySelectedDate = getTodayStr(0);
       let dailyMemberFilter = 'all';
 
-      // Active View Tab Navigation ('processbar' | 'calendar' | 'daily' | 'kanban' | 'analytics' | 'all')
+      // Active View Tab Navigation ('calendar' | 'daily' | 'kanban' | 'analytics' | 'all')
       let activeViewTab = (function() {
         try {
           const saved = localStorage.getItem('team_taskflow_active_view');
-          if (saved && ['processbar', 'calendar', 'daily', 'kanban', 'analytics', 'all'].includes(saved)) {
+          if (saved && ['calendar', 'daily', 'kanban', 'analytics', 'all'].includes(saved)) {
             return saved;
           }
         } catch(e) {}
-        return 'processbar';
+        return 'calendar';
       })();
 
       // Lark Daily Digest Preview & Edit State
@@ -2956,7 +2943,6 @@
                 syncDailyOrderFromCloud();
                 syncLeavesFromCloud();
                 checkAndTriggerCronFallback();
-      if (window.location.protocol.startsWith('http')) { setTimeout(() => pullProcessBarFromSheets(false), 800); }
                 if (isManual) {
                   showToast(`ซิงค์ข้อมูลกับ Cloudflare D1 สำเร็จแล้ว (${tasks.length} งาน) ☁️`, 'success');
                 }
@@ -3574,13 +3560,12 @@
       const renderViewSwitcherNav = (activeTab, tasksCount, todayDueCount, overdueCount, archivedCount) => {
         const getTabTitle = (tab) => {
           switch(tab) {
-            case 'processbar': return '🎬 Process Bar (Sheet)';
             case 'calendar': return '📅 ปฏิทินไทม์ไลน์';
             case 'daily': return '☀️ สรุปงานประจำวัน';
             case 'kanban': return '📊 กระดาน Kanban';
             case 'analytics': return '🏆 สถิติ & สรุปผลงาน';
             case 'all': return '🎛️ ดูรวมทั้งหมด';
-            default: return '🎬 Process Bar';
+            default: return '📅 ปฏิทินไทม์ไลน์';
           }
         };
 
@@ -3611,13 +3596,6 @@
             <div class="flex items-center justify-between gap-2 overflow-x-auto custom-scrollbar no-scrollbar py-0.5">
               <!-- View Tabs Group (Segmented Pill Style) -->
               <div class="inline-flex p-1 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/60 text-xs sm:text-sm font-semibold gap-1 shrink-0">
-                <!-- 0. Process Bar (Google Sheet Video Pipeline) -->
-                <button type="button" onclick="window.appActions.setActiveViewTab('processbar')" class="flex items-center space-x-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${activeTab === 'processbar' ? 'bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 text-white shadow-[0_4px_16px_rgba(147,51,234,0.45)] ring-1 ring-purple-300/40 font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-purple-700 dark:hover:text-purple-300 hover:bg-white/60 dark:hover:bg-slate-700/60 font-medium'}">
-                  <span>🎬</span>
-                  <span>Process Bar</span>
-                  <span class="ml-1 text-[10px] px-1.5 py-0.2 rounded-full font-bold ${activeTab === 'processbar' ? 'bg-white/25 text-white ring-1 ring-white/30' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'}">Sheet</span>
-                </button>
-
                 <!-- 1. ปฏิทินไทม์ไลน์ -->
                 <button type="button" onclick="window.appActions.setActiveViewTab('calendar')" class="flex items-center space-x-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${activeTab === 'calendar' ? 'bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 text-white shadow-[0_4px_16px_rgba(147,51,234,0.45)] ring-1 ring-purple-300/40 font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-purple-700 dark:hover:text-purple-300 hover:bg-white/60 dark:hover:bg-slate-700/60 font-medium'}">
                   <span>📅</span>
@@ -3717,12 +3695,12 @@
                 <span class="text-[10px] leading-tight font-medium tracking-tight">สถิติ</span>
               </button>
 
-              <!-- 5. Process Bar -->
-              <button type="button" onclick="window.appActions.setActiveViewTab('processbar')" class="flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition cursor-pointer active:scale-95 ${activeTab === 'processbar' ? 'text-purple-600 dark:text-purple-300 font-bold bg-gradient-to-b from-purple-500/15 to-violet-500/10 dark:from-purple-500/25 dark:to-violet-500/15 border border-purple-400/35 shadow-[0_2px_12px_rgba(147,51,234,0.25)]' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">
+              <!-- 5. ดูรวมทั้งหมด -->
+              <button type="button" onclick="window.appActions.setActiveViewTab('all')" class="flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition cursor-pointer active:scale-95 ${activeTab === 'all' ? 'text-purple-600 dark:text-purple-300 font-bold bg-gradient-to-b from-purple-500/15 to-violet-500/10 dark:from-purple-500/25 dark:to-violet-500/15 border border-purple-400/35 shadow-[0_2px_12px_rgba(147,51,234,0.25)]' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">
                 <div class="relative inline-flex items-center justify-center leading-none mb-0.5">
-                  <span class="text-xl">🎬</span>
+                  <span class="text-xl">🎛️</span>
                 </div>
-                <span class="text-[10px] leading-tight font-medium tracking-tight">Process</span>
+                <span class="text-[10px] leading-tight font-medium tracking-tight">รวม</span>
               </button>
             </div>
           </nav>
@@ -4067,9 +4045,7 @@
             `;
           };
 
-          if (activeViewTab === 'processbar') {
-            contentHtml = renderProcessBarSection();
-          } else if (activeViewTab === 'kanban') {
+          if (activeViewTab === 'kanban') {
             contentHtml = statsSummaryHtml + tasksSectionHtml(true);
           } else if (activeViewTab === 'calendar') {
             contentHtml = calendarSectionHtml(true);
@@ -4212,9 +4188,7 @@
             `;
           };
 
-          if (activeViewTab === 'processbar') {
-            contentHtml = renderProcessBarSection();
-          } else if (activeViewTab === 'kanban') {
+          if (activeViewTab === 'kanban') {
             contentHtml = memberHeaderStatsHtml + memberKanbanHtml(true);
           } else if (activeViewTab === 'calendar') {
             contentHtml = memberHeaderStatsHtml + memberCalendarHtml(true);
@@ -4239,479 +4213,6 @@
 
         bindEventListeners();
       };
-
-      
-      // ==============================================================================
-      // Process Bar (Production Pipeline & Google Sheet Hub) Logic & State
-      // ==============================================================================
-      const INITIAL_PROCESS_BAR_TASKS = [{"id": "sheet-2-Anker_eufy_Omni", "title": "Anker eufy Omni C30, C30 Edge", "options": ["Script", "Roll A", "ปล่อยงาน"], "note": "ประเภท SOW: Buy • วันโพสต์: 2026-10-23 (13:00) • Storyline ส่ง: 2026-09-30 • ถ่าย Roll A: 2026-10-05 • ส่ง Draft+caption: 2026-10-08 • ปกงาน: 2026-10-08 • All Process Finish: 2026-10-20", "description": "Script, Roll A, ปล่อยงาน (Buy Google Sheet Row 2)", "date": "2026-09-30", "deadline": "2026-10-23", "isAllDay": false, "startTime": "13:00", "endTime": "", "status": "done", "priority": "high", "assigneeIds": ["non"], "sheetRow": 2, "sheetId": "1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs", "sow": "Buy", "postDate": "2026-10-23", "postTime": "13:00", "scriptDate": "2026-09-30", "rollA": "2026-10-05", "rollB": null, "editDate": null, "draftDate": "2026-10-08", "coverDate": "2026-10-08", "finishDate": "2026-10-20", "videoFormat": "long", "section": "พฤศจิกายน 2026"}, {"id": "sheet-3-OPPO_Find_X10_P", "title": "OPPO Find X10 Pro", "options": ["Script", "Roll A", "ปล่อยงาน"], "note": "ประเภท SOW: Buy • วันโพสต์: 2026-10-27 (19:00) • Storyline ส่ง: 2026-10-19 • ถ่าย Roll A: 2026-10-22 • ส่ง Draft+caption: 2026-10-23 • ปกงาน: 2026-10-26 • All Process Finish: 2026-10-27", "description": "Script, Roll A, ปล่อยงาน (Buy Google Sheet Row 3)", "date": "2026-10-19", "deadline": "2026-10-27", "isAllDay": false, "startTime": "19:00", "endTime": "", "status": "done", "priority": "high", "assigneeIds": ["aun"], "sheetRow": 3, "sheetId": "1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs", "sow": "Buy", "postDate": "2026-10-27", "postTime": "19:00", "scriptDate": "2026-10-19", "rollA": "2026-10-22", "rollB": null, "editDate": null, "draftDate": "2026-10-23", "coverDate": "2026-10-26", "finishDate": "2026-10-27", "videoFormat": "long", "section": "พฤศจิกายน 2026"}, {"id": "sheet-4-vivo_V80", "title": "vivo V80", "options": ["Script", "Roll A", "ins", "ปล่อยงาน"], "note": "ประเภท SOW: Buy • วันโพสต์: 2026-10-28 (19:00) • Storyline ส่ง: 2026-10-14 • ถ่าย Roll A: 2026-10-19 • ถ่าย Roll B: 19-21 Oct • ส่ง Draft+caption: 2026-10-22 • ปกงาน: 2026-10-22 • All Process Finish: 2026-10-27", "description": "Script, Roll A, ins, ปล่อยงาน (Buy Google Sheet Row 4)", "date": "2026-10-14", "deadline": "2026-10-28", "isAllDay": false, "startTime": "19:00", "endTime": "", "status": "done", "priority": "high", "assigneeIds": ["eyeta"], "sheetRow": 4, "sheetId": "1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs", "sow": "Buy", "postDate": "2026-10-28", "postTime": "19:00", "scriptDate": "2026-10-14", "rollA": "2026-10-19", "rollB": "19-21 Oct", "editDate": null, "draftDate": "2026-10-22", "coverDate": "2026-10-22", "finishDate": "2026-10-27", "videoFormat": "long", "section": "พฤศจิกายน 2026"}, {"id": "sheet-5-HUAWEI_FreeBuds", "title": "HUAWEI FreeBuds Neo", "options": ["Script", "Roll A", "ins", "Edit", "ปล่อยงาน"], "note": "ประเภท SOW: Buy • วันโพสต์: 2026-10-31 (10:00) • Storyline ส่ง: 2026-10-22 • ถ่าย Roll A: 2026-10-26 • ถ่าย Roll B: 27-28 Oct • ตัดต่อ: 2026-10-28 • ส่ง Draft+caption: 2026-10-28 • ปกงาน: 2026-10-27 • All Process Finish: 2026-10-29", "description": "Script, Roll A, ins, Edit, ปล่อยงาน (Buy Google Sheet Row 5)", "date": "2026-10-22", "deadline": "2026-10-31", "isAllDay": false, "startTime": "10:00", "endTime": "", "status": "done", "priority": "high", "assigneeIds": ["rang"], "sheetRow": 5, "sheetId": "1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs", "sow": "Buy", "postDate": "2026-10-31", "postTime": "10:00", "scriptDate": "2026-10-22", "rollA": "2026-10-26", "rollB": "27-28 Oct", "editDate": "2026-10-28", "draftDate": "2026-10-28", "coverDate": "2026-10-27", "finishDate": "2026-10-29", "videoFormat": "long", "section": "พฤศจิกายน 2026"}, {"id": "sheet-7-TECNO_CAMON_Sli", "title": "TECNO CAMON Slim 5G", "options": ["Script", "Roll A", "ins", "Edit", "ปล่อยงาน"], "note": "ประเภท SOW: Buy • วันโพสต์: 2026-11-02 (18:30) • Storyline ส่ง: 2026-10-20 • ถ่าย Roll A: 2026-10-23 • ถ่าย Roll B: 23-26 Oct • ตัดต่อ: 2026-10-24 • ส่ง Draft+caption: 2026-10-26 • ปกงาน: 2026-10-29 • All Process Finish: 2026-11-02", "description": "Script, Roll A, ins, Edit, ปล่อยงาน (Buy Google Sheet Row 7)", "date": "2026-10-20", "deadline": "2026-11-02", "isAllDay": false, "startTime": "18:30", "endTime": "", "status": "done", "priority": "high", "assigneeIds": ["france"], "sheetRow": 7, "sheetId": "1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs", "sow": "Buy", "postDate": "2026-11-02", "postTime": "18:30", "scriptDate": "2026-10-20", "rollA": "2026-10-23", "rollB": "23-26 Oct", "editDate": "2026-10-24", "draftDate": "2026-10-26", "coverDate": "2026-10-29", "finishDate": "2026-11-02", "videoFormat": "long", "section": "พฤศจิกายน 2026"}, {"id": "sheet-8-OPPO_Find_X10_P", "title": "OPPO Find X10 Pro (Roll B)", "options": ["Roll A", "ปล่อยงาน"], "note": "ประเภท SOW: Buy • วันโพสต์: 2026-11-03 (19:00) • ถ่าย Roll A: 2026-10-28 • ส่ง Draft+caption: 2026-10-31 • All Process Finish: 2026-11-03", "description": "Roll A, ปล่อยงาน (Buy Google Sheet Row 8)", "date": "2026-10-28", "deadline": "2026-11-03", "isAllDay": false, "startTime": "19:00", "endTime": "", "status": "done", "priority": "high", "assigneeIds": ["non"], "sheetRow": 8, "sheetId": "1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs", "sow": "Buy", "postDate": "2026-11-03", "postTime": "19:00", "scriptDate": null, "rollA": "2026-10-28", "rollB": null, "editDate": null, "draftDate": "2026-10-31", "coverDate": null, "finishDate": "2026-11-03", "videoFormat": "long", "section": "พฤศจิกายน 2026"}, {"id": "sheet-9-DJI_Osmo_Nano", "title": "DJI Osmo Nano", "options": ["Script", "Roll A", "ปล่อยงาน"], "note": "ประเภท SOW: Buy • วันโพสต์: 2026-11-06 (18:00) • Storyline ส่ง: 2026-10-27 • ถ่าย Roll A: 2026-10-30 • ส่ง Draft+caption: 2026-11-03 • ปกงาน: 2026-11-04 • All Process Finish: 2026-11-06", "description": "Script, Roll A, ปล่อยงาน (Buy Google Sheet Row 9)", "date": "2026-10-27", "deadline": "2026-11-06", "isAllDay": false, "startTime": "18:00", "endTime": "", "status": "done", "priority": "high", "assigneeIds": ["aun"], "sheetRow": 9, "sheetId": "1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs", "sow": "Buy", "postDate": "2026-11-06", "postTime": "18:00", "scriptDate": "2026-10-27", "rollA": "2026-10-30", "rollB": null, "editDate": null, "draftDate": "2026-11-03", "coverDate": "2026-11-04", "finishDate": "2026-11-06", "videoFormat": "long", "section": "พฤศจิกายน 2026"}, {"id": "sheet-15-OPPO_Find_X10_S", "title": "OPPO Find X10 (Short)", "options": ["Script", "Roll A", "Edit", "ปล่อยงาน"], "note": "ประเภท SOW: Buy • วันโพสต์: 2026-11-20 (18:00) • Storyline ส่ง: 2026-11-10 • ถ่าย Roll A: 2026-11-14 • ถ่าย Roll B: 14-15 Nov • ตัดต่อ: 2026-11-16 • ส่ง Draft+caption: 2026-11-18 • ปกงาน: 2026-11-19 • All Process Finish: 2026-11-20", "description": "Script, Roll A, Edit, ปล่อยงาน (Buy Google Sheet Row 15)", "date": "2026-11-10", "deadline": "2026-11-20", "isAllDay": false, "startTime": "18:00", "endTime": "", "status": "done", "priority": "high", "assigneeIds": ["non"], "sheetRow": 15, "sheetId": "1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs", "sow": "Buy", "postDate": "2026-11-20", "postTime": "18:00", "scriptDate": "2026-11-10", "rollA": "2026-11-14", "rollB": "14-15 Nov", "editDate": "2026-11-16", "draftDate": "2026-11-18", "coverDate": "2026-11-19", "finishDate": "2026-11-20", "videoFormat": "short", "section": "พฤศจิกายน 2026"}, {"id": "sheet-18-Logitech_MX_Mas", "title": "Logitech MX Master 4S", "options": ["Script", "Roll A", "ins", "ปล่อยงาน"], "note": "ประเภท SOW: Buy • วันโพสต์: 2026-11-26 (19:00) • Storyline ส่ง: 2026-10-27 • ถ่าย Roll A: 2026-11-25 • ถ่าย Roll B: 25-27 Nov • ส่ง Draft+caption: 2026-11-26 • ปกงาน: 2026-11-25", "description": "Script, Roll A, ins, ปล่อยงาน (Buy Google Sheet Row 18)", "date": "2026-10-27", "deadline": "2026-11-26", "isAllDay": false, "startTime": "19:00", "endTime": "", "status": "in_progress", "priority": "high", "assigneeIds": ["france"], "sheetRow": 18, "sheetId": "1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs", "sow": "Buy", "postDate": "2026-11-26", "postTime": "19:00", "scriptDate": "2026-10-27", "rollA": "2026-11-25", "rollB": "25-27 Nov", "editDate": null, "draftDate": "2026-11-26", "coverDate": "2026-11-25", "finishDate": null, "videoFormat": "long", "section": "พฤศจิกายน 2026"}, {"id": "sheet-21-vivo_V80_FE", "title": "vivo V80 FE", "options": ["Script", "Roll A", "ins", "ปล่อยงาน"], "note": "ประเภท SOW: Buy • วันโพสต์: 2026-12-02 (13:00) • Storyline ส่ง: 2026-11-27 • ถ่าย Roll A: 2026-12-30 • ถ่าย Roll B: 27 พ.ย. • ส่ง Draft+caption: 2026-12-02", "description": "Script, Roll A, ins, ปล่อยงาน (Buy Google Sheet Row 21)", "date": "2026-11-27", "deadline": "2026-12-02", "isAllDay": false, "startTime": "13:00", "endTime": "", "status": "in_progress", "priority": "high", "assigneeIds": ["aun"], "sheetRow": 21, "sheetId": "1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs", "sow": "Buy", "postDate": "2026-12-02", "postTime": "13:00", "scriptDate": "2026-11-27", "rollA": "2026-12-30", "rollB": "27 พ.ย.", "editDate": null, "draftDate": "2026-12-02", "coverDate": null, "finishDate": null, "videoFormat": "long", "section": "ธันวาคม 2026"}, {"id": "sheet-22-OPPO_Pad_Mini", "title": "OPPO Pad Mini", "options": ["ปล่อยงาน"], "note": "ประเภท SOW: Organic • วันโพสต์: 2026-12-06", "description": "ปล่อยงาน (Organic Google Sheet Row 22)", "date": "2026-12-06", "deadline": "2026-12-06", "isAllDay": true, "startTime": "", "endTime": "", "status": "todo", "priority": "normal", "assigneeIds": ["eyeta"], "sheetRow": 22, "sheetId": "1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs", "sow": "Organic", "postDate": "2026-12-06", "postTime": null, "scriptDate": null, "rollA": null, "rollB": null, "editDate": null, "draftDate": null, "coverDate": null, "finishDate": null, "videoFormat": "long", "section": "ธันวาคม 2026"}, {"id": "sheet-23-Sasmung_Galaxy_", "title": "Samsung Galaxy A18", "options": ["Roll A", "Edit"], "note": "ประเภท SOW: Organic", "description": "Roll A, Edit (Organic Google Sheet Row 23)", "date": "2026-11-30", "deadline": "2026-11-30", "isAllDay": true, "startTime": "", "endTime": "", "status": "todo", "priority": "normal", "assigneeIds": ["rang"], "sheetRow": 23, "sheetId": "1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs", "sow": "Organic", "postDate": null, "postTime": null, "scriptDate": null, "rollA": null, "rollB": null, "editDate": null, "draftDate": null, "coverDate": null, "finishDate": null, "videoFormat": "long", "section": "ธันวาคม 2026"}, {"id": "sheet-24-HUAWEI_Pura_X_M", "title": "HUAWEI Pura X Max", "options": ["Script", "ins", "ปล่อยงาน"], "note": "ประเภท SOW: Buy • วันโพสต์: 2026-12-11 • Storyline ส่ง: 2026-11-27 • ถ่าย Roll B: 8 ธ.ค. • ส่ง Draft+caption: 2026-12-09 • All Process Finish: 2026-12-16", "description": "Script, ins, ปล่อยงาน (Buy Google Sheet Row 24)", "date": "2026-11-27", "deadline": "2026-12-11", "isAllDay": true, "startTime": "", "endTime": "", "status": "done", "priority": "high", "assigneeIds": ["tanya"], "sheetRow": 24, "sheetId": "1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs", "sow": "Buy", "postDate": "2026-12-11", "postTime": null, "scriptDate": "2026-11-27", "rollA": null, "rollB": "8 ธ.ค.", "editDate": null, "draftDate": "2026-12-09", "coverDate": null, "finishDate": "2026-12-16", "videoFormat": "long", "section": "ธันวาคม 2026"}, {"id": "sheet-25-Anker_Soundcore", "title": "Anker Soundcore AeroClip 2", "options": ["Roll A", "Edit"], "note": "ประเภท SOW: Buy", "description": "Roll A, Edit (Buy Google Sheet Row 25)", "date": "2026-11-30", "deadline": "2026-11-30", "isAllDay": true, "startTime": "", "endTime": "", "status": "todo", "priority": "high", "assigneeIds": ["france"], "sheetRow": 25, "sheetId": "1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs", "sow": "Buy", "postDate": null, "postTime": null, "scriptDate": null, "rollA": null, "rollB": null, "editDate": null, "draftDate": null, "coverDate": null, "finishDate": null, "videoFormat": "long", "section": "ธันวาคม 2026"}, {"id": "sheet-27-vivo_X_Fold6", "title": "vivo X Fold6", "options": ["Roll A", "Edit"], "note": "ประเภท SOW: Buy", "description": "Roll A, Edit (Buy Google Sheet Row 27)", "date": "2026-11-30", "deadline": "2026-11-30", "isAllDay": true, "startTime": "", "endTime": "", "status": "todo", "priority": "high", "assigneeIds": ["aun"], "sheetRow": 27, "sheetId": "1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs", "sow": "Buy", "postDate": null, "postTime": null, "scriptDate": null, "rollA": null, "rollB": null, "editDate": null, "draftDate": null, "coverDate": null, "finishDate": null, "videoFormat": "long", "section": "ธันวาคม 2026"}, {"id": "sheet-30-DJI_Pocket_4_C", "title": "DJI Pocket 4 Creator Combo", "options": ["Roll A", "Edit"], "note": "ประเภท SOW: Barter", "description": "Roll A, Edit (Barter Google Sheet Row 30)", "date": "2026-11-30", "deadline": "2026-11-30", "isAllDay": true, "startTime": "", "endTime": "", "status": "todo", "priority": "normal", "assigneeIds": ["non"], "sheetRow": 30, "sheetId": "1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs", "sow": "Barter", "postDate": null, "postTime": null, "scriptDate": null, "rollA": null, "rollB": null, "editDate": null, "draftDate": null, "coverDate": null, "finishDate": null, "videoFormat": "long", "section": "Waiting"}];
-      let processBarTasks = (function() {
-        try {
-          const cached = localStorage.getItem('team_taskflow_processbar_tasks');
-          if (cached) {
-            const parsed = JSON.parse(cached);
-            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-          }
-        } catch(e) {}
-        return INITIAL_PROCESS_BAR_TASKS;
-      })();
-
-      let processBarSubView = 'pipeline'; // 'pipeline' | 'kanban' | 'calendar'
-      let processBarFilterMonth = 'all'; // 'all' | 'พฤศจิกายน 2026' | 'ธันวาคม 2026' | 'Waiting'
-      let processBarFilterSow = 'all'; // 'all' | 'Buy' | 'Barter' | 'Organic'
-      let processBarSearch = '';
-      let isProcessBarSyncing = false;
-      let lastProcessBarSyncTime = null;
-
-      const PROCESS_BAR_SOW_CONFIG = {
-        'Buy': { bg: 'bg-blue-500/15', border: 'border-blue-500/30', text: 'text-blue-400', label: 'Buy 💎' },
-        'Barter': { bg: 'bg-purple-500/15', border: 'border-purple-500/30', text: 'text-purple-400', label: 'Barter 🎁' },
-        'Barter+Buy': { bg: 'bg-indigo-500/15', border: 'border-indigo-500/30', text: 'text-indigo-400', label: 'Barter+Buy ✨' },
-        'Organic': { bg: 'bg-emerald-500/15', border: 'border-emerald-500/30', text: 'text-emerald-400', label: 'Organic 🌿' }
-      };
-
-      const PROCESS_BAR_AVATARS = {
-        non: { name: 'นนท์', color: 'from-blue-600 to-indigo-600' },
-        aun: { name: 'อั๋น', color: 'from-amber-500 to-orange-600' },
-        eyeta: { name: 'อายตา', color: 'from-pink-500 to-rose-600' },
-        rang: { name: 'หรั่ง', color: 'from-emerald-500 to-teal-600' },
-        france: { name: 'ฟร้องซ์', color: 'from-purple-500 to-indigo-600' },
-        tanya: { name: 'ธัญญ่า', color: 'from-cyan-500 to-blue-600' }
-      };
-
-      async function pullProcessBarFromSheets(showNotification = true) {
-        if (isProcessBarSyncing) return;
-        isProcessBarSyncing = true;
-        if (showNotification) showToast('กำลังซิงค์ข้อมูลกับ Google Sheet...', 'info');
-        
-        try {
-          const res = await fetch('/api/sheets-sync?action=pull');
-          if (res.ok) {
-            const data = await res.json();
-            if (data && data.success && Array.isArray(data.tasks)) {
-              processBarTasks = data.tasks;
-              lastProcessBarSyncTime = new Date();
-              try {
-                localStorage.setItem('team_taskflow_processbar_tasks', JSON.stringify(data.tasks));
-              } catch(e) {}
-              if (showNotification) {
-                showToast(`ซิงค์ข้อมูลจากชีตสำเร็จ! พบ ${data.tasks.length} รายการ 🎉`, 'success');
-              }
-            }
-          }
-        } catch(err) {
-          console.warn('Process Bar pull error:', err);
-          if (showNotification) showToast('ไม่สามารถซิงค์ชีตได้: ' + err.message, 'error');
-        } finally {
-          isProcessBarSyncing = false;
-          renderApp();
-        }
-      }
-
-      function renderProcessBarSection() {
-        // Merge or use processBarTasks
-        const items = processBarTasks && processBarTasks.length > 0 ? processBarTasks : INITIAL_PROCESS_BAR_TASKS;
-
-        // Stats calculation
-        const total = items.length;
-        const doneCount = items.filter(t => t.finishDate || t.status === 'done').length;
-        const inProgressCount = items.filter(t => (t.scriptDate || t.rollA || t.rollB || t.draftDate) && !t.finishDate).length;
-        const scheduledCount = items.filter(t => t.postDate && !t.finishDate).length;
-
-        // Filter items
-        const filtered = items.filter(t => {
-          const matchesMonth = processBarFilterMonth === 'all' || t.section === processBarFilterMonth || (t.month && t.month === processBarFilterMonth);
-          const matchesSow = processBarFilterSow === 'all' || t.sow === processBarFilterSow;
-          const q = (processBarSearch || '').toLowerCase().trim();
-          const matchesSearch = !q || (t.title && t.title.toLowerCase().includes(q)) || 
-                                      (t.sow && t.sow.toLowerCase().includes(q)) || 
-                                      (t.postDate && t.postDate.includes(q)) ||
-                                      (t.assigneeIds && t.assigneeIds.some(a => a.toLowerCase().includes(q)));
-          return matchesMonth && matchesSow && matchesSearch;
-        });
-
-        return `
-          <div class="space-y-5 animate-fade-in">
-            
-            <!-- Process Bar Studio Header Banner -->
-            <div class="glass-card p-4 sm:p-5 rounded-2xl relative overflow-hidden border border-slate-800">
-              <div class="absolute -top-10 -right-10 w-48 h-48 bg-gradient-to-br from-indigo-500/20 to-purple-500/10 rounded-full blur-2xl pointer-events-none"></div>
-              
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
-                <div class="flex items-center space-x-3.5">
-                  <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center text-white text-xl shadow-lg shadow-indigo-500/25 ring-2 ring-white/20 shrink-0">
-                    🎬
-                  </div>
-                  <div>
-                    <div class="flex items-center space-x-2">
-                      <h2 class="text-base sm:text-xl font-bold text-white tracking-tight flex items-center gap-2">
-                        Process Bar
-                        <span class="text-[11px] font-semibold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">Studio Pipeline</span>
-                      </h2>
-                    </div>
-                    <p class="text-xs text-slate-400 mt-0.5">ระบบติดตามไทม์ไลน์วิดีโอ & คอนเทนต์สตูดิโอ (เชื่อมโยง Google Sheet สดแบบ 2 ทาง)</p>
-                  </div>
-                </div>
-
-                <!-- Sync & Sheet Action Buttons -->
-                <div class="flex items-center flex-wrap gap-2">
-                  <button type="button" onclick="window.appActions.pullProcessBarFromSheets()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs shadow-lg shadow-indigo-600/30 transition flex items-center space-x-1.5 cursor-pointer">
-                    <span class="${isProcessBarSyncing ? 'animate-spin' : ''}">🔄</span>
-                    <span>${isProcessBarSyncing ? 'กำลังซิงค์ชีต...' : 'ดึงข้อมูลล่าสุดจาก Sheet'}</span>
-                  </button>
-                  <a href="https://docs.google.com/spreadsheets/d/1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs transition flex items-center space-x-1.5">
-                    <span>📊</span>
-                    <span class="hidden sm:inline">เปิดชีต</span>
-                    <span>↗</span>
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <!-- Top 4 KPI Metrics -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              <div class="glass-card p-4 rounded-2xl relative overflow-hidden group">
-                <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
-                  <span>โปรเจกต์ทั้งหมด</span>
-                  <span class="text-indigo-400 font-bold">100%</span>
-                </div>
-                <div class="flex items-baseline space-x-2">
-                  <span class="text-2xl font-black text-white">${total}</span>
-                  <span class="text-xs text-slate-400">วิดีโอ</span>
-                </div>
-                <div class="mt-2 text-[11px] text-slate-400 flex items-center space-x-1.5">
-                  <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
-                  <span>ชีต: Process Bar (ชีต1)</span>
-                </div>
-              </div>
-
-              <div class="glass-card p-4 rounded-2xl relative overflow-hidden group">
-                <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
-                  <span>กำลังดำเนินการ</span>
-                  <span class="text-amber-400 font-bold">In Progress</span>
-                </div>
-                <div class="flex items-baseline space-x-2">
-                  <span class="text-2xl font-black text-amber-400">${inProgressCount}</span>
-                  <span class="text-xs text-slate-400">วิดีโอ</span>
-                </div>
-                <div class="mt-2 text-[11px] text-slate-400 flex items-center space-x-1.5">
-                  <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                  <span>บท • ถ่ายทำ • ตัดต่อ</span>
-                </div>
-              </div>
-
-              <div class="glass-card p-4 rounded-2xl relative overflow-hidden group">
-                <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
-                  <span>รอปล่อยตามนัด</span>
-                  <span class="text-purple-400 font-bold">Scheduled</span>
-                </div>
-                <div class="flex items-baseline space-x-2">
-                  <span class="text-2xl font-black text-purple-400">${scheduledCount}</span>
-                  <span class="text-xs text-slate-400">วิดีโอ</span>
-                </div>
-                <div class="mt-2 text-[11px] text-slate-400 flex items-center space-x-1.5">
-                  <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
-                  <span>ระบุวัน-เวลาโพสต์ชัดเจน</span>
-                </div>
-              </div>
-
-              <div class="glass-card p-4 rounded-2xl relative overflow-hidden group">
-                <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
-                  <span>จบงานสมบูรณ์</span>
-                  <span class="text-emerald-400 font-bold">Completed</span>
-                </div>
-                <div class="flex items-baseline space-x-2">
-                  <span class="text-2xl font-black text-emerald-400">${doneCount}</span>
-                  <span class="text-xs text-slate-400">${total > 0 ? Math.round((doneCount/total)*100) : 0}%</span>
-                </div>
-                <div class="mt-2 text-[11px] text-slate-400 flex items-center space-x-1.5">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                  <span>ปิดกระบวนการครบ 100%</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Toolbar: Sub-view Switcher & Filters -->
-            <div class="glass-card p-3 rounded-2xl flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-              
-              <!-- Sub-view Mode Switcher -->
-              <div class="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800 shrink-0">
-                <button type="button" onclick="window.appActions.setProcessBarSubView('pipeline')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center space-x-1.5 ${processBarSubView === 'pipeline' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-white'}">
-                  <span>📊</span>
-                  <span>1. แถบไทม์ไลน์ (Pipeline Bar)</span>
-                </button>
-                <button type="button" onclick="window.appActions.setProcessBarSubView('kanban')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center space-x-1.5 ${processBarSubView === 'kanban' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-white'}">
-                  <span>📋</span>
-                  <span>2. บอร์ดสเตจ (Kanban)</span>
-                </button>
-                <button type="button" onclick="window.appActions.setProcessBarSubView('calendar')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center space-x-1.5 ${processBarSubView === 'calendar' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-white'}">
-                  <span>📅</span>
-                  <span>3. ปฏิทินวันปล่อยคลิป</span>
-                </button>
-              </div>
-
-              <!-- Month & SOW Filters & Search -->
-              <div class="flex items-center flex-wrap gap-2 grow justify-end">
-                <!-- Month Filter -->
-                <div class="flex items-center bg-slate-900/60 p-1 rounded-xl border border-slate-800 text-xs">
-                  <button type="button" onclick="window.appActions.setProcessBarFilterMonth('all')" class="px-2.5 py-1 rounded-lg transition cursor-pointer ${processBarFilterMonth === 'all' ? 'text-white font-bold bg-slate-800' : 'text-slate-400 hover:text-white'}">ทั้งหมด</button>
-                  <button type="button" onclick="window.appActions.setProcessBarFilterMonth('พฤศจิกายน 2026')" class="px-2.5 py-1 rounded-lg transition cursor-pointer ${processBarFilterMonth === 'พฤศจิกายน 2026' ? 'text-white font-bold bg-slate-800' : 'text-slate-400 hover:text-white'}">พ.ย. 2026</button>
-                  <button type="button" onclick="window.appActions.setProcessBarFilterMonth('ธันวาคม 2026')" class="px-2.5 py-1 rounded-lg transition cursor-pointer ${processBarFilterMonth === 'ธันวาคม 2026' ? 'text-white font-bold bg-slate-800' : 'text-slate-400 hover:text-white'}">ธ.ค. 2026</button>
-                  <button type="button" onclick="window.appActions.setProcessBarFilterMonth('Waiting')" class="px-2.5 py-1 rounded-lg transition cursor-pointer ${processBarFilterMonth === 'Waiting' ? 'text-white font-bold bg-slate-800' : 'text-slate-400 hover:text-white'}">Waiting</button>
-                </div>
-
-                <!-- SOW Filter -->
-                <div class="flex items-center space-x-1">
-                  <button type="button" onclick="window.appActions.setProcessBarFilterSow('all')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${processBarFilterSow === 'all' ? 'border border-indigo-500/40 bg-indigo-500/20 text-indigo-300' : 'border border-slate-800 text-slate-400 hover:text-white'}">ทุก SOW</button>
-                  <button type="button" onclick="window.appActions.setProcessBarFilterSow('Buy')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${processBarFilterSow === 'Buy' ? 'border border-blue-500/40 bg-blue-500/20 text-blue-300' : 'border border-slate-800 text-slate-400 hover:text-white'}">Buy 💎</button>
-                  <button type="button" onclick="window.appActions.setProcessBarFilterSow('Organic')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${processBarFilterSow === 'Organic' ? 'border border-emerald-500/40 bg-emerald-500/20 text-emerald-300' : 'border border-slate-800 text-slate-400 hover:text-white'}">Organic 🌿</button>
-                </div>
-
-                <!-- Search -->
-                <div class="relative shrink-0 w-36 sm:w-48">
-                  <input type="text" value="${processBarSearch}" oninput="window.appActions.setProcessBarSearch(this.value)" placeholder="ค้นหาคลิป, แบรนด์..." class="w-full pl-7 pr-2.5 py-1.5 text-xs bg-slate-900 border border-slate-800 rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
-                  <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                </div>
-              </div>
-
-            </div>
-
-            <!-- Main Content Area Rendered by Sub-View -->
-            ${renderProcessBarSubContent(filtered)}
-
-          </div>
-        `;
-      }
-
-      function renderProcessBarSubContent(items) {
-        if (items.length === 0) {
-          return `
-            <div class="glass-card p-10 rounded-2xl text-center text-slate-400 space-y-2">
-              <div class="text-3xl">🔍</div>
-              <div class="text-sm font-semibold text-slate-300">ไม่พบรายการวิดีโอที่ตรงกับเงื่อนไข</div>
-              <div class="text-xs text-slate-500">ลองเปลี่ยนตัวกรองเดือน, SOW หรือคำค้นหาดูครับ</div>
-            </div>
-          `;
-        }
-
-        if (processBarSubView === 'pipeline') {
-          // Pipeline Progress Bar View
-          return `
-            <div class="space-y-3">
-              ${items.map(t => {
-                const sowStyle = PROCESS_BAR_SOW_CONFIG[t.sow] || PROCESS_BAR_SOW_CONFIG['Buy'];
-                const assigneeKey = (t.assigneeIds && t.assigneeIds[0]) || 'non';
-                const assigneeInfo = PROCESS_BAR_AVATARS[assigneeKey] || { name: assigneeKey, color: 'from-slate-600 to-slate-700' };
-
-                const hasScript = Boolean(t.scriptDate);
-                const hasShooting = Boolean(t.rollA || t.rollB);
-                const hasEdit = Boolean(t.editDate || t.draftDate || t.coverDate);
-                const isDone = Boolean(t.finishDate || t.status === 'done');
-
-                let pct = 15;
-                if (hasScript) pct = 35;
-                if (hasShooting) pct = 60;
-                if (hasEdit) pct = 85;
-                if (isDone) pct = 100;
-
-                return `
-                  <div onclick="window.appActions.openProcessBarDrawer('${t.id}')" class="glass-card glass-card-hover p-4 rounded-2xl transition cursor-pointer relative overflow-hidden">
-                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                      
-                      <!-- Left: Project Info -->
-                      <div class="lg:w-1/3 min-w-0 space-y-1.5">
-                        <div class="flex items-center space-x-2">
-                          <span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold ${sowStyle.bg} ${sowStyle.border} ${sowStyle.text} border">
-                            ${sowStyle.label}
-                          </span>
-                          <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
-                            ${t.videoFormat === 'short' ? '⚡ Short' : '🎬 Long Form'}
-                          </span>
-                          ${t.sheetRow ? `<span class="text-[10.5px] text-slate-500 font-mono">Row #${t.sheetRow}</span>` : ''}
-                        </div>
-                        <h3 class="text-sm sm:text-base font-bold text-white truncate hover:text-indigo-300 transition">
-                          ${t.title}
-                        </h3>
-                        <div class="flex items-center space-x-3 text-xs text-slate-400">
-                          <span class="flex items-center space-x-1">
-                            <span>📅 วันโพสต์: <strong class="text-slate-200">${t.postDate || 'รอระบุ'}</strong></span>
-                          </span>
-                          ${t.postTime ? `<span class="text-indigo-400 font-medium">🕒 ${t.postTime}</span>` : ''}
-                        </div>
-                      </div>
-
-                      <!-- Center: 5-Step Process Bar Flow -->
-                      <div class="lg:w-1/2 grow px-1 sm:px-2">
-                        <div class="relative py-2">
-                          <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                            <div class="h-full bg-gradient-to-r from-teal-500 via-indigo-500 to-emerald-500 transition-all duration-500" style="width: ${pct}%"></div>
-                          </div>
-
-                          <div class="flex items-center justify-between text-[11px] mt-2">
-                            <!-- Step 1: Logistics -->
-                            <div class="flex flex-col items-center">
-                              <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${pct >= 15 ? 'bg-emerald-500 text-black' : 'bg-slate-800 text-slate-500'} ring-2 ring-slate-900">
-                                ✓
-                              </span>
-                              <span class="mt-1 text-[10px] font-medium ${pct >= 15 ? 'text-slate-300' : 'text-slate-500'}">Logistics</span>
-                            </div>
-
-                            <!-- Step 2: Script -->
-                            <div class="flex flex-col items-center">
-                              <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${hasScript || isDone ? 'bg-emerald-500 text-black' : (pct >= 25 ? 'bg-indigo-500 text-white animate-pulse' : 'bg-slate-800 text-slate-500')} ring-2 ring-slate-900">
-                                ${hasScript || isDone ? '✓' : '2'}
-                              </span>
-                              <span class="mt-1 text-[10px] font-medium ${hasScript || isDone ? 'text-teal-400 font-bold' : 'text-slate-500'}">บท/Story</span>
-                            </div>
-
-                            <!-- Step 3: Shooting -->
-                            <div class="flex flex-col items-center">
-                              <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${hasShooting || isDone ? 'bg-emerald-500 text-black' : (hasScript ? 'bg-indigo-500 text-white animate-pulse' : 'bg-slate-800 text-slate-500')} ring-2 ring-slate-900">
-                                ${hasShooting || isDone ? '✓' : '3'}
-                              </span>
-                              <span class="mt-1 text-[10px] font-medium ${hasShooting || isDone ? 'text-orange-400 font-bold' : 'text-slate-500'}">Roll A/B</span>
-                            </div>
-
-                            <!-- Step 4: Edit & Draft -->
-                            <div class="flex flex-col items-center">
-                              <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${hasEdit || isDone ? 'bg-emerald-500 text-black' : (hasShooting ? 'bg-indigo-500 text-white animate-pulse' : 'bg-slate-800 text-slate-500')} ring-2 ring-slate-900">
-                                ${hasEdit || isDone ? '✓' : '4'}
-                              </span>
-                              <span class="mt-1 text-[10px] font-medium ${hasEdit || isDone ? 'text-purple-400 font-bold' : 'text-slate-500'}">ตัดต่อ/Draft</span>
-                            </div>
-
-                            <!-- Step 5: Finish -->
-                            <div class="flex flex-col items-center">
-                              <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${isDone ? 'bg-emerald-400 text-black shadow-lg shadow-emerald-500/50' : 'bg-slate-800 text-slate-500'} ring-2 ring-slate-900">
-                                ${isDone ? '★' : '5'}
-                              </span>
-                              <span class="mt-1 text-[10px] font-bold ${isDone ? 'text-emerald-400' : 'text-slate-500'}">จบสมบูรณ์</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <!-- Right: Assignee & Action -->
-                      <div class="lg:w-1/6 flex items-center justify-end space-x-3 shrink-0">
-                        <div class="flex items-center space-x-2">
-                          <div class="w-7 h-7 rounded-full bg-gradient-to-tr ${assigneeInfo.color} flex items-center justify-center text-xs font-bold text-white shadow ring-2 ring-slate-800" title="${assigneeInfo.name}">
-                            ${assigneeInfo.name[0]}
-                          </div>
-                          <div class="text-left text-xs">
-                            <div class="text-white font-medium">${assigneeInfo.name}</div>
-                            <div class="text-[10px] text-slate-400 capitalize">${isDone ? 'เสร็จสิ้น' : 'กำลังทำ'}</div>
-                          </div>
-                        </div>
-                        <svg class="w-4 h-4 text-slate-500 group-hover:text-white transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                      </div>
-
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          `;
-        } else if (processBarSubView === 'kanban') {
-          // 4-Stage Kanban View
-          const col1 = items.filter(t => !t.finishDate && !t.rollA && !t.rollB && !t.draftDate && !t.editDate);
-          const col2 = items.filter(t => !t.finishDate && (t.rollA || t.rollB) && !t.draftDate && !t.editDate);
-          const col3 = items.filter(t => !t.finishDate && (t.draftDate || t.editDate));
-          const col4 = items.filter(t => t.finishDate || t.status === 'done');
-
-          const renderKanbanCards = (colItems) => {
-            if (colItems.length === 0) return '<div class="p-4 text-center text-xs text-slate-600">ไม่มีรายการในขั้นตอนนี้</div>';
-            return colItems.map(task => {
-              const sowStyle = PROCESS_BAR_SOW_CONFIG[task.sow] || PROCESS_BAR_SOW_CONFIG['Buy'];
-              const aKey = (task.assigneeIds && task.assigneeIds[0]) || 'non';
-              const aInfo = PROCESS_BAR_AVATARS[aKey] || { name: aKey, color: 'from-slate-600 to-slate-700' };
-              return `
-                <div onclick="window.appActions.openProcessBarDrawer('${task.id}')" class="glass-card glass-card-hover p-3.5 rounded-xl text-xs space-y-2 cursor-pointer transition">
-                  <div class="flex items-center justify-between">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${sowStyle.bg} ${sowStyle.text} border ${sowStyle.border}">${task.sow}</span>
-                    ${task.sheetRow ? `<span class="text-[10px] text-slate-500 font-mono">Row #${task.sheetRow}</span>` : ''}
-                  </div>
-                  <div class="font-bold text-white leading-tight line-clamp-2">${task.title}</div>
-                  <div class="flex items-center justify-between text-slate-400 text-[11px] pt-1.5 border-t border-slate-800">
-                    <span>📅 ${task.postDate || 'รอระบุ'}</span>
-                    <span class="w-5 h-5 rounded-full bg-gradient-to-tr ${aInfo.color} text-white font-bold flex items-center justify-center text-[10px]">${aInfo.name[0]}</span>
-                  </div>
-                </div>
-              `;
-            }).join('');
-          };
-
-          return `
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div class="space-y-3">
-                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-teal-950/40 border border-teal-500/30 text-xs font-semibold text-teal-300">
-                  <span class="flex items-center space-x-1.5"><span>📝</span><span>1. บท & Storyline</span></span>
-                  <span class="px-2 py-0.5 rounded-full bg-teal-500/20 text-[11px]">${col1.length}</span>
-                </div>
-                <div class="space-y-2.5 min-h-[260px]">${renderKanbanCards(col1)}</div>
-              </div>
-
-              <div class="space-y-3">
-                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-orange-950/40 border border-orange-500/30 text-xs font-semibold text-orange-300">
-                  <span class="flex items-center space-x-1.5"><span>🎬</span><span>2. ถ่ายทำ Roll A/B</span></span>
-                  <span class="px-2 py-0.5 rounded-full bg-orange-500/20 text-[11px]">${col2.length}</span>
-                </div>
-                <div class="space-y-2.5 min-h-[260px]">${renderKanbanCards(col2)}</div>
-              </div>
-
-              <div class="space-y-3">
-                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-purple-950/40 border border-purple-500/30 text-xs font-semibold text-purple-300">
-                  <span class="flex items-center space-x-1.5"><span>✂️</span><span>3. ตัดต่อ & ส่งตรวจ Draft</span></span>
-                  <span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-[11px]">${col3.length}</span>
-                </div>
-                <div class="space-y-2.5 min-h-[260px]">${renderKanbanCards(col3)}</div>
-              </div>
-
-              <div class="space-y-3">
-                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-xs font-semibold text-emerald-300">
-                  <span class="flex items-center space-x-1.5"><span>🚀</span><span>4. จบงานสมบูรณ์ / โพสต์แล้ว</span></span>
-                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-[11px]">${col4.length}</span>
-                </div>
-                <div class="space-y-2.5 min-h-[260px]">${renderKanbanCards(col4)}</div>
-              </div>
-            </div>
-          `;
-        } else {
-          // Release Calendar View
-          const scheduled = [...items].filter(t => t.postDate).sort((a,b) => new Date(a.postDate) - new Date(b.postDate));
-          return `
-            <div class="glass-card p-4 sm:p-5 rounded-2xl space-y-4">
-              <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-white flex items-center space-x-2">
-                  <span>📅 ตารางวันเผยแพร่วิดีโอ (Release Schedule)</span>
-                  <span class="text-xs font-normal text-slate-400">เรียงตามกำหนดเวลาลงคลิป</span>
-                </h3>
-              </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                ${scheduled.map(task => {
-                  const sowStyle = PROCESS_BAR_SOW_CONFIG[task.sow] || PROCESS_BAR_SOW_CONFIG['Buy'];
-                  const aKey = (task.assigneeIds && task.assigneeIds[0]) || 'non';
-                  const aInfo = PROCESS_BAR_AVATARS[aKey] || { name: aKey, color: 'from-slate-600 to-slate-700' };
-                  return `
-                    <div onclick="window.appActions.openProcessBarDrawer('${task.id}')" class="glass-card glass-card-hover p-3.5 rounded-xl space-y-2 cursor-pointer transition">
-                      <div class="flex items-center justify-between text-xs">
-                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${sowStyle.bg} ${sowStyle.text} border ${sowStyle.border}">${task.sow}</span>
-                        <span class="text-indigo-400 font-bold">🕒 ${task.postTime || '19:00'}</span>
-                      </div>
-                      <h4 class="font-bold text-white text-xs sm:text-sm line-clamp-1">${task.title}</h4>
-                      <div class="flex items-center justify-between text-xs text-slate-400 pt-1.5 border-t border-slate-800">
-                        <span class="text-slate-300 font-medium">📅 ${task.postDate}</span>
-                        <span class="px-2 py-0.5 rounded text-[10px] ${task.finishDate ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
-                          ${task.finishDate ? 'เสร็จสมบูรณ์' : 'กำลังดำเนินการ'}
-                        </span>
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          `;
-        }
-      }
 
       // Monthly Content Output Counter (Item 4: สรุปยอดผลงานประจำเดือน)
       const renderMonthlyOutput = (taskList, isManager) => {
@@ -9493,126 +8994,6 @@ switchUser: (newUserId) => {
         openCreateModal: () => {
           openModal();
         },
-        setProcessBarSubView: (mode) => {
-          processBarSubView = mode;
-          renderApp();
-        },
-        setProcessBarFilterMonth: (m) => {
-          processBarFilterMonth = m;
-          renderApp();
-        },
-        setProcessBarFilterSow: (s) => {
-          processBarFilterSow = s;
-          renderApp();
-        },
-        setProcessBarSearch: (q) => {
-          processBarSearch = q;
-          renderApp();
-        },
-        pullProcessBarFromSheets: () => {
-          pullProcessBarFromSheets(true);
-        },
-        openProcessBarDrawer: (taskId) => {
-          const task = (processBarTasks || []).find(t => t.id === taskId) || INITIAL_PROCESS_BAR_TASKS.find(t => t.id === taskId);
-          if (!task) return;
-
-          let drawer = document.getElementById('processBarDetailDrawer');
-          if (!drawer) {
-            drawer = document.createElement('div');
-            drawer.id = 'processBarDetailDrawer';
-            drawer.className = 'fixed inset-0 z-50 overflow-hidden';
-            document.body.appendChild(drawer);
-          }
-
-          const sowStyle = PROCESS_BAR_SOW_CONFIG[task.sow] || PROCESS_BAR_SOW_CONFIG['Buy'];
-          const aKey = (task.assigneeIds && task.assigneeIds[0]) || 'non';
-          const aInfo = PROCESS_BAR_AVATARS[aKey] || { name: aKey, color: 'from-slate-600 to-slate-700' };
-
-          drawer.innerHTML = `
-            <div class="absolute inset-0 bg-black/60 backdrop-blur-xs transition-opacity" onclick="window.appActions.closeProcessBarDrawer()"></div>
-            <div class="fixed inset-y-0 right-0 max-w-full flex pl-8">
-              <div class="w-screen max-w-md bg-slate-900 border-l border-slate-800 p-5 sm:p-6 shadow-2xl flex flex-col justify-between overflow-y-auto">
-                <div class="space-y-5">
-                  
-                  <div class="flex items-center justify-between pb-3.5 border-b border-slate-800">
-                    <div class="flex items-center space-x-2">
-                      <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full ${sowStyle.bg} ${sowStyle.text} border ${sowStyle.border}">${sowStyle.label}</span>
-                      <span class="px-2.5 py-0.5 text-xs rounded-full bg-slate-800 text-slate-300">${task.videoFormat === 'short' ? '⚡ Short Video' : '🎬 Long Form'}</span>
-                    </div>
-                    <button onclick="window.appActions.closeProcessBarDrawer()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 cursor-pointer">
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
-                  </div>
-
-                  <div>
-                    <h2 class="text-lg sm:text-xl font-bold text-white">${task.title}</h2>
-                    <p class="text-xs text-slate-400 mt-1">กำหนดโพสต์: ${task.postDate || 'รอระบุ'} • เวลา ${task.postTime || '19:00'} น.</p>
-                  </div>
-
-                  <!-- Step Breakdown -->
-                  <div class="space-y-2.5">
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">ไทม์ไลน์รายขั้นตอน (Production Steps)</h3>
-                    <div class="space-y-2 text-xs">
-                      <div class="p-2.5 rounded-xl bg-slate-800/80 flex items-center justify-between">
-                        <span class="text-slate-300">1. ส่ง Storyline / Script:</span>
-                        <span class="font-semibold ${task.scriptDate ? 'text-teal-400' : 'text-slate-500'}">${task.scriptDate || 'ยังไม่ได้ระบุ'}</span>
-                      </div>
-                      <div class="p-2.5 rounded-xl bg-slate-800/80 flex items-center justify-between">
-                        <span class="text-slate-300">2. ถ่ายทำ Roll A:</span>
-                        <span class="font-semibold ${task.rollA ? 'text-orange-400' : 'text-slate-500'}">${task.rollA || 'ยังไม่ได้ระบุ'}</span>
-                      </div>
-                      <div class="p-2.5 rounded-xl bg-slate-800/80 flex items-center justify-between">
-                        <span class="text-slate-300">3. ถ่ายทำ Roll B:</span>
-                        <span class="font-semibold ${task.rollB ? 'text-orange-400' : 'text-slate-500'}">${task.rollB || 'ไม่มี / ยังไม่ระบุ'}</span>
-                      </div>
-                      <div class="p-2.5 rounded-xl bg-slate-800/80 flex items-center justify-between">
-                        <span class="text-slate-300">4. ส่ง Draft + Caption ตรวจ:</span>
-                        <span class="font-semibold ${task.draftDate ? 'text-purple-400' : 'text-slate-500'}">${task.draftDate || 'ยังไม่ได้ระบุ'}</span>
-                      </div>
-                      <div class="p-2.5 rounded-xl bg-slate-800/80 flex items-center justify-between">
-                        <span class="text-slate-300">5. ทำปกงานวิดีโอ (Cover):</span>
-                        <span class="font-semibold ${task.coverDate ? 'text-purple-400' : 'text-slate-500'}">${task.coverDate || 'ยังไม่ได้ระบุ'}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Assignee -->
-                  <div class="space-y-2">
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">ผู้รับผิดชอบหลัก</h3>
-                    <div class="flex items-center space-x-2.5 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700">
-                      <div class="w-7 h-7 rounded-full bg-gradient-to-tr ${aInfo.color} flex items-center justify-center text-xs font-bold text-white">${aInfo.name[0]}</div>
-                      <div class="text-xs">
-                        <div class="text-white font-medium">${aInfo.name}</div>
-                        <div class="text-[10px] text-slate-400">ผู้รับผิดชอบหลักของโปรเจกต์นี้</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Sheet Row & Finish Info -->
-                  <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700/60 text-xs space-y-1.5">
-                    <div class="text-slate-400">แถวใน Google Sheet: <strong class="text-white font-mono">แถวที่ ${task.sheetRow || '-'} (${task.section || 'พฤศจิกายน 2026'})</strong></div>
-                    <div class="text-slate-400">สถานะจบงาน: ${task.finishDate ? `<strong class="text-emerald-400 font-bold">✓ จบสมบูรณ์แล้ว (${task.finishDate})</strong>` : '<strong class="text-amber-400">⏳ อยู่ในกระบวนการผลิต</strong>'}</div>
-                  </div>
-
-                </div>
-
-                <div class="pt-5 border-t border-slate-800 flex items-center space-x-2">
-                  <a href="https://docs.google.com/spreadsheets/d/1I94nTxERcyRfhy4vWEK4FLH0cQhygBiQnsjXi7cWhVs/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs shadow-lg transition text-center cursor-pointer">
-                    เปิดดูใน Google Sheet
-                  </a>
-                  <button type="button" onclick="window.appActions.closeProcessBarDrawer()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition cursor-pointer">
-                    ปิด
-                  </button>
-                </div>
-              </div>
-            </div>
-          `;
-          drawer.classList.remove('hidden');
-        },
-        closeProcessBarDrawer: () => {
-          const drawer = document.getElementById('processBarDetailDrawer');
-          if (drawer) drawer.classList.add('hidden');
-        },
         setActiveViewTab: (tab) => {
           activeViewTab = tab;
           try {
@@ -10258,7 +9639,6 @@ switchUser: (newUserId) => {
       initCloudSync(false);
       syncLeavesFromCloud();
       checkAndTriggerCronFallback();
-      if (window.location.protocol.startsWith('http')) { setTimeout(() => pullProcessBarFromSheets(false), 800); }
     })();
   </script>
 </body>
