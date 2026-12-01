@@ -570,7 +570,10 @@
         document.getElementById('lastSyncedLabel').textContent = `อัปเดตล่าสุด ${now.toLocaleTimeString('th-TH')}`;
         renderFilters();
         renderTable();
-        if (manual) showToast(`ซิงค์ข้อมูลจาก Google Sheet แล้ว (${sheetRows.length} โปรเจกต์) ✅`, 'success');
+        if (manual) {
+          const extra = data.updatedTasksCount > 0 ? ` • อัปเดตเข้าปฏิทิน/Kanban ${data.updatedTasksCount} งาน 🟢` : '';
+          showToast(`ซิงค์ข้อมูลจาก Google Sheet แล้ว (${sheetRows.length} โปรเจกต์)${extra}`, 'success');
+        }
       } catch (err) {
         setSyncPill('warn', 'เชื่อมต่อชีทไม่สำเร็จ');
         showToast('โหลดข้อมูลจาก Google Sheet ไม่สำเร็จ: ' + err.message, 'error');
@@ -881,16 +884,18 @@
             action: 'update_cell',
             rowIndex,
             colIndex,
+            product: row.product || '',
             value,
             done
           })
         });
         const data = await res.json();
         if (data && data.success) {
+          const taskSyncNote = data.updatedTasksCount > 0 ? ` • อัปเดตปฏิทิน/Kanban แล้ว ${data.updatedTasksCount} งาน` : '';
           if (data.syncedToSheet) {
-            showToast(`อัปเดต "${colObj ? colObj.label : ''}" แถว ${rowIndex} ลง Google Sheet แล้ว ${done ? '🟢' : '✅'}`, 'success');
+            showToast(`อัปเดต "${colObj ? colObj.label : ''}" แถว ${rowIndex} ลงชีทแล้ว ${done ? '🟢' : '✅'}${taskSyncNote}`, 'success');
           } else {
-            showToast(`บันทึกบนเว็บแล้ว แต่ซิงค์เข้าชีทไม่สำเร็จ: ${data.sheetError || 'กรุณาอัปเดต Apps Script'}`, 'error');
+            showToast(`บันทึกบนเว็บแล้ว${taskSyncNote} แต่ซิงค์เข้าชีทไม่สำเร็จ: ${data.sheetError || 'กรุณาอัปเดต Apps Script'}`, 'error');
           }
         } else {
           showToast('บันทึกไม่สำเร็จ: ' + ((data && data.error) || 'Unknown error'), 'error');
@@ -975,8 +980,12 @@
 
       try {
         const action = idxStr ? 'update_row_meta' : 'add_row';
+        const existingRow = idxStr ? sheetRows.find(r => r.rowIndex === parseInt(idxStr, 10)) : null;
         const payload = { action, product, sow, postDate, postTime };
-        if (idxStr) payload.rowIndex = parseInt(idxStr, 10);
+        if (idxStr) {
+          payload.rowIndex = parseInt(idxStr, 10);
+          if (existingRow) payload.oldProduct = existingRow.product || '';
+        }
 
         const res = await fetch('/api/sheet-ui', {
           method: 'POST',
@@ -986,7 +995,8 @@
         const data = await res.json();
         if (data && data.success && data.syncedToSheet) {
           closeRowModal();
-          showToast(idxStr ? `อัปเดตแถวที่ ${idxStr} ลง Google Sheet แล้ว ✅` : `เพิ่ม "${product}" เข้า Google Sheet แล้ว 🚀`, 'success');
+          const taskSyncNote = data.updatedTasksCount > 0 ? ` • อัปเดตปฏิทิน/Kanban ${data.updatedTasksCount} งาน` : '';
+          showToast(idxStr ? `อัปเดตแถวที่ ${idxStr} ลง Google Sheet แล้ว ✅${taskSyncNote}` : `เพิ่ม "${product}" เข้า Google Sheet แล้ว 🚀`, 'success');
           await loadSheetData(false);
         } else {
           showToast(`ไม่สำเร็จ: ${(data && (data.sheetError || data.error)) || 'กรุณาอัปเดตโค้ด Apps Script ก่อน'}`, 'error');

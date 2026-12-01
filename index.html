@@ -9632,17 +9632,45 @@ switchUser: (newUserId) => {
         };
       }
 
+      // 2-Way Live Sync: Pull green done status & dates from Google Sheet into D1 Tasks (Calendar / Daily / Kanban)
+      let lastSheetPullTs = 0;
+      let isPullingFromSheet = false;
+      const syncFromGoogleSheetToTasks = async (force = false) => {
+        if (!window.location.protocol.startsWith('http')) return;
+        const now = Date.now();
+        if (isPullingFromSheet) return;
+        if (!force && now - lastSheetPullTs < 20000) return;
+        isPullingFromSheet = true;
+        lastSheetPullTs = now;
+        try {
+          const res = await fetch('/api/sheet-ui?action=sync_to_tasks&t=' + now);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.success && data.updatedTasksCount > 0) {
+              await initCloudSync(false);
+              showToast(`ซิงค์สถานะจาก Google Sheet เข้าปฏิทิน/สรุปประจำวัน/Kanban แล้ว (${data.updatedTasksCount} งาน) 🟢`, 'success');
+            }
+          }
+        } catch (e) {
+          console.warn('Sheet-to-Task sync error:', e);
+        } finally {
+          isPullingFromSheet = false;
+        }
+      };
+
       // Auto-Sync across devices on tab focus & visibility change
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && window.location.protocol.startsWith('http')) {
           initCloudSync(false);
           syncLeavesFromCloud();
+          syncFromGoogleSheetToTasks(false);
         }
       });
       window.addEventListener('focus', () => {
         if (window.location.protocol.startsWith('http')) {
           initCloudSync(false);
           syncLeavesFromCloud();
+          syncFromGoogleSheetToTasks(false);
         }
       });
 
@@ -9652,6 +9680,7 @@ switchUser: (newUserId) => {
           if (document.visibilityState === 'visible' && window.location.protocol.startsWith('http')) {
             initCloudSync(false);
             syncLeavesFromCloud();
+            syncFromGoogleSheetToTasks(false);
           }
         }, 25000);
       }
@@ -9704,6 +9733,7 @@ switchUser: (newUserId) => {
       initCloudSync(false);
       syncLeavesFromCloud();
       checkAndTriggerCronFallback();
+      setTimeout(() => syncFromGoogleSheetToTasks(true), 1200);
     })();
   </script>
 </body>
