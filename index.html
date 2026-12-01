@@ -7427,7 +7427,8 @@ const renderTaskCard = (task, isManager) => {
                 title: pTitle,
                 videoFormat: fmt,
                 workFormat: fmt,
-                sow: fmt === 'short' ? 'Short' : (fmt === 'graphic' ? 'Graphic' : 'Buy'),
+                sow: first.sow || 'Buy',
+                isNew: true,
                 postDate: (stagePublish && (stagePublish.deadline || stagePublish.date)) || first.deadline,
                 postTime: (stagePublish && stagePublish.startTime) || '19:00',
                 storylineDate: (stageScript && (stageScript.deadline || stageScript.date)) || '',
@@ -7452,9 +7453,10 @@ const renderTaskCard = (task, isManager) => {
               tasksPayload.push({
                 sheetRow: t.sheetRow,
                 title: titleWithFmt,
+                isNew: true,
                 videoFormat: fmt,
                 workFormat: fmt,
-                sow: t.sow || (fmt === 'short' ? 'Short' : (fmt === 'graphic' ? 'Graphic' : 'Long Form')),
+                sow: t.sow || 'Buy',
                 postDate: t.deadline,
                 startTime: t.startTime,
                 status: t.status,
@@ -7504,20 +7506,33 @@ const renderTaskCard = (task, isManager) => {
           }
         },
 
-        pushProjectToGoogleSheets: async (projectData) => {
+        pushProjectToGoogleSheets: async (projectData, projectId = null) => {
           if (!googleSheetsConfig.webhookUrl && !window.location.protocol.startsWith('http')) return;
           try {
+            const payloadTask = { ...projectData, isNew: projectData.isNew !== false };
             fetch('/api/sheets-sync', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 action: "push",
                 webhookUrl: googleSheetsConfig.webhookUrl,
-                tasks: [projectData]
+                tasks: [payloadTask]
               })
             }).then(r => r.json()).then(data => {
               if (data && data.success) {
-                showToast(`ส่งข้อมูลโปรเจกต์ "${projectData.title}" เข้า Google Sheet Process Bar เรียบร้อยแล้ว 📊✅`, 'success');
+                const firstRes = data.webhookResponse && Array.isArray(data.webhookResponse.results) ? data.webhookResponse.results[0] : null;
+                if (firstRes && firstRes.skipped) {
+                  showToast(`ไม่สามารถเพิ่ม "${projectData.title}" ลงชีทได้: ${firstRes.error || 'ไม่พบแถว'}`, 'error');
+                  return;
+                }
+                const assignedRow = firstRes && firstRes.rowIndex ? parseInt(firstRes.rowIndex, 10) : null;
+                if (assignedRow && projectId) {
+                  tasks = tasks.map(t => t.projectId === projectId ? { ...t, sheetRow: assignedRow } : t);
+                  saveTasks(null, 'bulk');
+                }
+                showToast(`ส่งข้อมูลโปรเจกต์ "${projectData.title}" เข้า Google Sheet Process Bar${assignedRow ? ' แถวที่ ' + assignedRow : ''} เรียบร้อยแล้ว 📊✅`, 'success');
+              } else if (data && data.error) {
+                showToast(`ส่งโปรเจกต์เข้า Google Sheet ไม่สำเร็จ: ${data.error}`, 'error');
               }
             }).catch(err => {
               console.warn('Project sheet sync error:', err);
@@ -9443,6 +9458,7 @@ switchUser: (newUserId) => {
           const projectSheetData = {
             sheetRow: sheetRowVal ? parseInt(sheetRowVal, 10) : null,
             title: title,
+            isNew: true,
             sow: currentModalSow || 'Buy',
             videoFormat: currentModalFormat,
             workFormat: currentModalFormat,
@@ -9459,7 +9475,7 @@ switchUser: (newUserId) => {
           };
 
           if (syncToSheet) {
-            window.appActions.pushProjectToGoogleSheets(projectSheetData);
+            window.appActions.pushProjectToGoogleSheets(projectSheetData, projectId);
           }
           return;
         }
