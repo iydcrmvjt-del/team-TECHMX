@@ -5099,6 +5099,7 @@ const renderTaskCard = (task, isManager) => {
         const fmt = task.videoFormat || task.workFormat || 'long';
         const fmtIcon = fmt === 'short' ? '📱' : (fmt === 'graphic' ? '🎨' : '🎬');
         const fmtLabel = fmt === 'short' ? 'Short' : (fmt === 'graphic' ? 'Graphic' : 'Long Form');
+        const fmtDotBg = fmt === 'short' ? 'bg-rose-700' : (fmt === 'graphic' ? 'bg-emerald-700' : 'bg-blue-700');
 
         const validOpts = Array.isArray(task.options)
           ? task.options.map(o => TASK_OPTIONS_CONFIG[o] || { name: o, icon: fmtIcon })
@@ -5106,6 +5107,7 @@ const renderTaskCard = (task, isManager) => {
         const primaryOpt = validOpts[0] || null;
         const primaryIcon = primaryOpt ? primaryOpt.icon : fmtIcon;
         const primaryLabel = primaryOpt ? primaryOpt.name : fmtLabel;
+        const showSecondaryTypeIcon = !!(primaryOpt && primaryOpt.icon && primaryOpt.icon !== fmtIcon);
 
         const timePrefix = (!task.isAllDay && task.startTime) ? `${task.startTime} • ` : '';
         const spanChip = position === 'start'
@@ -5162,7 +5164,10 @@ const renderTaskCard = (task, isManager) => {
                class="cal-bento-card ${colConf.card} ${overdueRing} ${doneClass} ${isModal ? 'p-3 cursor-pointer flex flex-col gap-1.5' : 'px-2 py-1.5 cursor-grab active:cursor-grabbing'} select-none"
                title="${escapeHtml(task.title)}${!task.isAllDay && (task.startTime || task.endTime) ? ' [⏰ ' + task.startTime + (task.endTime ? '-' + task.endTime : '') + ' น.]' : ''}${assigneeNames ? ' (' + escapeHtml(assigneeNames) + ')' : ''}${isModal ? '' : ' • ลากเพื่อย้ายวันที่ (คลิกดูรายละเอียด)'}">
             <div class="flex items-start gap-1.5">
-              <span class="${isModal ? 'text-sm mt-0.5' : 'text-[11.5px] mt-[1px]'} shrink-0 leading-none select-none" title="${escapeHtml(primaryLabel)}">${primaryIcon}</span>
+              <span class="inline-flex items-center gap-1 shrink-0 mt-[1px] select-none">
+                <span class="${isModal ? 'w-5 h-5 text-[11px]' : 'w-[18px] h-[18px] text-[10px]'} rounded-full ${fmtDotBg} border border-white/50 shadow-[0_1px_3px_rgba(0,0,0,0.35)] inline-flex items-center justify-center leading-none" title="${escapeHtml(fmtLabel)}">${fmtIcon}</span>
+                ${showSecondaryTypeIcon ? `<span class="${isModal ? 'text-sm' : 'text-[11.5px]'} leading-none" title="${escapeHtml(primaryLabel)}">${primaryIcon}</span>` : ''}
+              </span>
               <div class="flex-1 min-w-0 font-bold ${isModal ? 'text-[13px] leading-snug' : 'text-[11px] leading-[1.28] line-clamp-2'} ${isDone ? 'line-through opacity-85' : ''}">
                 ${inlineTimeBadge}${escapeHtml(task.title)}
               </div>
@@ -5741,10 +5746,14 @@ const renderTaskCard = (task, isManager) => {
 
                           const fmt = task.videoFormat || task.workFormat || 'long';
                           const fmtIcon = fmt === 'short' ? '📱' : (fmt === 'graphic' ? '🎨' : '🎬');
+                          const fmtLabel = fmt === 'short' ? 'Short' : (fmt === 'graphic' ? 'Graphic' : 'Long Form');
+                          const fmtDotBg = fmt === 'short' ? 'bg-rose-700' : (fmt === 'graphic' ? 'bg-emerald-700' : 'bg-blue-700');
                           const firstOptConf = Array.isArray(task.options) && task.options.length
                             ? (TASK_OPTIONS_CONFIG[task.options[0]] || null)
                             : null;
-                          const primaryIcon = firstOptConf ? firstOptConf.icon : fmtIcon;
+                          const typeIcon = firstOptConf ? firstOptConf.icon : '';
+                          const showTypeIcon = !!(typeIcon && typeIcon !== fmtIcon);
+                          const typeTitle = firstOptConf ? firstOptConf.name : '';
 
                           const assignees = (task.assigneeIds || []).map(id => TEAM_MEMBERS.find(m => m.id === id)).filter(Boolean);
                           const assigneeNames = assignees.map(a => a.name).join(', ');
@@ -5771,9 +5780,10 @@ const renderTaskCard = (task, isManager) => {
                                  ondragend="window.appActions.onCalendarTaskDragEnd(event)"
                                  onclick="window.appActions.openTaskDetails('${task.id}')"
                                  class="pointer-events-auto cal-bento-card ${colConf.card} ${leftCap} ${rightCap} ${overdueRing} ${doneClass} ${isCardMode ? 'h-[28px] sm:h-[29px] px-2 text-[11px]' : 'h-[22px] px-1.5 text-[10.5px]'} flex items-center gap-1.5 min-w-0 cursor-grab active:cursor-grabbing select-none"
-                                 title="${escapeHtml(task.title)}${rangeHint}${!task.isAllDay && (task.startTime || task.endTime) ? ' [⏰ ' + task.startTime + (task.endTime ? '-' + task.endTime : '') + ' น.]' : ''}${assigneeNames ? ' (' + escapeHtml(assigneeNames) + ')' : ''} • ลากเพื่อย้ายวันที่ (คลิกดูรายละเอียด)">
+                                 title="${escapeHtml(task.title)} [${fmtLabel}${typeTitle ? ' • ' + typeTitle : ''}]${rangeHint}${!task.isAllDay && (task.startTime || task.endTime) ? ' [⏰ ' + task.startTime + (task.endTime ? '-' + task.endTime : '') + ' น.]' : ''}${assigneeNames ? ' (' + escapeHtml(assigneeNames) + ')' : ''} • ลากเพื่อย้ายวันที่ (คลิกดูรายละเอียด)">
                               ${continuesFromPrevWeek ? `<span class="text-[9px] opacity-80 shrink-0 leading-none">◂</span>` : ''}
-                              <span class="${isCardMode ? 'text-[11.5px]' : 'text-[10.5px]'} shrink-0 leading-none select-none">${primaryIcon}</span>
+                              <span class="${isCardMode ? 'w-[19px] h-[19px] text-[10px]' : 'w-[16px] h-[16px] text-[9px]'} rounded-full ${fmtDotBg} border border-white/50 shadow-[0_1px_3px_rgba(0,0,0,0.35)] inline-flex items-center justify-center shrink-0 leading-none select-none" title="${escapeHtml(fmtLabel)}">${fmtIcon}</span>
+                              ${showTypeIcon ? `<span class="${isCardMode ? 'text-[11.5px]' : 'text-[10px]'} shrink-0 leading-none select-none" title="${escapeHtml(typeTitle)}">${typeIcon}</span>` : ''}
                               ${timeChip}
                               <span class="font-bold truncate flex-1 leading-tight ${isDone ? 'line-through opacity-85' : ''}">${escapeHtml(task.title)}</span>
                               ${isOverdue ? `<span class="text-[10px] shrink-0 leading-none" title="เลยกำหนดส่ง">⚠️</span>` : ''}
