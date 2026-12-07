@@ -86,9 +86,6 @@
     .custom-scrollbar::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
-    .kanban-col {
-      min-height: 480px;
-    }
     .calendar-cell {
       min-height: 120px;
     }
@@ -176,27 +173,12 @@
       background-color: #0d0e14 !important;
     }
 
-    /* Elevated Bento Section Panels & Kanban Columns */
+    /* Elevated Bento Section Panels */
     html.dark .rounded-2xl.border.bg-white,
     html.dark .rounded-2xl.border.bg-white\/95,
     html.dark .rounded-2xl.border.dark\:bg-slate-900,
     html.dark .rounded-2xl.border.dark\:bg-slate-900\/90 {
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 10px 30px -14px rgba(0, 0, 0, 0.65) !important;
-    }
-    html.dark .kanban-col {
-      background-color: #0b0c11 !important;
-      border-color: rgba(255, 255, 255, 0.07) !important;
-    }
-    html.dark .kanban-col > div[draggable="true"],
-    html.dark .kanban-col .rounded-xl.border {
-      background-color: #171822 !important;
-      border-color: rgba(255, 255, 255, 0.09) !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 12px -4px rgba(0, 0, 0, 0.5) !important;
-    }
-    html.dark .kanban-col > div[draggable="true"]:hover,
-    html.dark .kanban-col .rounded-xl.border:hover {
-      background-color: #1c1d2a !important;
-      border-color: rgba(255, 255, 255, 0.16) !important;
     }
 
     /* Dark Mode Borders & Dividers (Crisp Translucent 2026 Hairlines) */
@@ -499,9 +481,6 @@
       html {
         font-size: 17.5px; /* ~9.4% boost for all rem-based typography and layout */
       }
-      .kanban-col {
-        min-height: 520px;
-      }
       .calendar-cell {
         min-height: 135px;
       }
@@ -514,9 +493,6 @@
     @media (min-width: 1440px) {
       html {
         font-size: 18px; /* ~12.5% boost on large desktop monitors */
-      }
-      .kanban-col {
-        min-height: 560px;
       }
       .calendar-cell {
         min-height: 145px;
@@ -2755,37 +2731,8 @@
 
       let currentUserId = 'manager';
       let calendarVideoFormatFilter = 'all';
-      let managerTaskView = 'list';   // 'list' | 'kanban' (ค่าเริ่มต้น: ตารางงาน)
       let isCalendarCollapsed = false;
       let isDailyCollapsed = false;
-      let isMonthlyCollapsed = (function() {
-        try {
-          const saved = localStorage.getItem('team_taskflow_monthly_collapsed');
-          if (saved !== null) return saved === 'true';
-        } catch(e) {}
-        return true; // ค่าเริ่มต้น: แสดงแบบย่อในตอนเริ่มต้นตามที่ต้องการ
-      })();
-      let isWorkloadCollapsed = (function() {
-        try {
-          const saved = localStorage.getItem('team_taskflow_workload_collapsed_v2');
-          if (saved !== null) return saved === 'true';
-        } catch(e) {}
-        return true; // ค่าเริ่มต้น: ซ่อนภาระงาน
-      })();
-      let isAllTasksCollapsed = (function() {
-        try {
-          const saved = localStorage.getItem('team_taskflow_all_tasks_collapsed_v2');
-          if (saved !== null) return saved === 'true';
-        } catch(e) {}
-        return true; // ค่าเริ่มต้น: ซ่อนรายการงานทั้งหมด
-      })();
-      let isMemberKanbanCollapsed = (function() {
-        try {
-          const saved = localStorage.getItem('team_taskflow_member_kanban_collapsed');
-          if (saved !== null) return saved === 'true';
-        } catch(e) {}
-        return false;
-      })();
       let calendarMode = 'range';     // 'range' | 'deadline'
       let calendarColorFilter = 'all';// 'all' | 'blue' | 'green' | 'purple' | 'orange' | 'rose' | 'teal' | 'indigo' | 'yellow' | 'red' | 'slate'
       const DEFAULT_MANAGER_CALENDAR_TYPES = ['Roll A', 'ปล่อยงาน'];
@@ -2822,11 +2769,11 @@
       let dailySelectedDate = getTodayStr(0);
       let dailyMemberFilter = 'all';
 
-      // Active View Tab Navigation ('calendar' | 'daily' | 'kanban' | 'analytics' | 'all')
+      // Active View Tab Navigation ('calendar' | 'daily')
       let activeViewTab = (function() {
         try {
           const saved = localStorage.getItem('team_taskflow_active_view');
-          if (saved && ['calendar', 'daily', 'kanban', 'analytics', 'all'].includes(saved)) {
+          if (saved && ['calendar', 'daily'].includes(saved)) {
             return saved;
           }
         } catch(e) {}
@@ -3981,26 +3928,6 @@
                   <span>สรุป<span class="hidden sm:inline">งานประจำวัน</span><span class="sm:hidden">รายวัน</span></span>
                   ${todayDueCount > 0 ? `<span class="ml-1 text-[10px] px-1.5 py-0.2 rounded-full font-bold ${activeTab === 'daily' ? 'bg-white/25 text-white ring-1 ring-white/30' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 ring-1 ring-amber-300/40'}">${todayDueCount}</span>` : ''}
                 </button>
-
-                <!-- 3. กระดาน Kanban -->
-                <button type="button" onclick="window.appActions.setActiveViewTab('kanban')" class="flex items-center space-x-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${activeTab === 'kanban' ? 'bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 text-white shadow-[0_4px_16px_rgba(147,51,234,0.45)] ring-1 ring-purple-300/40 font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-purple-700 dark:hover:text-purple-300 hover:bg-white/60 dark:hover:bg-slate-700/60 font-medium'}">
-                  <span>📊</span>
-                  <span><span class="hidden sm:inline">กระดาน </span>Kanban</span>
-                  <span class="ml-1 text-[10.5px] px-1.5 py-0.2 rounded-full font-bold ${activeTab === 'kanban' ? 'bg-white/25 text-white ring-1 ring-white/30' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${tasksCount}</span>
-                </button>
-
-                <!-- 4. สถิติ & สรุปผลงาน -->
-                <button type="button" onclick="window.appActions.setActiveViewTab('analytics')" class="flex items-center space-x-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${activeTab === 'analytics' ? 'bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 text-white shadow-[0_4px_16px_rgba(147,51,234,0.45)] ring-1 ring-purple-300/40 font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-purple-700 dark:hover:text-purple-300 hover:bg-white/60 dark:hover:bg-slate-700/60 font-medium'}">
-                  <span>🏆</span>
-                  <span>สถิติ<span class="hidden sm:inline"> & สรุปผลงาน</span></span>
-                </button>
-
-                <!-- 5. ดูรวมทั้งหมด -->
-                <button type="button" onclick="window.appActions.setActiveViewTab('all')" title="แสดงทุกส่วนรวมกันในหน้าเดียวแบบเดิม" class="flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg transition-all cursor-pointer ${activeTab === 'all' ? 'bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 text-white shadow-[0_4px_16px_rgba(147,51,234,0.45)] ring-1 ring-purple-300/40 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-purple-700 dark:hover:text-purple-300 hover:bg-white/60 dark:hover:bg-slate-700/60 font-medium'}">
-                  <span>🎛️</span>
-                  <span class="hidden md:inline">ดูรวมทั้งหมด</span>
-                  <span class="md:hidden">รวม</span>
-                </button>
               </div>
 
               <!-- Quick Action Shortcuts -->
@@ -4028,52 +3955,24 @@
       const renderMobileBottomNav = (activeTab, tasksCount, todayDueCount, overdueCount, archivedCount) => {
         return `
           <nav id="mobileBottomNav" class="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-purple-100/60 dark:border-purple-900/40 shadow-[0_-4px_25px_rgba(147,51,234,0.08)] pb-[calc(env(safe-area-inset-bottom,0px)+0.2rem)] select-none">
-            <div class="max-w-md mx-auto grid grid-cols-5 items-stretch h-[60px] px-1 py-1 gap-0.5">
+            <div class="max-w-md mx-auto grid grid-cols-2 items-stretch h-[60px] px-2 py-1 gap-1.5">
               <!-- 1. ปฏิทินไทม์ไลน์ -->
-              <button type="button" onclick="window.appActions.setActiveViewTab('calendar')" class="flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition cursor-pointer active:scale-95 ${activeTab === 'calendar' ? 'text-purple-600 dark:text-purple-300 font-bold bg-gradient-to-b from-purple-500/15 to-violet-500/10 dark:from-purple-500/25 dark:to-violet-500/15 border border-purple-400/35 shadow-[0_2px_12px_rgba(147,51,234,0.25)]' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">
+              <button type="button" onclick="window.appActions.setActiveViewTab('calendar')" class="flex flex-col items-center justify-center py-1 px-1 rounded-xl transition cursor-pointer active:scale-95 ${activeTab === 'calendar' ? 'text-purple-600 dark:text-purple-300 font-bold bg-gradient-to-b from-purple-500/15 to-violet-500/10 dark:from-purple-500/25 dark:to-violet-500/15 border border-purple-400/35 shadow-[0_2px_12px_rgba(147,51,234,0.25)]' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">
                 <div class="relative inline-flex items-center justify-center leading-none mb-0.5">
                   <span class="text-xl">📅</span>
                 </div>
-                <span class="text-[10px] leading-tight font-medium tracking-tight">ปฏิทิน</span>
+                <span class="text-[11px] leading-tight font-medium tracking-tight">ปฏิทินไทม์ไลน์</span>
               </button>
 
               <!-- 2. สรุปงานประจำวัน -->
-              <button type="button" onclick="window.appActions.setActiveViewTab('daily')" class="flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition cursor-pointer active:scale-95 ${activeTab === 'daily' ? 'text-purple-600 dark:text-purple-300 font-bold bg-gradient-to-b from-purple-500/15 to-violet-500/10 dark:from-purple-500/25 dark:to-violet-500/15 border border-purple-400/35 shadow-[0_2px_12px_rgba(147,51,234,0.25)]' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">
+              <button type="button" onclick="window.appActions.setActiveViewTab('daily')" class="flex flex-col items-center justify-center py-1 px-1 rounded-xl transition cursor-pointer active:scale-95 ${activeTab === 'daily' ? 'text-purple-600 dark:text-purple-300 font-bold bg-gradient-to-b from-purple-500/15 to-violet-500/10 dark:from-purple-500/25 dark:to-violet-500/15 border border-purple-400/35 shadow-[0_2px_12px_rgba(147,51,234,0.25)]' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">
                 <div class="relative inline-flex items-center justify-center leading-none mb-0.5">
                   <span class="text-xl">☀️</span>
                   ${todayDueCount > 0 ? `
-                    <span class="absolute -top-1 -right-2 px-1 min-w-[15px] h-[15px] flex items-center justify-center text-[9px] font-black bg-rose-500 text-white rounded-full ring-2 ring-white dark:ring-slate-900">${todayDueCount}</span>
+                    <span class="absolute -top-1 -right-2.5 px-1 min-w-[15px] h-[15px] flex items-center justify-center text-[9px] font-black bg-rose-500 text-white rounded-full ring-2 ring-white dark:ring-slate-900">${todayDueCount}</span>
                   ` : ''}
                 </div>
-                <span class="text-[10px] leading-tight font-medium tracking-tight">รายวัน</span>
-              </button>
-
-              <!-- 3. กระดาน Kanban -->
-              <button type="button" onclick="window.appActions.setActiveViewTab('kanban')" class="flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition cursor-pointer active:scale-95 ${activeTab === 'kanban' ? 'text-purple-600 dark:text-purple-300 font-bold bg-gradient-to-b from-purple-500/15 to-violet-500/10 dark:from-purple-500/25 dark:to-violet-500/15 border border-purple-400/35 shadow-[0_2px_12px_rgba(147,51,234,0.25)]' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">
-                <div class="relative inline-flex items-center justify-center leading-none mb-0.5">
-                  <span class="text-xl">📊</span>
-                  <span class="absolute -top-1 -right-2.5 px-1 min-w-[15px] h-[15px] flex items-center justify-center text-[9px] font-bold ${activeTab === 'kanban' ? 'bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow-xs' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'} rounded-full ring-2 ring-white dark:ring-slate-900">${tasksCount}</span>
-                </div>
-                <span class="text-[10px] leading-tight font-medium tracking-tight">Kanban</span>
-              </button>
-
-              <!-- 4. สถิติ & สรุปผลงาน -->
-              <button type="button" onclick="window.appActions.setActiveViewTab('analytics')" class="flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition cursor-pointer active:scale-95 ${activeTab === 'analytics' ? 'text-purple-600 dark:text-purple-300 font-bold bg-gradient-to-b from-purple-500/15 to-violet-500/10 dark:from-purple-500/25 dark:to-violet-500/15 border border-purple-400/35 shadow-[0_2px_12px_rgba(147,51,234,0.25)]' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">
-                <div class="relative inline-flex items-center justify-center leading-none mb-0.5">
-                  <span class="text-xl">🏆</span>
-                  ${overdueCount > 0 ? `
-                    <span class="absolute -top-0.5 -right-1.5 w-2.5 h-2.5 bg-rose-500 rounded-full ring-2 ring-white dark:ring-slate-900 animate-pulse"></span>
-                  ` : ''}
-                </div>
-                <span class="text-[10px] leading-tight font-medium tracking-tight">สถิติ</span>
-              </button>
-
-              <!-- 5. ดูรวมทั้งหมด -->
-              <button type="button" onclick="window.appActions.setActiveViewTab('all')" class="flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition cursor-pointer active:scale-95 ${activeTab === 'all' ? 'text-purple-600 dark:text-purple-300 font-bold bg-gradient-to-b from-purple-500/15 to-violet-500/10 dark:from-purple-500/25 dark:to-violet-500/15 border border-purple-400/35 shadow-[0_2px_12px_rgba(147,51,234,0.25)]' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">
-                <div class="relative inline-flex items-center justify-center leading-none mb-0.5">
-                  <span class="text-xl">🎛️</span>
-                </div>
-                <span class="text-[10px] leading-tight font-medium tracking-tight">รวม</span>
+                <span class="text-[11px] leading-tight font-medium tracking-tight">สรุปงานรายวัน</span>
               </button>
             </div>
           </nav>
@@ -4145,291 +4044,37 @@
 
         if (isManager) {
           /* ================= MANAGER VIEW SECTIONS ================= */
-          const statsSummaryHtml = `
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-              <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-[0_8px_20px_-4px_rgba(147,51,234,0.15)] hover:border-purple-300/60 dark:hover:border-purple-800/60 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
-                <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
-                  <span>งานทั้งหมดของทีม</span><span class="p-1.5 bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 rounded-lg">📁</span>
-                </div>
-                <div class="mt-2.5 sm:mt-3 flex items-baseline justify-between">
-                  <span class="text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-100">${total}</span>
-                  <span class="text-xs text-slate-400">รายการ</span>
-                </div>
-              </div>
-              <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-[0_8px_20px_-4px_rgba(59,130,246,0.18)] hover:border-blue-300/60 dark:hover:border-blue-800/60 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
-                <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
-                  <span>รอดำเนินการ</span><span class="p-1.5 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 rounded-lg">⏳</span>
-                </div>
-                <div class="mt-2.5 sm:mt-3 flex items-baseline justify-between">
-                  <span class="text-xl sm:text-2xl font-bold text-blue-600 dark:text-blue-400">${todoCount}</span>
-                  <span class="text-xs text-slate-400">รายการ</span>
+          const calendarSectionHtml = () => `
+            <div class="bg-white/95 dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-3 sm:p-5 shadow-[0_8px_30px_-6px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(147,51,234,0.05)] hover:border-purple-300/50 dark:hover:border-purple-800/50 transition-all space-y-3.5 sm:space-y-4 max-w-full overflow-hidden">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center space-x-2.5">
+                  <span class="p-2 bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-600 text-white rounded-xl text-lg shadow-[0_4px_14px_rgba(147,51,234,0.4)] ring-1 ring-white/20">📅</span>
+                  <div>
+                    <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">ปฏิทินไทม์ไลน์ภาพรวมทีม (Team Timeline Calendar)</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">แสดงแผนงานตามช่วงเวลาจริง • กรองดูตามรูปแบบ & ประเภทงาน • ลากเพื่อย้ายวันที่ได้ทันที</p>
+                  </div>
                 </div>
               </div>
-              <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-[0_8px_20px_-4px_rgba(245,158,11,0.18)] hover:border-amber-300/60 dark:hover:border-amber-800/60 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
-                <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
-                  <span>กำลังดำเนินการ</span><span class="p-1.5 bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 rounded-lg">⚡</span>
-                </div>
-                <div class="mt-2.5 sm:mt-3 flex items-baseline justify-between">
-                  <span class="text-xl sm:text-2xl font-bold text-amber-600 dark:text-amber-400">${inProgressCount}</span>
-                  <span class="text-xs text-slate-400">รายการ</span>
-                </div>
-              </div>
-              <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-[0_8px_20px_-4px_rgba(16,185,129,0.18)] hover:border-emerald-300/60 dark:hover:border-emerald-800/60 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
-                <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
-                  <span>เสร็จสิ้นแล้ว</span><span class="p-1.5 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 rounded-lg">✅</span>
-                </div>
-                <div class="mt-2.5 sm:mt-3 flex items-baseline justify-between">
-                  <span class="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400">${doneCount}</span>
-                  <span class="text-xs text-slate-400">${total > 0 ? Math.round((doneCount / total) * 100) : 0}%</span>
-                </div>
-              </div>
-              <div onclick="window.appActions.openOverdueModal()" title="คลิกเพื่อดูรายการงานที่เกินกำหนดส่ง" class="p-3.5 sm:p-4 rounded-2xl border shadow-xs flex flex-col justify-between col-span-2 sm:col-span-1 transition-all duration-200 group cursor-pointer ${overdueCount > 0 ? 'bg-rose-50/80 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900 text-rose-900 dark:text-rose-200 hover:border-rose-400 hover:shadow-[0_8px_20px_-4px_rgba(244,63,94,0.3)] hover:-translate-y-0.5' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-purple-300/60 hover:shadow-[0_8px_20px_-4px_rgba(147,51,234,0.15)] hover:-translate-y-0.5'}">
-                <div class="flex items-center justify-between text-xs font-medium">
-                  <span class="${overdueCount > 0 ? 'text-rose-700 dark:text-rose-300 font-bold' : 'text-slate-500 dark:text-slate-400'}">เกินกำหนดส่ง (Overdue)</span>
-                  <span class="p-1.5 ${overdueCount > 0 ? 'bg-rose-100 dark:bg-rose-900/60 group-hover:scale-110 transition-transform shadow-xs' : 'bg-slate-100 dark:bg-slate-800'} rounded-lg">🚨</span>
-                </div>
-                <div class="mt-2.5 sm:mt-3 flex items-baseline justify-between">
-                  <span class="text-xl sm:text-2xl font-bold ${overdueCount > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'}">${overdueCount}</span>
-                  <span class="text-xs text-slate-400">รายการ</span>
-                </div>
-                <div class="mt-2 pt-2 border-t ${overdueCount > 0 ? 'border-rose-200/60 dark:border-rose-900/60 text-rose-600 dark:text-rose-400' : 'border-slate-100 dark:border-slate-800 text-slate-400'} flex items-center justify-between text-[11px] font-semibold">
-                  <span>กดดูงานค้าง</span>
-                  <span class="group-hover:translate-x-0.5 transition-transform">➔</span>
-                </div>
-              </div>
+              ${renderCalendar(displayedTasks, true)}
             </div>
           `;
 
-          const monthlySectionHtml = (forceOpen = false) => {
-            const isCollapsed = forceOpen ? false : isMonthlyCollapsed;
-            return `
-              <div class="bg-white/95 dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-3 sm:p-5 shadow-[0_8px_30px_-6px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(147,51,234,0.05)] hover:border-purple-300/50 dark:hover:border-purple-800/50 transition-all ${!isCollapsed ? 'space-y-3.5 sm:space-y-4' : ''}">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${!isCollapsed ? 'pb-3 border-b border-slate-100 dark:border-slate-800' : ''}">
-                  <div class="flex items-center space-x-2.5">
-                    <span class="p-2 bg-gradient-to-br from-indigo-500 via-purple-600 to-indigo-600 text-white rounded-xl text-lg shadow-[0_4px_14px_rgba(99,102,241,0.4)] ring-1 ring-white/20">🏆</span>
-                    <div>
-                      <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">สรุปยอดผลงานประจำเดือน ${THAI_MONTHS[new Date().getMonth()]} ${new Date().getFullYear() + 543} (ภาพรวมทั้งทีม)</h3>
-                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ติดตามยอดส่งมอบคอนเทนต์หลักประจำเดือน: Long Form 🎬, คลิปสั้น (Short) 📱, ตัดต่อ ✂️, เขียนสคริปต์ 📝 และกราฟฟิก 🎨</p>
-                    </div>
+          const dailySectionHtml = () => `
+            <div class="bg-white/95 dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-3 sm:p-5 shadow-[0_8px_30px_-6px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(147,51,234,0.05)] hover:border-purple-300/50 dark:hover:border-purple-800/50 transition-all space-y-3.5 sm:space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center space-x-2.5">
+                  <span class="p-2 bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-xl text-lg shadow-[0_4px_14px_rgba(245,158,11,0.4)] ring-1 ring-white/20">☀️</span>
+                  <div>
+                    <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">สรุปงานประจำวันของแต่ละคน (Daily Summary & Agenda)</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">เช็กลิสต์งานประจำวันของทีมงาน • ลากเพื่อปรับลำดับความสำคัญ (บน-ล่าง) ⇅ • ปรับสถานะงานได้โดยตรง (รอ / กำลังทำ ⚡ / เสร็จสิ้น ✓)</p>
                   </div>
-                  ${!forceOpen ? `
-                    <button onclick="window.appActions.toggleMonthlyCollapse()" class="text-xs px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition flex items-center space-x-1 shadow-xs self-start sm:self-auto cursor-pointer">
-                      <span>${isCollapsed ? '▼ ขยายสรุปผลงาน' : '▲ ย่อสรุปผลงาน'}</span>
-                    </button>
-                  ` : ''}
                 </div>
-                ${!isCollapsed ? renderMonthlyOutput(tasks, true) : ''}
               </div>
-            `;
-          };
+              ${renderDailySummary(tasks, true)}
+            </div>
+          `;
 
-          const calendarSectionHtml = (forceOpen = false) => {
-            const isCollapsed = forceOpen ? false : isCalendarCollapsed;
-            return `
-              <div class="bg-white/95 dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-3 sm:p-5 shadow-[0_8px_30px_-6px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(147,51,234,0.05)] hover:border-purple-300/50 dark:hover:border-purple-800/50 transition-all space-y-3.5 sm:space-y-4 max-w-full overflow-hidden">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-                  <div class="flex items-center space-x-2.5">
-                    <span class="p-2 bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-600 text-white rounded-xl text-lg shadow-[0_4px_14px_rgba(147,51,234,0.4)] ring-1 ring-white/20">📅</span>
-                    <div>
-                      <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">ปฏิทินไทม์ไลน์ภาพรวมทีม (Team Timeline Calendar)</h3>
-                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">แสดงแผนงานตามช่วงเวลาจริง (วันเริ่ม 🚩 → วันกำหนดส่ง 🏁) • กรองดูตามประเภทงาน & ปรับสีกำกับงานได้ 15 สี (แยกกันชัดเจน)</p>
-                    </div>
-                  </div>
-                  ${!forceOpen ? `
-                    <button onclick="window.appActions.toggleCalendarCollapse()" class="text-xs px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition flex items-center space-x-1 shadow-xs self-start sm:self-auto">
-                      <span>${isCollapsed ? '▼ ขยายปฏิทิน' : '▲ ย่อปฏิทิน'}</span>
-                    </button>
-                  ` : ''}
-                </div>
-                ${!isCollapsed ? renderCalendar(displayedTasks, true) : ''}
-              </div>
-            `;
-          };
-
-          const dailySectionHtml = (forceOpen = false) => {
-            const isCollapsed = forceOpen ? false : isDailyCollapsed;
-            return `
-              <div class="bg-white/95 dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-3 sm:p-5 shadow-[0_8px_30px_-6px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(147,51,234,0.05)] hover:border-purple-300/50 dark:hover:border-purple-800/50 transition-all space-y-3.5 sm:space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-                  <div class="flex items-center space-x-2.5">
-                    <span class="p-2 bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-xl text-lg shadow-[0_4px_14px_rgba(245,158,11,0.4)] ring-1 ring-white/20">☀️</span>
-                    <div>
-                      <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">สรุปงานประจำวันของแต่ละคน (Daily Summary & Agenda)</h3>
-                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">เช็กลิสต์งานประจำวันของทีมงาน • ลากเพื่อปรับลำดับความสำคัญ (บน-ล่าง) ⇅ • ปรับสถานะงานได้โดยตรง (รอ / กำลังทำ ⚡ / เสร็จสิ้น ✓)</p>
-                    </div>
-                  </div>
-                  ${!forceOpen ? `
-                    <button onclick="window.appActions.toggleDailyCollapse()" class="text-xs px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition flex items-center space-x-1 shadow-xs self-start sm:self-auto">
-                      <span>${isCollapsed ? '▼ ขยายสรุปรายวัน' : '▲ ย่อสรุปรายวัน'}</span>
-                    </button>
-                  ` : ''}
-                </div>
-                ${!isCollapsed ? renderDailySummary(tasks, true) : ''}
-              </div>
-            `;
-          };
-
-          const workloadSectionHtml = (forceOpen = false) => {
-            const isCollapsed = forceOpen ? false : isWorkloadCollapsed;
-            return `
-              <div class="bg-white/95 dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-3 sm:p-5 shadow-[0_8px_30px_-6px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(147,51,234,0.05)] hover:border-purple-300/50 dark:hover:border-purple-800/50 transition-all ${!isCollapsed ? 'space-y-3.5 sm:space-y-4' : ''}">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${!isCollapsed ? 'pb-3 border-b border-slate-100 dark:border-slate-800' : ''}">
-                  <div class="flex items-center space-x-2.5">
-                    <span class="p-2 bg-gradient-to-br from-purple-500 via-violet-600 to-indigo-600 text-white rounded-xl text-lg shadow-[0_4px_14px_rgba(147,51,234,0.4)] ring-1 ring-white/20">👥</span>
-                    <div>
-                      <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">ภาระงานรายบุคคล (Team Workload)</h3>
-                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">นับรวมทั้งงานเดี่ยวและงานกลุ่ม • คลิกเพื่อสลับไปดูบอร์ดของคนนั้น</p>
-                    </div>
-                  </div>
-                  <div class="flex items-center space-x-2 self-start sm:self-auto">
-                    <span class="text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">สมาชิก ${TEAM_MEMBERS.length} คน</span>
-                    ${!forceOpen ? `
-                      <button onclick="window.appActions.toggleWorkloadCollapse()" class="text-xs px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition flex items-center space-x-1 shadow-xs cursor-pointer" title="${isCollapsed ? 'คลิกเพื่อแสดงภาระงานรายบุคคล' : 'คลิกเพื่อซ่อนภาระงานรายบุคคล'}">
-                        <span>${isCollapsed ? '▼ แสดงภาระงาน' : '▲ ซ่อนภาระงาน'}</span>
-                      </button>
-                    ` : ''}
-                  </div>
-                </div>
-                    <span class="text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">สมาชิก ${TEAM_MEMBERS.length} คน</span>
-                    ${!forceOpen ? `
-                      <button onclick="window.appActions.toggleWorkloadCollapse()" class="text-xs px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition flex items-center space-x-1 shadow-xs cursor-pointer" title="${isCollapsed ? 'คลิกเพื่อแสดงภาระงานรายบุคคล' : 'คลิกเพื่อซ่อนภาระงานรายบุคคล'}">
-                        <span>${isCollapsed ? '▼ แสดงภาระงาน' : '▲ ซ่อนภาระงาน'}</span>
-                      </button>
-                    ` : ''}
-                  </div>
-                </div>
-                ${!isCollapsed ? `
-                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5">
-                    ${TEAM_MEMBERS.map(m => {
-                      const mTasks = tasks.filter(t => t.assigneeIds && t.assigneeIds.includes(m.id));
-                      const mTotal = mTasks.length;
-                      const mDone = mTasks.filter(t => t.status === 'done').length;
-                      const mProg = mTasks.filter(t => t.status === 'in-progress').length;
-                      const mTodo = mTasks.filter(t => t.status === 'todo').length;
-                      const mOverdue = mTasks.filter(t => {
-                        if (t.status === 'done' || !t.deadline) return false;
-                        const d = parseDateLocal(t.deadline);
-                        if (!d) return false;
-                        return d < todayObj;
-                      }).length;
-                      const rate = mTotal > 0 ? Math.round((mDone / mTotal) * 100) : 0;
-
-                      return `
-                        <div onclick="window.appActions.switchUser('${m.id}')" class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-purple-300/80 dark:hover:border-purple-700/80 hover:shadow-[0_8px_20px_-4px_rgba(147,51,234,0.18)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer bg-slate-50/50 dark:bg-slate-800/40 hover:bg-white dark:hover:bg-slate-800 group">
-                          <div class="flex items-center justify-between">
-                            <div class="flex items-center space-x-2.5">
-                              <span class="text-2xl p-1 bg-white dark:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-600">${m.avatar}</span>
-                              <div>
-                                <div class="flex items-center space-x-1.5">
-                                  <span class="font-semibold text-slate-800 dark:text-slate-100 text-sm group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">${m.name}</span>
-                                  ${mOverdue > 0 ? `<span class="text-[10px] px-1.5 py-0.2 bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-bold rounded-full">เกิน ${mOverdue}</span>` : ''}
-                                </div>
-                                <span class="text-xs text-slate-400">งานที่รับผิดชอบ: ${mTotal} งาน</span>
-                              </div>
-                            </div>
-                            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">${rate}%</span>
-                          </div>
-                          <div class="mt-3 w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 overflow-hidden flex">
-                            <div class="bg-emerald-500 h-full" style="width: ${mTotal ? (mDone / mTotal) * 100 : 0}%"></div>
-                            <div class="bg-amber-400 h-full" style="width: ${mTotal ? (mProg / mTotal) * 100 : 0}%"></div>
-                            <div class="bg-blue-300 h-full" style="width: ${mTotal ? (mTodo / mTotal) * 100 : 0}%"></div>
-                          </div>
-                          <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                            <span>รอ: <strong class="text-slate-700 dark:text-slate-200">${mTodo}</strong></span>
-                            <span>กำลังทำ: <strong class="text-amber-600 dark:text-amber-400">${mProg}</strong></span>
-                            <span>เสร็จ: <strong class="text-emerald-600 dark:text-emerald-400">${mDone}</strong></span>
-                          </div>
-                        </div>
-                      `;
-                    }).join('')}
-                  </div>
-                ` : ''}
-              </div>
-            `;
-          };
-
-          const tasksSectionHtml = (forceOpen = false) => {
-            const isCollapsed = forceOpen ? false : isAllTasksCollapsed;
-            return `
-              <div class="bg-white/95 dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-3 sm:p-5 shadow-[0_8px_30px_-6px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(147,51,234,0.05)] hover:border-purple-300/50 dark:hover:border-purple-800/50 transition-all ${!isCollapsed ? 'space-y-3.5 sm:space-y-4' : ''}">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${!isCollapsed ? 'pb-3 border-b border-slate-100 dark:border-slate-800' : ''}">
-                  <div class="flex items-center space-x-2.5 flex-wrap gap-y-1">
-                    <span class="p-2 bg-gradient-to-br from-indigo-500 via-purple-600 to-violet-600 text-white rounded-xl text-lg shadow-[0_4px_14px_rgba(147,51,234,0.4)] ring-1 ring-white/20">📊</span>
-                    <div>
-                      <div class="flex items-center space-x-2">
-                        <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">รายการงานทั้งหมดในทีม</h3>
-                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">${displayedTasks.length} รายการ</span>
-                      </div>
-                      ${!isCollapsed ? `
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">📅 เรียงตามกำหนดส่ง (Deadline) • จัดการงานผ่านมุมมอง Kanban หรือตารางข้อมูล</p>
-                      ` : ''}
-                    </div>
-                  </div>
-                  <div class="flex items-center space-x-1.5 flex-wrap gap-y-1 w-full sm:w-auto justify-between sm:justify-start">
-                    <button type="button" onclick="window.appActions.openArchiveModal()" title="เปิดดูคลังประวัติงานที่ทำเสร็จแล้ว" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold shadow-2xs hover:border-purple-300/60 transition cursor-pointer">
-                      <span>📦</span>
-                      <span>คลังงานที่ทำแล้ว</span>
-                      <span class="px-1.5 py-0.2 rounded-full text-[10px] ${archivedCount > 0 ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-200 dark:border-emerald-800' : 'bg-slate-100 dark:bg-slate-700 text-slate-500'}">${archivedCount}</span>
-                    </button>
-                    <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl space-x-1 border border-slate-200/60 dark:border-slate-700/60 shadow-2xs">
-                      <button onclick="window.appActions.setManagerTaskView('kanban')" class="flex-1 sm:flex-initial text-center px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${managerTaskView === 'kanban' ? 'bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow-[0_2px_10px_rgba(147,51,234,0.35)] font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}">
-                        📊 Kanban รวม
-                      </button>
-                      <button onclick="window.appActions.setManagerTaskView('list')" class="flex-1 sm:flex-initial text-center px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${managerTaskView === 'list' ? 'bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow-[0_2px_10px_rgba(147,51,234,0.35)] font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}">
-                        📋 ตารางงาน
-                      </button>
-                    </div>
-                    ${!forceOpen ? `
-                      <button onclick="window.appActions.toggleAllTasksCollapse()" class="text-xs px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition flex items-center space-x-1 shadow-xs cursor-pointer" title="${isCollapsed ? 'คลิกเพื่อแสดงรายการงานทั้งหมด' : 'คลิกเพื่อซ่อนรายการงานทั้งหมด'}">
-                        <span>${isCollapsed ? '▼ แสดงรายการงาน' : '▲ ซ่อนรายการงาน'}</span>
-                      </button>
-                    ` : ''}
-                  </div>
-                </div>
-
-                ${!isCollapsed ? `
-                  <!-- Filter Bar -->
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 p-2.5 sm:p-3.5 bg-gradient-to-r from-purple-50/40 via-slate-50 to-indigo-50/40 dark:from-purple-950/20 dark:via-slate-850 dark:to-indigo-950/20 rounded-xl border border-purple-200/40 dark:border-purple-900/30 shadow-xs">
-                    <div class="relative">
-                      <input type="text" id="searchInput" value="${escapeHtml(searchQuery)}" placeholder="🔍 ค้นหาชื่องาน หรือรายละเอียด..." class="w-full px-3 py-2 text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-400 shadow-xs">
-                    </div>
-                    <div>
-                      <select id="filterAssigneeSelect" class="w-full py-2 px-3 text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-400 shadow-xs cursor-pointer">
-                        <option value="all" ${filterAssignee === 'all' ? 'selected' : ''}>👥 กรองตามผู้รับผิดชอบ: ทุกคน</option>
-                        ${TEAM_MEMBERS.map(m => `<option value="${m.id}" ${filterAssignee === m.id ? 'selected' : ''}>${m.avatar} ${m.name}</option>`).join('')}
-                      </select>
-                    </div>
-                    <div>
-                      <select id="filterStatusSelect" class="w-full py-2 px-3 text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-400 shadow-xs cursor-pointer">
-                        <option value="all" ${filterStatus === 'all' ? 'selected' : ''}>📌 กรองตามสถานะ: ทั้งหมด</option>
-                        <option value="todo" ${filterStatus === 'todo' ? 'selected' : ''}>รอดำเนินการ (To Do)</option>
-                        <option value="in-progress" ${filterStatus === 'in-progress' ? 'selected' : ''}>กำลังทำ (In Progress)</option>
-                        <option value="done" ${filterStatus === 'done' ? 'selected' : ''}>เสร็จสิ้น (Done)</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <!-- Content: Kanban or Table -->
-                  <div id="taskBoardContainer">
-                    ${managerTaskView === 'kanban' ? renderKanban(displayedTasks, true) : renderTable(displayedTasks)}
-                  </div>
-                ` : ''}
-              </div>
-            `;
-          };
-
-          if (activeViewTab === 'kanban') {
-            contentHtml = statsSummaryHtml + tasksSectionHtml(true);
-          } else if (activeViewTab === 'calendar') {
-            contentHtml = calendarSectionHtml(true);
-          } else if (activeViewTab === 'daily') {
-            contentHtml = dailySectionHtml(true);
-          } else if (activeViewTab === 'analytics') {
-            contentHtml = statsSummaryHtml + monthlySectionHtml(true) + workloadSectionHtml(true);
-          } else {
-            // 'all' view shows all sections with collapse toggles
-            contentHtml = statsSummaryHtml + monthlySectionHtml(false) + calendarSectionHtml(false) + dailySectionHtml(false) + workloadSectionHtml(false) + tasksSectionHtml(false);
-          }
+          contentHtml = activeViewTab === 'daily' ? dailySectionHtml() : calendarSectionHtml();
 
         } else {
           /* ================= TEAM MEMBER VIEW SECTIONS ================= */
@@ -4446,7 +4091,7 @@
                   <span class="text-2xl sm:text-3xl">${currentUser.avatar}</span>
                   <div>
                     <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">พื้นที่จัดการงานของ: ${currentUser.name}</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">ตรวจสอบปฏิทิน เช็กลิสต์รายวัน และจัดการสถานะงานผ่านแท็บด้านบน</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">ตรวจสอบปฏิทินและเช็กลิสต์งานรายวันผ่านแท็บด้านบน</p>
                   </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs w-full sm:w-auto">
@@ -4464,115 +4109,37 @@
             </div>
           `;
 
-          const memberMonthlyHtml = (forceOpen = false) => {
-            const isCollapsed = forceOpen ? false : isMonthlyCollapsed;
-            return `
-              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-5 shadow-xs ${!isCollapsed ? 'space-y-3.5 sm:space-y-4' : ''}">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${!isCollapsed ? 'pb-3 border-b border-slate-100 dark:border-slate-800' : ''}">
-                  <div class="flex items-center space-x-2.5">
-                    <span class="p-2 bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 rounded-xl text-lg">🏆</span>
-                    <div>
-                      <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">สรุปยอดผลงานประจำเดือน ${THAI_MONTHS[new Date().getMonth()]} ${new Date().getFullYear() + 543} ของ ${currentUser.name}</h3>
-                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ยอดส่งมอบผลงานคอนเทนต์และงานสำเร็จของคุณในเดือนนี้: Long Form 🎬, Short 📱, ตัดต่อ ✂️, เขียนสคริปต์ 📝 และกราฟฟิก 🎨</p>
-                    </div>
-                  </div>
-                  ${!forceOpen ? `
-                    <button onclick="window.appActions.toggleMonthlyCollapse()" class="text-xs px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition flex items-center space-x-1 shadow-xs self-start sm:self-auto cursor-pointer">
-                      <span>${isCollapsed ? '▼ ขยายสรุปผลงาน' : '▲ ย่อสรุปผลงาน'}</span>
-                    </button>
-                  ` : ''}
-                </div>
-                ${!isCollapsed ? renderMonthlyOutput(displayedTasks, false) : ''}
-              </div>
-            `;
-          };
-
-          const memberCalendarHtml = (forceOpen = false) => {
-            const isCollapsed = forceOpen ? false : isCalendarCollapsed;
-            return `
-              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-5 shadow-xs space-y-3.5 sm:space-y-4 max-w-full overflow-hidden">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-                  <div class="flex items-center space-x-2.5">
-                    <span class="p-2 bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 rounded-xl text-lg">📅</span>
-                    <div>
-                      <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">ปฏิทินไทม์ไลน์ของ ${currentUser.name}</h3>
-                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ตรวจสอบกำหนดการงานตามช่วงเวลาจริง (วันเริ่ม 🚩 → วันกำหนดส่ง 🏁)</p>
-                    </div>
-                  </div>
-                  ${!forceOpen ? `
-                    <button onclick="window.appActions.toggleCalendarCollapse()" class="text-xs px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition flex items-center space-x-1 shadow-xs self-start sm:self-auto">
-                      <span>${isCollapsed ? '▼ ขยายปฏิทิน' : '▲ ย่อปฏิทิน'}</span>
-                    </button>
-                  ` : ''}
-                </div>
-                ${!isCollapsed ? renderCalendar(displayedTasks, false) : ''}
-              </div>
-            `;
-          };
-
-          const memberDailyHtml = (forceOpen = false) => {
-            const isCollapsed = forceOpen ? false : isDailyCollapsed;
-            return `
-              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-5 shadow-xs space-y-3.5 sm:space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-                  <div class="flex items-center space-x-2.5">
-                    <span class="p-2 bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 rounded-xl text-lg">☀️</span>
-                    <div>
-                      <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">สรุปงานประจำวันของ ${currentUser.name}</h3>
-                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">เช็กลิสต์งานที่ต้องทำในแต่ละวัน • ลากเพื่อปรับลำดับความสำคัญ (บน-ล่าง) ⇅ • ปรับสถานะงานได้โดยตรง (รอ / กำลังทำ ⚡ / เสร็จสิ้น ✓)</p>
-                    </div>
-                  </div>
-                  ${!forceOpen ? `
-                    <button onclick="window.appActions.toggleDailyCollapse()" class="text-xs px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition flex items-center space-x-1 shadow-xs self-start sm:self-auto">
-                      <span>${isCollapsed ? '▼ ขยายสรุปรายวัน' : '▲ ย่อสรุปรายวัน'}</span>
-                    </button>
-                  ` : ''}
-                </div>
-                ${!isCollapsed ? renderDailySummary(tasks, false) : ''}
-              </div>
-            `;
-          };
-
-          const memberKanbanHtml = (forceOpen = false) => {
-            const isCollapsed = forceOpen ? false : isMemberKanbanCollapsed;
-            return `
-              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-5 shadow-xs ${!isCollapsed ? 'space-y-3' : ''}">
-                <div class="flex items-center justify-between ${!isCollapsed ? 'pb-2 border-b border-slate-100 dark:border-slate-800' : ''}">
-                  <div class="flex items-center space-x-2">
-                    <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">กระดานงาน Kanban ของ: ${currentUser.name}</h3>
-                    <span class="text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded-full font-semibold">${displayedTasks.length} งาน</span>
-                  </div>
-                  <div class="flex items-center space-x-2">
-                    <button type="button" onclick="window.appActions.openArchiveModal()" title="เปิดดูคลังประวัติงานที่ทำเสร็จแล้ว" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold shadow-2xs transition cursor-pointer">
-                      <span>📦</span>
-                      <span>คลังงานที่ทำแล้ว</span>
-                      <span class="px-1.5 py-0.2 rounded-full text-[10px] ${archivedCount > 0 ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-200 dark:border-emerald-800' : 'bg-slate-100 dark:bg-slate-700 text-slate-500'}">${archivedCount}</span>
-                    </button>
-                    ${!forceOpen ? `
-                      <button onclick="window.appActions.toggleMemberKanbanCollapse()" class="text-xs px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition flex items-center space-x-1 shadow-xs cursor-pointer" title="${isCollapsed ? 'คลิกเพื่อแสดงกระดานงาน' : 'คลิกเพื่อซ่อนกระดานงาน'}">
-                        <span>${isCollapsed ? '▼ แสดงกระดานงาน' : '▲ ซ่อนกระดานงาน'}</span>
-                      </button>
-                    ` : ''}
-                    <span class="text-xs text-slate-400 hidden lg:inline">ลากการ์ดเพื่อย้ายสถานะ</span>
+          const memberCalendarHtml = () => `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-5 shadow-xs space-y-3.5 sm:space-y-4 max-w-full overflow-hidden">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center space-x-2.5">
+                  <span class="p-2 bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 rounded-xl text-lg">📅</span>
+                  <div>
+                    <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">ปฏิทินไทม์ไลน์ของ ${currentUser.name}</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ตรวจสอบกำหนดการงานตามช่วงเวลาจริง • ลากเพื่อย้ายวันที่ได้ทันที</p>
                   </div>
                 </div>
-                ${!isCollapsed ? renderKanban(displayedTasks, false) : ''}
               </div>
-            `;
-          };
+              ${renderCalendar(displayedTasks, false)}
+            </div>
+          `;
 
-          if (activeViewTab === 'kanban') {
-            contentHtml = memberHeaderStatsHtml + memberKanbanHtml(true);
-          } else if (activeViewTab === 'calendar') {
-            contentHtml = memberHeaderStatsHtml + memberCalendarHtml(true);
-          } else if (activeViewTab === 'daily') {
-            contentHtml = memberHeaderStatsHtml + memberDailyHtml(true);
-          } else if (activeViewTab === 'analytics') {
-            contentHtml = memberHeaderStatsHtml + memberMonthlyHtml(true);
-          } else {
-            // 'all' view shows all sections with collapse toggles
-            contentHtml = memberHeaderStatsHtml + memberMonthlyHtml(false) + memberCalendarHtml(false) + memberDailyHtml(false) + memberKanbanHtml(false);
-          }
+          const memberDailyHtml = () => `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-5 shadow-xs space-y-3.5 sm:space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center space-x-2.5">
+                  <span class="p-2 bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 rounded-xl text-lg">☀️</span>
+                  <div>
+                    <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">สรุปงานประจำวันของ ${currentUser.name}</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">เช็กลิสต์งานที่ต้องทำในแต่ละวัน • ลากเพื่อปรับลำดับความสำคัญ (บน-ล่าง) ⇅ • ปรับสถานะงานได้โดยตรง (รอ / กำลังทำ ⚡ / เสร็จสิ้น ✓)</p>
+                  </div>
+                </div>
+              </div>
+              ${renderDailySummary(tasks, false)}
+            </div>
+          `;
+
+          contentHtml = memberHeaderStatsHtml + (activeViewTab === 'daily' ? memberDailyHtml() : memberCalendarHtml());
         }
 
         const navTabsHtml = renderViewSwitcherNav(activeViewTab, displayedTasks.length, todayDueCount, overdueCount, archivedCount);
@@ -4585,543 +4152,6 @@
         }
 
         bindEventListeners();
-      };
-
-      // Monthly Content Output Counter (Item 4: สรุปยอดผลงานประจำเดือน)
-      const renderMonthlyOutput = (taskList, isManager) => {
-        const currentYearMonth = getTodayStr(0).slice(0, 7);
-        const monthTasks = (taskList || []).filter(t => 
-          (t.deadline && t.deadline.startsWith(currentYearMonth)) || 
-          (t.date && t.date.startsWith(currentYearMonth))
-        );
-        const doneTasks = monthTasks.filter(t => t.status === 'done');
-
-        const calcMetric = (optKey) => {
-          const total = monthTasks.filter(t => Array.isArray(t.options) && t.options.includes(optKey)).length;
-          const done = doneTasks.filter(t => Array.isArray(t.options) && t.options.includes(optKey)).length;
-          const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-          return { total, done, pct };
-        };
-
-        const calcFormatMetric = (fmt) => {
-          const total = monthTasks.filter(t => t.videoFormat === fmt).length;
-          const done = doneTasks.filter(t => t.videoFormat === fmt && t.status === 'done').length;
-          const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-          return { total, done, pct };
-        };
-
-        const longForm = calcFormatMetric('long');
-        const shorts = calcFormatMetric('short');
-        const graphicFormat = calcFormatMetric('graphic');
-        const edits = calcMetric('ตัดต่อ');
-        const scripts = calcMetric('เขียนสคริปต์');
-        const graphics = {
-          total: monthTasks.filter(t => ((t.videoFormat || t.workFormat) === 'graphic' || (Array.isArray(t.options) && t.options.includes('กราฟฟิก')))).length,
-          done: doneTasks.filter(t => ((t.videoFormat || t.workFormat) === 'graphic' || (Array.isArray(t.options) && t.options.includes('กราฟฟิก'))) && t.status === 'done').length,
-          pct: 0
-        };
-        graphics.pct = graphics.total > 0 ? Math.round((graphics.done / graphics.total) * 100) : 0;
-
-        const totalPlanned = monthTasks.length;
-        const totalDone = doneTasks.length;
-        const totalPct = totalPlanned > 0 ? Math.round((totalDone / totalPlanned) * 100) : 0;
-
-        return `
-          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
-            <!-- 1. Long Form (เดิมคือ ปล่อยงานสำเร็จ) -->
-            <div class="bg-gradient-to-br from-indigo-50/70 to-white dark:from-indigo-950/40 dark:to-slate-900 p-2.5 sm:p-3.5 rounded-2xl border border-indigo-100 dark:border-indigo-900/60 shadow-2xs flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between text-xs font-semibold text-indigo-900 dark:text-indigo-300">
-                  <span>🎬 Long Form</span>
-                  <span class="p-1 bg-indigo-100/70 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300 rounded-lg text-[10px] font-bold">Long Form</span>
-                </div>
-                <div class="mt-2.5 flex items-baseline justify-between">
-                  <span class="text-2xl sm:text-3xl font-black text-indigo-600 dark:text-indigo-400">${longForm.done}</span>
-                  <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">/ แผน ${longForm.total} คลิป</span>
-                </div>
-              </div>
-              <div class="mt-2.5 pt-2 border-t border-indigo-100/60 dark:border-indigo-900/40">
-                <div class="w-full bg-indigo-100 dark:bg-indigo-950 rounded-full h-1.5 overflow-hidden">
-                  <div class="bg-indigo-600 dark:bg-indigo-500 h-1.5 rounded-full transition-all duration-500" style="width: ${longForm.pct}%"></div>
-                </div>
-                <div class="flex justify-between items-center text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-medium">
-                  <span>อัตราสำเร็จ</span>
-                  <span class="font-bold text-indigo-700 dark:text-indigo-300">${longForm.pct}%</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 2. คลิปสั้น / Short -->
-            <div class="bg-gradient-to-br from-rose-50/70 to-white dark:from-rose-950/40 dark:to-slate-900 p-2.5 sm:p-3.5 rounded-2xl border border-rose-100 dark:border-rose-900/60 shadow-2xs flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between text-xs font-semibold text-rose-900 dark:text-rose-300">
-                  <span>📱 คลิปสั้น / Short</span>
-                  <span class="p-1 bg-rose-100/70 dark:bg-rose-900/60 text-rose-600 dark:text-rose-300 rounded-lg text-[10px] font-bold">Short</span>
-                </div>
-                <div class="mt-2.5 flex items-baseline justify-between">
-                  <span class="text-2xl sm:text-3xl font-black text-rose-600 dark:text-rose-400">${shorts.done}</span>
-                  <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">/ แผน ${shorts.total} คลิป</span>
-                </div>
-              </div>
-              <div class="mt-2.5 pt-2 border-t border-rose-100/60 dark:border-rose-900/40">
-                <div class="w-full bg-rose-100 dark:bg-rose-950 rounded-full h-1.5 overflow-hidden">
-                  <div class="bg-rose-600 dark:bg-rose-500 h-1.5 rounded-full transition-all duration-500" style="width: ${shorts.pct}%"></div>
-                </div>
-                <div class="flex justify-between items-center text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-medium">
-                  <span>อัตราสำเร็จ</span>
-                  <span class="font-bold text-rose-700 dark:text-rose-300">${shorts.pct}%</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 3. ตัดต่อสำเร็จ (Video Edits) -->
-            <div class="bg-gradient-to-br from-teal-50/70 to-white dark:from-teal-950/40 dark:to-slate-900 p-2.5 sm:p-3.5 rounded-2xl border border-teal-100 dark:border-teal-900/60 shadow-2xs flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between text-xs font-semibold text-teal-900 dark:text-teal-300">
-                  <span>✂️ ตัดต่อสำเร็จ</span>
-                  <span class="p-1 bg-teal-100/70 dark:bg-teal-900/60 text-teal-600 dark:text-teal-300 rounded-lg text-[10px] font-bold">Edit</span>
-                </div>
-                <div class="mt-2.5 flex items-baseline justify-between">
-                  <span class="text-2xl sm:text-3xl font-black text-teal-600 dark:text-teal-400">${edits.done}</span>
-                  <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">/ แผน ${edits.total} งาน</span>
-                </div>
-              </div>
-              <div class="mt-2.5 pt-2 border-t border-teal-100/60 dark:border-teal-900/40">
-                <div class="w-full bg-teal-100 dark:bg-teal-950 rounded-full h-1.5 overflow-hidden">
-                  <div class="bg-teal-600 dark:bg-teal-500 h-1.5 rounded-full transition-all duration-500" style="width: ${edits.pct}%"></div>
-                </div>
-                <div class="flex justify-between items-center text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-medium">
-                  <span>อัตราสำเร็จ</span>
-                  <span class="font-bold text-teal-700 dark:text-teal-300">${edits.pct}%</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 4. เขียนสคริปต์ (Scriptwriting) -->
-            <div class="bg-gradient-to-br from-amber-50/70 to-white dark:from-amber-950/40 dark:to-slate-900 p-2.5 sm:p-3.5 rounded-2xl border border-amber-200 dark:border-amber-900/60 shadow-2xs flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between text-xs font-semibold text-amber-900 dark:text-amber-300">
-                  <span>📝 เขียนสคริปต์</span>
-                  <span class="p-1 bg-amber-100/70 dark:bg-amber-900/60 text-amber-600 dark:text-amber-300 rounded-lg text-[10px] font-bold">Script</span>
-                </div>
-                <div class="mt-2.5 flex items-baseline justify-between">
-                  <span class="text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400">${scripts.done}</span>
-                  <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">/ แผน ${scripts.total} บท</span>
-                </div>
-              </div>
-              <div class="mt-2.5 pt-2 border-t border-amber-200/60 dark:border-amber-900/40">
-                <div class="w-full bg-amber-100 dark:bg-amber-950 rounded-full h-1.5 overflow-hidden">
-                  <div class="bg-amber-500 dark:bg-amber-400 h-1.5 rounded-full transition-all duration-500" style="width: ${scripts.pct}%"></div>
-                </div>
-                <div class="flex justify-between items-center text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-medium">
-                  <span>อัตราสำเร็จ</span>
-                  <span class="font-bold text-amber-700 dark:text-amber-300">${scripts.pct}%</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 5. กราฟฟิก & ภาพปก (Graphics) -->
-            <div class="bg-gradient-to-br from-emerald-50/70 to-white dark:from-emerald-950/40 dark:to-slate-900 p-2.5 sm:p-3.5 rounded-2xl border border-emerald-100 dark:border-emerald-900/60 shadow-2xs flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between text-xs font-semibold text-emerald-900 dark:text-emerald-300">
-                  <span>🎨 กราฟฟิก & ภาพปก</span>
-                  <span class="p-1 bg-emerald-100/70 dark:bg-emerald-900/60 text-emerald-600 dark:text-emerald-300 rounded-lg text-[10px] font-bold">Art</span>
-                </div>
-                <div class="mt-2.5 flex items-baseline justify-between">
-                  <span class="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">${graphics.done}</span>
-                  <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">/ แผน ${graphics.total} ชิ้น</span>
-                </div>
-              </div>
-              <div class="mt-2.5 pt-2 border-t border-emerald-100/60 dark:border-emerald-900/40">
-                <div class="w-full bg-emerald-100 dark:bg-emerald-950 rounded-full h-1.5 overflow-hidden">
-                  <div class="bg-emerald-600 dark:bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: ${graphics.pct}%"></div>
-                </div>
-                <div class="flex justify-between items-center text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-medium">
-                  <span>อัตราสำเร็จ</span>
-                  <span class="font-bold text-emerald-700 dark:text-emerald-300">${graphics.pct}%</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 6. ความสำเร็จรวมประจำเดือน (Total Monthly KPI) -->
-            <div class="bg-gradient-to-br from-violet-50/80 to-white dark:from-violet-950/40 dark:to-slate-900 p-2.5 sm:p-3.5 rounded-2xl border border-violet-200 dark:border-violet-900/70 shadow-2xs flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between text-xs font-semibold text-violet-900 dark:text-violet-300">
-                  <span>🏆 รวมทั้งหมดเดือนนี้</span>
-                  <span class="p-1 bg-violet-100/70 dark:bg-violet-900/60 text-violet-600 dark:text-violet-300 rounded-lg text-[10px] font-bold">Total KPI</span>
-                </div>
-                <div class="mt-2.5 flex items-baseline justify-between">
-                  <span class="text-2xl sm:text-3xl font-black text-violet-600 dark:text-violet-400">${totalDone}</span>
-                  <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">/ ทั้งหมด ${totalPlanned} งาน</span>
-                </div>
-              </div>
-              <div class="mt-2.5 pt-2 border-t border-violet-200/60 dark:border-violet-900/40">
-                <div class="w-full bg-violet-100 dark:bg-violet-950 rounded-full h-1.5 overflow-hidden">
-                  <div class="bg-violet-500 dark:bg-violet-400 h-1.5 rounded-full transition-all duration-500" style="width: ${totalPct}%"></div>
-                </div>
-                <div class="flex justify-between items-center text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-medium">
-                  <span>ความคืบหน้ารวม</span>
-                  <span class="font-bold text-violet-700 dark:text-violet-300">${totalPct}%</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      };
-
-      // 4. Render Components (Kanban, Table, Calendar, Daily)
-      const renderKanban = (taskList, isManager) => {
-        const columns = [
-          { 
-            id: 'todo', 
-            title: 'To Do (รอดำเนินการ)', 
-            icon: '📋', 
-            bg: 'bg-slate-100/70 dark:bg-slate-900/40', 
-            border: 'border-slate-300/80 dark:border-slate-800',
-            shadow: 'shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)]',
-            badgeBg: 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
-          },
-          { 
-            id: 'in-progress', 
-            title: 'In Progress (กำลังทำ)', 
-            icon: '⚡', 
-            bg: 'bg-amber-50/60 dark:bg-amber-950/20', 
-            border: 'border-amber-300/80 dark:border-amber-900/60',
-            shadow: 'shadow-[0_4px_20px_-4px_rgba(245,158,11,0.08)]',
-            badgeBg: 'bg-amber-100/90 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-800'
-          },
-          { 
-            id: 'done', 
-            title: 'Done (เสร็จสิ้น)', 
-            icon: '✅', 
-            bg: 'bg-emerald-50/60 dark:bg-emerald-950/20', 
-            border: 'border-emerald-300/80 dark:border-emerald-900/60',
-            shadow: 'shadow-[0_4px_20px_-4px_rgba(16,185,129,0.08)]',
-            badgeBg: 'bg-emerald-100/90 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800'
-          }
-        ];
-
-        return `
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5">
-            ${columns.map(col => {
-              const colTasks = taskList.filter(t => t.status === col.id);
-              return `
-                <div ondragover="window.appActions.onDragOver(event)" ondrop="window.appActions.onDrop(event, '${col.id}')" class="rounded-2xl p-3 sm:p-4 border ${col.border} ${col.bg} ${col.shadow} kanban-col flex flex-col">
-                  <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/80 dark:border-slate-800">
-                    <div class="flex items-center space-x-2">
-                      <span class="text-base">${col.icon}</span>
-                      <h4 class="font-bold text-slate-800 dark:text-slate-100 text-sm">${col.title}</h4>
-                    </div>
-                    <div class="flex items-center space-x-1.5">
-                      ${col.id === 'done' && colTasks.length > 0 ? `
-                        <button type="button" onclick="window.appActions.archiveAllDoneTasks()" title="ย้ายงานที่เสร็จแล้วทั้งหมดเข้าคลังประวัติ เพื่อเคลียร์บอร์ดให้สะอาด" class="text-[10px] px-2 py-0.5 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 font-bold transition flex items-center space-x-1 cursor-pointer shadow-2xs">
-                          <span>📦</span>
-                          <span>จัดเก็บทั้งหมด</span>
-                        </button>
-                      ` : ''}
-                      <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${col.badgeBg} shadow-xs border">${colTasks.length}</span>
-                    </div>
-                  </div>
-
-                  <div class="flex-1 space-y-3 overflow-y-auto custom-scrollbar pr-1">
-                    ${colTasks.length === 0 ? `
-                      <div class="h-32 border-2 border-dashed border-slate-300 rounded-xl flex flex-col items-center justify-center text-slate-400 text-xs">
-                        <span>ไม่มีงานในสถานะนี้</span>
-                        <span class="text-[11px] text-slate-400 mt-1">ลากการ์ดมาวางที่นี่ได้</span>
-                      </div>
-                    ` : colTasks.map(t => renderTaskCard(t, isManager)).join('')}
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `;
-      };
-
-      const renderSowBadge = (sow) => {
-        if (!sow) return "";
-        const s = String(sow).trim();
-        if (!s) return "";
-        const sLower = s.toLowerCase();
-        if (sLower === "buy") {
-          return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shadow-2xs" title="Scope of Work: Buy">
-            <span>💼</span>
-            <span>Buy</span>
-          </span>`;
-        }
-        if (sLower === "barter") {
-          return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shadow-2xs" title="Scope of Work: Barter">
-            <span>🤝</span>
-            <span>Barter</span>
-          </span>`;
-        }
-        if (sLower.includes("barter") && sLower.includes("buy")) {
-          return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 shadow-2xs" title="Scope of Work: Barter+Buy">
-            <span>⚡</span>
-            <span>Barter+Buy</span>
-          </span>`;
-        }
-        if (sLower === "organic") {
-          return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-950/80 dark:text-teal-300 border border-teal-200 dark:border-teal-800 shadow-2xs" title="Scope of Work: Organic">
-            <span>🌿</span>
-            <span>Organic</span>
-          </span>`;
-        }
-        return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shadow-2xs" title="Scope of Work: ${escapeHtml(s)}">
-          <span>🏷️</span>
-          <span>${escapeHtml(s)}</span>
-        </span>`;
-      };
-
-            const renderWorkFormatBadge = (fmt) => {
-        if (fmt === 'short') {
-          return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300 border border-rose-200 dark:border-rose-800 shadow-2xs" title="รูปแบบงาน: Short">
-            <span>📱</span>
-            <span>Short</span>
-          </span>`;
-        }
-        if (fmt === 'graphic') {
-          return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shadow-2xs" title="รูปแบบงาน: Graphic">
-            <span>🎨</span>
-            <span>Graphic</span>
-          </span>`;
-        }
-        return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 dark:bg-sky-950/80 dark:text-sky-300 border border-sky-200 dark:border-sky-800 shadow-2xs" title="รูปแบบงาน: Long Form">
-          <span>🎬</span>
-          <span>Long Form</span>
-        </span>`;
-      };
-
-const renderTaskCard = (task, isManager) => {
-        const deadlineInfo = getDeadlineInfo(task.deadline, task.status);
-        const assignees = (task.assigneeIds || []).map(id => TEAM_MEMBERS.find(m => m.id === id)).filter(Boolean);
-        const otherAssignees = isManager ? [] : assignees.filter(m => m.id !== currentUserId);
-        const colConf = TASK_COLORS[task.color] || TASK_COLORS['blue'];
-
-        return `
-          <div draggable="true" ondragstart="window.appActions.onDragStart(event, '${task.id}')" class="bg-white dark:bg-slate-900 rounded-xl p-3 sm:p-4 border border-slate-200 dark:border-slate-800 border-l-4 ${colConf.borderL} shadow-xs hover:shadow-[0_10px_25px_-5px_rgba(147,51,234,0.18),0_4px_10px_-2px_rgba(0,0,0,0.05)] hover:border-purple-300/80 dark:hover:border-purple-800/80 hover:-translate-y-0.5 transition-all duration-200 cursor-grab active:cursor-grabbing group relative">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <div class="flex items-center space-x-1.5 flex-wrap gap-y-1">
-                ${renderSowBadge(task.sow)}
-                ${renderWorkFormatBadge(task.videoFormat || task.workFormat)}
-                <span class="inline-flex items-center space-x-1 text-[10px] px-2 py-0.5 rounded-full border ${colConf.badge}" title="สีกำกับในปฏิทิน: ${colConf.name}">
-                  <span class="w-1.5 h-1.5 rounded-full ${colConf.dot}"></span>
-                  <span>${colConf.name}</span>
-                </span>
-                ${task.priority === 'high' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700">ด่วนมาก 🔥</span>` : ''}
-                ${task.priority === 'low' ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">ไม่ด่วน</span>` : ''}
-
-                ${isManager ? `
-                  <div class="flex items-center -space-x-1 overflow-hidden" title="${escapeHtml(assignees.map(a => a.name).join(', '))}">
-                    ${assignees.map(m => `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 border-2 border-white text-xs shadow-xs">${m.avatar}</span>`).join('')}
-                    ${assignees.length > 0 ? `<span class="text-[11px] text-slate-600 ml-1.5 font-medium">${escapeHtml(assignees.map(a => a.name).join(', '))}</span>` : ''}
-                  </div>
-                ` : (otherAssignees.length > 0 ? `
-                  <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-                    👥 ร่วมกับ: ${escapeHtml(otherAssignees.map(a => a.name).join(', '))}
-                  </span>
-                ` : '')}
-              </div>
-
-              <!-- Quick action buttons -->
-              <div class="opacity-70 group-hover:opacity-100 transition flex items-center space-x-1">
-                <button onclick="window.appActions.openEditModal('${task.id}')" title="แก้ไขงาน" class="p-1 text-slate-400 hover:text-indigo-600 hover:bg-slate-100 rounded">
-                  ✏️
-                </button>
-                <button onclick="window.appActions.deleteTask('${task.id}')" title="ลบงาน" class="p-1 text-slate-400 hover:text-rose-600 hover:bg-slate-100 rounded">
-                  🗑️
-                </button>
-              </div>
-            </div>
-
-            <h5 onclick="window.appActions.openTaskDetails('${task.id}')" title="คลิกเพื่อดูรายละเอียดข้อมูลงาน" class="font-semibold text-slate-800 dark:text-slate-100 text-sm leading-snug mb-1 cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition">${escapeHtml(task.title)}</h5>
-            ${renderTaskOptionBadges(task.options, false)}
-            ${renderNoteWithLinks(task.note, 'kanban')}
-
-            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
-              <div class="flex items-center space-x-1.5 flex-wrap gap-y-1 text-slate-400" title="วันที่เริ่ม: ${task.date}">
-                <span>📅 ${task.date}</span>
-                ${(!task.isAllDay && (task.startTime || task.endTime)) ? `
-                  <span class="inline-flex items-center space-x-0.5 px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-semibold text-[10px] border border-amber-200 dark:border-amber-800" title="ช่วงเวลาปฏิบัติงาน">
-                    <span>⏰</span>
-                    <span>${task.startTime}${task.endTime ? ' - ' + task.endTime : ''} น.</span>
-                  </span>
-                ` : ''}
-              </div>
-              <div class="flex items-center space-x-1 px-2 py-0.5 rounded-full border text-[11px] ${deadlineInfo.badgeClass}">
-                <span>${deadlineInfo.label}</span>
-              </div>
-            </div>
-
-            <!-- Quick status stepper -->
-            <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between space-x-1.5 text-[11px]">
-              <div>
-                ${task.status === 'done' ? `
-                  <button type="button" onclick="window.appActions.archiveTask('${task.id}')" title="จัดเก็บงานนี้เข้าคลังประวัติ (Archive)" class="text-[10.5px] px-2 py-0.5 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-semibold transition flex items-center space-x-1 cursor-pointer">
-                    <span>📦</span>
-                    <span>จัดเก็บ</span>
-                  </button>
-                ` : ''}
-              </div>
-              <div class="flex items-center space-x-1.5">
-              ${task.status !== 'todo' ? `
-                <button onclick="window.appActions.quickStatus('${task.id}', '${task.status === 'done' ? 'in-progress' : 'todo'}')" class="text-slate-400 hover:text-slate-700 px-2 py-0.5 rounded hover:bg-slate-100 transition">
-                  ← ย้อนสถานะ
-                </button>
-              ` : ''}
-              ${task.status !== 'done' ? `
-                <button onclick="window.appActions.quickStatus('${task.id}', '${task.status === 'todo' ? 'in-progress' : 'done'}')" class="text-indigo-600 font-semibold hover:text-indigo-700 px-2 py-0.5 rounded hover:bg-indigo-50 transition">
-                  ถัดไป →
-                </button>
-              ` : ''}
-              </div>
-            </div>
-          </div>
-        `;
-      };
-
-      const renderTable = (taskList) => {
-        const sortedList = sortByDeadline(taskList);
-        if (sortedList.length === 0) {
-          return `<div class="py-12 text-center text-slate-400 text-sm">ไม่พบรายการงานที่ตรงกับเงื่อนไขการค้นหา</div>`;
-        }
-
-        return `
-          <!-- Desktop Table View -->
-          <div class="hidden sm:block overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-            <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800 text-left text-xs sm:text-sm">
-              <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 font-semibold">
-                <tr>
-                  <th class="py-3 px-4">ชื่องานและรายละเอียด</th>
-                  <th class="py-3 px-4">ผู้รับผิดชอบ</th>
-                  <th class="py-3 px-4">วันที่เริ่มงาน</th>
-                  <th class="py-3 px-4 text-indigo-700 dark:text-indigo-400">
-                    <span class="flex items-center space-x-1">
-                      <span>กำหนดส่ง (Deadline)</span>
-                      <span class="text-xs font-bold" title="เรียงลำดับจากกำหนดส่งใกล้สุดก่อน">▲</span>
-                    </span>
-                  </th>
-                  <th class="py-3 px-4">สถานะ</th>
-                  <th class="py-3 px-4 text-right">จัดการ</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
-                ${sortedList.map(task => {
-                  const assignees = (task.assigneeIds || []).map(id => TEAM_MEMBERS.find(m => m.id === id)).filter(Boolean);
-                  const deadlineInfo = getDeadlineInfo(task.deadline, task.status);
-                  const colConf = TASK_COLORS[task.color] || TASK_COLORS['blue'];
-
-                  return `
-                    <tr class="${task.status === 'done' ? 'bg-emerald-50/60 dark:bg-emerald-950/25' : 'hover:bg-slate-50/70 dark:hover:bg-slate-800/40'} transition">
-                      <td class="py-3 px-4 max-w-xs sm:max-w-md">
-                        <div class="flex items-center space-x-1.5">
-                          ${renderSowBadge(task.sow)}
-                ${renderWorkFormatBadge(task.videoFormat || task.workFormat)}
-                          <span class="inline-flex items-center space-x-1 text-[10px] px-1.5 py-0.2 rounded-full border ${colConf.badge}">
-                            <span class="w-1.5 h-1.5 rounded-full ${colConf.dot}"></span>
-                            <span>${colConf.name}</span>
-                          </span>
-                          <span onclick="window.appActions.openTaskDetails('${task.id}')" title="คลิกเพื่อดูรายละเอียดข้อมูลงาน" class="font-semibold cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition ${task.status === 'done' ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(task.title)}</span>
-                        </div>
-                        ${renderTaskOptionBadges(task.options, true)}
-                        ${renderNoteWithLinks(task.note, 'table')}
-                      </td>
-                      <td class="py-3 px-4">
-                        <div class="flex flex-wrap gap-1.5 items-center">
-                          ${assignees.map(m => `
-                            <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs border border-slate-200 dark:border-slate-700">
-                              <span>${m.avatar}</span>
-                              <span class="font-medium">${m.name}</span>
-                            </span>
-                          `).join('')}
-                        </div>
-                      </td>
-                      <td class="py-3 px-4 whitespace-nowrap text-slate-500 dark:text-slate-400">${task.date}</td>
-                      <td class="py-3 px-4 whitespace-nowrap">
-                        <div class="font-bold text-slate-800 dark:text-slate-100 text-xs">${task.deadline || '-'}</div>
-                        <div class="mt-0.5">
-                          <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full border text-[11px] ${deadlineInfo.badgeClass}">
-                            <span>${deadlineInfo.label}</span>
-                          </span>
-                        </div>
-                      </td>
-                      <td class="py-3 px-4 whitespace-nowrap">
-                        <select onchange="window.appActions.quickStatus('${task.id}', this.value)" class="text-xs font-semibold py-1 px-2 rounded-lg border focus:outline-none cursor-pointer transition ${task.status === 'done' ? 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-700 font-bold shadow-2xs' : 'bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200'}">
-                          <option value="todo" ${task.status === 'todo' ? 'selected' : ''}>รอดำเนินการ</option>
-                          <option value="in-progress" ${task.status === 'in-progress' ? 'selected' : ''}>กำลังทำ</option>
-                          <option value="done" ${task.status === 'done' ? 'selected' : ''}>เสร็จสิ้น</option>
-                        </select>
-                      </td>
-                      <td class="py-3 px-4 whitespace-nowrap text-right space-x-1">
-                        <button onclick="window.appActions.openEditModal('${task.id}')" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded cursor-pointer">✏️</button>
-                        <button onclick="window.appActions.deleteTask('${task.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded cursor-pointer">🗑️</button>
-                      </td>
-                    </tr>
-                  `;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Mobile Optimized Card Feed -->
-          <div class="block sm:hidden space-y-3">
-            ${sortedList.map(task => {
-              const assignees = (task.assigneeIds || []).map(id => TEAM_MEMBERS.find(m => m.id === id)).filter(Boolean);
-              const deadlineInfo = getDeadlineInfo(task.deadline, task.status);
-              const colConf = TASK_COLORS[task.color] || TASK_COLORS['blue'];
-
-              return `
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 border-l-4 ${colConf.borderL} shadow-xs space-y-2.5">
-                  <!-- Top Row: Color tag, Priority badge, and Quick Status Dropdown -->
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center space-x-1.5 flex-wrap gap-y-1">
-                      <span class="inline-flex items-center space-x-1 text-[10px] px-2 py-0.5 rounded-full border ${colConf.badge}">
-                        <span class="w-1.5 h-1.5 rounded-full ${colConf.dot}"></span>
-                        <span>${colConf.name}</span>
-                      </span>
-                      ${task.priority === 'high' ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">🔥 ด่วนมาก</span>` : ''}
-                      ${task.priority === 'low' ? `<span class="text-[9px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">ไม่ด่วน</span>` : ''}
-                    </div>
-                    <select onchange="window.appActions.quickStatus('${task.id}', this.value)" class="text-[11px] font-semibold py-1 px-2 rounded-lg border focus:outline-none cursor-pointer bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200">
-                      <option value="todo" ${task.status === 'todo' ? 'selected' : ''}>รอทำ</option>
-                      <option value="in-progress" ${task.status === 'in-progress' ? 'selected' : ''}>กำลังทำ ⚡</option>
-                      <option value="done" ${task.status === 'done' ? 'selected' : ''}>เสร็จ ✓</option>
-                    </select>
-                  </div>
-
-                  <!-- Task Title -->
-                  <h4 onclick="window.appActions.openTaskDetails('${task.id}')" class="font-bold text-slate-800 dark:text-slate-100 text-sm leading-snug cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400">
-                    ${escapeHtml(task.title)}
-                  </h4>
-
-                  <!-- Options Badges and Note -->
-                  ${renderTaskOptionBadges(task.options, true)}
-                  ${renderNoteWithLinks(task.note, 'table')}
-
-                  <!-- Bottom Row: Assignees, Dates, Actions -->
-                  <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs gap-2">
-                    <div class="flex flex-col space-y-1">
-                      <div class="flex items-center space-x-1.5 text-slate-600 dark:text-slate-400 text-[11px]">
-                        <span>👥 ${assignees.map(m => m.name).join(', ') || '-'}</span>
-                      </div>
-                      <div class="flex items-center space-x-1.5">
-                        <span class="text-[10px] text-slate-400">ส่ง: ${task.deadline || '-'}</span>
-                        <span class="inline-flex items-center px-1.5 py-0.2 rounded-full border text-[10px] ${deadlineInfo.badgeClass}">
-                          ${deadlineInfo.label}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div class="flex items-center space-x-1 shrink-0">
-                      <button onclick="window.appActions.openEditModal('${task.id}')" title="แก้ไขงาน" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-indigo-600 bg-slate-50 dark:bg-slate-800 cursor-pointer">✏️</button>
-                      <button onclick="window.appActions.deleteTask('${task.id}')" title="ลบงาน" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-rose-600 bg-slate-50 dark:bg-slate-800 cursor-pointer">🗑️</button>
-                    </div>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `;
       };
 
       const sortCalendarDayEntries = (entries, todayStr) => {
@@ -8396,13 +7426,6 @@ const renderTaskCard = (task, isManager) => {
           }
           renderApp();
         },
-        toggleMonthlyCollapse: () => {
-          isMonthlyCollapsed = !isMonthlyCollapsed;
-          try {
-            localStorage.setItem('team_taskflow_monthly_collapsed', String(isMonthlyCollapsed));
-          } catch(e) {}
-          renderApp();
-        },
         toggleCalendarCollapse: () => {
           isCalendarCollapsed = !isCalendarCollapsed;
           renderApp();
@@ -8411,28 +7434,7 @@ const renderTaskCard = (task, isManager) => {
           isDailyCollapsed = !isDailyCollapsed;
           renderApp();
         },
-        toggleWorkloadCollapse: () => {
-          isWorkloadCollapsed = !isWorkloadCollapsed;
-          try {
-            localStorage.setItem('team_taskflow_workload_collapsed_v2', String(isWorkloadCollapsed));
-          } catch(e) {}
-          renderApp();
-        },
-        toggleAllTasksCollapse: () => {
-          isAllTasksCollapsed = !isAllTasksCollapsed;
-          try {
-            localStorage.setItem('team_taskflow_all_tasks_collapsed_v2', String(isAllTasksCollapsed));
-          } catch(e) {}
-          renderApp();
-        },
-        toggleMemberKanbanCollapse: () => {
-          isMemberKanbanCollapsed = !isMemberKanbanCollapsed;
-          try {
-            localStorage.setItem('team_taskflow_member_kanban_collapsed', String(isMemberKanbanCollapsed));
-          } catch(e) {}
-          renderApp();
-        },
-                openArchiveModal: () => {
+        openArchiveModal: () => {
           archiveSearchQuery = '';
           archiveMemberFilter = 'all';
           const inp = document.getElementById('archiveSearchInput');
@@ -8567,14 +7569,6 @@ switchUser: (newUserId) => {
             memberCalendarSelectedTypes[newUserId] = []; // ปฏิทินของแต่ละคน ให้แสดงค่าทั้งหมดเป็นค่าแรก
           }
           document.getElementById('userSelector').value = newUserId;
-          renderApp();
-        },
-        setManagerTaskView: (v) => {
-          managerTaskView = v;
-          if (isAllTasksCollapsed) {
-            isAllTasksCollapsed = false;
-            try { localStorage.setItem('team_taskflow_all_tasks_collapsed_v2', 'false'); } catch(e) {}
-          }
           renderApp();
         },
         setCalendarMode: (mode) => { calendarMode = mode; renderApp(); },
@@ -8789,36 +7783,6 @@ switchUser: (newUserId) => {
             modalSelectedOptions.push(optName);
           }
           renderModalOptions();
-        },
-        onDragStart: (e, taskId) => {
-          e.dataTransfer.setData('text/plain', taskId);
-        },
-        onDragOver: (e) => {
-          e.preventDefault();
-        },
-        onDrop: (e, targetStatus) => {
-          e.preventDefault();
-          const taskId = e.dataTransfer.getData('text/plain');
-          if (taskId) {
-            let updated = null;
-            let oldStatus = null;
-            tasks = tasks.map(t => {
-              if (t.id === taskId) {
-                oldStatus = t.status;
-                updated = { ...t, status: targetStatus };
-                return updated;
-              }
-              return t;
-            });
-            saveTasks(updated, 'save');
-            renderApp();
-            if (updated && targetStatus === 'done' && oldStatus !== 'done') {
-              notifyLarkTaskDone(updated);
-            }
-            if (updated && !updated.noSheetSync && (updated.sheetRow || updated.projectId || (googleSheetsConfig && googleSheetsConfig.autoSync !== false))) {
-              window.appActions.pushSingleTaskToGoogleSheets(updated, false);
-            }
-          }
         },
         onDailyTaskDragStart: (e, taskId, memberId, groupType) => {
           if (e.target.closest('button, input, select, textarea, a')) {
@@ -9658,9 +8622,9 @@ switchUser: (newUserId) => {
           openModal();
         },
         setActiveViewTab: (tab) => {
-          activeViewTab = tab;
+          activeViewTab = (tab === 'daily') ? 'daily' : 'calendar';
           try {
-            localStorage.setItem('team_taskflow_active_view', tab);
+            localStorage.setItem('team_taskflow_active_view', activeViewTab);
           } catch(e) {}
           renderApp();
         },
@@ -10209,15 +9173,6 @@ switchUser: (newUserId) => {
           tasks = INITIAL_TASKS.map((t, idx) => normalizeTask(t, idx));
           managerCalendarSelectedTypes = [...DEFAULT_MANAGER_CALENDAR_TYPES];
           memberCalendarSelectedTypes = {};
-          managerTaskView = 'list';
-          isMonthlyCollapsed = true;
-          isWorkloadCollapsed = true;
-          isAllTasksCollapsed = true;
-          isMemberKanbanCollapsed = false;
-          try { localStorage.setItem('team_taskflow_monthly_collapsed', 'true'); } catch(e) {}
-          try { localStorage.setItem('team_taskflow_workload_collapsed_v2', 'true'); } catch(e) {}
-          try { localStorage.setItem('team_taskflow_all_tasks_collapsed_v2', 'true'); } catch(e) {}
-          try { localStorage.setItem('team_taskflow_member_kanban_collapsed', 'false'); } catch(e) {}
           saveTasks(null, 'bulk');
           renderApp();
           showToast('รีเซ็ตข้อมูลตัวอย่างเรียบร้อยแล้ว', 'info');
