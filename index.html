@@ -4100,6 +4100,60 @@
         bindEventListeners();
       };
 
+      const renderSowBadge = (sow) => {
+        if (!sow) return "";
+        const s = String(sow).trim();
+        if (!s) return "";
+        const sLower = s.toLowerCase();
+        if (sLower === "buy") {
+          return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shadow-2xs" title="Scope of Work: Buy">
+            <span>💼</span>
+            <span>Buy</span>
+          </span>`;
+        }
+        if (sLower === "barter") {
+          return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shadow-2xs" title="Scope of Work: Barter">
+            <span>🤝</span>
+            <span>Barter</span>
+          </span>`;
+        }
+        if (sLower.includes("barter") && sLower.includes("buy")) {
+          return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 shadow-2xs" title="Scope of Work: Barter+Buy">
+            <span>⚡</span>
+            <span>Barter+Buy</span>
+          </span>`;
+        }
+        if (sLower === "organic") {
+          return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-950/80 dark:text-teal-300 border border-teal-200 dark:border-teal-800 shadow-2xs" title="Scope of Work: Organic">
+            <span>🌿</span>
+            <span>Organic</span>
+          </span>`;
+        }
+        return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shadow-2xs" title="Scope of Work: ${escapeHtml(s)}">
+          <span>🏷️</span>
+          <span>${escapeHtml(s)}</span>
+        </span>`;
+      };
+
+      const renderWorkFormatBadge = (fmt) => {
+        if (fmt === 'short') {
+          return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300 border border-rose-200 dark:border-rose-800 shadow-2xs" title="รูปแบบงาน: Short">
+            <span>📱</span>
+            <span>Short</span>
+          </span>`;
+        }
+        if (fmt === 'graphic') {
+          return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shadow-2xs" title="รูปแบบงาน: Graphic">
+            <span>🎨</span>
+            <span>Graphic</span>
+          </span>`;
+        }
+        return `<span class="inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 dark:bg-sky-950/80 dark:text-sky-300 border border-sky-200 dark:border-sky-800 shadow-2xs" title="รูปแบบงาน: Long Form">
+          <span>🎬</span>
+          <span>Long Form</span>
+        </span>`;
+      };
+
       const sortCalendarDayEntries = (entries, todayStr) => {
         return [...entries].sort((a, b) => {
           const aDone = a.task.status === 'done' ? 1 : 0;
