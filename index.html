@@ -200,8 +200,129 @@
 
     /* Calendar inactive month cell in Dark Mode */
     html.dark .calendar-cell.bg-slate-50\/60 {
-      background-color: #070c18 !important;
+      background-color: #0c0c10 !important;
       color: #475569 !important;
+    }
+
+    /* ================= MODERN 2026 BENTO CALENDAR ================= */
+    .cal-bento-board {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+    }
+    html.dark .cal-bento-board {
+      background: #09090d !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    .cal-bento-weekdays {
+      background: transparent;
+    }
+    .cal-bento-cell {
+      background: #ffffff;
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      border-radius: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .cal-bento-cell:hover {
+      border-color: rgba(148, 163, 184, 0.75);
+    }
+    html.dark .cal-bento-cell {
+      background: #121217 !important;
+      border-color: rgba(255, 255, 255, 0.07) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+    }
+    html.dark .cal-bento-cell:hover {
+      background: #16161d !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+    }
+    .cal-bento-cell-muted {
+      background: #f8fafc;
+      border: 1px solid rgba(226, 232, 240, 0.65);
+      border-radius: 14px;
+      opacity: 0.72;
+    }
+    html.dark .cal-bento-cell-muted {
+      background: #0c0c10 !important;
+      border-color: rgba(255, 255, 255, 0.04) !important;
+      opacity: 0.62;
+    }
+    .cal-bento-cell-today {
+      background: #f5f3ff !important;
+      border: 1.5px solid rgba(99, 102, 241, 0.7) !important;
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.18), 0 8px 20px -8px rgba(99, 102, 241, 0.25) !important;
+    }
+    html.dark .cal-bento-cell-today {
+      background: #161529 !important;
+      border-color: rgba(129, 140, 248, 0.68) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(99, 102, 241, 0.25), 0 10px 26px -10px rgba(99, 102, 241, 0.45) !important;
+    }
+    .cal-bento-cell-leave {
+      background: #fffbeb;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    html.dark .cal-bento-cell-leave {
+      background: #1a1610 !important;
+      border-color: rgba(245, 158, 11, 0.35) !important;
+    }
+    .cal-bento-cell-holiday {
+      background: #fff1f2;
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+    html.dark .cal-bento-cell-holiday {
+      background: #1a1216 !important;
+      border-color: rgba(244, 63, 94, 0.32) !important;
+    }
+
+    /* Modern 2026 Satin Solid Card: crisp 1px top rim light + layered elevation shadow (no retro gloss) */
+    .cal-bento-card {
+      position: relative;
+      border-radius: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 1px 2px rgba(15, 23, 42, 0.18), 0 5px 12px -4px rgba(15, 23, 42, 0.24);
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    html.dark .cal-bento-card {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.45), 0 6px 14px -4px rgba(0, 0, 0, 0.52);
+    }
+    .cal-bento-card:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(0, 0, 0, 0.15), 0 3px 6px rgba(15, 23, 42, 0.22), 0 10px 18px -5px rgba(15, 23, 42, 0.3);
+    }
+    html.dark .cal-bento-card:hover {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 4px 8px rgba(0, 0, 0, 0.5), 0 10px 22px -5px rgba(0, 0, 0, 0.62);
+    }
+    .cal-bento-card-done {
+      opacity: 0.66;
+      filter: saturate(0.65);
+    }
+    .cal-bento-card-done:hover {
+      opacity: 0.92;
+      filter: saturate(0.95);
+    }
+    .cal-bento-more-btn {
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px dashed rgba(99, 102, 241, 0.38);
+      color: #4f46e5;
+    }
+    .cal-bento-more-btn:hover {
+      background: rgba(99, 102, 241, 0.15);
+      border-color: rgba(99, 102, 241, 0.65);
+    }
+    html.dark .cal-bento-more-btn {
+      background: rgba(99, 102, 241, 0.14) !important;
+      border-color: rgba(129, 140, 248, 0.38) !important;
+      color: #a5b4fc !important;
+    }
+    html.dark .cal-bento-more-btn:hover {
+      background: rgba(99, 102, 241, 0.24) !important;
+      border-color: rgba(129, 140, 248, 0.65) !important;
+      color: #e0e7ff !important;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     /* Daily Agenda item categories in Dark Mode */
@@ -229,7 +350,8 @@
     html.dark #pwaInstallModal > div,
     html.dark #syncDiagnosticModal > div,
     html.dark #archiveModal > div,
-    html.dark #overdueModal > div {
+    html.dark #overdueModal > div,
+    html.dark #calendarDayModal > div {
       background-color: #111827 !important;
       border-color: #243149 !important;
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
@@ -848,6 +970,24 @@
       </div>
 
       <div id="taskDetailContent" class="flex-1 overflow-y-auto custom-scrollbar px-5 sm:px-7 py-4 space-y-4">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Calendar Busy Day Modal (All tasks on a selected date) -->
+  <div id="calendarDayModal" onclick="if(event.target === this) window.appActions.closeCalendarDayModal()" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/65 backdrop-blur-xs hidden transition-opacity duration-200">
+    <div class="mobile-bottom-sheet bg-white dark:bg-[#111218] rounded-t-3xl sm:rounded-2xl max-w-xl w-full flex flex-col max-h-[88vh] sm:max-h-[85vh] shadow-2xl border-t border-x sm:border border-slate-200/80 dark:border-white/10 overflow-hidden">
+      <div class="sm:hidden w-full pt-2.5 pb-1 flex justify-center shrink-0">
+        <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></div>
+      </div>
+      <div id="calendarDayModalHeader" class="flex items-start justify-between px-5 pt-3 pb-3.5 border-b border-slate-100 dark:border-white/10 gap-3 shrink-0">
+        <!-- Rendered dynamically -->
+      </div>
+      <div id="calendarDayModalBody" class="flex-1 overflow-y-auto custom-scrollbar px-5 py-4 space-y-2.5">
+        <!-- Rendered dynamically -->
+      </div>
+      <div id="calendarDayModalFooter" class="px-5 py-3 border-t border-slate-100 dark:border-white/10 flex items-center justify-between gap-2 shrink-0 bg-slate-50/70 dark:bg-black/20">
         <!-- Rendered dynamically -->
       </div>
     </div>
@@ -1636,7 +1776,7 @@
         'done': { label: 'เสร็จสิ้น', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800', dot: 'bg-emerald-500' }
       };
 
-      // 15 Distinct Task Colors for Calendar & System (สีทึบชัดเจน สบายตา มองเห็นง่าย)
+      // 15 Distinct Task Colors for Calendar & System (สีทึบชัดเจน สบายตา มองเห็นง่าย - Modern 2026 Satin Solid)
       const TASK_COLORS = {
         'blue': {
           id: 'blue',
@@ -1646,7 +1786,9 @@
           border: 'border-sky-500',
           borderL: 'border-l-sky-500',
           borderR: 'border-r-sky-500',
-          bar: 'bg-sky-500 hover:bg-sky-600 text-white border border-sky-600 dark:bg-sky-600 dark:hover:bg-sky-500 dark:border-sky-500 shadow-2xs',
+          bar: 'bg-gradient-to-b from-sky-500 to-sky-600 hover:brightness-110 text-white border border-sky-400/40 shadow-xs',
+          card: 'bg-gradient-to-b from-sky-500 to-sky-600 text-white border border-sky-400/35',
+          cardTextDark: false,
           bgLight: 'bg-sky-50 dark:bg-sky-950/50',
           textAccent: 'text-sky-600 dark:text-sky-400',
           badge: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800'
@@ -1659,7 +1801,9 @@
           border: 'border-emerald-500',
           borderL: 'border-l-emerald-500',
           borderR: 'border-r-emerald-500',
-          bar: 'bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 dark:border-emerald-500 shadow-2xs',
+          bar: 'bg-gradient-to-b from-emerald-500 to-emerald-600 hover:brightness-110 text-white border border-emerald-400/40 shadow-xs',
+          card: 'bg-gradient-to-b from-emerald-500 to-emerald-600 text-white border border-emerald-400/35',
+          cardTextDark: false,
           bgLight: 'bg-emerald-50 dark:bg-emerald-950/50',
           textAccent: 'text-emerald-600 dark:text-emerald-400',
           badge: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800'
@@ -1672,7 +1816,9 @@
           border: 'border-purple-500',
           borderL: 'border-l-purple-500',
           borderR: 'border-r-purple-500',
-          bar: 'bg-purple-600 hover:bg-purple-700 text-white border border-purple-700 dark:bg-purple-600 dark:hover:bg-purple-500 dark:border-purple-500 shadow-2xs',
+          bar: 'bg-gradient-to-b from-purple-500 to-purple-600 hover:brightness-110 text-white border border-purple-400/40 shadow-xs',
+          card: 'bg-gradient-to-b from-purple-500 to-purple-600 text-white border border-purple-400/35',
+          cardTextDark: false,
           bgLight: 'bg-purple-50 dark:bg-purple-950/50',
           textAccent: 'text-purple-600 dark:text-purple-400',
           badge: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800'
@@ -1685,7 +1831,9 @@
           border: 'border-amber-500',
           borderL: 'border-l-amber-500',
           borderR: 'border-r-amber-500',
-          bar: 'bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold border border-amber-600 dark:bg-amber-500 dark:hover:bg-amber-400 dark:border-amber-400 shadow-2xs',
+          bar: 'bg-gradient-to-b from-amber-400 to-amber-500 hover:brightness-105 text-slate-950 font-bold border border-amber-300/50 shadow-xs',
+          card: 'bg-gradient-to-b from-amber-400 to-amber-500 text-slate-950 border border-amber-300/55',
+          cardTextDark: true,
           bgLight: 'bg-amber-50 dark:bg-amber-950/50',
           textAccent: 'text-amber-600 dark:text-amber-400',
           badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800'
@@ -1698,7 +1846,9 @@
           border: 'border-rose-500',
           borderL: 'border-l-rose-500',
           borderR: 'border-r-rose-500',
-          bar: 'bg-rose-500 hover:bg-rose-600 text-white border border-rose-600 dark:bg-rose-600 dark:hover:bg-rose-500 dark:border-rose-500 shadow-2xs',
+          bar: 'bg-gradient-to-b from-rose-500 to-rose-600 hover:brightness-110 text-white border border-rose-400/40 shadow-xs',
+          card: 'bg-gradient-to-b from-rose-500 to-rose-600 text-white border border-rose-400/35',
+          cardTextDark: false,
           bgLight: 'bg-rose-50 dark:bg-rose-950/50',
           textAccent: 'text-rose-600 dark:text-rose-400',
           badge: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800'
@@ -1711,7 +1861,9 @@
           border: 'border-teal-500',
           borderL: 'border-l-teal-500',
           borderR: 'border-r-teal-500',
-          bar: 'bg-teal-600 hover:bg-teal-700 text-white border border-teal-700 dark:bg-teal-600 dark:hover:bg-teal-500 dark:border-teal-500 shadow-2xs',
+          bar: 'bg-gradient-to-b from-teal-500 to-teal-600 hover:brightness-110 text-white border border-teal-400/40 shadow-xs',
+          card: 'bg-gradient-to-b from-teal-500 to-teal-600 text-white border border-teal-400/35',
+          cardTextDark: false,
           bgLight: 'bg-teal-50 dark:bg-teal-950/50',
           textAccent: 'text-teal-600 dark:text-teal-400',
           badge: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800'
@@ -1724,7 +1876,9 @@
           border: 'border-indigo-600',
           borderL: 'border-l-indigo-600',
           borderR: 'border-r-indigo-600',
-          bar: 'bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500 dark:border-indigo-500 shadow-2xs',
+          bar: 'bg-gradient-to-b from-indigo-500 to-indigo-600 hover:brightness-110 text-white border border-indigo-400/40 shadow-xs',
+          card: 'bg-gradient-to-b from-indigo-500 to-indigo-600 text-white border border-indigo-400/35',
+          cardTextDark: false,
           bgLight: 'bg-indigo-50 dark:bg-indigo-950/50',
           textAccent: 'text-indigo-600 dark:text-indigo-400',
           badge: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800'
@@ -1737,7 +1891,9 @@
           border: 'border-yellow-500',
           borderL: 'border-l-yellow-500',
           borderR: 'border-r-yellow-500',
-          bar: 'bg-yellow-400 hover:bg-yellow-500 text-slate-950 font-bold border border-yellow-500 dark:bg-yellow-400 dark:hover:bg-yellow-300 dark:border-yellow-300 shadow-2xs',
+          bar: 'bg-gradient-to-b from-yellow-300 to-yellow-400 hover:brightness-105 text-slate-950 font-bold border border-yellow-200/60 shadow-xs',
+          card: 'bg-gradient-to-b from-yellow-300 to-yellow-400 text-slate-950 border border-yellow-200/65',
+          cardTextDark: true,
           bgLight: 'bg-yellow-50 dark:bg-yellow-950/50',
           textAccent: 'text-yellow-600 dark:text-yellow-400',
           badge: 'bg-yellow-50 text-yellow-800 border-yellow-200 dark:bg-yellow-950/60 dark:text-yellow-300 dark:border-yellow-800'
@@ -1750,7 +1906,9 @@
           border: 'border-red-500',
           borderL: 'border-l-red-500',
           borderR: 'border-r-red-500',
-          bar: 'bg-red-600 hover:bg-red-700 text-white border border-red-700 dark:bg-red-600 dark:hover:bg-red-500 dark:border-red-500 shadow-2xs',
+          bar: 'bg-gradient-to-b from-red-500 to-red-600 hover:brightness-110 text-white border border-red-400/40 shadow-xs',
+          card: 'bg-gradient-to-b from-red-500 to-red-600 text-white border border-red-400/35',
+          cardTextDark: false,
           bgLight: 'bg-red-50 dark:bg-red-950/50',
           textAccent: 'text-red-600 dark:text-red-400',
           badge: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800'
@@ -1763,7 +1921,9 @@
           border: 'border-slate-600',
           borderL: 'border-l-slate-600',
           borderR: 'border-r-slate-600',
-          bar: 'bg-slate-600 hover:bg-slate-700 text-white border border-slate-700 dark:bg-slate-600 dark:hover:bg-slate-500 dark:border-slate-500 shadow-2xs',
+          bar: 'bg-gradient-to-b from-slate-500 to-slate-600 hover:brightness-110 text-white border border-slate-400/40 shadow-xs',
+          card: 'bg-gradient-to-b from-slate-500 to-slate-600 text-white border border-slate-400/35',
+          cardTextDark: false,
           bgLight: 'bg-slate-50 dark:bg-slate-800/50',
           textAccent: 'text-slate-600 dark:text-slate-400',
           badge: 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
@@ -1776,7 +1936,9 @@
           border: 'border-lime-500',
           borderL: 'border-l-lime-500',
           borderR: 'border-r-lime-500',
-          bar: 'bg-lime-500 hover:bg-lime-600 text-slate-950 font-bold border border-lime-600 dark:bg-lime-500 dark:hover:bg-lime-400 dark:border-lime-400 shadow-2xs',
+          bar: 'bg-gradient-to-b from-lime-400 to-lime-500 hover:brightness-105 text-slate-950 font-bold border border-lime-300/50 shadow-xs',
+          card: 'bg-gradient-to-b from-lime-400 to-lime-500 text-slate-950 border border-lime-300/55',
+          cardTextDark: true,
           bgLight: 'bg-lime-50 dark:bg-lime-950/50',
           textAccent: 'text-lime-600 dark:text-lime-400',
           badge: 'bg-lime-50 text-lime-800 border-lime-300 dark:bg-lime-950/60 dark:text-lime-300 dark:border-lime-800'
@@ -1789,7 +1951,9 @@
           border: 'border-cyan-500',
           borderL: 'border-l-cyan-500',
           borderR: 'border-r-cyan-500',
-          bar: 'bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-bold border border-cyan-600 dark:bg-cyan-500 dark:hover:bg-cyan-400 dark:border-cyan-400 shadow-2xs',
+          bar: 'bg-gradient-to-b from-cyan-400 to-cyan-500 hover:brightness-105 text-slate-950 font-bold border border-cyan-300/50 shadow-xs',
+          card: 'bg-gradient-to-b from-cyan-400 to-cyan-500 text-slate-950 border border-cyan-300/55',
+          cardTextDark: true,
           bgLight: 'bg-cyan-50 dark:bg-cyan-950/50',
           textAccent: 'text-cyan-600 dark:text-cyan-400',
           badge: 'bg-cyan-50 text-cyan-800 border-cyan-300 dark:bg-cyan-950/60 dark:text-cyan-300 dark:border-cyan-800'
@@ -1802,7 +1966,9 @@
           border: 'border-fuchsia-500',
           borderL: 'border-l-fuchsia-500',
           borderR: 'border-r-fuchsia-500',
-          bar: 'bg-fuchsia-600 hover:bg-fuchsia-700 text-white border border-fuchsia-700 dark:bg-fuchsia-600 dark:hover:bg-fuchsia-500 dark:border-fuchsia-500 shadow-2xs',
+          bar: 'bg-gradient-to-b from-fuchsia-500 to-fuchsia-600 hover:brightness-110 text-white border border-fuchsia-400/40 shadow-xs',
+          card: 'bg-gradient-to-b from-fuchsia-500 to-fuchsia-600 text-white border border-fuchsia-400/35',
+          cardTextDark: false,
           bgLight: 'bg-fuchsia-50 dark:bg-fuchsia-950/50',
           textAccent: 'text-fuchsia-600 dark:text-fuchsia-400',
           badge: 'bg-fuchsia-50 text-fuchsia-800 border-fuchsia-300 dark:bg-fuchsia-950/60 dark:text-fuchsia-300 dark:border-fuchsia-800'
@@ -1815,7 +1981,9 @@
           border: 'border-orange-600',
           borderL: 'border-l-orange-600',
           borderR: 'border-r-orange-600',
-          bar: 'bg-orange-500 hover:bg-orange-600 text-white border border-orange-600 dark:bg-orange-500 dark:hover:bg-orange-400 dark:border-orange-400 shadow-2xs',
+          bar: 'bg-gradient-to-b from-orange-500 to-orange-600 hover:brightness-110 text-white border border-orange-400/40 shadow-xs',
+          card: 'bg-gradient-to-b from-orange-500 to-orange-600 text-white border border-orange-400/35',
+          cardTextDark: false,
           bgLight: 'bg-orange-50 dark:bg-orange-950/50',
           textAccent: 'text-orange-600 dark:text-orange-400',
           badge: 'bg-orange-50 text-orange-800 border-orange-300 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800'
@@ -1828,7 +1996,9 @@
           border: 'border-[#8b4513]',
           borderL: 'border-l-[#8b4513]',
           borderR: 'border-r-[#8b4513]',
-          bar: 'bg-[#854d0e] hover:bg-[#713f12] text-white border border-[#713f12] dark:bg-[#854d0e] dark:hover:bg-[#a16207] dark:border-[#a16207] shadow-2xs',
+          bar: 'bg-gradient-to-b from-[#9a5b13] to-[#783f0b] hover:brightness-110 text-white border border-[#b87324]/45 shadow-xs',
+          card: 'bg-gradient-to-b from-[#9a5b13] to-[#783f0b] text-white border border-[#b87324]/45',
+          cardTextDark: false,
           bgLight: 'bg-[#fbf7f2] dark:bg-[#3d2414]/50',
           textAccent: 'text-[#8b4513] dark:text-[#d2a679]',
           badge: 'bg-[#f6eee3] text-[#542d13] border-[#d4b59d] dark:bg-[#3d2414] dark:text-[#f8ece2] dark:border-[#87532e]'
@@ -2498,6 +2668,15 @@
       let managerCalendarSelectedTypes = [...DEFAULT_MANAGER_CALENDAR_TYPES]; // ภาพรวมทีม เริ่มต้น: Roll A + ปล่อยงาน
       let memberCalendarSelectedTypes = {}; // ปฏิทินของแต่ละคน เริ่มต้นแสดงทั้งหมด (ทุกประเภทงาน)
       let calendarCurrentDate = new Date();
+      let calendarCardMode = (function() {
+        try {
+          const saved = localStorage.getItem('team_taskflow_cal_card_mode');
+          if (saved === 'cards' || saved === 'compact') return saved;
+        } catch(e) {}
+        return 'cards';
+      })();
+      let activeCalendarDayModalDate = null;
+      let lastCalendarFilteredTasks = [];
       let calendarMobileZoom = 'wide';
       let calendarZoomScale = (function() {
         try {
@@ -4821,6 +5000,246 @@ const renderTaskCard = (task, isManager) => {
         `;
       };
 
+      const sortCalendarDayEntries = (entries, todayStr) => {
+        return [...entries].sort((a, b) => {
+          const aDone = a.task.status === 'done' ? 1 : 0;
+          const bDone = b.task.status === 'done' ? 1 : 0;
+          if (aDone !== bDone) return aDone - bDone;
+
+          const aOverdue = a.task.status !== 'done' && a.maxDate < todayStr ? 0 : 1;
+          const bOverdue = b.task.status !== 'done' && b.maxDate < todayStr ? 0 : 1;
+          if (aOverdue !== bOverdue) return aOverdue - bOverdue;
+
+          const aLaunch = Array.isArray(a.task.options) && a.task.options.includes('ปล่อยงาน') ? 0 : 1;
+          const bLaunch = Array.isArray(b.task.options) && b.task.options.includes('ปล่อยงาน') ? 0 : 1;
+          if (aLaunch !== bLaunch) return aLaunch - bLaunch;
+
+          const pA = PRIORITY_ORDER[a.task.priority] || 2;
+          const pB = PRIORITY_ORDER[b.task.priority] || 2;
+          if (pA !== pB) return pA - pB;
+
+          const tA = (!a.task.isAllDay && a.task.startTime) ? a.task.startTime : '99:99';
+          const tB = (!b.task.isAllDay && b.task.startTime) ? b.task.startTime : '99:99';
+          if (tA !== tB) return tA.localeCompare(tB);
+
+          if (a.minDate !== b.minDate) return a.minDate.localeCompare(b.minDate);
+          return (a.task.id || '').localeCompare(b.task.id || '');
+        });
+      };
+
+      const buildCalendarBentoCardHtml = (entry, dateStr, todayStr, isModal = false) => {
+        const { task, position, minDate, maxDate } = entry;
+        const isDone = task.status === 'done';
+        const isOverdue = !isDone && maxDate < todayStr;
+        const colConf = TASK_COLORS[task.color] || TASK_COLORS['blue'];
+        const isDarkText = !!colConf.cardTextDark;
+
+        const fmt = task.videoFormat || task.workFormat || 'long';
+        const fmtIcon = fmt === 'short' ? '📱' : (fmt === 'graphic' ? '🎨' : '🎬');
+        const fmtLabel = fmt === 'short' ? 'Short' : (fmt === 'graphic' ? 'Graphic' : 'Long Form');
+
+        const validOpts = Array.isArray(task.options)
+          ? task.options.map(o => TASK_OPTIONS_CONFIG[o] || { name: o, icon: fmtIcon })
+          : [];
+        const primaryOpt = validOpts[0] || null;
+        const primaryIcon = primaryOpt ? primaryOpt.icon : fmtIcon;
+        const primaryLabel = primaryOpt ? primaryOpt.name : fmtLabel;
+
+        const timePrefix = (!task.isAllDay && task.startTime) ? `${task.startTime} • ` : '';
+        const spanChip = position === 'start'
+          ? 'เริ่ม →'
+          : (position === 'middle' ? 'ต่อ →' : (position === 'end' ? 'จบ' : ''));
+
+        const assignees = (task.assigneeIds || []).map(id => TEAM_MEMBERS.find(m => m.id === id)).filter(Boolean);
+        const firstAssignee = assignees[0] || null;
+        const extraAssignees = assignees.length > 1 ? ` +${assignees.length - 1}` : '';
+        const assigneeNames = assignees.map(a => a.name).join(', ');
+
+        const pillBg = isDarkText
+          ? 'bg-slate-950/15 text-slate-950/95'
+          : 'bg-black/22 text-white/95';
+        const subTextClass = isDarkText
+          ? 'text-slate-950/85'
+          : 'text-white/90';
+        const avatarBg = isDarkText
+          ? 'bg-slate-950/20 text-slate-950'
+          : 'bg-white/22 text-white';
+        const checkBtnClass = isDone
+          ? (isDarkText
+              ? 'bg-slate-950 text-white border-slate-950 shadow-2xs'
+              : 'bg-white text-emerald-700 border-white shadow-2xs')
+          : (isDarkText
+              ? 'bg-slate-950/12 hover:bg-slate-950/25 border-slate-950/40 text-slate-950/75'
+              : 'bg-black/15 hover:bg-black/30 border-white/55 text-white/85');
+
+        const overdueRing = isOverdue ? 'ring-2 ring-rose-400 dark:ring-rose-500' : '';
+        const doneClass = isDone ? 'cal-bento-card-done' : '';
+        const cardClickAction = isModal
+          ? `window.appActions.closeCalendarDayModal(); window.appActions.openTaskDetails('${task.id}')`
+          : `window.appActions.openTaskDetails('${task.id}')`;
+
+        const dragAttrs = isModal
+          ? ''
+          : `draggable="true" ondragstart="window.appActions.onCalendarTaskDragStart(event, '${task.id}', '${dateStr}')" ondragend="window.appActions.onCalendarTaskDragEnd(event)"`;
+
+        const extraOptsHtml = isModal && validOpts.length > 1
+          ? validOpts.slice(1).map(o => `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${pillBg}"><span>${o.icon}</span><span>${escapeHtml(o.name)}</span></span>`).join('')
+          : '';
+
+        const dateRangeText = (isModal && minDate && maxDate && minDate !== maxDate)
+          ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold ${pillBg}">📅 ${minDate.slice(5)} → ${maxDate.slice(5)}</span>`
+          : '';
+
+        return `
+          <div ${dragAttrs}
+               onclick="${cardClickAction}"
+               class="cal-bento-card ${colConf.card} ${overdueRing} ${doneClass} ${isModal ? 'p-3 cursor-pointer' : 'px-2 py-1.5 cursor-grab active:cursor-grabbing'} select-none flex flex-col gap-1.5"
+               title="${escapeHtml(task.title)}${!task.isAllDay && (task.startTime || task.endTime) ? ' [⏰ ' + task.startTime + (task.endTime ? '-' + task.endTime : '') + ' น.]' : ''}${assigneeNames ? ' (' + escapeHtml(assigneeNames) + ')' : ''}${isModal ? '' : ' • ลากเพื่อย้ายวันที่ (คลิกดูรายละเอียด)'}">
+            <div class="flex items-start gap-1.5">
+              <span class="${isModal ? 'text-sm mt-0.5' : 'text-[12px] mt-[1px]'} shrink-0 leading-none select-none" title="${escapeHtml(primaryLabel)}">${primaryIcon}</span>
+              <div class="flex-1 min-w-0 font-bold ${isModal ? 'text-[13px] leading-snug' : 'text-[11px] leading-[1.28] line-clamp-2'} ${isDone ? 'line-through opacity-85' : ''}">
+                ${escapeHtml(task.title)}
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${isModal ? `
+                  <button type="button"
+                          onclick="event.stopPropagation(); window.appActions.closeCalendarDayModal(); window.appActions.openEditModal('${task.id}')"
+                          title="แก้ไขงานนี้"
+                          class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] transition cursor-pointer ${isDarkText ? 'bg-slate-950/15 hover:bg-slate-950/25 text-slate-950' : 'bg-black/20 hover:bg-black/35 text-white'}">
+                    ✏️
+                  </button>
+                ` : ''}
+                <button type="button"
+                        onclick="window.appActions.toggleCalendarTaskDone('${task.id}', event)"
+                        title="${isDone ? 'คลิกเพื่อเปลี่ยนกลับเป็นยังไม่เสร็จ' : 'คลิกเพื่อทำเครื่องหมายเสร็จสิ้น'}"
+                        class="${isModal ? 'w-6 h-6 rounded-lg text-[11px]' : 'w-[17px] h-[17px] rounded-[5px] text-[10px]'} border flex items-center justify-center font-extrabold leading-none transition active:scale-90 cursor-pointer shrink-0 ${checkBtnClass}">
+                  ${isDone ? '✓' : ''}
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-1.5 flex-wrap">
+              <div class="flex items-center gap-1 min-w-0 flex-wrap">
+                <span class="inline-flex items-center px-1.5 py-[2px] rounded-md ${isModal ? 'text-[10.5px]' : 'text-[9.5px]'} font-semibold leading-tight truncate max-w-[140px] ${pillBg}">
+                  ${escapeHtml(timePrefix + primaryLabel)}
+                </span>
+                ${!isModal && validOpts.length > 1 ? `<span class="text-[9.5px] font-bold opacity-85 shrink-0">+${validOpts.length - 1}</span>` : ''}
+                ${extraOptsHtml}
+                ${!isModal && spanChip ? `<span class="text-[9px] font-bold opacity-85 shrink-0">${spanChip}</span>` : ''}
+                ${dateRangeText}
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0 ml-auto">
+                ${isOverdue ? `<span class="text-[10px] leading-none" title="เลยกำหนดส่ง">⚠️</span>` : ''}
+                ${firstAssignee ? `
+                  <span class="inline-flex items-center gap-1 min-w-0 max-w-[92px] ${subTextClass}" title="${escapeHtml(assigneeNames)}">
+                    <span class="w-4 h-4 rounded-full ${avatarBg} text-[9px] font-extrabold inline-flex items-center justify-center shrink-0 leading-none">
+                      ${escapeHtml((firstAssignee.name || '?').slice(0, 1).toUpperCase())}
+                    </span>
+                    <span class="${isModal ? 'text-[11px]' : 'text-[9.5px]'} font-semibold truncate leading-none">
+                      ${escapeHtml(isModal ? assigneeNames : (firstAssignee.name + extraAssignees))}
+                    </span>
+                  </span>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      const renderCalendarDayModalContent = () => {
+        if (!activeCalendarDayModalDate) return;
+        const dateStr = activeCalendarDayModalDate;
+        const headerEl = document.getElementById('calendarDayModalHeader');
+        const bodyEl = document.getElementById('calendarDayModalBody');
+        const footerEl = document.getElementById('calendarDayModalFooter');
+        if (!headerEl || !bodyEl || !footerEl) return;
+
+        const todayStr = getTodayStr(0);
+        const holiday = getThaiHoliday(dateStr);
+        const dayLeaves = getLeavesOnDate(dateStr);
+        const sourceList = (Array.isArray(lastCalendarFilteredTasks) && lastCalendarFilteredTasks.length > 0)
+          ? lastCalendarFilteredTasks
+          : tasks;
+
+        const dayEntries = [];
+        sourceList.forEach(task => {
+          const startDate = task.date || task.deadline;
+          const endDate = task.deadline || task.date;
+          if (!startDate && !endDate) return;
+          const minDate = startDate <= endDate ? startDate : endDate;
+          const maxDate = startDate <= endDate ? endDate : startDate;
+          if (dateStr >= minDate && dateStr <= maxDate) {
+            let pos = 'single';
+            if (minDate !== maxDate) {
+              if (dateStr === minDate) pos = 'start';
+              else if (dateStr === maxDate) pos = 'end';
+              else pos = 'middle';
+            }
+            dayEntries.push({ task, position: pos, minDate, maxDate });
+          }
+        });
+
+        const sortedEntries = sortCalendarDayEntries(dayEntries, todayStr);
+        const doneCount = sortedEntries.filter(e => e.task.status === 'done').length;
+
+        headerEl.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="p-1.5 bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 rounded-xl text-base shrink-0">📅</span>
+              <h3 class="font-bold text-slate-800 dark:text-slate-100 text-base leading-snug">
+                ${escapeHtml(formatThaiDate(dateStr) || dateStr)}
+              </h3>
+              ${dateStr === todayStr ? '<span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold">วันนี้</span>' : ''}
+            </div>
+            <div class="flex items-center gap-2 mt-1.5 flex-wrap text-xs text-slate-500 dark:text-slate-400">
+              <span>ทั้งหมด <strong class="text-slate-800 dark:text-slate-200">${sortedEntries.length}</strong> งาน</span>
+              <span>•</span>
+              <span class="text-emerald-600 dark:text-emerald-400 font-semibold">เสร็จแล้ว ${doneCount}</span>
+              ${holiday ? `<span class="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/70 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[11px] font-semibold">🇹🇭 ${escapeHtml(holiday)}</span>` : ''}
+            </div>
+          </div>
+          <button type="button" onclick="window.appActions.closeCalendarDayModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 transition cursor-pointer shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        `;
+
+        const leavesHtml = dayLeaves.length > 0 ? `
+          <div class="p-2.5 rounded-xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 space-y-1.5">
+            <div class="text-[11px] font-bold text-amber-800 dark:text-amber-300">🌴 วันลาทีมวันนี้ (${dayLeaves.length})</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${dayLeaves.map(lv => {
+                const m = TEAM_MEMBERS.find(tm => tm.id === lv.userId);
+                const tConf = LEAVE_TYPES[lv.type] || { name: lv.type, icon: '🌴', badgeBg: 'bg-amber-100 text-amber-800 border-amber-300' };
+                return `<span class="px-2 py-0.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1 ${tConf.badgeBg}"><span>${tConf.icon}</span><span>${escapeHtml(m ? m.name : lv.userName)} (${tConf.name})</span></span>`;
+              }).join('')}
+            </div>
+          </div>
+        ` : '';
+
+        const cardsHtml = sortedEntries.length > 0
+          ? sortedEntries.map(entry => buildCalendarBentoCardHtml(entry, dateStr, todayStr, true)).join('')
+          : `
+            <div class="py-10 text-center space-y-2 text-slate-400 dark:text-slate-500">
+              <div class="text-3xl">🗓️</div>
+              <p class="text-sm font-semibold">ยังไม่มีงานในวันนี้</p>
+              <p class="text-xs">กดปุ่ม "+ เพิ่มงานวันนี้" ด้านล่างเพื่อสร้างงานใหม่ได้ทันที</p>
+            </div>
+          `;
+
+        bodyEl.innerHTML = leavesHtml + cardsHtml;
+
+        footerEl.innerHTML = `
+          <button type="button" onclick="window.appActions.closeCalendarDayModal(); window.appActions.openCreateModalForDate('${dateStr}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition cursor-pointer flex items-center gap-1.5">
+            <span>＋</span>
+            <span>เพิ่มงานวันนี้</span>
+          </button>
+          <button type="button" onclick="window.appActions.closeCalendarDayModal()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/15 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 text-xs font-semibold transition cursor-pointer">
+            ปิดหน้าต่าง
+          </button>
+        `;
+      };
+
       const renderCalendar = (taskList, isManager) => {
         const year = calendarCurrentDate.getFullYear();
         const month = calendarCurrentDate.getMonth();
@@ -4859,6 +5278,7 @@ const renderTaskCard = (task, isManager) => {
             Array.isArray(t.options) && t.options.some(opt => currentSelectedTypes.includes(opt))
           );
         }
+        lastCalendarFilteredTasks = filteredCalendarTasks;
 
         const zoomWidthMap = {
           normal: 'min-w-[850px]',
@@ -4980,11 +5400,14 @@ const renderTaskCard = (task, isManager) => {
           }
         }
 
+        const isCardMode = calendarCardMode !== 'compact';
+        const MAX_BENTO_CARDS_PER_DAY = 3;
+
         return `
           <div class="space-y-4">
             <div class="space-y-3 pb-3 border-b border-slate-100 dark:border-slate-800">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center justify-between sm:justify-start w-full sm:w-auto space-x-3">
+                <div class="flex items-center justify-between sm:justify-start w-full sm:w-auto gap-3 flex-wrap">
                   <h4 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100">${THAI_MONTHS[month]} ${year + 543} (${year})</h4>
                   <div class="flex items-center space-x-1.5">
                     ${lastMovedTaskInfo ? `
@@ -4998,6 +5421,18 @@ const renderTaskCard = (task, isManager) => {
                     <button onclick="window.appActions.calendarPrevMonth()" class="p-1.5 sm:p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="เดือนก่อนหน้า">◀</button>
                     <button onclick="window.appActions.calendarNextMonth()" class="p-1.5 sm:p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="เดือนถัดไป">▶</button>
                   </div>
+                </div>
+
+                <!-- Calendar View Density Toggle (การ์ด 2 บรรทัด vs กะทัดรัด) -->
+                <div class="inline-flex items-center self-start sm:self-auto p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-white/10 text-[11px] font-semibold">
+                  <button type="button" onclick="window.appActions.setCalendarCardMode('cards')" class="px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1.5 ${isCardMode ? 'bg-indigo-600 text-white shadow-xs font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}">
+                    <span>🗂️</span>
+                    <span>การ์ด 2 บรรทัด</span>
+                  </button>
+                  <button type="button" onclick="window.appActions.setCalendarCardMode('compact')" class="px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1.5 ${!isCardMode ? 'bg-indigo-600 text-white shadow-xs font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}">
+                    <span>➖</span>
+                    <span>กะทัดรัด</span>
+                  </button>
                 </div>
               </div>
 
@@ -5116,12 +5551,12 @@ const renderTaskCard = (task, isManager) => {
 
             <!-- Weekday Headers & Calendar Grid (Scrollable on Mobile, Pinch-to-Zoom Supported) -->
             <div id="calendarScrollContainer" class="overflow-x-auto -mx-3 sm:mx-0 px-1 sm:px-0 pb-1.5 custom-scrollbar touch-pan-x touch-pan-y">
-              <div id="calendarGridWrapper" style="min-width: ${currentCalWidth}px;" class="${calendarZoomScale < 0.65 ? 'cal-compact-view' : ''} lg:min-w-0 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900 shadow-xs transition-[min-width] duration-75">
-                <div class="grid grid-cols-7 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-center text-xs font-semibold text-slate-600 dark:text-slate-400">
-                  ${WEEKDAYS.map((w, idx) => `<div class="py-2.5 ${idx === 0 || idx === 6 ? 'text-rose-500 bg-rose-50/30 dark:bg-rose-950/20' : ''}">${w}</div>`).join('')}
+              <div id="calendarGridWrapper" style="min-width: ${currentCalWidth}px;" class="${calendarZoomScale < 0.65 ? 'cal-compact-view' : ''} lg:min-w-0 transition-[min-width] duration-75 ${isCardMode ? 'cal-bento-board rounded-2xl p-2 sm:p-2.5' : 'rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900 shadow-xs'}">
+                <div class="grid grid-cols-7 ${isCardMode ? 'gap-1.5 sm:gap-2 mb-1.5 cal-bento-weekdays' : 'bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800'} text-center text-xs font-bold text-slate-600 dark:text-slate-400">
+                  ${WEEKDAYS.map((w, idx) => `<div class="${isCardMode ? 'py-1.5 rounded-lg' : 'py-2.5'} ${idx === 0 || idx === 6 ? (isCardMode ? 'text-rose-500 dark:text-rose-400' : 'text-rose-500 bg-rose-50/30 dark:bg-rose-950/20') : ''}">${w}</div>`).join('')}
                 </div>
 
-                <div class="grid grid-cols-7 divide-x divide-y divide-slate-100 dark:divide-slate-800">
+                <div class="grid grid-cols-7 ${isCardMode ? 'gap-1.5 sm:gap-2' : 'divide-x divide-y divide-slate-100 dark:divide-slate-800'}">
                 ${weekPackedDays.map(({ cell, dayItems }) => {
                   const isToday = cell.dateStr === todayStr;
                   const holiday = getThaiHoliday(cell.dateStr);
@@ -5129,46 +5564,74 @@ const renderTaskCard = (task, isManager) => {
                   const cellLeaves = getLeavesOnDate(cell.dateStr);
                   const hasLeaves = cellLeaves.length > 0 && cell.isCurrentMonth;
 
+                  const realDayEntries = dayItems.filter(Boolean);
+                  const sortedDayEntries = isCardMode ? sortCalendarDayEntries(realDayEntries, todayStr) : [];
+                  const hiddenCount = isCardMode ? Math.max(0, sortedDayEntries.length - MAX_BENTO_CARDS_PER_DAY) : 0;
+
+                  const cellBgClass = isCardMode
+                    ? (!cell.isCurrentMonth
+                        ? 'cal-bento-cell-muted text-slate-400 dark:text-slate-600'
+                        : (isToday
+                            ? 'cal-bento-cell-today'
+                            : (hasLeaves
+                                ? 'cal-bento-cell-leave'
+                                : (isHoliday ? 'cal-bento-cell-holiday' : 'cal-bento-cell'))))
+                    : (!cell.isCurrentMonth
+                        ? 'bg-slate-50/60 dark:bg-slate-900/60 text-slate-400 dark:text-slate-600'
+                        : (hasLeaves
+                            ? 'bg-amber-50/45 dark:bg-amber-950/30 border-t-2 border-t-amber-500/80 hover:bg-amber-50/65 dark:hover:bg-amber-900/40'
+                            : (isHoliday
+                                ? 'bg-rose-50/35 dark:bg-rose-950/25 hover:bg-rose-50/55 dark:hover:bg-rose-900/35'
+                                : 'bg-white dark:bg-slate-900/40 hover:bg-slate-50/30 dark:hover:bg-slate-800/30')));
+
                   return `
                     <div ${isToday ? 'id="todayCalendarCell"' : ''} 
                          ondragover="window.appActions.onCalendarCellDragOver(event)" 
                          ondragenter="window.appActions.onCalendarCellDragEnter(event, this)" 
                          ondragleave="window.appActions.onCalendarCellDragLeave(event, this)" 
                          ondrop="window.appActions.onCalendarCellDrop(event, '${cell.dateStr}', this)"
-                         class="calendar-cell p-1.5 sm:p-2 transition flex flex-col justify-start group relative ${!cell.isCurrentMonth ? 'bg-slate-50/60 dark:bg-slate-900/60 text-slate-400 dark:text-slate-600' : (hasLeaves ? 'bg-amber-50/45 dark:bg-amber-950/30 border-t-2 border-t-amber-500/80 hover:bg-amber-50/65 dark:hover:bg-amber-900/40' : (isHoliday ? 'bg-rose-50/35 dark:bg-rose-950/25 hover:bg-rose-50/55 dark:hover:bg-rose-900/35' : 'bg-white dark:bg-slate-900/40 hover:bg-slate-50/30 dark:hover:bg-slate-800/30'))}">
-                      <div class="flex items-center justify-between mb-1 px-1 h-6 shrink-0">
+                         class="calendar-cell ${isCardMode ? 'p-2 min-h-[156px] sm:min-h-[178px]' : 'p-1.5 sm:p-2'} transition flex flex-col justify-start group relative ${cellBgClass}">
+                      <div class="flex items-center justify-between ${isCardMode ? 'mb-1.5' : 'mb-1 px-1'} h-6 shrink-0 gap-1">
                         <div class="flex items-center space-x-1 min-w-0">
-                          <span class="text-xs font-semibold inline-flex items-center justify-center ${isToday ? 'w-6 h-6 rounded-full bg-gradient-to-tr from-violet-600 to-purple-600 text-white font-bold shadow-[0_2px_8px_rgba(147,51,234,0.45)] ring-1 ring-purple-300/50' : (isHoliday ? 'w-6 h-6 rounded-full text-rose-600 dark:text-rose-400 font-bold bg-rose-100/90 dark:bg-rose-900/60' : 'w-6 h-6 text-slate-700 dark:text-slate-300')}">
+                          <span ${realDayEntries.length > 0 ? `onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')" title="คลิกเพื่อดูงานทั้งหมดวันที่ ${cell.dateStr} (${realDayEntries.length} งาน)"` : ''} class="text-xs font-semibold inline-flex items-center justify-center ${realDayEntries.length > 0 ? 'cursor-pointer hover:scale-105 transition' : ''} ${isToday ? 'w-6 h-6 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 text-white font-bold shadow-[0_2px_10px_rgba(99,102,241,0.5)] ring-1 ring-indigo-300/60' : (isHoliday ? 'w-6 h-6 rounded-full text-rose-600 dark:text-rose-400 font-bold bg-rose-100/90 dark:bg-rose-900/60' : 'w-6 h-6 text-slate-700 dark:text-slate-200')}">
                             ${cell.dayNumber}
                           </span>
+                          ${isToday && isCardMode ? `<span class="text-[9.5px] font-bold text-indigo-600 dark:text-indigo-300 hidden xl:inline">วันนี้</span>` : ''}
                           ${hasLeaves ? `
-                            <span onclick="window.appActions.openLeaveModal('history')" class="text-[9.5px] px-1 py-0.2 rounded-md bg-amber-100/90 dark:bg-amber-900/80 text-amber-800 dark:text-amber-200 border border-amber-300/80 dark:border-amber-700 font-bold truncate max-w-[75px] sm:max-w-[110px] inline-flex items-center space-x-0.5 shrink-0 shadow-2xs cursor-pointer" title="${cellLeaves.map(lv => (TEAM_MEMBERS.find(tm => tm.id === lv.userId)?.name || lv.userName) + ' (' + (LEAVE_TYPES[lv.type]?.name || lv.type) + ')').join(', ')}">
+                            <span onclick="window.appActions.openLeaveModal('history')" class="text-[9.5px] px-1 py-0.2 rounded-md bg-amber-100/90 dark:bg-amber-900/80 text-amber-800 dark:text-amber-200 border border-amber-300/80 dark:border-amber-700 font-bold truncate max-w-[70px] sm:max-w-[100px] inline-flex items-center space-x-0.5 shrink-0 shadow-2xs cursor-pointer" title="${cellLeaves.map(lv => (TEAM_MEMBERS.find(tm => tm.id === lv.userId)?.name || lv.userName) + ' (' + (LEAVE_TYPES[lv.type]?.name || lv.type) + ')').join(', ')}">
                               <span class="text-[9px]">${cellLeaves[0].type === 'swap' ? '🔄' : '🌴'}</span>
                               <span class="truncate">${escapeHtml(TEAM_MEMBERS.find(tm => tm.id === cellLeaves[0].userId)?.name || cellLeaves[0].userName)}${cellLeaves.length > 1 ? ` +${cellLeaves.length - 1}` : ''}</span>
                             </span>
                           ` : ''}
                           ${isHoliday ? `
-                            <span class="text-[9.5px] px-1.5 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/80 text-rose-600 dark:text-rose-300 border border-rose-200/90 dark:border-rose-900/70 font-semibold truncate max-w-[85px] sm:max-w-[125px] inline-flex items-center space-x-0.5 shrink-0 shadow-2xs" title="วันหยุดนักขัตฤกษ์: ${escapeHtml(holiday)}">
+                            <span class="text-[9.5px] px-1.5 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/80 text-rose-600 dark:text-rose-300 border border-rose-200/90 dark:border-rose-900/70 font-semibold truncate max-w-[75px] sm:max-w-[115px] inline-flex items-center space-x-0.5 shrink-0 shadow-2xs" title="วันหยุดนักขัตฤกษ์: ${escapeHtml(holiday)}">
                               <span class="text-[9px]">🇹🇭</span>
                               <span class="truncate">${escapeHtml(holiday)}</span>
                             </span>
                           ` : ''}
                         </div>
-                        <button onclick="window.appActions.openCreateModalForDate('${cell.dateStr}')" title="เพิ่มงานวันที่ ${cell.dateStr}" class="opacity-0 group-hover:opacity-100 text-[10px] text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 px-1 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 transition cursor-pointer shrink-0">
-                          + งาน
-                        </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                          ${isCardMode && hiddenCount > 0 ? `
+                            <button type="button" onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')" title="มีงานทั้งหมด ${sortedDayEntries.length} งาน คลิกดูทั้งหมด" class="px-1.5 py-0.5 rounded-md bg-indigo-500/15 dark:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border border-indigo-400/30 text-[9.5px] font-bold leading-none cursor-pointer hover:bg-indigo-500/25 transition">
+                              ${sortedDayEntries.length} งาน
+                            </button>
+                          ` : ''}
+                          <button onclick="window.appActions.openCreateModalForDate('${cell.dateStr}')" title="เพิ่มงานวันที่ ${cell.dateStr}" class="opacity-0 group-hover:opacity-100 text-[10px] text-indigo-600 hover:text-indigo-700 dark:text-indigo-300 dark:hover:text-white px-1.5 py-0.5 rounded-md bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/80 dark:hover:bg-indigo-800/80 font-semibold transition cursor-pointer shrink-0">
+                            + งาน
+                          </button>
+                        </div>
                       </div>
 
                       <!-- Team Leaves on this day -->
                       ${(() => {
                         if (cellLeaves.length === 0) return '';
                         return `
-                          <div class="space-y-1 mb-1 w-full">
+                          <div class="space-y-1 mb-1.5 w-full">
                             ${cellLeaves.map(lv => {
                               const m = TEAM_MEMBERS.find(tm => tm.id === lv.userId);
                               const tConf = LEAVE_TYPES[lv.type] || { name: lv.type, icon: '🌴', badgeBg: 'bg-amber-100 text-amber-800' };
                               return `
-                                <div onclick="window.appActions.openLeaveModal('history')" title="${escapeHtml(m ? m.name : lv.userName)}: ${tConf.name}${lv.reason ? ' (' + escapeHtml(lv.reason) + ')' : ''}${lv.swapDate ? ' [สลับกับ ' + lv.swapDate + ']' : ''}" class="mx-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold flex items-center space-x-1 border cursor-pointer select-none truncate shadow-2xs hover:scale-[1.02] transition ${tConf.badgeBg}">
+                                <div onclick="window.appActions.openLeaveModal('history')" title="${escapeHtml(m ? m.name : lv.userName)}: ${tConf.name}${lv.reason ? ' (' + escapeHtml(lv.reason) + ')' : ''}${lv.swapDate ? ' [สลับกับ ' + lv.swapDate + ']' : ''}" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold flex items-center space-x-1 border cursor-pointer select-none truncate shadow-2xs hover:scale-[1.01] transition ${tConf.badgeBg}">
                                   <span class="shrink-0">${tConf.icon}</span>
                                   <span class="truncate">${escapeHtml(m ? m.name : lv.userName)}</span>
                                   <span class="text-[9px] font-normal opacity-85 truncate">(${tConf.name})</span>
@@ -5179,79 +5642,80 @@ const renderTaskCard = (task, isManager) => {
                         `;
                       })()}
 
-                      <div class="space-y-1 flex-1">
-                        ${dayItems.map(item => {
-                          if (!item) {
-                            return `<div class="h-[23px] mx-0.5 pointer-events-none" aria-hidden="true"></div>`;
-                          }
-                          const { task, position, minDate, maxDate } = item;
-                          const isOverdue = task.status !== 'done' && maxDate < todayStr;
-                          const colConf = TASK_COLORS[task.color] || TASK_COLORS['blue'];
+                      ${isCardMode ? `
+                        <div class="space-y-1.5 flex-1 flex flex-col">
+                          ${sortedDayEntries.slice(0, MAX_BENTO_CARDS_PER_DAY).map(entry => buildCalendarBentoCardHtml(entry, cell.dateStr, todayStr, false)).join('')}
+                          ${hiddenCount > 0 ? `
+                            <button type="button"
+                                    onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')"
+                                    class="cal-bento-more-btn w-full mt-auto pt-1 pb-1 px-2 rounded-lg text-[10.5px] font-bold flex items-center justify-between transition cursor-pointer select-none">
+                              <span>＋ ดูอีก ${hiddenCount} งาน</span>
+                              <span>➔</span>
+                            </button>
+                          ` : ''}
+                        </div>
+                      ` : `
+                        <div class="space-y-1 flex-1">
+                          ${dayItems.map(item => {
+                            if (!item) {
+                              return `<div class="h-[24px] mx-0.5 pointer-events-none" aria-hidden="true"></div>`;
+                            }
+                            const { task, position, minDate, maxDate } = item;
+                            const isDone = task.status === 'done';
+                            const isOverdue = !isDone && maxDate < todayStr;
+                            const colConf = TASK_COLORS[task.color] || TASK_COLORS['blue'];
+                            const isDarkText = !!colConf.cardTextDark;
 
-                          let shapeClass = 'rounded-md mx-0.5';
-                          let prefix = '📌';
-                          if (position === 'start') {
-                            shapeClass = 'rounded-l-md rounded-r-none mr-0 ml-0.5 border-r-0';
-                            prefix = '🚩';
-                          } else if (position === 'middle') {
-                            shapeClass = 'rounded-none mx-0 border-x-0';
-                            prefix = '↔️';
-                          } else if (position === 'end') {
-                            shapeClass = 'rounded-r-md rounded-l-none ml-0 mr-0.5 border-l-0';
-                            prefix = '🏁';
-                          }
+                            let shapeClass = 'rounded-md mx-0.5';
+                            let prefix = '';
+                            if (position === 'start') {
+                              shapeClass = 'rounded-l-md rounded-r-none mr-0 ml-0.5 border-r-0';
+                              prefix = '🚩';
+                            } else if (position === 'middle') {
+                              shapeClass = 'rounded-none mx-0 border-x-0';
+                              prefix = '↔️';
+                            } else if (position === 'end') {
+                              shapeClass = 'rounded-r-md rounded-l-none ml-0 mr-0.5 border-l-0';
+                              prefix = '🏁';
+                            }
 
-                          let colorClass = colConf.bar;
-                          if (task.status === 'done') {
-                            colorClass += ' opacity-55 line-through';
-                          } else if (isOverdue) {
-                            colorClass += ' ring-2 ring-rose-500 font-bold';
-                          }
+                            let colorClass = colConf.bar;
+                            if (isDone) {
+                              colorClass += ' opacity-60 line-through';
+                            } else if (isOverdue) {
+                              colorClass += ' ring-2 ring-rose-500 font-bold';
+                            }
 
-                          const assignees = (task.assigneeIds || []).map(id => TEAM_MEMBERS.find(m => m.id === id)).filter(Boolean);
-                          const assigneeNames = assignees.map(a => a.name).join(', ');
-                          const timeChip = (!task.isAllDay && task.startTime) ? `<span class="text-[9px] px-1 py-0.2 rounded bg-black/25 dark:bg-white/20 font-mono shrink-0 leading-none mr-0.5">${task.startTime}</span>` : '';
-                          const fmt = task.videoFormat || task.workFormat || 'long';
-                          let fmtIcon = '🎬';
-                          let bgCircleClass = 'bg-blue-500';
-                          let fmtLabel = 'Long Form';
-                          if (fmt === 'short') {
-                            fmtIcon = '📱';
-                            bgCircleClass = 'bg-rose-500';
-                            fmtLabel = 'Short';
-                          } else if (fmt === 'graphic') {
-                            fmtIcon = '🎨';
-                            bgCircleClass = 'bg-emerald-600';
-                            fmtLabel = 'Graphic';
-                          }
+                            const assignees = (task.assigneeIds || []).map(id => TEAM_MEMBERS.find(m => m.id === id)).filter(Boolean);
+                            const assigneeNames = assignees.map(a => a.name).join(', ');
+                            const timeChip = (!task.isAllDay && task.startTime) ? `<span class="text-[9px] px-1 py-0.2 rounded ${isDarkText ? 'bg-slate-950/15' : 'bg-black/25'} font-mono shrink-0 leading-none">${task.startTime}</span>` : '';
+                            const fmt = task.videoFormat || task.workFormat || 'long';
+                            const fmtIcon = fmt === 'short' ? '📱' : (fmt === 'graphic' ? '🎨' : '🎬');
+                            const firstOptConf = Array.isArray(task.options) && task.options.length
+                              ? (TASK_OPTIONS_CONFIG[task.options[0]] || null)
+                              : null;
+                            const singleIcon = firstOptConf ? firstOptConf.icon : fmtIcon;
 
-                          const optIcons = Array.isArray(task.options)
-                            ? task.options.map(o => (TASK_OPTIONS_CONFIG[o] ? TASK_OPTIONS_CONFIG[o].icon : '')).filter(Boolean).join('')
-                            : '';
-                          const optsTitle = Array.isArray(task.options) && task.options.length ? ` • ${task.options.join(', ')}` : '';
-                          const badgeTitle = `${fmtLabel}${optsTitle}`;
-
-                          const formatBadge = optIcons
-                            ? `<span class="h-[17px] px-1.5 rounded-full ${bgCircleClass} text-white inline-flex items-center space-x-0.5 text-[9px] font-bold shrink-0 leading-none shadow-2xs mr-0.5" title="${badgeTitle}"><span>${fmtIcon}</span><span class="tracking-tight">${optIcons}</span></span>`
-                            : `<span class="w-[17px] h-[17px] rounded-full ${bgCircleClass} text-white flex items-center justify-center text-[9px] font-bold shrink-0 leading-none shadow-2xs mr-0.5" title="${badgeTitle}">${fmtIcon}</span>`;
-
-                          return `
-                            <div draggable="true" 
-                                 ondragstart="window.appActions.onCalendarTaskDragStart(event, '${task.id}', '${cell.dateStr}')" 
-                                 ondragend="window.appActions.onCalendarTaskDragEnd(event)" 
-                                 onclick="window.appActions.openTaskDetails('${task.id}')" 
-                                 class="h-[23px] px-1.5 flex items-center space-x-1 cursor-grab active:cursor-grabbing select-none shadow-xs hover:brightness-110 active:scale-[0.99] transition ${shapeClass} ${colorClass}" 
-                                 title="${escapeHtml(task.title)}${!task.isAllDay && (task.startTime || task.endTime) ? ' [⏰ ' + task.startTime + (task.endTime ? '-' + task.endTime : '') + ' น.]' : ''}${assigneeNames ? ' (' + escapeHtml(assigneeNames) + ')' : ''} • ลากเพื่อย้ายวันที่ในปฏิทิน (คลิกดูรายละเอียด)">
-                              <span class="text-[9px] shrink-0 leading-none opacity-90">${prefix}</span>
-                              ${formatBadge}
-                              ${timeChip}
-                              <span class="font-semibold truncate flex-1 leading-none text-[11px]">${escapeHtml(task.title)}</span>
-                              ${task.status === 'done' ? '<span class="text-[9px] text-white bg-black/35 px-1 rounded font-bold shrink-0 leading-none">✓</span>' : ''}
-                              ${isOverdue ? '<span class="text-[8.5px] shrink-0 leading-none" title="เลยกำหนดส่ง">⚠️</span>' : ''}
-                            </div>
-                          `;
-                        }).join('')}
-                      </div>
+                            return `
+                              <div draggable="true" 
+                                   ondragstart="window.appActions.onCalendarTaskDragStart(event, '${task.id}', '${cell.dateStr}')" 
+                                   ondragend="window.appActions.onCalendarTaskDragEnd(event)" 
+                                   onclick="window.appActions.openTaskDetails('${task.id}')" 
+                                   class="h-[24px] px-1.5 flex items-center gap-1 cursor-grab active:cursor-grabbing select-none shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_2px_rgba(0,0,0,0.2)] hover:brightness-110 active:scale-[0.99] transition ${shapeClass} ${colorClass}" 
+                                   title="${escapeHtml(task.title)}${!task.isAllDay && (task.startTime || task.endTime) ? ' [⏰ ' + task.startTime + (task.endTime ? '-' + task.endTime : '') + ' น.]' : ''}${assigneeNames ? ' (' + escapeHtml(assigneeNames) + ')' : ''} • ลากเพื่อย้ายวันที่ในปฏิทิน (คลิกดูรายละเอียด)">
+                                ${prefix ? `<span class="text-[9px] shrink-0 leading-none opacity-85">${prefix}</span>` : ''}
+                                <span class="text-[11px] shrink-0 leading-none">${singleIcon}</span>
+                                ${timeChip}
+                                <span class="font-semibold truncate flex-1 leading-none text-[11px]">${escapeHtml(task.title)}</span>
+                                ${isOverdue ? '<span class="text-[8.5px] shrink-0 leading-none" title="เลยกำหนดส่ง">⚠️</span>' : ''}
+                                <button type="button" onclick="window.appActions.toggleCalendarTaskDone('${task.id}', event)" title="${isDone ? 'เปลี่ยนกลับเป็นยังไม่เสร็จ' : 'ทำเครื่องหมายเสร็จสิ้น'}" class="w-[14px] h-[14px] rounded-[4px] border flex items-center justify-center text-[8.5px] font-bold shrink-0 leading-none transition cursor-pointer ${isDone ? (isDarkText ? 'bg-slate-950 text-white border-slate-950' : 'bg-white text-emerald-700 border-white') : (isDarkText ? 'bg-slate-950/10 border-slate-950/40' : 'bg-black/20 border-white/55')}">
+                                  ${isDone ? '✓' : ''}
+                                </button>
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+                      `}
                     </div>
                   `;
                 }).join('')}
@@ -7694,10 +8158,12 @@ const renderTaskCard = (task, isManager) => {
         },
         openTaskDetailsFromOverdue: (taskId) => {
           window.appActions.closeOverdueModal();
+          window.appActions.closeCalendarDayModal();
           openTaskDetails(taskId);
         },
         openEditModalFromOverdue: (taskId) => {
           window.appActions.closeOverdueModal();
+          window.appActions.closeCalendarDayModal();
           window.appActions.openEditModal(taskId);
         },
         copyTaskNote: (taskId) => {
@@ -8006,6 +8472,55 @@ switchUser: (newUserId) => {
             const el = document.getElementById('todayCalendarCell');
             if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); }
           }, 80);
+        },
+        setCalendarCardMode: (mode) => {
+          calendarCardMode = (mode === 'compact') ? 'compact' : 'cards';
+          try {
+            localStorage.setItem('team_taskflow_cal_card_mode', calendarCardMode);
+          } catch(e) {}
+          renderApp();
+        },
+        toggleCalendarTaskDone: (taskId, ev) => {
+          if (ev) {
+            ev.stopPropagation();
+            ev.preventDefault();
+          }
+          const task = tasks.find(t => t.id === taskId);
+          if (!task) return;
+          const oldStatus = task.status;
+          const newStatus = oldStatus === 'done' ? 'todo' : 'done';
+          let updated = null;
+          tasks = tasks.map(t => {
+            if (t.id === taskId) {
+              updated = { ...t, status: newStatus };
+              return updated;
+            }
+            return t;
+          });
+          saveTasks(updated, 'save');
+          renderApp();
+          if (activeCalendarDayModalDate) {
+            renderCalendarDayModalContent();
+          }
+          showToast(newStatus === 'done' ? `ทำเครื่องหมาย "${task.title}" เสร็จสิ้นแล้ว ✅` : `เปลี่ยนสถานะ "${task.title}" เป็นยังไม่เสร็จ`, newStatus === 'done' ? 'success' : 'info');
+          if (updated && newStatus === 'done' && oldStatus !== 'done') {
+            notifyLarkTaskDone(updated);
+          }
+          if (updated && !updated.noSheetSync && (updated.sheetRow || updated.projectId || (googleSheetsConfig && googleSheetsConfig.autoSync !== false))) {
+            window.appActions.pushSingleTaskToGoogleSheets(updated, false);
+          }
+        },
+        openCalendarDayModal: (dateStr) => {
+          if (!dateStr) return;
+          activeCalendarDayModalDate = dateStr;
+          renderCalendarDayModalContent();
+          const modal = document.getElementById('calendarDayModal');
+          if (modal) modal.classList.remove('hidden');
+        },
+        closeCalendarDayModal: () => {
+          activeCalendarDayModalDate = null;
+          const modal = document.getElementById('calendarDayModal');
+          if (modal) modal.classList.add('hidden');
         },
         setCalendarZoom: (zoom) => {
           calendarMobileZoom = zoom;
@@ -9319,6 +9834,7 @@ switchUser: (newUserId) => {
           window.appActions.closeLarkSettings();
           window.appActions.closePWAInstallModal();
           window.appActions.closeOverdueModal();
+          window.appActions.closeCalendarDayModal();
           window.appActions.closeLarkPreviewModal();
           window.appActions.closeArchiveModal();
           window.appActions.closeLeaveModal();
