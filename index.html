@@ -447,6 +447,63 @@
       color: #0f172a !important;
     }
 
+    /* Modern 2026 Satin Solid Banner Action Buttons (Option 1: Calendar Match) */
+    .cal-banner-btn-create {
+      background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+        0 1px 2px rgba(0, 0, 0, 0.45),
+        0 6px 16px -4px rgba(79, 70, 229, 0.48);
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .cal-banner-btn-create:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.07);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+        0 3px 6px rgba(0, 0, 0, 0.45),
+        0 10px 22px -4px rgba(79, 70, 229, 0.58);
+    }
+    .cal-banner-btn-create:active {
+      transform: scale(0.97);
+    }
+    .cal-banner-btn-leave {
+      background: linear-gradient(180deg, #e11d48 0%, #be123c 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+        0 1px 2px rgba(0, 0, 0, 0.45),
+        0 6px 16px -4px rgba(225, 29, 72, 0.45);
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .cal-banner-btn-leave:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.07);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+        0 3px 6px rgba(0, 0, 0, 0.45),
+        0 10px 22px -4px rgba(225, 29, 72, 0.56);
+    }
+    .cal-banner-btn-leave:active {
+      transform: scale(0.97);
+    }
+    .cal-banner-count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.96) !important;
+      color: #be123c !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
+    }
+    .cal-banner-count-pill.hidden {
+      display: none !important;
+    }
+
     /* Daily Agenda item categories in Dark Mode (Modern 2026 Graphite Matte) */
     html.dark .border-slate-200.bg-slate-50\/70 {
       background-color: #171822 !important;
@@ -610,41 +667,38 @@
     </div>
   </header>
 
-  <!-- Banner Area -->
-  <div class="relative overflow-hidden bg-gradient-to-r from-slate-950 via-slate-900 to-slate-900 text-white py-3.5 sm:py-4 px-2 sm:px-6 lg:px-8 border-b border-purple-900/30 shadow-inner">
-    <!-- Ambient Purple Mesh Light Glow in Banner -->
-    <div class="absolute -top-12 -right-12 w-64 h-64 bg-gradient-to-br from-purple-600/30 via-violet-600/20 to-transparent rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute -bottom-10 left-1/4 w-48 h-48 bg-gradient-to-tr from-indigo-600/20 via-purple-600/15 to-transparent rounded-full blur-2xl pointer-events-none"></div>
+  <!-- Banner Area (Modern 2026 Graphite Matte) -->
+  <div class="relative overflow-hidden bg-gradient-to-b from-[#12131b] to-[#0e0f15] text-white py-3.5 sm:py-4 px-2 sm:px-6 lg:px-8 border-b border-white/[0.08]">
+    <!-- Subtle Top Rim Highlight -->
+    <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent pointer-events-none"></div>
 
     <div class="relative z-10 max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
       <div class="flex items-center space-x-2.5 sm:space-x-3 w-full sm:w-auto">
-        <span id="bannerAvatar" class="text-2xl sm:text-3xl p-1.5 sm:p-2 bg-white/10 rounded-2xl backdrop-blur-sm shrink-0 border border-purple-400/20 shadow-[0_2px_12px_rgba(147,51,234,0.3)]">👑</span>
+        <span id="bannerAvatar" class="text-2xl sm:text-3xl p-1.5 sm:p-2 bg-[#171822] rounded-2xl shrink-0 border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_4px_12px_rgba(0,0,0,0.4)]">👑</span>
         <div class="min-w-0 flex-1">
           <div class="flex items-center space-x-2">
             <h2 id="bannerName" class="text-base sm:text-lg font-bold truncate">เห็นภาพรวมทุกคน</h2>
-            <span id="bannerRoleBadge" class="text-[10px] sm:text-xs px-2 sm:px-2.5 py-0.5 rounded-full bg-purple-500/25 border border-purple-400/40 text-purple-200 font-medium shrink-0 shadow-2xs">ผู้จัดการภาพรวมทีม</span>
+            <span id="bannerRoleBadge" class="text-[10px] sm:text-xs px-2 sm:px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 font-medium shrink-0">ผู้จัดการภาพรวมทีม</span>
           </div>
-          <p id="bannerDesc" class="text-[11px] sm:text-xs text-slate-300 truncate sm:whitespace-normal">ตรวจสอบภาพรวมงาน มอบหมายงาน และติดตามความคืบหน้า</p>
+          <p id="bannerDesc" class="text-[11px] sm:text-xs text-slate-400 truncate sm:whitespace-normal">ตรวจสอบภาพรวมงาน มอบหมายงาน และติดตามความคืบหน้า</p>
         </div>
       </div>
 
-      <!-- Action Buttons Area: มอบหมายงานใหม่/เพิ่มงานใหม่ + บันทึกวันลาใหม่ (สีแดง ด้านขวา) -->
-      <div class="flex items-center space-x-2 sm:space-x-3 self-stretch sm:self-auto justify-end shrink-0">
-        <!-- Main Action Button with Purple Glow & Glass Highlight -->
-        <button id="btnOpenCreateModal" class="relative group inline-flex items-center justify-center space-x-2 bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 hover:from-violet-500 hover:via-purple-500 hover:to-indigo-500 active:scale-95 text-white text-xs sm:text-sm font-bold px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl shadow-[0_10px_24px_-4px_rgba(147,51,234,0.55),0_4px_12px_-2px_rgba(168,85,247,0.35)] hover:shadow-[0_14px_30px_-3px_rgba(147,51,234,0.7)] ring-2 ring-purple-400/35 transition-all duration-200 cursor-pointer overflow-hidden shrink-0">
-          <!-- Top Glass Highlight Sheen -->
-          <span class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/30 to-transparent pointer-events-none"></span>
-          <svg class="w-4 h-4 stroke-[2.5] relative z-10 filter drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          <span id="btnCreateTaskText" class="relative z-10 tracking-wide filter drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)]">มอบหมายงานใหม่</span>
+      <!-- Action Buttons Area: Modern 2026 Satin Solid + Crisp White Icon Tile -->
+      <div class="flex items-center gap-2 sm:gap-2.5 self-stretch sm:self-auto justify-end shrink-0">
+        <!-- Main Action Button -->
+        <button id="btnOpenCreateModal" class="cal-banner-btn-create group inline-flex items-center justify-center gap-2 text-white text-xs sm:text-[13.5px] font-bold pl-2 pr-3.5 sm:pl-2.5 sm:pr-4 py-1.5 sm:py-2 rounded-[11px] cursor-pointer shrink-0">
+          <span class="cal-white-icon-tile w-5 h-5 sm:w-6 sm:h-6 rounded-[6px] sm:rounded-[7px] inline-flex items-center justify-center shrink-0">
+            <svg class="w-3.5 h-3.5 stroke-[2.8]" fill="none" stroke="#4f46e5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
+          </span>
+          <span id="btnCreateTaskText" class="tracking-[0.01em] whitespace-nowrap">มอบหมายงานใหม่</span>
         </button>
 
-        <!-- Leave Button in RED (สีแดง ด้านขวา) -->
-        <button type="button" id="btnOpenLeaveModal" onclick="window.appActions.openLeaveModal()" title="ระบบวันลาของทีม (บันทึกวันลาทันที & ย้ายวันหยุด)" class="relative group inline-flex items-center justify-center space-x-1.5 bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-500 hover:via-red-500 hover:to-rose-600 active:scale-95 text-white text-xs sm:text-sm font-bold px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl shadow-[0_8px_20px_-3px_rgba(225,29,72,0.55),0_3px_10px_-2px_rgba(244,63,94,0.35)] hover:shadow-[0_12px_26px_-3px_rgba(225,29,72,0.7)] ring-2 ring-rose-400/40 transition-all duration-200 cursor-pointer overflow-hidden shrink-0">
-          <!-- Top Glass Highlight Sheen -->
-          <span class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/30 to-transparent pointer-events-none"></span>
-          <span class="text-sm sm:text-base relative z-10">🌴</span>
-          <span class="relative z-10 tracking-wide filter drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)]">บันทึกวันลาใหม่</span>
-          <span id="headerLeaveBadge" class="hidden relative z-10 px-1.5 py-0.5 rounded-full text-[10px] bg-white text-rose-700 font-black shadow-2xs leading-none">0</span>
+        <!-- Leave Button (Red Satin Solid matching Holiday Pills) -->
+        <button type="button" id="btnOpenLeaveModal" onclick="window.appActions.openLeaveModal()" title="ระบบวันลาของทีม (บันทึกวันลาทันที & ย้ายวันหยุด)" class="cal-banner-btn-leave group inline-flex items-center justify-center gap-2 text-white text-xs sm:text-[13.5px] font-bold pl-2 pr-3 sm:pl-2.5 sm:pr-3.5 py-1.5 sm:py-2 rounded-[11px] cursor-pointer shrink-0">
+          <span class="cal-white-icon-tile w-5 h-5 sm:w-6 sm:h-6 rounded-[6px] sm:rounded-[7px] inline-flex items-center justify-center shrink-0 text-[12px] sm:text-[13.5px] leading-none">🌴</span>
+          <span class="tracking-[0.01em] whitespace-nowrap">บันทึกวันลาใหม่</span>
+          <span id="headerLeaveBadge" class="hidden cal-banner-count-pill min-w-[19px] h-[19px] sm:min-w-[20px] sm:h-[20px] px-1.5 rounded-[6px] text-[10.5px] sm:text-[11px] font-extrabold leading-none">0</span>
         </button>
       </div>
     </div>
