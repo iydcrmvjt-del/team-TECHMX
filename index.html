@@ -2750,13 +2750,6 @@
       let managerCalendarSelectedTypes = [...DEFAULT_MANAGER_CALENDAR_TYPES]; // ภาพรวมทีม เริ่มต้น: Roll A + ปล่อยงาน
       let memberCalendarSelectedTypes = {}; // ปฏิทินของแต่ละคน เริ่มต้นแสดงทั้งหมด (ทุกประเภทงาน)
       let calendarCurrentDate = new Date();
-      let calendarCardMode = (function() {
-        try {
-          const saved = localStorage.getItem('team_taskflow_cal_card_mode');
-          if (saved === 'cards' || saved === 'compact') return saved;
-        } catch(e) {}
-        return 'cards';
-      })();
       let activeCalendarDayModalDate = null;
       let lastCalendarFilteredTasks = [];
       let calendarMobileZoom = 'wide';
@@ -4459,7 +4452,7 @@
           weeks.push(days.slice(i, i + 7));
         }
 
-        const isCardMode = calendarCardMode !== 'compact';
+        const isCardMode = true;
 
         // Pack tasks into continuous horizontal spanning segments per week so multi-day tasks render as one unbroken bar
         const packedWeeks = weeks.map(weekDays => {
@@ -4614,18 +4607,6 @@
                       <span>🎨</span>
                       <span>Graphic</span>
                       <span class="text-[10px] opacity-75">${graphicCount}</span>
-                    </button>
-                  </div>
-
-                  <!-- Calendar View Density Toggle (การ์ด vs กะทัดรัด) -->
-                  <div class="inline-flex items-center p-[3px] rounded-xl bg-slate-100 dark:bg-[#09090d] border border-slate-200/80 dark:border-white/[0.08] text-[11px] font-semibold shrink-0">
-                    <button type="button" onclick="window.appActions.setCalendarCardMode('cards')" class="px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1 ${isCardMode ? 'bg-white dark:bg-[#222436] text-slate-900 dark:text-white shadow-xs font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">
-                      <span>🗂️</span>
-                      <span>การ์ด</span>
-                    </button>
-                    <button type="button" onclick="window.appActions.setCalendarCardMode('compact')" class="px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1 ${!isCardMode ? 'bg-white dark:bg-[#222436] text-slate-900 dark:text-white shadow-xs font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">
-                      <span>➖</span>
-                      <span>กะทัดรัด</span>
                     </button>
                   </div>
                 </div>
@@ -7615,13 +7596,6 @@ switchUser: (newUserId) => {
             const el = document.getElementById('todayCalendarCell');
             if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); }
           }, 80);
-        },
-        setCalendarCardMode: (mode) => {
-          calendarCardMode = (mode === 'compact') ? 'compact' : 'cards';
-          try {
-            localStorage.setItem('team_taskflow_cal_card_mode', calendarCardMode);
-          } catch(e) {}
-          renderApp();
         },
         openCalendarDayModal: (dateStr) => {
           if (!dateStr) return;
