@@ -434,25 +434,6 @@
       opacity: 0.92;
       filter: saturate(0.95);
     }
-    .cal-bento-more-btn {
-      background: rgba(99, 102, 241, 0.1);
-      border: 1px solid rgba(99, 102, 241, 0.35);
-      color: #4f46e5;
-    }
-    .cal-bento-more-btn:hover {
-      background: rgba(99, 102, 241, 0.18);
-      border-color: rgba(99, 102, 241, 0.65);
-    }
-    html.dark .cal-bento-more-btn {
-      background: rgba(99, 102, 241, 0.2) !important;
-      border: 1px solid rgba(129, 140, 248, 0.42) !important;
-      color: #c7d2fe !important;
-    }
-    html.dark .cal-bento-more-btn:hover {
-      background: rgba(99, 102, 241, 0.32) !important;
-      border-color: rgba(129, 140, 248, 0.72) !important;
-      color: #eef2ff !important;
-    }
     .line-clamp-2 {
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -5206,16 +5187,6 @@ const renderTaskCard = (task, isManager) => {
         const subTextClass = isDarkText
           ? 'text-slate-950/85'
           : 'text-white/90';
-        const avatarBg = isDarkText
-          ? 'bg-slate-950/20 text-slate-950'
-          : 'bg-white/22 text-white';
-        const checkBtnClass = isDone
-          ? (isDarkText
-              ? 'bg-slate-950 text-white border-slate-950 shadow-2xs'
-              : 'bg-white text-emerald-700 border-white shadow-2xs')
-          : (isDarkText
-              ? 'bg-slate-950/12 hover:bg-slate-950/25 border-slate-950/40 text-slate-950/75'
-              : 'bg-black/15 hover:bg-black/30 border-white/55 text-white/85');
 
         const overdueRing = isOverdue ? 'ring-2 ring-rose-400 dark:ring-rose-500' : '';
         const doneClass = isDone ? 'cal-bento-card-done' : '';
@@ -5439,7 +5410,6 @@ const renderTaskCard = (task, isManager) => {
         }
 
         const isCardMode = calendarCardMode !== 'compact';
-        const MAX_BENTO_CARDS_PER_DAY = 5;
 
         // Pack tasks into continuous horizontal spanning segments per week so multi-day tasks render as one unbroken bar
         const packedWeeks = weeks.map(weekDays => {
@@ -5502,7 +5472,6 @@ const renderTaskCard = (task, isManager) => {
           const slots = [];
           const segments = [];
           const dayCounts = [0, 0, 0, 0, 0, 0, 0];
-          const dayHiddenCounts = [0, 0, 0, 0, 0, 0, 0];
 
           weekTasks.forEach(item => {
             let slotIdx = 0;
@@ -5521,9 +5490,6 @@ const renderTaskCard = (task, isManager) => {
                 for (let d = item.startIdx; d <= item.endIdx; d++) {
                   slots[slotIdx][d] = item.task.id;
                   dayCounts[d]++;
-                  if (slotIdx >= MAX_BENTO_CARDS_PER_DAY) {
-                    dayHiddenCounts[d]++;
-                  }
                 }
                 segments.push({
                   ...item,
@@ -5538,9 +5504,7 @@ const renderTaskCard = (task, isManager) => {
           return {
             weekDays,
             segments,
-            totalSlots: slots.length,
-            dayCounts,
-            dayHiddenCounts
+            dayCounts
           };
         });
 
@@ -8636,36 +8600,6 @@ switchUser: (newUserId) => {
             localStorage.setItem('team_taskflow_cal_card_mode', calendarCardMode);
           } catch(e) {}
           renderApp();
-        },
-        toggleCalendarTaskDone: (taskId, ev) => {
-          if (ev) {
-            ev.stopPropagation();
-            ev.preventDefault();
-          }
-          const task = tasks.find(t => t.id === taskId);
-          if (!task) return;
-          const oldStatus = task.status;
-          const newStatus = oldStatus === 'done' ? 'todo' : 'done';
-          let updated = null;
-          tasks = tasks.map(t => {
-            if (t.id === taskId) {
-              updated = { ...t, status: newStatus };
-              return updated;
-            }
-            return t;
-          });
-          saveTasks(updated, 'save');
-          renderApp();
-          if (activeCalendarDayModalDate) {
-            renderCalendarDayModalContent();
-          }
-          showToast(newStatus === 'done' ? `ทำเครื่องหมาย "${task.title}" เสร็จสิ้นแล้ว ✅` : `เปลี่ยนสถานะ "${task.title}" เป็นยังไม่เสร็จ`, newStatus === 'done' ? 'success' : 'info');
-          if (updated && newStatus === 'done' && oldStatus !== 'done') {
-            notifyLarkTaskDone(updated);
-          }
-          if (updated && !updated.noSheetSync && (updated.sheetRow || updated.projectId || (googleSheetsConfig && googleSheetsConfig.autoSync !== false))) {
-            window.appActions.pushSingleTaskToGoogleSheets(updated, false);
-          }
         },
         openCalendarDayModal: (dateStr) => {
           if (!dateStr) return;
