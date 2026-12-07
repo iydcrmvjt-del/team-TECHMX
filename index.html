@@ -5100,22 +5100,16 @@ const renderTaskCard = (task, isManager) => {
               <div class="flex-1 min-w-0 font-bold ${isModal ? 'text-[13px] leading-snug' : 'text-[11px] leading-[1.28] line-clamp-2'} ${isDone ? 'line-through opacity-85' : ''}">
                 ${escapeHtml(task.title)}
               </div>
-              <div class="flex items-center gap-1 shrink-0">
-                ${isModal ? `
+              ${isModal ? `
+                <div class="flex items-center gap-1 shrink-0">
                   <button type="button"
                           onclick="event.stopPropagation(); window.appActions.closeCalendarDayModal(); window.appActions.openEditModal('${task.id}')"
                           title="แก้ไขงานนี้"
                           class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] transition cursor-pointer ${isDarkText ? 'bg-slate-950/15 hover:bg-slate-950/25 text-slate-950' : 'bg-black/20 hover:bg-black/35 text-white'}">
                     ✏️
                   </button>
-                ` : ''}
-                <button type="button"
-                        onclick="window.appActions.toggleCalendarTaskDone('${task.id}', event)"
-                        title="${isDone ? 'คลิกเพื่อเปลี่ยนกลับเป็นยังไม่เสร็จ' : 'คลิกเพื่อทำเครื่องหมายเสร็จสิ้น'}"
-                        class="${isModal ? 'w-6 h-6 rounded-lg text-[11px]' : 'w-[17px] h-[17px] rounded-[5px] text-[10px]'} border flex items-center justify-center font-extrabold leading-none transition active:scale-90 cursor-pointer shrink-0 ${checkBtnClass}">
-                  ${isDone ? '✓' : ''}
-                </button>
-              </div>
+                </div>
+              ` : ''}
             </div>
 
             <div class="flex items-center justify-between gap-1.5 flex-wrap">
@@ -5701,9 +5695,6 @@ const renderTaskCard = (task, isManager) => {
                                 ${timeChip}
                                 <span class="font-semibold truncate flex-1 leading-none text-[11px]">${escapeHtml(task.title)}</span>
                                 ${isOverdue ? '<span class="text-[8.5px] shrink-0 leading-none" title="เลยกำหนดส่ง">⚠️</span>' : ''}
-                                <button type="button" onclick="window.appActions.toggleCalendarTaskDone('${task.id}', event)" title="${isDone ? 'เปลี่ยนกลับเป็นยังไม่เสร็จ' : 'ทำเครื่องหมายเสร็จสิ้น'}" class="w-[14px] h-[14px] rounded-[4px] border flex items-center justify-center text-[8.5px] font-bold shrink-0 leading-none transition cursor-pointer ${isDone ? (isDarkText ? 'bg-slate-950 text-white border-slate-950' : 'bg-white text-emerald-700 border-white') : (isDarkText ? 'bg-slate-950/10 border-slate-950/40' : 'bg-black/20 border-white/55')}">
-                                  ${isDone ? '✓' : ''}
-                                </button>
                               </div>
                             `;
                           }).join('')}
