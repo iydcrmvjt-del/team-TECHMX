@@ -5090,16 +5090,21 @@ const renderTaskCard = (task, isManager) => {
           ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold ${pillBg}">📅 ${minDate.slice(5)} → ${maxDate.slice(5)}</span>`
           : '';
 
+        const inlineTimeBadge = (!isModal && !task.isAllDay && task.startTime)
+          ? `<span class="inline-block px-1 py-[0.5px] mr-1 rounded text-[9px] font-mono font-bold align-middle ${pillBg}">${escapeHtml(task.startTime)}</span>`
+          : '';
+
         return `
           <div ${dragAttrs}
                onclick="${cardClickAction}"
-               class="cal-bento-card ${colConf.card} ${overdueRing} ${doneClass} ${isModal ? 'p-3 cursor-pointer' : 'px-2 py-1.5 cursor-grab active:cursor-grabbing'} select-none flex flex-col gap-1.5"
+               class="cal-bento-card ${colConf.card} ${overdueRing} ${doneClass} ${isModal ? 'p-3 cursor-pointer flex flex-col gap-1.5' : 'px-2 py-1.5 cursor-grab active:cursor-grabbing'} select-none"
                title="${escapeHtml(task.title)}${!task.isAllDay && (task.startTime || task.endTime) ? ' [⏰ ' + task.startTime + (task.endTime ? '-' + task.endTime : '') + ' น.]' : ''}${assigneeNames ? ' (' + escapeHtml(assigneeNames) + ')' : ''}${isModal ? '' : ' • ลากเพื่อย้ายวันที่ (คลิกดูรายละเอียด)'}">
             <div class="flex items-start gap-1.5">
-              <span class="${isModal ? 'text-sm mt-0.5' : 'text-[12px] mt-[1px]'} shrink-0 leading-none select-none" title="${escapeHtml(primaryLabel)}">${primaryIcon}</span>
+              <span class="${isModal ? 'text-sm mt-0.5' : 'text-[11.5px] mt-[1px]'} shrink-0 leading-none select-none" title="${escapeHtml(primaryLabel)}">${primaryIcon}</span>
               <div class="flex-1 min-w-0 font-bold ${isModal ? 'text-[13px] leading-snug' : 'text-[11px] leading-[1.28] line-clamp-2'} ${isDone ? 'line-through opacity-85' : ''}">
-                ${escapeHtml(task.title)}
+                ${inlineTimeBadge}${escapeHtml(task.title)}
               </div>
+              ${!isModal && isOverdue ? `<span class="text-[10px] shrink-0 leading-none mt-[1px]" title="เลยกำหนดส่ง">⚠️</span>` : ''}
               ${isModal ? `
                 <div class="flex items-center gap-1 shrink-0">
                   <button type="button"
@@ -5112,28 +5117,28 @@ const renderTaskCard = (task, isManager) => {
               ` : ''}
             </div>
 
-            <div class="flex items-center justify-between gap-1.5 flex-wrap">
-              <div class="flex items-center gap-1 min-w-0 flex-wrap">
-                <span class="inline-flex items-center px-1.5 py-[2px] rounded-md ${isModal ? 'text-[10.5px]' : 'text-[9.5px]'} font-semibold leading-tight truncate max-w-[140px] ${pillBg}">
-                  ${escapeHtml(timePrefix + primaryLabel)}
-                </span>
-                ${!isModal && validOpts.length > 1 ? `<span class="text-[9.5px] font-bold opacity-85 shrink-0">+${validOpts.length - 1}</span>` : ''}
-                ${extraOptsHtml}
-                ${!isModal && spanChip ? `<span class="text-[9px] font-bold opacity-85 shrink-0">${spanChip}</span>` : ''}
-                ${dateRangeText}
-              </div>
-
-              <div class="flex items-center gap-1 shrink-0 ml-auto">
-                ${isOverdue ? `<span class="text-[10px] leading-none" title="เลยกำหนดส่ง">⚠️</span>` : ''}
-                ${firstAssignee ? `
-                  <span class="inline-flex items-center min-w-0 max-w-[96px] ${subTextClass}" title="${escapeHtml(assigneeNames)}">
-                    <span class="${isModal ? 'text-[11px]' : 'text-[9.5px]'} font-semibold truncate leading-none">
-                      ${escapeHtml(isModal ? assigneeNames : (firstAssignee.name + extraAssignees))}
-                    </span>
+            ${isModal ? `
+              <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                <div class="flex items-center gap-1 min-w-0 flex-wrap">
+                  <span class="inline-flex items-center px-1.5 py-[2px] rounded-md text-[10.5px] font-semibold leading-tight truncate max-w-[140px] ${pillBg}">
+                    ${escapeHtml(timePrefix + primaryLabel)}
                   </span>
-                ` : ''}
+                  ${extraOptsHtml}
+                  ${dateRangeText}
+                </div>
+
+                <div class="flex items-center gap-1 shrink-0 ml-auto">
+                  ${isOverdue ? `<span class="text-[10px] leading-none" title="เลยกำหนดส่ง">⚠️</span>` : ''}
+                  ${firstAssignee ? `
+                    <span class="inline-flex items-center min-w-0 max-w-[160px] ${subTextClass}" title="${escapeHtml(assigneeNames)}">
+                      <span class="text-[11px] font-semibold truncate leading-none">
+                        ${escapeHtml(assigneeNames)}
+                      </span>
+                    </span>
+                  ` : ''}
+                </div>
               </div>
-            </div>
+            ` : ''}
           </div>
         `;
       };
@@ -5392,7 +5397,7 @@ const renderTaskCard = (task, isManager) => {
         }
 
         const isCardMode = calendarCardMode !== 'compact';
-        const MAX_BENTO_CARDS_PER_DAY = 3;
+        const MAX_BENTO_CARDS_PER_DAY = 5;
 
         return `
           <div class="space-y-4">
@@ -5414,11 +5419,11 @@ const renderTaskCard = (task, isManager) => {
                   </div>
                 </div>
 
-                <!-- Calendar View Density Toggle (การ์ด 2 บรรทัด vs กะทัดรัด) -->
+                <!-- Calendar View Density Toggle (การ์ด vs กะทัดรัด) -->
                 <div class="inline-flex items-center self-start sm:self-auto p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-white/10 text-[11px] font-semibold">
                   <button type="button" onclick="window.appActions.setCalendarCardMode('cards')" class="px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1.5 ${isCardMode ? 'bg-indigo-600 text-white shadow-xs font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}">
                     <span>🗂️</span>
-                    <span>การ์ด 2 บรรทัด</span>
+                    <span>การ์ด</span>
                   </button>
                   <button type="button" onclick="window.appActions.setCalendarCardMode('compact')" class="px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1.5 ${!isCardMode ? 'bg-indigo-600 text-white shadow-xs font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}">
                     <span>➖</span>
