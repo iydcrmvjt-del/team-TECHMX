@@ -427,6 +427,26 @@
       pointer-events: none !important;
     }
 
+    /* Option 2: Crisp White Icon Tile (High-Contrast on all 15 solid colors, Dark & Light Mode) */
+    .cal-white-icon-tile {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border: 1px solid rgba(255, 255, 255, 0.92) !important;
+      box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.24);
+      color: #0f172a !important;
+    }
+    .cal-white-icon-sep {
+      width: 1px;
+      height: 11px;
+      background: rgba(15, 23, 42, 0.2);
+      flex-shrink: 0;
+    }
+    .cal-white-filter-icon {
+      background: #ffffff !important;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      color: #0f172a !important;
+    }
+
     /* Daily Agenda item categories in Dark Mode (Modern 2026 Graphite Matte) */
     html.dark .border-slate-200.bg-slate-50\/70 {
       background-color: #171822 !important;
@@ -4245,10 +4265,10 @@
                onclick="${cardClickAction}"
                class="cal-bento-card ${colConf.card} ${overdueRing} ${doneClass} ${isModal ? 'p-3 cursor-pointer flex flex-col gap-1.5' : 'px-2 py-1.5 cursor-grab active:cursor-grabbing'} select-none"
                title="${escapeHtml(task.title)}${!task.isAllDay && (task.startTime || task.endTime) ? ' [⏰ ' + task.startTime + (task.endTime ? '-' + task.endTime : '') + ' น.]' : ''}${assigneeNames ? ' (' + escapeHtml(assigneeNames) + ')' : ''}${isModal ? '' : ' • ลากเพื่อย้ายวันที่ (คลิกดูรายละเอียด)'}">
-            <div class="flex items-start gap-1.5">
-              <span class="inline-flex items-center gap-1 shrink-0 mt-[1px] select-none">
-                <span class="${isModal ? 'w-5 h-5 text-[11px]' : 'w-[18px] h-[18px] text-[10px]'} rounded-full ${fmtDotBg} border border-white/50 shadow-[0_1px_3px_rgba(0,0,0,0.35)] inline-flex items-center justify-center leading-none" title="${escapeHtml(fmtLabel)}">${fmtIcon}</span>
-                ${showSecondaryTypeIcon ? `<span class="${isModal ? 'text-sm' : 'text-[11.5px]'} leading-none" title="${escapeHtml(primaryLabel)}">${primaryIcon}</span>` : ''}
+            <div class="flex items-start gap-2">
+              <span class="cal-white-icon-tile inline-flex items-center gap-1 ${isModal ? 'h-6 px-2 rounded-lg text-[13px]' : 'h-[22px] px-1.5 rounded-[7px] text-[12.5px]'} shrink-0 leading-none select-none" title="${escapeHtml(fmtLabel)}${showSecondaryTypeIcon ? ' • ' + escapeHtml(primaryLabel) : ''}">
+                <span>${fmtIcon}</span>
+                ${showSecondaryTypeIcon ? `<span class="cal-white-icon-sep"></span><span>${primaryIcon}</span>` : ''}
               </span>
               <div class="flex-1 min-w-0 font-bold ${isModal ? 'text-[13px] leading-snug' : 'text-[11px] leading-[1.28] line-clamp-2'} ${isDone ? 'line-through opacity-85' : ''}">
                 ${inlineTimeBadge}${escapeHtml(task.title)}
@@ -4621,8 +4641,8 @@
                   const count = taskList.filter(t => Array.isArray(t.options) && t.options.includes(opt)).length;
                   const isSelected = currentSelectedTypes.includes(opt);
                   return `
-                    <button type="button" onclick="window.appActions.toggleCalendarTypeFilter('${opt}')" class="shrink-0 px-2.5 py-1 rounded-full border text-[11px] inline-flex items-center gap-1.5 transition cursor-pointer select-none ${isSelected ? 'bg-indigo-500/15 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-100 border-indigo-400/70 dark:border-indigo-400/55 shadow-[0_0_0_1px_rgba(99,102,241,0.18)] font-bold' : 'bg-slate-100/80 dark:bg-white/[0.035] text-slate-600 dark:text-slate-400 border-slate-200/80 dark:border-white/[0.08] hover:bg-slate-200/70 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-slate-200 font-medium'}">
-                      <span class="text-xs leading-none">${conf.icon}</span>
+                    <button type="button" onclick="window.appActions.toggleCalendarTypeFilter('${opt}')" class="shrink-0 pl-1 pr-2.5 py-1 rounded-[10px] border text-[11px] inline-flex items-center gap-1.5 transition cursor-pointer select-none ${isSelected ? 'bg-indigo-500/15 dark:bg-indigo-500/22 text-indigo-700 dark:text-white border-indigo-400/70 dark:border-indigo-400/60 shadow-[0_0_0_1px_rgba(99,102,241,0.2)] font-bold' : 'bg-slate-100/80 dark:bg-[#171822] text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-white/10 hover:bg-slate-200/70 dark:hover:bg-[#1f2130] hover:text-slate-900 dark:hover:text-white font-semibold'}">
+                      <span class="cal-white-filter-icon w-[22px] h-[22px] rounded-[7px] inline-flex items-center justify-center text-[13px] leading-none shrink-0">${conf.icon}</span>
                       <span>${conf.name}</span>
                       <span class="text-[10px] opacity-65 font-normal">${count}</span>
                       ${isSelected ? `<span class="w-3.5 h-3.5 rounded-full inline-flex items-center justify-center text-[9px] font-extrabold bg-indigo-600 text-white leading-none">✓</span>` : ''}
@@ -4860,11 +4880,13 @@
                                  ondragstart="window.appActions.onCalendarTaskDragStart(event, '${task.id}', '${dragOriginDate}')"
                                  ondragend="window.appActions.onCalendarTaskDragEnd(event)"
                                  onclick="window.appActions.openTaskDetails('${task.id}')"
-                                 class="pointer-events-auto cal-bento-card ${colConf.card} ${leftCap} ${rightCap} ${overdueRing} ${doneClass} ${isCardMode ? 'h-[28px] sm:h-[29px] px-2 text-[11px]' : 'h-[22px] px-1.5 text-[10.5px]'} flex items-center gap-1.5 min-w-0 cursor-grab active:cursor-grabbing select-none"
+                                 class="pointer-events-auto cal-bento-card ${colConf.card} ${leftCap} ${rightCap} ${overdueRing} ${doneClass} ${isCardMode ? 'h-[30px] sm:h-[31px] pl-1 pr-2 text-[11.5px]' : 'h-[24px] pl-1 pr-1.5 text-[10.5px]'} flex items-center gap-1.5 min-w-0 cursor-grab active:cursor-grabbing select-none"
                                  title="${escapeHtml(task.title)} [${fmtLabel}${typeTitle ? ' • ' + typeTitle : ''}]${rangeHint}${!task.isAllDay && (task.startTime || task.endTime) ? ' [⏰ ' + task.startTime + (task.endTime ? '-' + task.endTime : '') + ' น.]' : ''}${assigneeNames ? ' (' + escapeHtml(assigneeNames) + ')' : ''} • ลากเพื่อย้ายวันที่ (คลิกดูรายละเอียด)">
                               ${continuesFromPrevWeek ? `<span class="text-[9px] opacity-80 shrink-0 leading-none">◂</span>` : ''}
-                              <span class="${isCardMode ? 'w-[19px] h-[19px] text-[10px]' : 'w-[16px] h-[16px] text-[9px]'} rounded-full ${fmtDotBg} border border-white/50 shadow-[0_1px_3px_rgba(0,0,0,0.35)] inline-flex items-center justify-center shrink-0 leading-none select-none" title="${escapeHtml(fmtLabel)}">${fmtIcon}</span>
-                              ${showTypeIcon ? `<span class="${isCardMode ? 'text-[11.5px]' : 'text-[10px]'} shrink-0 leading-none select-none" title="${escapeHtml(typeTitle)}">${typeIcon}</span>` : ''}
+                              <span class="cal-white-icon-tile inline-flex items-center gap-1 ${isCardMode ? 'h-[22px] px-1.5 rounded-[7px] text-[12.5px]' : 'h-[18px] px-1 rounded-[5px] text-[10.5px]'} shrink-0 leading-none select-none" title="${escapeHtml(fmtLabel)}${showTypeIcon ? ' • ' + escapeHtml(typeTitle) : ''}">
+                                <span>${fmtIcon}</span>
+                                ${showTypeIcon ? `<span class="cal-white-icon-sep"></span><span>${typeIcon}</span>` : ''}
+                              </span>
                               ${timeChip}
                               <span class="font-bold truncate flex-1 leading-tight ${isDone ? 'line-through opacity-85' : ''}">${escapeHtml(task.title)}</span>
                               ${isOverdue ? `<span class="text-[10px] shrink-0 leading-none" title="เลยกำหนดส่ง">⚠️</span>` : ''}
