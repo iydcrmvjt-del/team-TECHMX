@@ -227,13 +227,13 @@
       border-color: rgba(148, 163, 184, 0.75);
     }
     html.dark .cal-bento-cell {
-      background: #121217 !important;
-      border-color: rgba(255, 255, 255, 0.07) !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+      background: #171822 !important;
+      border-color: rgba(255, 255, 255, 0.09) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
     }
     html.dark .cal-bento-cell:hover {
-      background: #16161d !important;
-      border-color: rgba(255, 255, 255, 0.14) !important;
+      background: #1c1d29 !important;
+      border-color: rgba(255, 255, 255, 0.16) !important;
     }
     .cal-bento-cell-muted {
       background: #f8fafc;
@@ -276,24 +276,59 @@
       border-color: rgba(244, 63, 94, 0.32) !important;
     }
     .cal-bento-cell-weekend {
-      background: #fdf8fa;
-      border: 1px solid rgba(244, 63, 94, 0.15);
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(15, 23, 42, 0.04) 0px,
+          rgba(15, 23, 42, 0.04) 4px,
+          transparent 4px,
+          transparent 10px
+        ),
+        #f1f5f9;
+      border: 1px solid rgba(203, 213, 225, 0.75);
       border-radius: 14px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
       transition: border-color 0.16s ease, background-color 0.16s ease;
     }
     .cal-bento-cell-weekend:hover {
-      background: #fcf1f4;
-      border-color: rgba(244, 63, 94, 0.28);
+      border-color: rgba(148, 163, 184, 0.85);
     }
     html.dark .cal-bento-cell-weekend {
-      background: #16131a !important;
-      border-color: rgba(244, 63, 94, 0.14) !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.038) 0px,
+          rgba(255, 255, 255, 0.038) 4px,
+          transparent 4px,
+          transparent 10px
+        ),
+        #0a0b0f !important;
+      border-color: rgba(255, 255, 255, 0.05) !important;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
     }
     html.dark .cal-bento-cell-weekend:hover {
-      background: #1b1620 !important;
-      border-color: rgba(244, 63, 94, 0.24) !important;
+      border-color: rgba(244, 63, 94, 0.22) !important;
+    }
+    .cal-compact-weekend {
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(15, 23, 42, 0.035) 0px,
+          rgba(15, 23, 42, 0.035) 4px,
+          transparent 4px,
+          transparent 10px
+        ),
+        #f8fafc;
+    }
+    html.dark .cal-compact-weekend {
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.036) 0px,
+          rgba(255, 255, 255, 0.036) 4px,
+          transparent 4px,
+          transparent 10px
+        ),
+        #090a0f !important;
     }
 
     /* Modern 2026 Satin Solid Card: crisp 1px top rim light + layered elevation shadow (no retro gloss) */
@@ -5582,7 +5617,7 @@ const renderTaskCard = (task, isManager) => {
             <div id="calendarScrollContainer" class="overflow-x-auto -mx-3 sm:mx-0 px-1 sm:px-0 pb-1.5 custom-scrollbar touch-pan-x touch-pan-y">
               <div id="calendarGridWrapper" style="min-width: ${currentCalWidth}px;" class="${calendarZoomScale < 0.65 ? 'cal-compact-view' : ''} lg:min-w-0 transition-[min-width] duration-75 ${isCardMode ? 'cal-bento-board rounded-2xl p-2 sm:p-2.5' : 'rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900 shadow-xs'}">
                 <div class="grid grid-cols-7 ${isCardMode ? 'gap-1.5 sm:gap-2 mb-1.5 cal-bento-weekdays' : 'bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800'} text-center text-xs font-bold text-slate-600 dark:text-slate-400">
-                  ${WEEKDAYS.map((w, idx) => `<div class="${isCardMode ? 'py-1.5 rounded-lg' : 'py-2.5'} ${idx === 0 || idx === 6 ? (isCardMode ? 'text-rose-500 dark:text-rose-400 bg-rose-500/[0.06] dark:bg-rose-400/[0.07] border border-rose-500/15 dark:border-rose-400/15' : 'text-rose-500 bg-rose-50/40 dark:bg-rose-950/25') : ''}">${w}</div>`).join('')}
+                  ${WEEKDAYS.map((w, idx) => `<div class="${isCardMode ? 'py-1.5 rounded-lg' : 'py-2.5'} ${idx === 0 || idx === 6 ? (isCardMode ? 'text-rose-600 dark:text-rose-300 bg-rose-500/[0.12] dark:bg-rose-500/[0.14] border border-rose-500/25 dark:border-rose-400/28' : 'text-rose-600 dark:text-rose-300 bg-rose-50/60 dark:bg-rose-950/35') : ''}">${w}</div>`).join('')}
                 </div>
 
                 <div class="${isCardMode ? 'space-y-1.5 sm:space-y-2' : 'divide-y divide-slate-100 dark:divide-slate-800'}">
@@ -5618,7 +5653,7 @@ const renderTaskCard = (task, isManager) => {
                                     : (isHoliday
                                         ? 'bg-rose-50/35 dark:bg-rose-950/25 hover:bg-rose-50/55 dark:hover:bg-rose-900/35'
                                         : (isWeekend
-                                            ? 'bg-rose-50/20 dark:bg-rose-950/15 hover:bg-rose-50/35 dark:hover:bg-rose-950/25'
+                                            ? 'cal-compact-weekend'
                                             : 'bg-white dark:bg-slate-900/40 hover:bg-slate-50/30 dark:hover:bg-slate-800/30'))));
 
                           return `
@@ -5655,7 +5690,7 @@ const renderTaskCard = (task, isManager) => {
                           return `
                             <div style="grid-column: ${dayIdx + 1}; grid-row: 1;" class="${isCardMode ? 'px-2 pt-2 pb-0.5' : 'px-1.5 pt-1.5 pb-0.5'} min-w-0">
                               <div class="flex items-center h-6 gap-1.5 min-w-0">
-                                <span ${totalCount > 0 ? `onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')" title="คลิกเพื่อดูงานทั้งหมดวันที่ ${cell.dateStr} (${totalCount} งาน)"` : ''} class="${totalCount > 0 ? 'pointer-events-auto cursor-pointer hover:scale-105 transition' : ''} text-xs font-semibold inline-flex items-center justify-center shrink-0 ${isToday ? 'w-6 h-6 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 text-white font-bold shadow-[0_2px_10px_rgba(99,102,241,0.5)] ring-1 ring-indigo-300/60' : (isHoliday ? 'w-6 h-6 rounded-full text-rose-600 dark:text-rose-400 font-bold bg-rose-100/90 dark:bg-rose-900/60' : (isWeekend ? 'w-6 h-6 text-rose-500/90 dark:text-rose-300/85 font-bold' : 'w-6 h-6 text-slate-700 dark:text-slate-200'))}">
+                                <span ${totalCount > 0 ? `onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')" title="คลิกเพื่อดูงานทั้งหมดวันที่ ${cell.dateStr} (${totalCount} งาน)"` : ''} class="${totalCount > 0 ? 'pointer-events-auto cursor-pointer hover:scale-105 transition' : ''} text-xs font-semibold inline-flex items-center justify-center shrink-0 ${isToday ? 'w-6 h-6 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 text-white font-bold shadow-[0_2px_10px_rgba(99,102,241,0.5)] ring-1 ring-indigo-300/60' : (isHoliday ? 'w-6 h-6 rounded-full text-rose-600 dark:text-rose-400 font-bold bg-rose-100/90 dark:bg-rose-900/60' : (isWeekend ? 'w-6 h-6 text-rose-500 dark:text-rose-400 font-bold' : 'w-6 h-6 text-slate-700 dark:text-slate-200'))}">
                                   ${cell.dayNumber}
                                 </span>
                                 ${isToday && isCardMode && !isHoliday && !showInlineSingleLeave ? `<span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-300 shrink-0">วันนี้</span>` : ''}
