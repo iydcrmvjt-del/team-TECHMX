@@ -5563,14 +5563,8 @@ const renderTaskCard = (task, isManager) => {
                 </div>
 
                 <div class="${isCardMode ? 'space-y-1.5 sm:space-y-2' : 'divide-y divide-slate-100 dark:divide-slate-800'}">
-                ${packedWeeks.map(({ weekDays, segments, totalSlots, dayCounts, dayHiddenCounts }) => {
-                  const visibleSegments = isCardMode
-                    ? segments.filter(seg => seg.slotIdx < MAX_BENTO_CARDS_PER_DAY)
-                    : segments;
-                  const visibleSlotCount = isCardMode
-                    ? Math.min(totalSlots, MAX_BENTO_CARDS_PER_DAY)
-                    : totalSlots;
-                  const hasAnyHidden = isCardMode && dayHiddenCounts.some(c => c > 0);
+                ${packedWeeks.map(({ weekDays, segments, dayCounts }) => {
+                  const visibleSegments = segments;
 
                   return `
                     <div class="cal-week-row relative ${isCardMode ? 'min-h-[138px] sm:min-h-[154px]' : 'min-h-[118px] sm:min-h-[132px]'}">
@@ -5723,22 +5717,6 @@ const renderTaskCard = (task, isManager) => {
                             </div>
                           `;
                         }).join('')}
-
-                        ${hasAnyHidden ? weekDays.map((cell, dayIdx) => {
-                          const hiddenCount = dayHiddenCounts[dayIdx] || 0;
-                          if (hiddenCount <= 0) return '';
-                          const totalCount = dayCounts[dayIdx] || 0;
-                          return `
-                            <div style="grid-column: ${dayIdx + 1}; grid-row: ${visibleSlotCount + 2};" class="px-1.5 sm:px-2 pt-0.5">
-                              <button type="button"
-                                      onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')"
-                                      class="pointer-events-auto cal-bento-more-btn w-full py-1 px-2 rounded-lg text-[10px] font-bold flex items-center justify-between gap-1 transition cursor-pointer select-none">
-                                <span class="truncate">ทั้งหมด ${totalCount} งาน • ดูอีก ${hiddenCount}</span>
-                                <span class="shrink-0">➔</span>
-                              </button>
-                            </div>
-                          `;
-                        }).join('') : ''}
                       </div>
                     </div>
                   `;
