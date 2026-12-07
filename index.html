@@ -642,9 +642,6 @@
 
   <!-- Main Container -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-2 sm:px-6 lg:px-8 pt-3 sm:pt-6 pb-28 md:pb-6 space-y-3.5 sm:space-y-6 overflow-x-hidden">
-    <!-- Cloud Sync Alert Banner (shown when running locally on file:// or D1 not bound) -->
-    <div id="cloudSyncAlertBanner" class="hidden"></div>
-
     <!-- Dynamic Content will be rendered here -->
     <div id="appRoot" class="space-y-4 sm:space-y-6 w-full"></div>
   </main>
@@ -3073,51 +3070,6 @@
             dot.classList.add('bg-slate-400');
             text.innerHTML = '<span class="hidden sm:inline">💾 </span>Local';
             if (btn) btn.setAttribute('title', tooltip || 'ทำงานในเครื่อง (Local Mode) - ข้อมูลบันทึกลงในบราวเซอร์ (คลิกเพื่อดูวิธีซิงค์)');
-          }
-        }
-
-        // Update Top Alert Banner
-        const banner = document.getElementById('cloudSyncAlertBanner');
-        if (banner) {
-          if (status === 'connected') {
-            banner.classList.add('hidden');
-            banner.innerHTML = '';
-          } else if (typeof window !== 'undefined' && !window.location.protocol.startsWith('http')) {
-            banner.className = 'flex items-center justify-between p-3 sm:p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs sm:text-sm shadow-xs transition-all';
-            banner.innerHTML = `
-              <div class="flex items-center space-x-2.5 min-w-0">
-                <span class="text-base sm:text-xl shrink-0">💻</span>
-                <div class="min-w-0">
-                  <div class="font-bold">โหมดออฟไลน์ (Local File) — ข้อมูลจะไม่ซิงค์กับมือถือ:</div>
-                  <div class="text-[11px] sm:text-xs text-amber-800 dark:text-amber-300">
-                    คุณกำลังเปิดหน้าเว็บผ่านไฟล์ในเครื่อง (<code class="bg-amber-100 dark:bg-amber-900/80 px-1 py-0.5 rounded font-mono">file://</code>) ข้อมูลจึงบันทึกเฉพาะในเครื่องนี้ หากต้องการให้คอมกับมือถือซิงค์กัน ให้เปิดผ่าน URL ของ Cloudflare Pages ครับ
-                  </div>
-                </div>
-              </div>
-              <button type="button" onclick="window.appActions.openSyncDiagnosticModal()" class="shrink-0 ml-2 px-3 py-1.5 sm:py-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs rounded-xl shadow-xs transition cursor-pointer flex items-center space-x-1">
-                <span>วิธีแก้</span>
-                <span>➔</span>
-              </button>
-            `;
-            banner.classList.remove('hidden');
-          } else {
-            banner.className = 'flex items-center justify-between p-3 sm:p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200 text-xs sm:text-sm shadow-xs transition-all';
-            banner.innerHTML = `
-              <div class="flex items-center space-x-2.5 min-w-0">
-                <span class="text-base sm:text-xl shrink-0">☁️</span>
-                <div class="min-w-0">
-                  <div class="font-bold">ยังไม่ได้ผูก Cloudflare D1 Database — ข้อมูลยังไม่ซิงค์ข้ามเครื่อง:</div>
-                  <div class="text-[11px] sm:text-xs text-rose-800 dark:text-rose-300">
-                    ระบบทำงานในโหมด LocalStorage ข้อมูลยังถูกบันทึกแยกกันในแต่ละอุปกรณ์ โปรดผูกฐานข้อมูล D1 ใน Cloudflare Pages Settings
-                  </div>
-                </div>
-              </div>
-              <button type="button" onclick="window.appActions.openSyncDiagnosticModal()" class="shrink-0 ml-2 px-3 py-1.5 sm:py-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs rounded-xl shadow-xs transition cursor-pointer flex items-center space-x-1">
-                <span>วิธีผูก D1</span>
-                <span>➔</span>
-              </button>
-            `;
-            banner.classList.remove('hidden');
           }
         }
 
@@ -9215,7 +9167,7 @@ switchUser: (newUserId) => {
             const data = await res.json();
             if (data && data.success && data.updatedTasksCount > 0) {
               await initCloudSync(false);
-              showToast(`ซิงค์สถานะจาก Google Sheet เข้าปฏิทิน/สรุปประจำวัน/Kanban แล้ว (${data.updatedTasksCount} งาน) 🟢`, 'success');
+              showToast(`ซิงค์สถานะจาก Google Sheet เข้าปฏิทิน/สรุปประจำวันแล้ว (${data.updatedTasksCount} งาน) 🟢`, 'success');
             }
           }
         } catch (e) {
