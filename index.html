@@ -8,7 +8,7 @@
   <!-- PWA & Mobile Web App Meta -->
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#07070b" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -105,49 +105,117 @@
       font-size: 10px !important;
     }
 
-    /* ================= DARK MODE THEME STYLES ================= */
+    /* ================= MODERN 2026 GRAPHITE DARK MODE THEME ================= */
     html.dark body {
-      background-color: #0b1120 !important;
+      background-color: #07070b !important;
       color: #f1f5f9 !important;
     }
     html.dark .custom-scrollbar::-webkit-scrollbar-track {
-      background: #111a2e;
+      background: #0d0e13;
     }
     html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: #334460;
+      background: #2a2c3c;
+      border-radius: 999px;
     }
     html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-      background: #4a6187;
+      background: #3f425a;
     }
 
-    /* Card & Panel Overrides in Dark Mode */
-    html.dark .bg-white {
-      background-color: #111827 !important;
+    /* Sticky Top Header & Navigation Glass Surface (Modern 2026 Graphite) */
+    html.dark header {
+      background-color: rgba(11, 11, 16, 0.88) !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* Card & Panel Overrides in Dark Mode (Graphite Matte matching Calendar) */
+    html.dark .bg-white,
+    html.dark .bg-white\/95,
+    html.dark .bg-white\/90,
+    html.dark .dark\:bg-slate-900,
+    html.dark .dark\:bg-slate-900\/95,
+    html.dark .dark\:bg-slate-900\/90,
+    html.dark .dark\:bg-slate-900\/80 {
+      background-color: #111218 !important;
       color: #f1f5f9;
     }
-    html.dark .bg-slate-50 {
-      background-color: #0c1322 !important;
+    html.dark .dark\:bg-slate-900\/60,
+    html.dark .dark\:bg-slate-900\/50,
+    html.dark .dark\:bg-slate-900\/40 {
+      background-color: #0e0f15 !important;
     }
-    html.dark .bg-slate-100 {
-      background-color: #182236 !important;
+    html.dark .bg-slate-50,
+    html.dark .dark\:bg-slate-950,
+    html.dark .dark\:bg-slate-950\/80,
+    html.dark .dark\:bg-slate-950\/60 {
+      background-color: #09090d !important;
     }
-    html.dark .bg-slate-100\/70 {
-      background-color: #131c2d !important;
+    html.dark .bg-slate-100,
+    html.dark .dark\:bg-slate-800,
+    html.dark .dark\:bg-slate-800\/90,
+    html.dark .dark\:bg-slate-800\/80 {
+      background-color: #171822 !important;
+    }
+    html.dark .bg-slate-100\/90,
+    html.dark .bg-slate-100\/70,
+    html.dark .dark\:bg-slate-800\/60,
+    html.dark .dark\:bg-slate-800\/50,
+    html.dark .dark\:bg-slate-800\/40 {
+      background-color: #13141c !important;
+    }
+    html.dark .dark\:bg-slate-700,
+    html.dark .dark\:bg-slate-700\/80 {
+      background-color: #212332 !important;
     }
     html.dark .bg-slate-50\/70,
     html.dark .bg-slate-50\/60,
     html.dark .bg-slate-50\/50,
     html.dark .bg-slate-50\/40,
     html.dark .bg-slate-50\/30 {
-      background-color: #0f172a !important;
+      background-color: #0d0e14 !important;
     }
 
-    /* Dark Mode Borders & Dividers */
+    /* Elevated Bento Section Panels & Kanban Columns */
+    html.dark .rounded-2xl.border.bg-white,
+    html.dark .rounded-2xl.border.bg-white\/95,
+    html.dark .rounded-2xl.border.dark\:bg-slate-900,
+    html.dark .rounded-2xl.border.dark\:bg-slate-900\/90 {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 10px 30px -14px rgba(0, 0, 0, 0.65) !important;
+    }
+    html.dark .kanban-col {
+      background-color: #0b0c11 !important;
+      border-color: rgba(255, 255, 255, 0.07) !important;
+    }
+    html.dark .kanban-col > div[draggable="true"],
+    html.dark .kanban-col .rounded-xl.border {
+      background-color: #171822 !important;
+      border-color: rgba(255, 255, 255, 0.09) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 12px -4px rgba(0, 0, 0, 0.5) !important;
+    }
+    html.dark .kanban-col > div[draggable="true"]:hover,
+    html.dark .kanban-col .rounded-xl.border:hover {
+      background-color: #1c1d2a !important;
+      border-color: rgba(255, 255, 255, 0.16) !important;
+    }
+
+    /* Dark Mode Borders & Dividers (Crisp Translucent 2026 Hairlines) */
     html.dark .border-slate-200,
+    html.dark .border-slate-200\/80,
     html.dark .border-slate-100,
+    html.dark .dark\:border-slate-800,
+    html.dark .dark\:border-slate-800\/80,
+    html.dark .dark\:border-slate-800\/60,
     html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
-    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-      border-color: #243149 !important;
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+    html.dark .dark\:divide-slate-800 > :not([hidden]) ~ :not([hidden]) {
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.dark .dark\:border-slate-700,
+    html.dark .dark\:border-slate-700\/80,
+    html.dark .dark\:border-slate-700\/60,
+    html.dark .dark\:border-slate-600 {
+      border-color: rgba(255, 255, 255, 0.12) !important;
     }
 
     /* Dark Mode Text Colors */
@@ -164,23 +232,27 @@
       color: #94a3b8 !important;
     }
     html.dark .text-slate-400 {
-      color: #64748b !important;
+      color: #6b7280 !important;
     }
 
     /* Inputs, Selects, and Dropdowns in Dark Mode */
     html.dark input[type="text"],
     html.dark input[type="date"],
+    html.dark input[type="time"],
+    html.dark input[type="url"],
+    html.dark input[type="number"],
     html.dark select,
     html.dark textarea {
-      background-color: #162035 !important;
+      background-color: #151620 !important;
       color: #f8fafc !important;
-      border-color: #2c3a54 !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
     }
     html.dark input::placeholder,
     html.dark textarea::placeholder {
-      color: #64748b !important;
+      color: #6b7280 !important;
     }
-    html.dark input[type="date"]::-webkit-calendar-picker-indicator {
+    html.dark input[type="date"]::-webkit-calendar-picker-indicator,
+    html.dark input[type="time"]::-webkit-calendar-picker-indicator {
       filter: invert(0.85);
       cursor: pointer;
     }
@@ -188,14 +260,19 @@
     /* Hover States in Dark Mode */
     html.dark .hover\:bg-slate-100:hover,
     html.dark .hover\:bg-slate-50:hover,
-    html.dark .hover\:bg-slate-50\/70:hover {
-      background-color: #1a273f !important;
+    html.dark .hover\:bg-slate-50\/70:hover,
+    html.dark .dark\:hover\:bg-slate-800:hover,
+    html.dark .dark\:hover\:bg-slate-800\/80:hover {
+      background-color: #1d1f2c !important;
+    }
+    html.dark .dark\:hover\:bg-slate-700:hover {
+      background-color: #27293a !important;
     }
     html.dark table tbody tr:hover {
-      background-color: #16233b !important;
+      background-color: #171822 !important;
     }
     html.dark thead.bg-slate-50 {
-      background-color: #0c1322 !important;
+      background-color: #0b0c11 !important;
     }
 
     /* Calendar inactive month cell in Dark Mode */
@@ -387,36 +464,40 @@
       pointer-events: none !important;
     }
 
-    /* Daily Agenda item categories in Dark Mode */
+    /* Daily Agenda item categories in Dark Mode (Modern 2026 Graphite Matte) */
     html.dark .border-slate-200.bg-slate-50\/70 {
-      background-color: #131c2d !important;
-      border-color: #243149 !important;
+      background-color: #171822 !important;
+      border-color: rgba(255, 255, 255, 0.09) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
     }
     html.dark .border-amber-200.bg-amber-50\/50 {
-      background-color: rgba(180, 83, 9, 0.2) !important;
-      border-color: rgba(245, 158, 11, 0.4) !important;
+      background-color: rgba(245, 158, 11, 0.12) !important;
+      border-color: rgba(245, 158, 11, 0.32) !important;
     }
     html.dark .border-rose-200.bg-rose-50\/50 {
-      background-color: rgba(225, 29, 72, 0.2) !important;
-      border-color: rgba(244, 63, 94, 0.4) !important;
+      background-color: rgba(244, 63, 94, 0.12) !important;
+      border-color: rgba(244, 63, 94, 0.32) !important;
     }
     html.dark .border-emerald-200.bg-emerald-50\/40 {
-      background-color: rgba(16, 185, 129, 0.2) !important;
-      border-color: rgba(16, 185, 129, 0.4) !important;
+      background-color: rgba(16, 185, 129, 0.12) !important;
+      border-color: rgba(16, 185, 129, 0.32) !important;
     }
 
-    /* Modal dialog styling in Dark Mode */
+    /* Modal dialog styling in Dark Mode (Modern 2026 Graphite Matte) */
     html.dark #taskModal > div,
     html.dark #taskDetailModal > div,
     html.dark #larkSettingsModal > div,
+    html.dark #larkPreviewModal > div,
+    html.dark #leaveModal > div,
+    html.dark #sheetsSyncModal > div,
     html.dark #pwaInstallModal > div,
     html.dark #syncDiagnosticModal > div,
     html.dark #archiveModal > div,
     html.dark #overdueModal > div,
     html.dark #calendarDayModal > div {
-      background-color: #111827 !important;
-      border-color: #243149 !important;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
+      background-color: #111218 !important;
+      border-color: rgba(255, 255, 255, 0.11) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 28px 60px -12px rgba(0, 0, 0, 0.82) !important;
     }
 
     /* Mobile Bottom Sheet Smooth Slide-up Keyframes */
