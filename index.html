@@ -4493,12 +4493,18 @@
           }
         }
 
+        const longCount = taskList.filter(t => (t.videoFormat || t.workFormat) === 'long' || (!t.videoFormat && !t.workFormat)).length;
+        const shortCount = taskList.filter(t => (t.videoFormat || t.workFormat) === 'short').length;
+        const graphicCount = taskList.filter(t => (t.videoFormat || t.workFormat) === 'graphic').length;
+
         return `
-          <div class="space-y-4">
-            <div class="space-y-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center justify-between sm:justify-start w-full sm:w-auto gap-3 flex-wrap">
-                  <h4 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100">${THAI_MONTHS[month]} ${year + 543} (${year})</h4>
+          <div class="space-y-3.5">
+            <!-- Modern 2026 Unified Pill Toolbar (Option 1) -->
+            <div class="space-y-2.5 pb-3 border-b border-slate-100 dark:border-white/[0.08]">
+              <!-- Row 1: Month Nav | Work Format Segmented Pill | Density Toggle -->
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                <div class="flex items-center justify-between sm:justify-start gap-2.5 flex-wrap">
+                  <h4 class="text-lg sm:text-xl font-bold tracking-tight text-slate-800 dark:text-slate-100">${THAI_MONTHS[month]} ${year + 543} (${year})</h4>
                   <div class="flex items-center space-x-1.5">
                     ${lastMovedTaskInfo ? `
                       <button type="button" onclick="window.appActions.undoLastDateMove()" title="ย้อนกลับการย้ายวันที่ล่าสุดของ \x27${escapeHtml(lastMovedTaskInfo.taskTitle)}\x27" class="text-xs px-2.5 py-1 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/70 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-200 font-bold transition flex items-center space-x-1 shadow-2xs cursor-pointer">
@@ -4507,91 +4513,91 @@
                         <span class="sm:hidden">ย้อนกลับ</span>
                       </button>
                     ` : ''}
-                    <button onclick="window.appActions.calendarToday()" class="text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition cursor-pointer">วันนี้</button>
-                    <button onclick="window.appActions.calendarPrevMonth()" class="p-1.5 sm:p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="เดือนก่อนหน้า">◀</button>
-                    <button onclick="window.appActions.calendarNextMonth()" class="p-1.5 sm:p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="เดือนถัดไป">▶</button>
+                    <button onclick="window.appActions.calendarToday()" class="text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#171822] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1f2130] font-semibold transition cursor-pointer">วันนี้</button>
+                    <button onclick="window.appActions.calendarPrevMonth()" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#171822] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1f2130] text-xs transition cursor-pointer" title="เดือนก่อนหน้า">◀</button>
+                    <button onclick="window.appActions.calendarNextMonth()" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#171822] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1f2130] text-xs transition cursor-pointer" title="เดือนถัดไป">▶</button>
                   </div>
                 </div>
 
-                <!-- Calendar View Density Toggle (การ์ด vs กะทัดรัด) -->
-                <div class="inline-flex items-center self-start sm:self-auto p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-white/10 text-[11px] font-semibold">
-                  <button type="button" onclick="window.appActions.setCalendarCardMode('cards')" class="px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1.5 ${isCardMode ? 'bg-indigo-600 text-white shadow-xs font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}">
-                    <span>🗂️</span>
-                    <span>การ์ด</span>
-                  </button>
-                  <button type="button" onclick="window.appActions.setCalendarCardMode('compact')" class="px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1.5 ${!isCardMode ? 'bg-indigo-600 text-white shadow-xs font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}">
-                    <span>➖</span>
-                    <span>กะทัดรัด</span>
-                  </button>
+                <div class="flex items-center justify-between lg:justify-end gap-2 flex-wrap">
+                  <!-- Work Format Segmented Pill (ทั้งหมด | Long | Short | Graphic) -->
+                  <div class="inline-flex items-center p-[3px] rounded-xl bg-slate-100 dark:bg-[#09090d] border border-slate-200/80 dark:border-white/[0.08] text-[11px] font-semibold overflow-x-auto max-w-full custom-scrollbar">
+                    <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('all')" class="shrink-0 px-2.5 py-1 rounded-lg transition cursor-pointer select-none inline-flex items-center gap-1 ${calendarVideoFormatFilter === 'all' ? 'bg-gradient-to-b from-indigo-500 to-indigo-600 text-white font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(79,70,229,0.45)]' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'}">
+                      <span>ทั้งหมด</span>
+                      <span class="text-[10px] opacity-75">${taskList.length}</span>
+                    </button>
+                    <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('long')" class="shrink-0 px-2.5 py-1 rounded-lg transition cursor-pointer select-none inline-flex items-center gap-1 ${calendarVideoFormatFilter === 'long' ? 'bg-gradient-to-b from-blue-500 to-blue-600 text-white font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(37,99,235,0.45)]' : 'text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300'}">
+                      <span>🎬</span>
+                      <span>Long</span>
+                      <span class="text-[10px] opacity-75">${longCount}</span>
+                    </button>
+                    <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('short')" class="shrink-0 px-2.5 py-1 rounded-lg transition cursor-pointer select-none inline-flex items-center gap-1 ${calendarVideoFormatFilter === 'short' ? 'bg-gradient-to-b from-rose-500 to-rose-600 text-white font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(225,29,72,0.45)]' : 'text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-300'}">
+                      <span>📱</span>
+                      <span>Short</span>
+                      <span class="text-[10px] opacity-75">${shortCount}</span>
+                    </button>
+                    <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('graphic')" class="shrink-0 px-2.5 py-1 rounded-lg transition cursor-pointer select-none inline-flex items-center gap-1 ${calendarVideoFormatFilter === 'graphic' ? 'bg-gradient-to-b from-emerald-500 to-emerald-600 text-white font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(5,150,105,0.45)]' : 'text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-300'}">
+                      <span>🎨</span>
+                      <span>Graphic</span>
+                      <span class="text-[10px] opacity-75">${graphicCount}</span>
+                    </button>
+                  </div>
+
+                  <!-- Calendar View Density Toggle (การ์ด vs กะทัดรัด) -->
+                  <div class="inline-flex items-center p-[3px] rounded-xl bg-slate-100 dark:bg-[#09090d] border border-slate-200/80 dark:border-white/[0.08] text-[11px] font-semibold shrink-0">
+                    <button type="button" onclick="window.appActions.setCalendarCardMode('cards')" class="px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1 ${isCardMode ? 'bg-white dark:bg-[#222436] text-slate-900 dark:text-white shadow-xs font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">
+                      <span>🗂️</span>
+                      <span>การ์ด</span>
+                    </button>
+                    <button type="button" onclick="window.appActions.setCalendarCardMode('compact')" class="px-2.5 py-1 rounded-lg transition cursor-pointer flex items-center gap-1 ${!isCardMode ? 'bg-white dark:bg-[#222436] text-slate-900 dark:text-white shadow-xs font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">
+                      <span>➖</span>
+                      <span>กะทัดรัด</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              <!-- Month Thai Holidays Quick Bar -->
-              <div class="flex items-center gap-1.5 pt-2 text-xs overflow-x-auto flex-nowrap pb-0.5 custom-scrollbar">
-                <span class="text-[11px] font-bold text-rose-600 dark:text-rose-400 flex items-center space-x-1 shrink-0">
-                  <span>🇹🇭</span>
-                  <span>วันหยุดเดือน${THAI_MONTHS[month]}:</span>
-                </span>
-                ${monthHolidays.length > 0 ? monthHolidays.map(h => `
-                  <button type="button" onclick="window.appActions.setDailyDate('${h.dateStr}')" class="shrink-0 px-2.5 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-950/70 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200/80 dark:border-rose-900/60 text-rose-700 dark:text-rose-300 text-[11px] font-semibold transition cursor-pointer flex items-center space-x-1 shadow-2xs" title="คลิกเพื่อดูสรุปงานวัน${escapeHtml(h.name)}">
-                    <span class="font-bold">${h.day} ${THAI_MONTHS[month].slice(0, 3)}:</span>
-                    <span>${escapeHtml(h.name)}</span>
-                  </button>
-                `).join('') : `
-                  <span class="text-[11px] text-slate-400 dark:text-slate-500 font-normal">ไม่มีวันหยุดนักขัตฤกษ์ในเดือนนี้</span>
-                `}
-              </div>
-
-              <!-- Work Format Quick Filter Bar (Long Form vs Short vs Graphic) -->
-              <div class="flex items-center gap-1.5 pt-2 text-xs overflow-x-auto flex-nowrap sm:flex-wrap pb-0.5 custom-scrollbar">
-                <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center space-x-1 shrink-0">
-                  <span>🏷️</span>
-                  <span>รูปแบบงาน:</span>
-                </span>
-                <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('all')" class="shrink-0 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer select-none ${calendarVideoFormatFilter === 'all' ? 'bg-gradient-to-r from-violet-600 to-purple-600 text-white border-purple-500 shadow-2xs font-bold ring-1 ring-purple-300/40' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100'}">
-                  ทุกรูปแบบ (${taskList.length})
-                </button>
-                <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('long')" class="shrink-0 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer select-none ${calendarVideoFormatFilter === 'long' ? 'bg-blue-600 text-white border-blue-600 shadow-2xs font-bold ring-1 ring-blue-300/40' : 'bg-white dark:bg-slate-800 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-950/40'}">
-                  🎬 Long Form (${taskList.filter(t => (t.videoFormat || t.workFormat) === 'long' || (!t.videoFormat && !t.workFormat)).length})
-                </button>
-                <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('short')" class="shrink-0 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer select-none ${calendarVideoFormatFilter === 'short' ? 'bg-rose-600 text-white border-rose-600 shadow-2xs font-bold ring-1 ring-rose-300/40' : 'bg-white dark:bg-slate-800 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-rose-950/40'}">
-                  📱 Short (${taskList.filter(t => (t.videoFormat || t.workFormat) === 'short').length})
-                </button>
-                <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('graphic')" class="shrink-0 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer select-none ${calendarVideoFormatFilter === 'graphic' ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs font-bold ring-1 ring-emerald-300/40' : 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'}">
-                  🎨 Graphic (${taskList.filter(t => (t.videoFormat || t.workFormat) === 'graphic').length})
-                </button>
-              </div>
-
-              <!-- Task Type Multi-Select Filter Bar (เลือกดูได้มากกว่า 1 ประเภท) -->
-              <div class="flex items-center gap-1.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 text-xs overflow-x-auto flex-nowrap sm:flex-wrap pb-1.5 -mx-1 px-1 custom-scrollbar">
-                <span class="text-slate-500 dark:text-slate-400 font-semibold flex items-center space-x-1 mr-1 shrink-0">
-                  <span>🏷️</span>
-                  <span class="hidden sm:inline">ตัวกรองประเภทงาน:</span>
-                </span>
-                <button type="button" onclick="window.appActions.resetCalendarTypeFilter()" class="shrink-0 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer select-none ${currentSelectedTypes.length === 0 ? 'bg-gradient-to-r from-violet-600 to-purple-600 text-white border-purple-500 shadow-[0_2px_10px_rgba(147,51,234,0.35)] ring-1 ring-purple-300/40' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'}">
-                  ${currentSelectedTypes.length === 0 ? `ทุกประเภท (${taskList.length})` : `🔄 แสดงทุกประเภท (${taskList.length})`}
+              <!-- Row 2: Task Type Minimal Pill Chips (Multi-Select, No Repetitive Labels) -->
+              <div class="flex items-center gap-1.5 pt-2.5 border-t border-slate-100 dark:border-white/[0.06] text-xs overflow-x-auto flex-nowrap sm:flex-wrap pb-0.5 custom-scrollbar">
+                <button type="button" onclick="window.appActions.resetCalendarTypeFilter()" class="shrink-0 px-3 py-1 rounded-full border text-[11px] font-semibold transition cursor-pointer select-none ${currentSelectedTypes.length === 0 ? 'bg-indigo-600 text-white border-indigo-500 shadow-[0_2px_10px_rgba(79,70,229,0.35)] font-bold' : 'bg-transparent text-slate-600 dark:text-slate-300 border-dashed border-slate-300 dark:border-white/20 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300'}">
+                  ทุกประเภท
                 </button>
                 ${(calendarVideoFormatFilter === 'graphic' ? GRAPHIC_TASK_OPTIONS : (calendarVideoFormatFilter === 'long' || calendarVideoFormatFilter === 'short' ? VIDEO_TASK_OPTIONS : ALL_TASK_OPTIONS)).map(opt => {
                   const conf = TASK_OPTIONS_CONFIG[opt] || { name: opt, icon: '🏷️' };
                   const count = taskList.filter(t => Array.isArray(t.options) && t.options.includes(opt)).length;
                   const isSelected = currentSelectedTypes.includes(opt);
                   return `
-                    <button type="button" onclick="window.appActions.toggleCalendarTypeFilter('${opt}')" class="shrink-0 px-2.5 py-1 rounded-lg border text-[11px] font-semibold flex items-center space-x-1.5 transition cursor-pointer select-none ${isSelected ? 'bg-gradient-to-r from-purple-500/20 to-violet-500/20 text-purple-900 dark:text-purple-200 border-purple-400 dark:border-purple-600 ring-2 ring-purple-400/35 shadow-[0_2px_8px_rgba(147,51,234,0.2)] font-bold' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'}">
-                      <span class="text-xs">${conf.icon}</span>
+                    <button type="button" onclick="window.appActions.toggleCalendarTypeFilter('${opt}')" class="shrink-0 px-2.5 py-1 rounded-full border text-[11px] inline-flex items-center gap-1.5 transition cursor-pointer select-none ${isSelected ? 'bg-indigo-500/15 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-100 border-indigo-400/70 dark:border-indigo-400/55 shadow-[0_0_0_1px_rgba(99,102,241,0.18)] font-bold' : 'bg-slate-100/80 dark:bg-white/[0.035] text-slate-600 dark:text-slate-400 border-slate-200/80 dark:border-white/[0.08] hover:bg-slate-200/70 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-slate-200 font-medium'}">
+                      <span class="text-xs leading-none">${conf.icon}</span>
                       <span>${conf.name}</span>
-                      <span class="text-[10px] opacity-75 font-normal">(${count})</span>
-                      ${isSelected ? `<span class="w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] font-bold bg-gradient-to-r from-violet-600 to-purple-600 text-white ml-0.5 shadow-2xs">✓</span>` : ''}
+                      <span class="text-[10px] opacity-65 font-normal">${count}</span>
+                      ${isSelected ? `<span class="w-3.5 h-3.5 rounded-full inline-flex items-center justify-center text-[9px] font-extrabold bg-indigo-600 text-white leading-none">✓</span>` : ''}
                     </button>
                   `;
                 }).join('')}
                 ${currentSelectedTypes.length > 0 ? `
-                  <span class="shrink-0 text-[11px] text-indigo-600 dark:text-indigo-400 font-medium px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 ml-auto sm:ml-1 flex items-center space-x-1">
-                    <span>เลือกดู <strong>${currentSelectedTypes.length}</strong> ประเภท</span>
-                    <span>(${filteredCalendarTasks.length} งาน)</span>
-                    <button type="button" onclick="window.appActions.resetCalendarTypeFilter()" class="ml-1 text-slate-400 hover:text-rose-600 font-bold cursor-pointer" title="ล้างตัวกรอง">✕</button>
-                  </span>
+                  <button type="button" onclick="window.appActions.resetCalendarTypeFilter()" title="คลิกเพื่อล้างตัวกรองประเภทงาน" class="shrink-0 ml-auto text-[11px] text-indigo-700 dark:text-indigo-300 font-bold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 border border-indigo-200 dark:border-indigo-400/30 inline-flex items-center gap-1.5 transition cursor-pointer">
+                    <span>เลือก ${currentSelectedTypes.length} ประเภท (${filteredCalendarTasks.length} งาน)</span>
+                    <span class="opacity-75">✕</span>
+                  </button>
                 ` : ''}
               </div>
+
+              <!-- Month Thai Holidays Quick Bar (only prominent when month has holidays) -->
+              ${monthHolidays.length > 0 ? `
+                <div class="flex items-center gap-1.5 pt-1 text-xs overflow-x-auto flex-nowrap pb-0.5 custom-scrollbar">
+                  <span class="text-[10.5px] font-bold text-rose-600 dark:text-rose-400 flex items-center space-x-1 shrink-0">
+                    <span>🇹🇭</span>
+                    <span>วันหยุดเดือน${THAI_MONTHS[month]}:</span>
+                  </span>
+                  ${monthHolidays.map(h => `
+                    <button type="button" onclick="window.appActions.setDailyDate('${h.dateStr}')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/12 hover:bg-rose-100 dark:hover:bg-rose-500/22 border border-rose-200/80 dark:border-rose-500/25 text-rose-700 dark:text-rose-300 text-[10.5px] font-semibold transition cursor-pointer flex items-center space-x-1" title="คลิกเพื่อดูสรุปงานวัน${escapeHtml(h.name)}">
+                      <span class="font-bold">${h.day} ${THAI_MONTHS[month].slice(0, 3)}:</span>
+                      <span>${escapeHtml(h.name)}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              ` : ''}
             </div>
 
             <!-- Mobile Pinch Hint & Zoom Controls Bar -->
