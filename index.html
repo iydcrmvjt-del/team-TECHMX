@@ -300,23 +300,23 @@
       filter: saturate(0.95);
     }
     .cal-bento-more-btn {
-      background: rgba(99, 102, 241, 0.08);
-      border: 1px dashed rgba(99, 102, 241, 0.38);
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.35);
       color: #4f46e5;
     }
     .cal-bento-more-btn:hover {
-      background: rgba(99, 102, 241, 0.15);
+      background: rgba(99, 102, 241, 0.18);
       border-color: rgba(99, 102, 241, 0.65);
     }
     html.dark .cal-bento-more-btn {
-      background: rgba(99, 102, 241, 0.14) !important;
-      border-color: rgba(129, 140, 248, 0.38) !important;
-      color: #a5b4fc !important;
+      background: rgba(99, 102, 241, 0.2) !important;
+      border: 1px solid rgba(129, 140, 248, 0.42) !important;
+      color: #c7d2fe !important;
     }
     html.dark .cal-bento-more-btn:hover {
-      background: rgba(99, 102, 241, 0.24) !important;
-      border-color: rgba(129, 140, 248, 0.65) !important;
-      color: #e0e7ff !important;
+      background: rgba(99, 102, 241, 0.32) !important;
+      border-color: rgba(129, 140, 248, 0.72) !important;
+      color: #eef2ff !important;
     }
     .line-clamp-2 {
       display: -webkit-box;
@@ -5132,10 +5132,7 @@ const renderTaskCard = (task, isManager) => {
               <div class="flex items-center gap-1 shrink-0 ml-auto">
                 ${isOverdue ? `<span class="text-[10px] leading-none" title="เลยกำหนดส่ง">⚠️</span>` : ''}
                 ${firstAssignee ? `
-                  <span class="inline-flex items-center gap-1 min-w-0 max-w-[92px] ${subTextClass}" title="${escapeHtml(assigneeNames)}">
-                    <span class="w-4 h-4 rounded-full ${avatarBg} text-[9px] font-extrabold inline-flex items-center justify-center shrink-0 leading-none">
-                      ${escapeHtml((firstAssignee.name || '?').slice(0, 1).toUpperCase())}
-                    </span>
+                  <span class="inline-flex items-center min-w-0 max-w-[96px] ${subTextClass}" title="${escapeHtml(assigneeNames)}">
                     <span class="${isModal ? 'text-[11px]' : 'text-[9.5px]'} font-semibold truncate leading-none">
                       ${escapeHtml(isModal ? assigneeNames : (firstAssignee.name + extraAssignees))}
                     </span>
@@ -5584,6 +5581,9 @@ const renderTaskCard = (task, isManager) => {
                                 ? 'bg-rose-50/35 dark:bg-rose-950/25 hover:bg-rose-50/55 dark:hover:bg-rose-900/35'
                                 : 'bg-white dark:bg-slate-900/40 hover:bg-slate-50/30 dark:hover:bg-slate-800/30')));
 
+                  const showInlineSingleLeave = hasLeaves && !isHoliday && cellLeaves.length === 1;
+                  const extraLeavesBelow = (cellLeaves.length > 0 && !showInlineSingleLeave) ? cellLeaves : [];
+
                   return `
                     <div ${isToday ? 'id="todayCalendarCell"' : ''} 
                          ondragover="window.appActions.onCalendarCellDragOver(event)" 
@@ -5591,56 +5591,49 @@ const renderTaskCard = (task, isManager) => {
                          ondragleave="window.appActions.onCalendarCellDragLeave(event, this)" 
                          ondrop="window.appActions.onCalendarCellDrop(event, '${cell.dateStr}', this)"
                          class="calendar-cell ${isCardMode ? 'p-2 min-h-[156px] sm:min-h-[178px]' : 'p-1.5 sm:p-2'} transition flex flex-col justify-start group relative ${cellBgClass}">
-                      <div class="flex items-center justify-between ${isCardMode ? 'mb-1.5' : 'mb-1 px-1'} h-6 shrink-0 gap-1">
-                        <div class="flex items-center space-x-1 min-w-0">
-                          <span ${realDayEntries.length > 0 ? `onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')" title="คลิกเพื่อดูงานทั้งหมดวันที่ ${cell.dateStr} (${realDayEntries.length} งาน)"` : ''} class="text-xs font-semibold inline-flex items-center justify-center ${realDayEntries.length > 0 ? 'cursor-pointer hover:scale-105 transition' : ''} ${isToday ? 'w-6 h-6 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 text-white font-bold shadow-[0_2px_10px_rgba(99,102,241,0.5)] ring-1 ring-indigo-300/60' : (isHoliday ? 'w-6 h-6 rounded-full text-rose-600 dark:text-rose-400 font-bold bg-rose-100/90 dark:bg-rose-900/60' : 'w-6 h-6 text-slate-700 dark:text-slate-200')}">
-                            ${cell.dayNumber}
+                      <!-- Clean Top Row (Option 2): Day Number + Full-Width Holiday/Leave Pill, Floating + Button on Hover -->
+                      <div class="flex items-center ${isCardMode ? 'mb-1.5' : 'mb-1 px-0.5'} h-6 shrink-0 gap-1.5 min-w-0">
+                        <span ${realDayEntries.length > 0 ? `onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')" title="คลิกเพื่อดูงานทั้งหมดวันที่ ${cell.dateStr} (${realDayEntries.length} งาน)"` : ''} class="text-xs font-semibold inline-flex items-center justify-center shrink-0 ${realDayEntries.length > 0 ? 'cursor-pointer hover:scale-105 transition' : ''} ${isToday ? 'w-6 h-6 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 text-white font-bold shadow-[0_2px_10px_rgba(99,102,241,0.5)] ring-1 ring-indigo-300/60' : (isHoliday ? 'w-6 h-6 rounded-full text-rose-600 dark:text-rose-400 font-bold bg-rose-100/90 dark:bg-rose-900/60' : 'w-6 h-6 text-slate-700 dark:text-slate-200')}">
+                          ${cell.dayNumber}
+                        </span>
+                        ${isToday && isCardMode && !isHoliday && !showInlineSingleLeave ? `<span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-300 shrink-0">วันนี้</span>` : ''}
+                        ${isHoliday ? `
+                          <span class="flex-1 min-w-0 text-[10px] px-1.5 py-0.5 rounded-md bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200/90 dark:border-rose-500/30 font-semibold inline-flex items-center gap-1 leading-tight" title="วันหยุดนักขัตฤกษ์: ${escapeHtml(holiday)}">
+                            <span class="text-[9.5px] shrink-0">🇹🇭</span>
+                            <span class="truncate">${escapeHtml(holiday)}</span>
                           </span>
-                          ${isToday && isCardMode ? `<span class="text-[9.5px] font-bold text-indigo-600 dark:text-indigo-300 hidden xl:inline">วันนี้</span>` : ''}
-                          ${hasLeaves ? `
-                            <span onclick="window.appActions.openLeaveModal('history')" class="text-[9.5px] px-1 py-0.2 rounded-md bg-amber-100/90 dark:bg-amber-900/80 text-amber-800 dark:text-amber-200 border border-amber-300/80 dark:border-amber-700 font-bold truncate max-w-[70px] sm:max-w-[100px] inline-flex items-center space-x-0.5 shrink-0 shadow-2xs cursor-pointer" title="${cellLeaves.map(lv => (TEAM_MEMBERS.find(tm => tm.id === lv.userId)?.name || lv.userName) + ' (' + (LEAVE_TYPES[lv.type]?.name || lv.type) + ')').join(', ')}">
-                              <span class="text-[9px]">${cellLeaves[0].type === 'swap' ? '🔄' : '🌴'}</span>
-                              <span class="truncate">${escapeHtml(TEAM_MEMBERS.find(tm => tm.id === cellLeaves[0].userId)?.name || cellLeaves[0].userName)}${cellLeaves.length > 1 ? ` +${cellLeaves.length - 1}` : ''}</span>
+                        ` : (showInlineSingleLeave ? (() => {
+                          const lv = cellLeaves[0];
+                          const m = TEAM_MEMBERS.find(tm => tm.id === lv.userId);
+                          const tConf = LEAVE_TYPES[lv.type] || { name: lv.type, icon: '🌴' };
+                          return `
+                            <span onclick="window.appActions.openLeaveModal('history')" class="flex-1 min-w-0 text-[10px] px-1.5 py-0.5 rounded-md bg-amber-100/90 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-500/35 font-bold inline-flex items-center gap-1 leading-tight cursor-pointer" title="${escapeHtml(m ? m.name : lv.userName)} (${tConf.name})${lv.reason ? ' - ' + escapeHtml(lv.reason) : ''}">
+                              <span class="text-[9.5px] shrink-0">${tConf.icon}</span>
+                              <span class="truncate">${escapeHtml(m ? m.name : lv.userName)} (${tConf.name})</span>
                             </span>
-                          ` : ''}
-                          ${isHoliday ? `
-                            <span class="text-[9.5px] px-1.5 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/80 text-rose-600 dark:text-rose-300 border border-rose-200/90 dark:border-rose-900/70 font-semibold truncate max-w-[75px] sm:max-w-[115px] inline-flex items-center space-x-0.5 shrink-0 shadow-2xs" title="วันหยุดนักขัตฤกษ์: ${escapeHtml(holiday)}">
-                              <span class="text-[9px]">🇹🇭</span>
-                              <span class="truncate">${escapeHtml(holiday)}</span>
-                            </span>
-                          ` : ''}
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                          ${isCardMode && hiddenCount > 0 ? `
-                            <button type="button" onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')" title="มีงานทั้งหมด ${sortedDayEntries.length} งาน คลิกดูทั้งหมด" class="px-1.5 py-0.5 rounded-md bg-indigo-500/15 dark:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border border-indigo-400/30 text-[9.5px] font-bold leading-none cursor-pointer hover:bg-indigo-500/25 transition">
-                              ${sortedDayEntries.length} งาน
-                            </button>
-                          ` : ''}
-                          <button onclick="window.appActions.openCreateModalForDate('${cell.dateStr}')" title="เพิ่มงานวันที่ ${cell.dateStr}" class="opacity-0 group-hover:opacity-100 text-[10px] text-indigo-600 hover:text-indigo-700 dark:text-indigo-300 dark:hover:text-white px-1.5 py-0.5 rounded-md bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/80 dark:hover:bg-indigo-800/80 font-semibold transition cursor-pointer shrink-0">
-                            + งาน
-                          </button>
-                        </div>
+                          `;
+                        })() : '')}
+                        <button type="button" onclick="window.appActions.openCreateModalForDate('${cell.dateStr}')" title="เพิ่มงานวันที่ ${cell.dateStr}" class="opacity-0 group-hover:opacity-100 absolute top-1.5 right-1.5 z-10 text-[10px] text-indigo-600 hover:text-indigo-700 dark:text-indigo-200 dark:hover:text-white px-1.5 py-0.5 rounded-md bg-white/95 dark:bg-indigo-900/95 border border-indigo-200 dark:border-indigo-500/50 shadow-sm font-bold transition cursor-pointer">
+                          + งาน
+                        </button>
                       </div>
 
-                      <!-- Team Leaves on this day -->
-                      ${(() => {
-                        if (cellLeaves.length === 0) return '';
-                        return `
-                          <div class="space-y-1 mb-1.5 w-full">
-                            ${cellLeaves.map(lv => {
-                              const m = TEAM_MEMBERS.find(tm => tm.id === lv.userId);
-                              const tConf = LEAVE_TYPES[lv.type] || { name: lv.type, icon: '🌴', badgeBg: 'bg-amber-100 text-amber-800' };
-                              return `
-                                <div onclick="window.appActions.openLeaveModal('history')" title="${escapeHtml(m ? m.name : lv.userName)}: ${tConf.name}${lv.reason ? ' (' + escapeHtml(lv.reason) + ')' : ''}${lv.swapDate ? ' [สลับกับ ' + lv.swapDate + ']' : ''}" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold flex items-center space-x-1 border cursor-pointer select-none truncate shadow-2xs hover:scale-[1.01] transition ${tConf.badgeBg}">
-                                  <span class="shrink-0">${tConf.icon}</span>
-                                  <span class="truncate">${escapeHtml(m ? m.name : lv.userName)}</span>
-                                  <span class="text-[9px] font-normal opacity-85 truncate">(${tConf.name})</span>
-                                </div>
-                              `;
-                            }).join('')}
-                          </div>
-                        `;
-                      })()}
+                      <!-- Extra Team Leaves on this day (when holiday is also present or multiple leaves) -->
+                      ${extraLeavesBelow.length > 0 ? `
+                        <div class="space-y-1 mb-1.5 w-full">
+                          ${extraLeavesBelow.map(lv => {
+                            const m = TEAM_MEMBERS.find(tm => tm.id === lv.userId);
+                            const tConf = LEAVE_TYPES[lv.type] || { name: lv.type, icon: '🌴', badgeBg: 'bg-amber-100 text-amber-800' };
+                            return `
+                              <div onclick="window.appActions.openLeaveModal('history')" title="${escapeHtml(m ? m.name : lv.userName)}: ${tConf.name}${lv.reason ? ' (' + escapeHtml(lv.reason) + ')' : ''}${lv.swapDate ? ' [สลับกับ ' + lv.swapDate + ']' : ''}" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold flex items-center space-x-1 border cursor-pointer select-none truncate shadow-2xs hover:scale-[1.01] transition ${tConf.badgeBg}">
+                                <span class="shrink-0">${tConf.icon}</span>
+                                <span class="truncate">${escapeHtml(m ? m.name : lv.userName)}</span>
+                                <span class="text-[9px] font-normal opacity-85 truncate">(${tConf.name})</span>
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+                      ` : ''}
 
                       ${isCardMode ? `
                         <div class="space-y-1.5 flex-1 flex flex-col">
@@ -5648,9 +5641,9 @@ const renderTaskCard = (task, isManager) => {
                           ${hiddenCount > 0 ? `
                             <button type="button"
                                     onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')"
-                                    class="cal-bento-more-btn w-full mt-auto pt-1 pb-1 px-2 rounded-lg text-[10.5px] font-bold flex items-center justify-between transition cursor-pointer select-none">
-                              <span>＋ ดูอีก ${hiddenCount} งาน</span>
-                              <span>➔</span>
+                                    class="cal-bento-more-btn w-full mt-auto py-1 px-2 rounded-lg text-[10px] font-bold flex items-center justify-between gap-1 transition cursor-pointer select-none">
+                              <span class="truncate">ทั้งหมด ${sortedDayEntries.length} งาน • ดูอีก ${hiddenCount}</span>
+                              <span class="shrink-0">➔</span>
                             </button>
                           ` : ''}
                         </div>
