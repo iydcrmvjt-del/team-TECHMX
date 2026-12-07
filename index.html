@@ -4637,16 +4637,16 @@
                 ` : ''}
               </div>
 
-              <!-- Month Thai Holidays Quick Bar (only prominent when month has holidays) -->
+              <!-- Month Thai Holidays Quick Bar (Option 1: Red Satin Solid Pills) -->
               ${monthHolidays.length > 0 ? `
-                <div class="flex items-center gap-1.5 pt-1 text-xs overflow-x-auto flex-nowrap pb-0.5 custom-scrollbar">
-                  <span class="text-[10.5px] font-bold text-rose-600 dark:text-rose-400 flex items-center space-x-1 shrink-0">
+                <div class="flex items-center gap-2 pt-1.5 text-xs overflow-x-auto flex-nowrap pb-0.5 custom-scrollbar">
+                  <span class="text-[11px] font-bold text-rose-600 dark:text-rose-300 flex items-center space-x-1 shrink-0">
                     <span>🇹🇭</span>
                     <span>วันหยุดเดือน${THAI_MONTHS[month]}:</span>
                   </span>
                   ${monthHolidays.map(h => `
-                    <button type="button" onclick="window.appActions.setDailyDate('${h.dateStr}')" class="shrink-0 px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/12 hover:bg-rose-100 dark:hover:bg-rose-500/22 border border-rose-200/80 dark:border-rose-500/25 text-rose-700 dark:text-rose-300 text-[10.5px] font-semibold transition cursor-pointer flex items-center space-x-1" title="คลิกเพื่อดูสรุปงานวัน${escapeHtml(h.name)}">
-                      <span class="font-bold">${h.day} ${THAI_MONTHS[month].slice(0, 3)}:</span>
+                    <button type="button" onclick="window.appActions.setDailyDate('${h.dateStr}')" class="shrink-0 pl-1 pr-2.5 py-0.5 rounded-full bg-gradient-to-b from-rose-600 to-rose-700 hover:brightness-110 border border-rose-300/40 text-white text-[11px] font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.26),0_3px_10px_-2px_rgba(225,29,72,0.45)] transition cursor-pointer inline-flex items-center gap-1.5" title="คลิกเพื่อดูสรุปงานวัน${escapeHtml(h.name)}">
+                      <span class="px-1.5 py-[1px] rounded-full bg-black/25 text-white text-[10px] font-extrabold leading-tight">${h.day} ${THAI_MONTHS[month].slice(0, 3)}</span>
                       <span>${escapeHtml(h.name)}</span>
                     </button>
                   `).join('')}
@@ -4776,12 +4776,12 @@
                           return `
                             <div style="grid-column: ${dayIdx + 1}; grid-row: 1;" class="${isCardMode ? 'px-2 pt-2 pb-0.5' : 'px-1.5 pt-1.5 pb-0.5'} min-w-0">
                               <div class="flex items-center h-6 gap-1.5 min-w-0">
-                                <span ${totalCount > 0 ? `onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')" title="คลิกเพื่อดูงานทั้งหมดวันที่ ${cell.dateStr} (${totalCount} งาน)"` : ''} class="${totalCount > 0 ? 'pointer-events-auto cursor-pointer hover:scale-105 transition' : ''} text-xs font-semibold inline-flex items-center justify-center shrink-0 ${isToday ? 'w-6 h-6 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 text-white font-bold shadow-[0_2px_10px_rgba(99,102,241,0.5)] ring-1 ring-indigo-300/60' : (isHoliday ? 'w-6 h-6 rounded-full text-rose-600 dark:text-rose-400 font-bold bg-rose-100/90 dark:bg-rose-900/60' : (isWeekend ? 'w-6 h-6 text-rose-500 dark:text-rose-400 font-bold' : 'w-6 h-6 text-slate-700 dark:text-slate-200'))}">
+                                <span ${totalCount > 0 ? `onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')" title="คลิกเพื่อดูงานทั้งหมดวันที่ ${cell.dateStr} (${totalCount} งาน)"` : ''} class="${totalCount > 0 ? 'pointer-events-auto cursor-pointer hover:scale-105 transition' : ''} text-xs font-semibold inline-flex items-center justify-center shrink-0 ${isToday ? 'w-6 h-6 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 text-white font-bold shadow-[0_2px_10px_rgba(99,102,241,0.5)] ring-1 ring-indigo-300/60' : (isHoliday ? 'w-6 h-6 rounded-full bg-rose-600 text-white font-bold shadow-xs' : (isWeekend ? 'w-6 h-6 text-rose-500 dark:text-rose-400 font-bold' : 'w-6 h-6 text-slate-700 dark:text-slate-200'))}">
                                   ${cell.dayNumber}
                                 </span>
                                 ${isToday && isCardMode && !isHoliday && !showInlineSingleLeave ? `<span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-300 shrink-0">วันนี้</span>` : ''}
                                 ${isHoliday ? `
-                                  <span class="flex-1 min-w-0 text-[10px] px-1.5 py-0.5 rounded-md bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200/90 dark:border-rose-500/30 font-semibold inline-flex items-center gap-1 leading-tight" title="วันหยุดนักขัตฤกษ์: ${escapeHtml(holiday)}">
+                                  <span class="flex-1 min-w-0 text-[10px] px-1.5 py-0.5 rounded-md bg-gradient-to-b from-rose-600 to-rose-700 text-white border border-rose-300/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.24)] font-bold inline-flex items-center gap-1 leading-tight" title="วันหยุดนักขัตฤกษ์: ${escapeHtml(holiday)}">
                                     <span class="text-[9.5px] shrink-0">🇹🇭</span>
                                     <span class="truncate">${escapeHtml(holiday)}</span>
                                   </span>
