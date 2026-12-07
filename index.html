@@ -324,6 +324,10 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    body.cal-dragging-task .cal-week-events-layer,
+    body.cal-dragging-task .cal-week-events-layer * {
+      pointer-events: none !important;
+    }
 
     /* Daily Agenda item categories in Dark Mode */
     html.dark .border-slate-200.bg-slate-50\/70 {
@@ -5290,8 +5294,11 @@ const renderTaskCard = (task, isManager) => {
           weeks.push(days.slice(i, i + 7));
         }
 
-        // Pack tasks into stable horizontal tracks (slots) per week so multi-day tasks stay on the exact same row
-        const weekPackedDays = weeks.map(weekDays => {
+        const isCardMode = calendarCardMode !== 'compact';
+        const MAX_BENTO_CARDS_PER_DAY = 5;
+
+        // Pack tasks into continuous horizontal spanning segments per week so multi-day tasks render as one unbroken bar
+        const packedWeeks = weeks.map(weekDays => {
           const weekStartStr = weekDays[0].dateStr;
           const weekEndStr = weekDays[6].dateStr;
 
@@ -5319,23 +5326,40 @@ const renderTaskCard = (task, isManager) => {
                 maxDate,
                 startIdx,
                 endIdx,
-                totalSpan
+                spanCols: endIdx - startIdx + 1,
+                totalSpan,
+                continuesFromPrevWeek: minDate < weekStartStr,
+                continuesToNextWeek: maxDate > weekEndStr
               });
             }
           });
 
-          // Sort tasks: continuing/earlier tasks first, then longer span, then priority
+          // Sort tasks: multi-day & earlier tasks first so long bars stay aligned on top rows, then incomplete/priority/time
           weekTasks.sort((a, b) => {
+            const aMulti = a.totalSpan > 1 ? 0 : 1;
+            const bMulti = b.totalSpan > 1 ? 0 : 1;
+            if (aMulti !== bMulti) return aMulti - bMulti;
+            if (aMulti === 0 && a.minDate !== b.minDate) return a.minDate.localeCompare(b.minDate);
+            if (aMulti === 0 && b.totalSpan !== a.totalSpan) return b.totalSpan - a.totalSpan;
+            const aDone = a.task.status === 'done' ? 1 : 0;
+            const bDone = b.task.status === 'done' ? 1 : 0;
+            if (aDone !== bDone) return aDone - bDone;
             if (a.minDate !== b.minDate) return a.minDate.localeCompare(b.minDate);
-            if (b.totalSpan !== a.totalSpan) return b.totalSpan - a.totalSpan;
             const pA = PRIORITY_ORDER[a.task.priority] || 2;
             const pB = PRIORITY_ORDER[b.task.priority] || 2;
             if (pA !== pB) return pA - pB;
-            return a.task.id.localeCompare(b.task.id);
+            const tA = (!a.task.isAllDay && a.task.startTime) ? a.task.startTime : '99:99';
+            const tB = (!b.task.isAllDay && b.task.startTime) ? b.task.startTime : '99:99';
+            if (tA !== tB) return tA.localeCompare(tB);
+            return (a.task.id || '').localeCompare(b.task.id || '');
           });
 
           // Slot assignment: slots[slotIndex][dayIndex]
           const slots = [];
+          const segments = [];
+          const dayCounts = [0, 0, 0, 0, 0, 0, 0];
+          const dayHiddenCounts = [0, 0, 0, 0, 0, 0, 0];
+
           weekTasks.forEach(item => {
             let slotIdx = 0;
             while (true) {
@@ -5351,41 +5375,30 @@ const renderTaskCard = (task, isManager) => {
               }
               if (canFit) {
                 for (let d = item.startIdx; d <= item.endIdx; d++) {
-                  let pos = 'single';
-                  if (item.minDate !== item.maxDate) {
-                    if (weekDays[d].dateStr === item.minDate) pos = 'start';
-                    else if (weekDays[d].dateStr === item.maxDate) pos = 'end';
-                    else pos = 'middle';
+                  slots[slotIdx][d] = item.task.id;
+                  dayCounts[d]++;
+                  if (slotIdx >= MAX_BENTO_CARDS_PER_DAY) {
+                    dayHiddenCounts[d]++;
                   }
-                  slots[slotIdx][d] = {
-                    task: item.task,
-                    position: pos,
-                    minDate: item.minDate,
-                    maxDate: item.maxDate
-                  };
                 }
+                segments.push({
+                  ...item,
+                  slotIdx
+                });
                 break;
               }
               slotIdx++;
             }
           });
 
-          // Map each day in the week with its aligned slots (and spacers for empty slots)
-          return weekDays.map((cell, dayIdx) => {
-            let maxSlotOnDay = -1;
-            for (let s = slots.length - 1; s >= 0; s--) {
-              if (slots[s] && slots[s][dayIdx] !== null) {
-                maxSlotOnDay = s;
-                break;
-              }
-            }
-            const dayItems = [];
-            for (let s = 0; s <= maxSlotOnDay; s++) {
-              dayItems.push(slots[s] ? slots[s][dayIdx] : null);
-            }
-            return { cell, dayItems };
-          });
-        }).flat();
+          return {
+            weekDays,
+            segments,
+            totalSlots: slots.length,
+            dayCounts,
+            dayHiddenCounts
+          };
+        });
 
         const monthHolidays = [];
         for (let d = 1; d <= daysInMonth; d++) {
@@ -5395,9 +5408,6 @@ const renderTaskCard = (task, isManager) => {
             monthHolidays.push({ day: d, dateStr, name: h });
           }
         }
-
-        const isCardMode = calendarCardMode !== 'compact';
-        const MAX_BENTO_CARDS_PER_DAY = 5;
 
         return `
           <div class="space-y-4">
@@ -5552,159 +5562,184 @@ const renderTaskCard = (task, isManager) => {
                   ${WEEKDAYS.map((w, idx) => `<div class="${isCardMode ? 'py-1.5 rounded-lg' : 'py-2.5'} ${idx === 0 || idx === 6 ? (isCardMode ? 'text-rose-500 dark:text-rose-400' : 'text-rose-500 bg-rose-50/30 dark:bg-rose-950/20') : ''}">${w}</div>`).join('')}
                 </div>
 
-                <div class="grid grid-cols-7 ${isCardMode ? 'gap-1.5 sm:gap-2' : 'divide-x divide-y divide-slate-100 dark:divide-slate-800'}">
-                ${weekPackedDays.map(({ cell, dayItems }) => {
-                  const isToday = cell.dateStr === todayStr;
-                  const holiday = getThaiHoliday(cell.dateStr);
-                  const isHoliday = !!holiday && cell.isCurrentMonth;
-                  const cellLeaves = getLeavesOnDate(cell.dateStr);
-                  const hasLeaves = cellLeaves.length > 0 && cell.isCurrentMonth;
-
-                  const realDayEntries = dayItems.filter(Boolean);
-                  const sortedDayEntries = isCardMode ? sortCalendarDayEntries(realDayEntries, todayStr) : [];
-                  const hiddenCount = isCardMode ? Math.max(0, sortedDayEntries.length - MAX_BENTO_CARDS_PER_DAY) : 0;
-
-                  const cellBgClass = isCardMode
-                    ? (!cell.isCurrentMonth
-                        ? 'cal-bento-cell-muted text-slate-400 dark:text-slate-600'
-                        : (isToday
-                            ? 'cal-bento-cell-today'
-                            : (hasLeaves
-                                ? 'cal-bento-cell-leave'
-                                : (isHoliday ? 'cal-bento-cell-holiday' : 'cal-bento-cell'))))
-                    : (!cell.isCurrentMonth
-                        ? 'bg-slate-50/60 dark:bg-slate-900/60 text-slate-400 dark:text-slate-600'
-                        : (hasLeaves
-                            ? 'bg-amber-50/45 dark:bg-amber-950/30 border-t-2 border-t-amber-500/80 hover:bg-amber-50/65 dark:hover:bg-amber-900/40'
-                            : (isHoliday
-                                ? 'bg-rose-50/35 dark:bg-rose-950/25 hover:bg-rose-50/55 dark:hover:bg-rose-900/35'
-                                : 'bg-white dark:bg-slate-900/40 hover:bg-slate-50/30 dark:hover:bg-slate-800/30')));
-
-                  const showInlineSingleLeave = hasLeaves && !isHoliday && cellLeaves.length === 1;
-                  const extraLeavesBelow = (cellLeaves.length > 0 && !showInlineSingleLeave) ? cellLeaves : [];
+                <div class="${isCardMode ? 'space-y-1.5 sm:space-y-2' : 'divide-y divide-slate-100 dark:divide-slate-800'}">
+                ${packedWeeks.map(({ weekDays, segments, totalSlots, dayCounts, dayHiddenCounts }) => {
+                  const visibleSegments = isCardMode
+                    ? segments.filter(seg => seg.slotIdx < MAX_BENTO_CARDS_PER_DAY)
+                    : segments;
+                  const visibleSlotCount = isCardMode
+                    ? Math.min(totalSlots, MAX_BENTO_CARDS_PER_DAY)
+                    : totalSlots;
+                  const hasAnyHidden = isCardMode && dayHiddenCounts.some(c => c > 0);
 
                   return `
-                    <div ${isToday ? 'id="todayCalendarCell"' : ''} 
-                         ondragover="window.appActions.onCalendarCellDragOver(event)" 
-                         ondragenter="window.appActions.onCalendarCellDragEnter(event, this)" 
-                         ondragleave="window.appActions.onCalendarCellDragLeave(event, this)" 
-                         ondrop="window.appActions.onCalendarCellDrop(event, '${cell.dateStr}', this)"
-                         class="calendar-cell ${isCardMode ? 'p-2 min-h-[156px] sm:min-h-[178px]' : 'p-1.5 sm:p-2'} transition flex flex-col justify-start group relative ${cellBgClass}">
-                      <!-- Clean Top Row (Option 2): Day Number + Full-Width Holiday/Leave Pill, Floating + Button on Hover -->
-                      <div class="flex items-center ${isCardMode ? 'mb-1.5' : 'mb-1 px-0.5'} h-6 shrink-0 gap-1.5 min-w-0">
-                        <span ${realDayEntries.length > 0 ? `onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')" title="คลิกเพื่อดูงานทั้งหมดวันที่ ${cell.dateStr} (${realDayEntries.length} งาน)"` : ''} class="text-xs font-semibold inline-flex items-center justify-center shrink-0 ${realDayEntries.length > 0 ? 'cursor-pointer hover:scale-105 transition' : ''} ${isToday ? 'w-6 h-6 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 text-white font-bold shadow-[0_2px_10px_rgba(99,102,241,0.5)] ring-1 ring-indigo-300/60' : (isHoliday ? 'w-6 h-6 rounded-full text-rose-600 dark:text-rose-400 font-bold bg-rose-100/90 dark:bg-rose-900/60' : 'w-6 h-6 text-slate-700 dark:text-slate-200')}">
-                          ${cell.dayNumber}
-                        </span>
-                        ${isToday && isCardMode && !isHoliday && !showInlineSingleLeave ? `<span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-300 shrink-0">วันนี้</span>` : ''}
-                        ${isHoliday ? `
-                          <span class="flex-1 min-w-0 text-[10px] px-1.5 py-0.5 rounded-md bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200/90 dark:border-rose-500/30 font-semibold inline-flex items-center gap-1 leading-tight" title="วันหยุดนักขัตฤกษ์: ${escapeHtml(holiday)}">
-                            <span class="text-[9.5px] shrink-0">🇹🇭</span>
-                            <span class="truncate">${escapeHtml(holiday)}</span>
-                          </span>
-                        ` : (showInlineSingleLeave ? (() => {
-                          const lv = cellLeaves[0];
-                          const m = TEAM_MEMBERS.find(tm => tm.id === lv.userId);
-                          const tConf = LEAVE_TYPES[lv.type] || { name: lv.type, icon: '🌴' };
+                    <div class="cal-week-row relative ${isCardMode ? 'min-h-[138px] sm:min-h-[154px]' : 'min-h-[118px] sm:min-h-[132px]'}">
+                      <!-- Background Bento Day Cells (Drop Targets & Hover +งาน) -->
+                      <div class="absolute inset-0 grid grid-cols-7 ${isCardMode ? 'gap-1.5 sm:gap-2' : 'divide-x divide-slate-100 dark:divide-slate-800'}">
+                        ${weekDays.map((cell) => {
+                          const isToday = cell.dateStr === todayStr;
+                          const holiday = getThaiHoliday(cell.dateStr);
+                          const isHoliday = !!holiday && cell.isCurrentMonth;
+                          const cellLeaves = getLeavesOnDate(cell.dateStr);
+                          const hasLeaves = cellLeaves.length > 0 && cell.isCurrentMonth;
+
+                          const cellBgClass = isCardMode
+                            ? (!cell.isCurrentMonth
+                                ? 'cal-bento-cell-muted text-slate-400 dark:text-slate-600'
+                                : (isToday
+                                    ? 'cal-bento-cell-today'
+                                    : (hasLeaves
+                                        ? 'cal-bento-cell-leave'
+                                        : (isHoliday ? 'cal-bento-cell-holiday' : 'cal-bento-cell'))))
+                            : (!cell.isCurrentMonth
+                                ? 'bg-slate-50/60 dark:bg-slate-900/60 text-slate-400 dark:text-slate-600'
+                                : (hasLeaves
+                                    ? 'bg-amber-50/45 dark:bg-amber-950/30 border-t-2 border-t-amber-500/80 hover:bg-amber-50/65 dark:hover:bg-amber-900/40'
+                                    : (isHoliday
+                                        ? 'bg-rose-50/35 dark:bg-rose-950/25 hover:bg-rose-50/55 dark:hover:bg-rose-900/35'
+                                        : 'bg-white dark:bg-slate-900/40 hover:bg-slate-50/30 dark:hover:bg-slate-800/30')));
+
                           return `
-                            <span onclick="window.appActions.openLeaveModal('history')" class="flex-1 min-w-0 text-[10px] px-1.5 py-0.5 rounded-md bg-amber-100/90 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-500/35 font-bold inline-flex items-center gap-1 leading-tight cursor-pointer" title="${escapeHtml(m ? m.name : lv.userName)} (${tConf.name})${lv.reason ? ' - ' + escapeHtml(lv.reason) : ''}">
-                              <span class="text-[9.5px] shrink-0">${tConf.icon}</span>
-                              <span class="truncate">${escapeHtml(m ? m.name : lv.userName)} (${tConf.name})</span>
-                            </span>
+                            <div ${isToday ? 'id="todayCalendarCell"' : ''}
+                                 ondragover="window.appActions.onCalendarCellDragOver(event)"
+                                 ondragenter="window.appActions.onCalendarCellDragEnter(event, this)"
+                                 ondragleave="window.appActions.onCalendarCellDragLeave(event, this)"
+                                 ondrop="window.appActions.onCalendarCellDrop(event, '${cell.dateStr}', this)"
+                                 class="calendar-cell h-full transition group relative ${cellBgClass}">
+                              <button type="button"
+                                      onclick="window.appActions.openCreateModalForDate('${cell.dateStr}')"
+                                      title="เพิ่มงานวันที่ ${cell.dateStr}"
+                                      class="opacity-0 group-hover:opacity-100 absolute top-1.5 right-1.5 z-20 text-[10px] text-indigo-600 hover:text-indigo-700 dark:text-indigo-200 dark:hover:text-white px-1.5 py-0.5 rounded-md bg-white/95 dark:bg-indigo-900/95 border border-indigo-200 dark:border-indigo-500/50 shadow-sm font-bold transition cursor-pointer">
+                                + งาน
+                              </button>
+                            </div>
                           `;
-                        })() : '')}
-                        <button type="button" onclick="window.appActions.openCreateModalForDate('${cell.dateStr}')" title="เพิ่มงานวันที่ ${cell.dateStr}" class="opacity-0 group-hover:opacity-100 absolute top-1.5 right-1.5 z-10 text-[10px] text-indigo-600 hover:text-indigo-700 dark:text-indigo-200 dark:hover:text-white px-1.5 py-0.5 rounded-md bg-white/95 dark:bg-indigo-900/95 border border-indigo-200 dark:border-indigo-500/50 shadow-sm font-bold transition cursor-pointer">
-                          + งาน
-                        </button>
+                        }).join('')}
                       </div>
 
-                      <!-- Extra Team Leaves on this day (when holiday is also present or multiple leaves) -->
-                      ${extraLeavesBelow.length > 0 ? `
-                        <div class="space-y-1 mb-1.5 w-full">
-                          ${extraLeavesBelow.map(lv => {
-                            const m = TEAM_MEMBERS.find(tm => tm.id === lv.userId);
-                            const tConf = LEAVE_TYPES[lv.type] || { name: lv.type, icon: '🌴', badgeBg: 'bg-amber-100 text-amber-800' };
-                            return `
-                              <div onclick="window.appActions.openLeaveModal('history')" title="${escapeHtml(m ? m.name : lv.userName)}: ${tConf.name}${lv.reason ? ' (' + escapeHtml(lv.reason) + ')' : ''}${lv.swapDate ? ' [สลับกับ ' + lv.swapDate + ']' : ''}" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold flex items-center space-x-1 border cursor-pointer select-none truncate shadow-2xs hover:scale-[1.01] transition ${tConf.badgeBg}">
-                                <span class="shrink-0">${tConf.icon}</span>
-                                <span class="truncate">${escapeHtml(m ? m.name : lv.userName)}</span>
-                                <span class="text-[9px] font-normal opacity-85 truncate">(${tConf.name})</span>
+                      <!-- Foreground Grid: Row 1 = Day Headers, Rows 2..N = Continuous Spanning Task Bars, Last Row = More Buttons -->
+                      <div class="cal-week-events-layer relative z-10 pointer-events-none grid grid-cols-7 ${isCardMode ? 'gap-x-1.5 sm:gap-x-2 gap-y-[5px] pb-2' : 'gap-x-0 gap-y-[3px] pb-1.5'}">
+                        ${weekDays.map((cell, dayIdx) => {
+                          const isToday = cell.dateStr === todayStr;
+                          const holiday = getThaiHoliday(cell.dateStr);
+                          const isHoliday = !!holiday && cell.isCurrentMonth;
+                          const cellLeaves = getLeavesOnDate(cell.dateStr);
+                          const hasLeaves = cellLeaves.length > 0 && cell.isCurrentMonth;
+                          const totalCount = dayCounts[dayIdx] || 0;
+                          const showInlineSingleLeave = hasLeaves && !isHoliday && cellLeaves.length === 1;
+                          const extraLeavesBelow = (cellLeaves.length > 0 && !showInlineSingleLeave) ? cellLeaves : [];
+
+                          return `
+                            <div style="grid-column: ${dayIdx + 1}; grid-row: 1;" class="${isCardMode ? 'px-2 pt-2 pb-0.5' : 'px-1.5 pt-1.5 pb-0.5'} min-w-0">
+                              <div class="flex items-center h-6 gap-1.5 min-w-0">
+                                <span ${totalCount > 0 ? `onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')" title="คลิกเพื่อดูงานทั้งหมดวันที่ ${cell.dateStr} (${totalCount} งาน)"` : ''} class="${totalCount > 0 ? 'pointer-events-auto cursor-pointer hover:scale-105 transition' : ''} text-xs font-semibold inline-flex items-center justify-center shrink-0 ${isToday ? 'w-6 h-6 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 text-white font-bold shadow-[0_2px_10px_rgba(99,102,241,0.5)] ring-1 ring-indigo-300/60' : (isHoliday ? 'w-6 h-6 rounded-full text-rose-600 dark:text-rose-400 font-bold bg-rose-100/90 dark:bg-rose-900/60' : 'w-6 h-6 text-slate-700 dark:text-slate-200')}">
+                                  ${cell.dayNumber}
+                                </span>
+                                ${isToday && isCardMode && !isHoliday && !showInlineSingleLeave ? `<span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-300 shrink-0">วันนี้</span>` : ''}
+                                ${isHoliday ? `
+                                  <span class="flex-1 min-w-0 text-[10px] px-1.5 py-0.5 rounded-md bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200/90 dark:border-rose-500/30 font-semibold inline-flex items-center gap-1 leading-tight" title="วันหยุดนักขัตฤกษ์: ${escapeHtml(holiday)}">
+                                    <span class="text-[9.5px] shrink-0">🇹🇭</span>
+                                    <span class="truncate">${escapeHtml(holiday)}</span>
+                                  </span>
+                                ` : (showInlineSingleLeave ? (() => {
+                                  const lv = cellLeaves[0];
+                                  const m = TEAM_MEMBERS.find(tm => tm.id === lv.userId);
+                                  const tConf = LEAVE_TYPES[lv.type] || { name: lv.type, icon: '🌴' };
+                                  return `
+                                    <span onclick="window.appActions.openLeaveModal('history')" class="pointer-events-auto flex-1 min-w-0 text-[10px] px-1.5 py-0.5 rounded-md bg-amber-100/90 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-500/35 font-bold inline-flex items-center gap-1 leading-tight cursor-pointer" title="${escapeHtml(m ? m.name : lv.userName)} (${tConf.name})${lv.reason ? ' - ' + escapeHtml(lv.reason) : ''}">
+                                      <span class="text-[9.5px] shrink-0">${tConf.icon}</span>
+                                      <span class="truncate">${escapeHtml(m ? m.name : lv.userName)} (${tConf.name})</span>
+                                    </span>
+                                  `;
+                                })() : '')}
                               </div>
-                            `;
-                          }).join('')}
-                        </div>
-                      ` : ''}
 
-                      ${isCardMode ? `
-                        <div class="space-y-1.5 flex-1 flex flex-col">
-                          ${sortedDayEntries.slice(0, MAX_BENTO_CARDS_PER_DAY).map(entry => buildCalendarBentoCardHtml(entry, cell.dateStr, todayStr, false)).join('')}
-                          ${hiddenCount > 0 ? `
-                            <button type="button"
-                                    onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')"
-                                    class="cal-bento-more-btn w-full mt-auto py-1 px-2 rounded-lg text-[10px] font-bold flex items-center justify-between gap-1 transition cursor-pointer select-none">
-                              <span class="truncate">ทั้งหมด ${sortedDayEntries.length} งาน • ดูอีก ${hiddenCount}</span>
-                              <span class="shrink-0">➔</span>
-                            </button>
-                          ` : ''}
-                        </div>
-                      ` : `
-                        <div class="space-y-1 flex-1">
-                          ${dayItems.map(item => {
-                            if (!item) {
-                              return `<div class="h-[24px] mx-0.5 pointer-events-none" aria-hidden="true"></div>`;
-                            }
-                            const { task, position, minDate, maxDate } = item;
-                            const isDone = task.status === 'done';
-                            const isOverdue = !isDone && maxDate < todayStr;
-                            const colConf = TASK_COLORS[task.color] || TASK_COLORS['blue'];
-                            const isDarkText = !!colConf.cardTextDark;
+                              ${extraLeavesBelow.length > 0 ? `
+                                <div class="space-y-1 mt-1 w-full">
+                                  ${extraLeavesBelow.map(lv => {
+                                    const m = TEAM_MEMBERS.find(tm => tm.id === lv.userId);
+                                    const tConf = LEAVE_TYPES[lv.type] || { name: lv.type, icon: '🌴', badgeBg: 'bg-amber-100 text-amber-800' };
+                                    return `
+                                      <div onclick="window.appActions.openLeaveModal('history')" title="${escapeHtml(m ? m.name : lv.userName)}: ${tConf.name}${lv.reason ? ' (' + escapeHtml(lv.reason) + ')' : ''}${lv.swapDate ? ' [สลับกับ ' + lv.swapDate + ']' : ''}" class="pointer-events-auto px-1.5 py-0.5 rounded-md text-[10px] font-bold flex items-center space-x-1 border cursor-pointer select-none truncate shadow-2xs hover:scale-[1.01] transition ${tConf.badgeBg}">
+                                        <span class="shrink-0">${tConf.icon}</span>
+                                        <span class="truncate">${escapeHtml(m ? m.name : lv.userName)}</span>
+                                        <span class="text-[9px] font-normal opacity-85 truncate">(${tConf.name})</span>
+                                      </div>
+                                    `;
+                                  }).join('')}
+                                </div>
+                              ` : ''}
+                            </div>
+                          `;
+                        }).join('')}
 
-                            let shapeClass = 'rounded-md mx-0.5';
-                            let prefix = '';
-                            if (position === 'start') {
-                              shapeClass = 'rounded-l-md rounded-r-none mr-0 ml-0.5 border-r-0';
-                              prefix = '🚩';
-                            } else if (position === 'middle') {
-                              shapeClass = 'rounded-none mx-0 border-x-0';
-                              prefix = '↔️';
-                            } else if (position === 'end') {
-                              shapeClass = 'rounded-r-md rounded-l-none ml-0 mr-0.5 border-l-0';
-                              prefix = '🏁';
-                            }
+                        ${visibleSegments.map(seg => {
+                          const { task, minDate, maxDate, startIdx, spanCols, slotIdx, continuesFromPrevWeek, continuesToNextWeek } = seg;
+                          const isDone = task.status === 'done';
+                          const isOverdue = !isDone && maxDate < todayStr;
+                          const colConf = TASK_COLORS[task.color] || TASK_COLORS['blue'];
+                          const isDarkText = !!colConf.cardTextDark;
+                          const dragOriginDate = weekDays[startIdx].dateStr;
 
-                            let colorClass = colConf.bar;
-                            if (isDone) {
-                              colorClass += ' opacity-60 line-through';
-                            } else if (isOverdue) {
-                              colorClass += ' ring-2 ring-rose-500 font-bold';
-                            }
+                          const fmt = task.videoFormat || task.workFormat || 'long';
+                          const fmtIcon = fmt === 'short' ? '📱' : (fmt === 'graphic' ? '🎨' : '🎬');
+                          const firstOptConf = Array.isArray(task.options) && task.options.length
+                            ? (TASK_OPTIONS_CONFIG[task.options[0]] || null)
+                            : null;
+                          const primaryIcon = firstOptConf ? firstOptConf.icon : fmtIcon;
 
-                            const assignees = (task.assigneeIds || []).map(id => TEAM_MEMBERS.find(m => m.id === id)).filter(Boolean);
-                            const assigneeNames = assignees.map(a => a.name).join(', ');
-                            const timeChip = (!task.isAllDay && task.startTime) ? `<span class="text-[9px] px-1 py-0.2 rounded ${isDarkText ? 'bg-slate-950/15' : 'bg-black/25'} font-mono shrink-0 leading-none">${task.startTime}</span>` : '';
-                            const fmt = task.videoFormat || task.workFormat || 'long';
-                            const fmtIcon = fmt === 'short' ? '📱' : (fmt === 'graphic' ? '🎨' : '🎬');
-                            const firstOptConf = Array.isArray(task.options) && task.options.length
-                              ? (TASK_OPTIONS_CONFIG[task.options[0]] || null)
-                              : null;
-                            const singleIcon = firstOptConf ? firstOptConf.icon : fmtIcon;
+                          const assignees = (task.assigneeIds || []).map(id => TEAM_MEMBERS.find(m => m.id === id)).filter(Boolean);
+                          const assigneeNames = assignees.map(a => a.name).join(', ');
+                          const pillBg = isDarkText ? 'bg-slate-950/15 text-slate-950/95' : 'bg-black/22 text-white/95';
+                          const timeChip = (!task.isAllDay && task.startTime)
+                            ? `<span class="px-1 py-[0.5px] rounded text-[9px] font-mono font-bold shrink-0 leading-tight ${pillBg}">${escapeHtml(task.startTime)}</span>`
+                            : '';
 
-                            return `
-                              <div draggable="true" 
-                                   ondragstart="window.appActions.onCalendarTaskDragStart(event, '${task.id}', '${cell.dateStr}')" 
-                                   ondragend="window.appActions.onCalendarTaskDragEnd(event)" 
-                                   onclick="window.appActions.openTaskDetails('${task.id}')" 
-                                   class="h-[24px] px-1.5 flex items-center gap-1 cursor-grab active:cursor-grabbing select-none shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_2px_rgba(0,0,0,0.2)] hover:brightness-110 active:scale-[0.99] transition ${shapeClass} ${colorClass}" 
-                                   title="${escapeHtml(task.title)}${!task.isAllDay && (task.startTime || task.endTime) ? ' [⏰ ' + task.startTime + (task.endTime ? '-' + task.endTime : '') + ' น.]' : ''}${assigneeNames ? ' (' + escapeHtml(assigneeNames) + ')' : ''} • ลากเพื่อย้ายวันที่ในปฏิทิน (คลิกดูรายละเอียด)">
-                                ${prefix ? `<span class="text-[9px] shrink-0 leading-none opacity-85">${prefix}</span>` : ''}
-                                <span class="text-[11px] shrink-0 leading-none">${singleIcon}</span>
-                                ${timeChip}
-                                <span class="font-semibold truncate flex-1 leading-none text-[11px]">${escapeHtml(task.title)}</span>
-                                ${isOverdue ? '<span class="text-[8.5px] shrink-0 leading-none" title="เลยกำหนดส่ง">⚠️</span>' : ''}
-                              </div>
-                            `;
-                          }).join('')}
-                        </div>
-                      `}
+                          const leftCap = continuesFromPrevWeek
+                            ? 'rounded-l-none ml-0 border-l-0'
+                            : (isCardMode ? 'rounded-l-[9px] ml-1.5 sm:ml-2' : 'rounded-l-md ml-1');
+                          const rightCap = continuesToNextWeek
+                            ? 'rounded-r-none mr-0 border-r-0'
+                            : (isCardMode ? 'rounded-r-[9px] mr-1.5 sm:mr-2' : 'rounded-r-md mr-1');
+
+                          const overdueRing = isOverdue ? 'ring-2 ring-rose-400 dark:ring-rose-500' : '';
+                          const doneClass = isDone ? 'cal-bento-card-done' : '';
+                          const rangeHint = (minDate && maxDate && minDate !== maxDate) ? ` [${minDate.slice(5)} → ${maxDate.slice(5)}]` : '';
+
+                          return `
+                            <div style="grid-column: ${startIdx + 1} / span ${spanCols}; grid-row: ${slotIdx + 2};"
+                                 draggable="true"
+                                 ondragstart="window.appActions.onCalendarTaskDragStart(event, '${task.id}', '${dragOriginDate}')"
+                                 ondragend="window.appActions.onCalendarTaskDragEnd(event)"
+                                 onclick="window.appActions.openTaskDetails('${task.id}')"
+                                 class="pointer-events-auto cal-bento-card ${colConf.card} ${leftCap} ${rightCap} ${overdueRing} ${doneClass} ${isCardMode ? 'h-[28px] sm:h-[29px] px-2 text-[11px]' : 'h-[22px] px-1.5 text-[10.5px]'} flex items-center gap-1.5 min-w-0 cursor-grab active:cursor-grabbing select-none"
+                                 title="${escapeHtml(task.title)}${rangeHint}${!task.isAllDay && (task.startTime || task.endTime) ? ' [⏰ ' + task.startTime + (task.endTime ? '-' + task.endTime : '') + ' น.]' : ''}${assigneeNames ? ' (' + escapeHtml(assigneeNames) + ')' : ''} • ลากเพื่อย้ายวันที่ (คลิกดูรายละเอียด)">
+                              ${continuesFromPrevWeek ? `<span class="text-[9px] opacity-80 shrink-0 leading-none">◂</span>` : ''}
+                              <span class="${isCardMode ? 'text-[11.5px]' : 'text-[10.5px]'} shrink-0 leading-none select-none">${primaryIcon}</span>
+                              ${timeChip}
+                              <span class="font-bold truncate flex-1 leading-tight ${isDone ? 'line-through opacity-85' : ''}">${escapeHtml(task.title)}</span>
+                              ${isOverdue ? `<span class="text-[10px] shrink-0 leading-none" title="เลยกำหนดส่ง">⚠️</span>` : ''}
+                              ${continuesToNextWeek ? `<span class="text-[9px] opacity-80 shrink-0 leading-none">▸</span>` : ''}
+                            </div>
+                          `;
+                        }).join('')}
+
+                        ${hasAnyHidden ? weekDays.map((cell, dayIdx) => {
+                          const hiddenCount = dayHiddenCounts[dayIdx] || 0;
+                          if (hiddenCount <= 0) return '';
+                          const totalCount = dayCounts[dayIdx] || 0;
+                          return `
+                            <div style="grid-column: ${dayIdx + 1}; grid-row: ${visibleSlotCount + 2};" class="px-1.5 sm:px-2 pt-0.5">
+                              <button type="button"
+                                      onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')"
+                                      class="pointer-events-auto cal-bento-more-btn w-full py-1 px-2 rounded-lg text-[10px] font-bold flex items-center justify-between gap-1 transition cursor-pointer select-none">
+                                <span class="truncate">ทั้งหมด ${totalCount} งาน • ดูอีก ${hiddenCount}</span>
+                                <span class="shrink-0">➔</span>
+                              </button>
+                            </div>
+                          `;
+                        }).join('') : ''}
+                      </div>
                     </div>
                   `;
                 }).join('')}
@@ -8880,8 +8915,12 @@ switchUser: (newUserId) => {
           if (e.target) {
             e.target.classList.add('opacity-40');
           }
+          setTimeout(() => {
+            document.body.classList.add('cal-dragging-task');
+          }, 0);
         },
         onCalendarTaskDragEnd: (e) => {
+          document.body.classList.remove('cal-dragging-task');
           if (e.target) {
             e.target.classList.remove('opacity-40');
           }
@@ -8909,6 +8948,7 @@ switchUser: (newUserId) => {
         },
         onCalendarCellDrop: (e, targetDate, elem) => {
           e.preventDefault();
+          document.body.classList.remove('cal-dragging-task');
           if (elem && elem.classList) {
             elem.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50/70', 'dark:bg-indigo-950/70');
           }
