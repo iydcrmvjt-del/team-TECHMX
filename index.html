@@ -1266,18 +1266,9 @@
           <textarea id="formNote" rows="3" placeholder="ระบุรายละเอียดบรีฟงานเพิ่มเติม โน้ตกำกับ หรือแปะลิงก์ Google Drive / Frame.io / Figma สำหรับส่งงาน (พิมพ์ได้หลายบรรทัด แสดงผลครบถ้วนไม่ถูกตัดคำ)..." class="w-full px-4 py-3 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition leading-relaxed min-h-[90px]"></textarea>
         </div>
 
-        <!-- Google Sheets Process Bar Sync Checkbox -->
-        <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/80">
-          <label class="flex items-center space-x-2.5 cursor-pointer select-none">
-            <input type="checkbox" id="formSyncToSheet" class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer" checked>
-            <div class="text-xs">
-              <span class="font-bold text-slate-800 dark:text-slate-100 flex items-center space-x-1.5">
-                <span>📊 บันทึกลง Google Sheet Process Bar</span>
-                <span class="px-1.5 py-0.2 rounded text-[9.5px] bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-200 dark:border-emerald-800">2-Way Sync</span>
-              </span>
-              <span class="text-[10.5px] text-slate-500 dark:text-slate-400">อัปเดตชื่องาน, วันโพสต์, และกำหนดการลงชีต Process Bar อัตโนมัติ</span>
-            </div>
-          </label>
+        <!-- Google Sheets Process Bar Sync Checkbox (Disabled: Calendar decoupled from Sheet) -->
+        <div class="hidden">
+          <input type="checkbox" id="formSyncToSheet">
           <input type="hidden" id="formSheetRow" value="">
         </div>
 
@@ -6103,11 +6094,7 @@
 
         const formSyncToSheet = document.getElementById('formSyncToSheet');
         if (formSyncToSheet) {
-          if (task) {
-            formSyncToSheet.checked = task.noSheetSync ? false : (initialSheetRow ? true : (googleSheetsConfig.autoSync !== false));
-          } else {
-            formSyncToSheet.checked = (googleSheetsConfig.autoSync !== false);
-          }
+          formSyncToSheet.checked = false;
         }
         document.getElementById('formStatus').value = task ? task.status : 'todo';
         document.getElementById('formPriority').value = task ? task.priority : 'normal';
@@ -6275,12 +6262,6 @@
               </span>
               ${renderSowBadge(task.sow)}
               ${renderWorkFormatBadge(task.videoFormat || task.workFormat)}
-              ${task.sheetRow ? `
-                <a href="https://docs.google.com/spreadsheets/d/18RAsnMjtDT4wrRRQP-RqOGljbC26C8ratxDCmPyygl8/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/70 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition" title="เปิดดูรายการนี้ใน Google Sheet Process Bar แถวที่ ${task.sheetRow}">
-                  <span>📊 Process Bar แถว ${task.sheetRow}</span>
-                  <span class="text-[10px]">↗</span>
-                </a>
-              ` : ''}
             </div>
             <div>
               ${priorityBadge}
@@ -7716,41 +7697,17 @@
           }
         },
 
-        pushProjectToGoogleSheets: async (projectData, projectId = null) => {
-          if (!googleSheetsConfig.webhookUrl && !window.location.protocol.startsWith('http')) return;
-          try {
-            const payloadTask = { ...projectData, isNew: projectData.isNew !== false };
-            fetch('/api/sheets-sync', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                action: "push",
-                webhookUrl: googleSheetsConfig.webhookUrl,
-                tasks: [payloadTask]
-              })
-            }).then(r => r.json()).then(data => {
-              if (data && data.success) {
-                const firstRes = data.webhookResponse && Array.isArray(data.webhookResponse.results) ? data.webhookResponse.results[0] : null;
-                if (firstRes && firstRes.skipped) {
-                  showToast(`ไม่สามารถเพิ่ม "${projectData.title}" ลงชีทได้: ${firstRes.error || 'ไม่พบแถว'}`, 'error');
-                  return;
-                }
-                const assignedRow = firstRes && firstRes.rowIndex ? parseInt(firstRes.rowIndex, 10) : null;
-                if (assignedRow && projectId) {
-                  tasks = tasks.map(t => t.projectId === projectId ? { ...t, sheetRow: assignedRow } : t);
-                  saveTasks(null, 'bulk');
-                }
-                showToast(`ส่งข้อมูลโปรเจกต์ "${projectData.title}" เข้า Google Sheet Process Bar${assignedRow ? ' แถวที่ ' + assignedRow : ''} เรียบร้อยแล้ว 📊✅`, 'success');
-              } else if (data && data.error) {
-                showToast(`ส่งโปรเจกต์เข้า Google Sheet ไม่สำเร็จ: ${data.error}`, 'error');
-              }
-            }).catch(err => {
-              console.warn('Project sheet sync error:', err);
-            });
-          } catch(e) {}
+        pushProjectToGoogleSheets: async () => {
+          // Disabled: Calendar is decoupled from Google Sheet sync
+          return;
         },
 
-        pushSingleTaskToGoogleSheets: async (task, isNew = false) => {
+        pushSingleTaskToGoogleSheets: async () => {
+          // Disabled: Calendar is decoupled from Google Sheet sync
+          return;
+        },
+
+        _disabledPushSingleTaskLegacy: async (task, isNew = false) => {
           if (!googleSheetsConfig.webhookUrl && !window.location.protocol.startsWith('http')) return;
           try {
             // 1. Determine sheetRow
@@ -9813,55 +9770,29 @@ switchUser: (newUserId) => {
         };
       }
 
-      // 2-Way Live Sync: Pull green done status & dates from Google Sheet into D1 Tasks (Calendar / Daily / Kanban)
-      let lastSheetPullTs = 0;
-      let isPullingFromSheet = false;
-      const syncFromGoogleSheetToTasks = async (force = false) => {
-        if (!window.location.protocol.startsWith('http')) return;
-        const now = Date.now();
-        if (isPullingFromSheet) return;
-        if (!force && now - lastSheetPullTs < 20000) return;
-        isPullingFromSheet = true;
-        lastSheetPullTs = now;
-        try {
-          const res = await fetch('/api/sheet-ui?action=sync_to_tasks&t=' + now);
-          if (res.ok) {
-            const data = await res.json();
-            if (data && data.success && data.updatedTasksCount > 0) {
-              await initCloudSync(false);
-              showToast(`ซิงค์สถานะจาก Google Sheet เข้าปฏิทิน/สรุปประจำวันแล้ว (${data.updatedTasksCount} งาน) 🟢`, 'success');
-            }
-          }
-        } catch (e) {
-          console.warn('Sheet-to-Task sync error:', e);
-        } finally {
-          isPullingFromSheet = false;
-        }
-      };
+      // Calendar <-> Google Sheet sync disabled (D1 multi-device sync remains active)
+      const syncFromGoogleSheetToTasks = async () => {};
 
-      // Auto-Sync across devices on tab focus & visibility change
+      // Auto-Sync across devices on tab focus & visibility change (Cloudflare D1 only)
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && window.location.protocol.startsWith('http')) {
           initCloudSync(false);
           syncLeavesFromCloud();
-          syncFromGoogleSheetToTasks(false);
         }
       });
       window.addEventListener('focus', () => {
         if (window.location.protocol.startsWith('http')) {
           initCloudSync(false);
           syncLeavesFromCloud();
-          syncFromGoogleSheetToTasks(false);
         }
       });
 
-      // Periodic auto-sync every 25 seconds when tab is active
+      // Periodic auto-sync every 25 seconds when tab is active (Cloudflare D1 only)
       if (typeof window !== 'undefined' && window.setInterval) {
         window.setInterval(() => {
           if (document.visibilityState === 'visible' && window.location.protocol.startsWith('http')) {
             initCloudSync(false);
             syncLeavesFromCloud();
-            syncFromGoogleSheetToTasks(false);
           }
         }, 25000);
       }
@@ -9907,14 +9838,13 @@ switchUser: (newUserId) => {
         });
       }
 
-      // Initial Render & Theme & Cloud Sync
+      // Initial Render & Theme & Cloud Sync (D1 only — Google Sheet sync disconnected)
       applyTheme(currentTheme);
       renderApp();
       updateLeaveBadge();
       initCloudSync(false);
       syncLeavesFromCloud();
       checkAndTriggerCronFallback();
-      setTimeout(() => syncFromGoogleSheetToTasks(true), 1200);
 
       // ================= OPTION 3: CALENDAR TASK HOVER PREVIEW CONTROLLER =================
       (() => {
