@@ -1260,9 +1260,22 @@
           <textarea id="formNote" rows="3" placeholder="ระบุรายละเอียดบรีฟงานเพิ่มเติม โน้ตกำกับ หรือแปะลิงก์ Google Drive / Frame.io / Figma สำหรับส่งงาน (พิมพ์ได้หลายบรรทัด แสดงผลครบถ้วนไม่ถูกตัดคำ)..." class="w-full px-4 py-3 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition leading-relaxed min-h-[90px]"></textarea>
         </div>
 
-        <!-- Google Sheets Process Bar Sync Checkbox (Disabled: Calendar decoupled from Sheet) -->
-        <div class="hidden">
-          <input type="checkbox" id="formSyncToSheet">
+        <!-- Direct D1 Sync Toggle: Calendar -> Process bar -->
+        <div class="p-3 rounded-2xl bg-emerald-50/75 dark:bg-emerald-500/[0.08] border border-emerald-200/80 dark:border-emerald-400/30">
+          <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center text-sm shrink-0 shadow-xs mt-0.5">📊</span>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold text-emerald-900 dark:text-emerald-200">ซิงค์เข้า Process bar อัตโนมัติ</div>
+                <div class="text-[10.5px] text-emerald-700/80 dark:text-emerald-300/75 leading-snug">สร้างแถวและลงวันที่ทุกขั้นตอนใน Process bar ทันที และเมื่อติ๊กงานเสร็จ (Done) ในปฏิทิน จะติ๊กสีเขียว ✓ ให้อัตโนมัติ</div>
+              </div>
+            </div>
+            <div class="relative shrink-0">
+              <input type="checkbox" id="formSyncToProcessBar" class="sr-only peer">
+              <div class="w-10 h-5.5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4.5 after:h-4.5 after:rounded-full after:bg-white after:shadow-xs after:transition-transform peer-checked:after:translate-x-[18px]"></div>
+            </div>
+          </label>
+          <input type="checkbox" id="formSyncToSheet" class="hidden">
           <input type="hidden" id="formSheetRow" value="">
         </div>
 
@@ -6124,6 +6137,10 @@
         if (formSyncToSheet) {
           formSyncToSheet.checked = false;
         }
+        const formSyncToPb = document.getElementById('formSyncToProcessBar');
+        if (formSyncToPb) {
+          formSyncToPb.checked = Boolean(task && (task.sheetId === 'd1_process_bar' || (task.projectId && task.sheetId !== 'no_pb_sync')));
+        }
         document.getElementById('formStatus').value = task ? task.status : 'todo';
         document.getElementById('formPriority').value = task ? task.priority : 'normal';
 
@@ -6689,8 +6706,8 @@
             if (targetGroupType === 'completed' && oldStatus !== 'done') {
               notifyLarkTaskDone(updated);
             }
-            if (!updated.noSheetSync && (updated.sheetRow || updated.projectId || (googleSheetsConfig && googleSheetsConfig.autoSync !== false))) {
-              window.appActions.pushSingleTaskToGoogleSheets(updated, false);
+            if (updated.sheetId !== 'no_pb_sync' && (updated.sheetId === 'd1_process_bar' || updated.projectId)) {
+              window.appActions.syncTaskStatusToProcessBar(updated, false);
             }
           }
         }
@@ -7211,6 +7228,8 @@
             if (launchInput && !launchInput.value) {
               launchInput.value = (document.getElementById('formDeadline') && document.getElementById('formDeadline').value) || getTodayStr(7);
             }
+            const pbToggle = document.getElementById('formSyncToProcessBar');
+            if (pbToggle) pbToggle.checked = true;
             window.appActions.initProjectStagesForCurrentFormat();
           } else {
             if (btn) {
@@ -7232,6 +7251,9 @@
             if (projSec) projSec.classList.add('hidden');
             if (submitIcon) submitIcon.textContent = "💾";
             if (submitLabel) submitLabel.textContent = "บันทึกข้อมูลงาน";
+            const editingId = document.getElementById('formTaskId') ? document.getElementById('formTaskId').value : '';
+            const pbToggle = document.getElementById('formSyncToProcessBar');
+            if (pbToggle && !editingId) pbToggle.checked = false;
           }
         },
 
@@ -7416,6 +7438,136 @@
             memberCalendarSelectedTypes[currentUserId] = (memberCalendarSelectedTypes[currentUserId] || []).filter(o => validFilterOptions.includes(o));
           }
           renderApp();
+        },
+
+        // ==============================================================================
+        // Direct Cloudflare D1 Sync: Calendar <-> Process bar
+        notifyProcessBarEmbed: () => {
+          try {
+            const frame = document.getElementById('processBarEmbedFrame');
+            if (frame && frame.contentWindow) {
+              frame.contentWindow.postMessage({ type: 'taskflow_pb_refresh' }, '*');
+            }
+          } catch (e) {}
+        },
+
+        formatPbDateRange: (startIso, endIso) => {
+          const shortM = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+          const parse = (s) => {
+            if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+            const [y, m, d] = s.split('-').map(Number);
+            return { y, m, d };
+          };
+          const a = parse(startIso);
+          const b = parse(endIso);
+          if (!a && !b) return '';
+          if (a && (!b || (a.y === b.y && a.m === b.m && a.d === b.d))) {
+            return `${a.d} ${shortM[a.m - 1]}`;
+          }
+          if (!a && b) return `${b.d} ${shortM[b.m - 1]}`;
+          if (a.y === b.y && a.m === b.m) {
+            return `${a.d}-${b.d} ${shortM[a.m - 1]}`;
+          }
+          return `${a.d} ${shortM[a.m - 1]}-${b.d} ${shortM[b.m - 1]}`;
+        },
+
+        formatPbMonthGroup: (iso) => {
+          const fullM = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+          if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+            const now = new Date();
+            return `${fullM[now.getMonth()]} ${now.getFullYear()}`;
+          }
+          const [y, m] = iso.split('-').map(Number);
+          return `${fullM[m - 1]} ${y}`;
+        },
+
+        formatPbTime12h: (t24) => {
+          if (!t24 || !t24.includes(':')) return t24 || '';
+          const [hStr, mStr] = t24.split(':');
+          let h = parseInt(hStr, 10);
+          if (isNaN(h)) return t24;
+          const ampm = h >= 12 ? 'PM' : 'AM';
+          h = h % 12 || 12;
+          return `${h}:${(mStr || '00').padStart(2, '0')} ${ampm}`;
+        },
+
+        resolvePbColForTask: (task) => {
+          if (!task) return null;
+          const opts = Array.isArray(task.options) ? task.options : [];
+          const primary = String(opts[0] || '').toLowerCase();
+          const titleLow = String(task.title || '').toLowerCase();
+          const check = primary || titleLow;
+          if (primary === 'script' || check.includes('สคริปต์') || check.includes('storyline') || check.includes('script')) return { col: 10, label: 'Storyline' };
+          if (primary === 'roll a' || titleLow.startsWith('shooting') || check.includes('roll a') || check.includes('ถ่ายทำ')) return { col: 13, label: 'Roll A' };
+          if (primary === 'ins' || check.includes('roll b') || check.includes('b-roll') || check.includes('ภาพแทรก')) return { col: 14, label: 'Roll B' };
+          if (primary === 'edit' || check.includes('ตัดต่อ') || check.includes('edit')) return { col: 16, label: 'ตัดต่อ' };
+          if (primary === 'ปกคลิป' || primary === 'photo album' || check.includes('ปกคลิป') || check.includes('ปกงาน') || check.includes('thumbnail') || check.includes('cover')) return { col: 18, label: 'ปกงาน' };
+          if (primary === 'ปล่อยงาน' || titleLow.startsWith('on❗') || titleLow.startsWith('on!') || check.includes('ปล่อยงาน') || check.includes('launch') || check.includes('finish')) return { col: 19, label: 'Finish' };
+          return null;
+        },
+
+        syncProjectToProcessBar: async (payload) => {
+          if (!window.location.protocol.startsWith('http')) return;
+          try {
+            const res = await fetch('/api/sheet-ui', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'upsert_project', ...payload })
+            });
+            const data = await res.json();
+            if (data && data.success) {
+              window.appActions.notifyProcessBarEmbed();
+              showToast(`📊 ซิงค์ «${payload.product}» เข้า Process bar แล้ว ✅`, 'success');
+            }
+          } catch (err) {
+            console.warn('Process bar project sync failed:', err);
+          }
+        },
+
+        syncTaskStatusToProcessBar: async (task, createIfMissing = false) => {
+          if (!task || !window.location.protocol.startsWith('http')) return;
+          if (task.sheetId === 'no_pb_sync' && !createIfMissing) return;
+          const colMeta = window.appActions.resolvePbColForTask(task);
+          const colIndex = colMeta ? colMeta.col : null;
+          if (!colIndex && !createIfMissing) return;
+
+          const isDone = task.status === 'done';
+          const dateValue = window.appActions.formatPbDateRange(task.date, task.deadline);
+          const cleanProduct = task.projectTitle || String(task.title || '')
+            .replace(/^(?:Shooting[❗️!]*|ON[❗️!]*)\s*/i, '')
+            .replace(/\s*\((?:เขียนบทสคริปต์|Script|Roll A|ins|Edit|ตัดต่อ|ปกคลิป|Photo Album|ปล่อยงาน|แก้งาน)\)\s*$/i, '')
+            .trim();
+
+          try {
+            const res = await fetch('/api/sheet-ui', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                action: 'sync_task_status',
+                projectId: task.projectId || '',
+                product: cleanProduct,
+                colIndex: colIndex || 19,
+                dateValue,
+                done: isDone,
+                createIfMissing: Boolean(createIfMissing),
+                sow: task.sow || 'Buy',
+                monthGroup: window.appActions.formatPbMonthGroup(task.deadline || task.date),
+                postDate: colIndex === 19 ? window.appActions.formatPbDateRange(task.deadline || task.date) : '',
+                postTime: colIndex === 19 ? window.appActions.formatPbTime12h(task.startTime) : ''
+              })
+            });
+            const data = await res.json();
+            if (data && data.success && data.matched) {
+              window.appActions.notifyProcessBarEmbed();
+              if (colMeta) {
+                showToast(isDone
+                  ? `📊 ซิงค์ติ๊กสีเขียว «${colMeta.label}» ใน Process bar แล้ว ✓`
+                  : `📊 อัปเดตสถานะ «${colMeta.label}» ใน Process bar แล้ว`, isDone ? 'success' : 'info');
+              }
+            }
+          } catch (err) {
+            console.warn('Process bar status sync failed:', err);
+          }
         },
 
         // ==============================================================================
@@ -8293,8 +8445,8 @@ switchUser: (newUserId) => {
           if (updated && newStatus === 'done' && oldStatus !== 'done') {
             notifyLarkTaskDone(updated);
           }
-          if (updated && !updated.noSheetSync && (updated.sheetRow || updated.projectId || (googleSheetsConfig && googleSheetsConfig.autoSync !== false))) {
-            window.appActions.pushSingleTaskToGoogleSheets(updated, false);
+          if (updated && updated.sheetId !== 'no_pb_sync' && (updated.sheetId === 'd1_process_bar' || updated.projectId)) {
+            window.appActions.syncTaskStatusToProcessBar(updated, false);
           }
         },
         openEditModal: (taskId) => {
@@ -8330,8 +8482,8 @@ switchUser: (newUserId) => {
           if (updated && newStatus === 'done' && oldStatus !== 'done') {
             notifyLarkTaskDone(updated);
           }
-          if (updated && !updated.noSheetSync && (updated.sheetRow || updated.projectId || (googleSheetsConfig && googleSheetsConfig.autoSync !== false))) {
-            window.appActions.pushSingleTaskToGoogleSheets(updated, false);
+          if (updated && updated.sheetId !== 'no_pb_sync' && (updated.sheetId === 'd1_process_bar' || updated.projectId)) {
+            window.appActions.syncTaskStatusToProcessBar(updated, false);
           }
         },
         cycleDailyStatus: (taskId) => {
@@ -8352,8 +8504,8 @@ switchUser: (newUserId) => {
           if (updated && nextStatus === 'done' && oldStatus !== 'done') {
             notifyLarkTaskDone(updated);
           }
-          if (updated && !updated.noSheetSync && (updated.sheetRow || updated.projectId || (googleSheetsConfig && googleSheetsConfig.autoSync !== false))) {
-            window.appActions.pushSingleTaskToGoogleSheets(updated, false);
+          if (updated && updated.sheetId !== 'no_pb_sync' && (updated.sheetId === 'd1_process_bar' || updated.projectId)) {
+            window.appActions.syncTaskStatusToProcessBar(updated, false);
           }
         },
         toggleModalAssignee: (memberId) => {
@@ -9558,9 +9710,7 @@ switchUser: (newUserId) => {
             ? document.getElementById('projTargetLaunchTime').value
             : '19:00';
 
-          const sheetRowInput = document.getElementById('formSheetRow');
-          const sheetRowVal = sheetRowInput ? sheetRowInput.value.trim() : '';
-          const syncToSheet = document.getElementById('formSyncToSheet') ? document.getElementById('formSyncToSheet').checked : false;
+          const syncToPb = document.getElementById('formSyncToProcessBar') ? document.getElementById('formSyncToProcessBar').checked : true;
           const statusVal = document.getElementById('formStatus').value || 'todo';
           const priorityVal = document.getElementById('formPriority').value || 'normal';
 
@@ -9599,9 +9749,9 @@ switchUser: (newUserId) => {
               priority: priorityVal,
               videoFormat: stageFormat,
               workFormat: stageFormat,
-              noSheetSync: !syncToSheet,
-              sheetRow: syncToSheet ? (sheetRowVal ? parseInt(sheetRowVal, 10) : null) : null,
-              sheetId: syncToSheet ? SPREADSHEET_ID : null
+              noSheetSync: !syncToPb,
+              sheetRow: null,
+              sheetId: syncToPb ? 'd1_process_bar' : 'no_pb_sync'
             }, idx);
           });
 
@@ -9614,43 +9764,37 @@ switchUser: (newUserId) => {
           if (newTasks.length > 0) {
             notifyLarkTaskCreated(newTasks[0]);
           }
-          // Auto-sync project row horizontally to Google Sheets Process Bar
-          const stageScript = enabledStages.find(s => s.id === 'Script');
-          const stageRollA = enabledStages.find(s => s.id === 'Roll A');
-          const stageRollB = enabledStages.find(s => s.id === 'ins');
-          const stageEdit = enabledStages.find(s => s.id === 'Edit');
-          const stageCover = enabledStages.find(s => s.id === 'ปกคลิป' || s.id === 'Photo Album');
-          const stagePublish = enabledStages.find(s => s.id === 'ปล่อยงาน');
 
-          const rollBDateStr = (stageRollB && stageRollB.startDate && stageRollB.endDate)
-            ? `${stageRollB.startDate} - ${stageRollB.endDate}`
-            : (stageRollB ? (stageRollB.startDate || stageRollB.endDate || '') : '');
+          // Direct D1 Sync: Create linked row inside Process bar
+          if (syncToPb) {
+            const stageScript = enabledStages.find(s => s.id === 'Script');
+            const stageRollA = enabledStages.find(s => s.id === 'Roll A');
+            const stageRollB = enabledStages.find(s => s.id === 'ins');
+            const stageEdit = enabledStages.find(s => s.id === 'Edit');
+            const stageCover = enabledStages.find(s => s.id === 'ปกคลิป' || s.id === 'Photo Album');
+            const stagePublish = enabledStages.find(s => s.id === 'ปล่อยงาน');
 
-          const editDateStr = (stageEdit && stageEdit.startDate && stageEdit.endDate)
-            ? `${stageEdit.startDate} - ${stageEdit.endDate}`
-            : (stageEdit ? (stageEdit.startDate || stageEdit.endDate || '') : '');
+            const finalLaunchDate = (stagePublish && (stagePublish.endDate || stagePublish.startDate)) || launchDate;
+            const finalLaunchTime = (stagePublish && stagePublish.startTime) || launchTime || '19:00';
+            const isInitDone = statusVal === 'done';
 
-          const projectSheetData = {
-            sheetRow: sheetRowVal ? parseInt(sheetRowVal, 10) : null,
-            title: title,
-            isNew: true,
-            sow: currentModalSow || 'Buy',
-            videoFormat: currentModalFormat,
-            workFormat: currentModalFormat,
-            postDate: (stagePublish && (stagePublish.endDate || stagePublish.startDate)) || launchDate,
-            postTime: (stagePublish && stagePublish.startTime) || launchTime || '19:00',
-            storylineDate: (stageScript && (stageScript.endDate || stageScript.startDate)) || '',
-            rollA: (stageRollA && (stageRollA.startDate || stageRollA.endDate)) || '',
-            rollB: rollBDateStr,
-            editDate: editDateStr,
-            draftDate: (stageEdit && (stageEdit.endDate || stageEdit.startDate)) || '',
-            coverDate: (stageCover && (stageCover.endDate || stageCover.startDate)) || '',
-            finishDate: (stagePublish && (stagePublish.endDate || stagePublish.startDate)) || launchDate,
-            status: statusVal
-          };
+            const pbCells = {};
+            if (stageScript) pbCells[10] = { value: window.appActions.formatPbDateRange(stageScript.startDate, stageScript.endDate), done: isInitDone };
+            if (stageRollA) pbCells[13] = { value: window.appActions.formatPbDateRange(stageRollA.startDate, stageRollA.endDate), done: isInitDone };
+            if (stageRollB) pbCells[14] = { value: window.appActions.formatPbDateRange(stageRollB.startDate, stageRollB.endDate), done: isInitDone };
+            if (stageEdit) pbCells[16] = { value: window.appActions.formatPbDateRange(stageEdit.startDate, stageEdit.endDate), done: isInitDone };
+            if (stageCover) pbCells[18] = { value: window.appActions.formatPbDateRange(stageCover.startDate, stageCover.endDate), done: isInitDone };
+            if (isInitDone) pbCells[19] = { value: window.appActions.formatPbDateRange(finalLaunchDate, finalLaunchDate), done: true };
 
-          if (syncToSheet) {
-            window.appActions.pushProjectToGoogleSheets(projectSheetData, projectId);
+            window.appActions.syncProjectToProcessBar({
+              projectId,
+              product: title,
+              sow: currentModalSow || 'Buy',
+              monthGroup: window.appActions.formatPbMonthGroup(finalLaunchDate),
+              postDate: window.appActions.formatPbDateRange(finalLaunchDate, finalLaunchDate),
+              postTime: window.appActions.formatPbTime12h(finalLaunchTime),
+              cells: pbCells
+            });
           }
           return;
         }
@@ -9675,9 +9819,7 @@ switchUser: (newUserId) => {
           videoFormat = 'graphic';
         }
 
-        const sheetRowInput = document.getElementById('formSheetRow');
-        const sheetRowVal = sheetRowInput ? sheetRowInput.value.trim() : '';
-        const syncToSheet = document.getElementById('formSyncToSheet') ? document.getElementById('formSyncToSheet').checked : false;
+        const syncToPb = document.getElementById('formSyncToProcessBar') ? document.getElementById('formSyncToProcessBar').checked : false;
         const selectedSow = currentModalSow || 'Buy';
 
         const taskData = {
@@ -9697,9 +9839,9 @@ switchUser: (newUserId) => {
           priority: document.getElementById('formPriority').value,
           videoFormat: videoFormat,
           workFormat: videoFormat,
-          noSheetSync: !syncToSheet,
-          sheetRow: syncToSheet ? (sheetRowVal ? parseInt(sheetRowVal, 10) : null) : null,
-          sheetId: syncToSheet ? SPREADSHEET_ID : null
+          noSheetSync: !syncToPb,
+          sheetRow: null,
+          sheetId: syncToPb ? 'd1_process_bar' : 'no_pb_sync'
         };
 
         let savedTask = null;
@@ -9709,9 +9851,6 @@ switchUser: (newUserId) => {
           const existing = tasks.find(t => t.id === taskId);
           if (existing) {
             oldStatus = existing.status;
-            if (!taskData.sheetRow && existing.sheetRow) {
-              taskData.sheetRow = existing.sheetRow;
-            }
           }
           tasks = tasks.map(t => {
             if (t.id === taskId) {
@@ -9734,9 +9873,9 @@ switchUser: (newUserId) => {
           notifyLarkTaskDone(savedTask);
         }
 
-        // Background push to Google Sheets Process Bar only if checkbox is checked
-        if (savedTask && syncToSheet) {
-          window.appActions.pushSingleTaskToGoogleSheets(savedTask, isNew);
+        // Direct D1 Sync: Single Task -> Process bar when toggle is ON (or linked project task edited)
+        if (savedTask && syncToPb) {
+          window.appActions.syncTaskStatusToProcessBar(savedTask, isNew || !savedTask.projectId);
         }
       };
 
