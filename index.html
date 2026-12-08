@@ -3058,6 +3058,7 @@
       } catch(e) {}
       let dailySelectedDate = getTodayStr(0);
       let dailyMemberFilter = 'all';
+      let dailyCollapsedMembers = {};
 
       // Active View Tab Navigation ('calendar' | 'daily' | 'sheet' | 'links')
       let activeViewTab = (function() {
@@ -4354,13 +4355,13 @@
           `;
 
           const dailySectionHtml = () => `
-            <div class="mx-2 md:mx-0 mt-2 md:mt-0 bg-white/95 dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-3 sm:p-5 shadow-[0_8px_30px_-6px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(147,51,234,0.05)] hover:border-purple-300/50 dark:hover:border-purple-800/50 transition-all space-y-3.5 sm:space-y-4">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="bg-white/95 dark:bg-slate-900/90 rounded-none md:rounded-2xl border-0 md:border border-slate-200/80 dark:border-slate-800/80 p-2 md:p-5 shadow-none md:shadow-[0_8px_30px_-6px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(147,51,234,0.05)] transition-all md:space-y-4">
+              <div class="hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center space-x-2.5">
                   <span class="p-2 bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-xl text-lg shadow-[0_4px_14px_rgba(245,158,11,0.4)] ring-1 ring-white/20">☀️</span>
                   <div>
                     <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">สรุปงานประจำวันของแต่ละคน (Daily Summary & Agenda)</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">เช็กลิสต์งานประจำวันของทีมงาน • ลากเพื่อปรับลำดับความสำคัญ (บน-ล่าง) ⇅ • ปรับสถานะงานได้โดยตรง (รอ / กำลังทำ ⚡ / เสร็จสิ้น ✓)</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">เช็กลิสต์งานประจำวันสไตล์ปฏิทิน • ลากจัดลำดับ ⇅ • ปรับสถานะได้ทันที (รอ / กำลังทำ ⚡ / เสร็จ ✓)</p>
                   </div>
                 </div>
               </div>
@@ -4419,13 +4420,13 @@
           `;
 
           const memberDailyHtml = () => `
-            <div class="mx-2 md:mx-0 mt-2 md:mt-0 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-5 shadow-xs space-y-3.5 sm:space-y-4">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="bg-white dark:bg-slate-900 rounded-none md:rounded-2xl border-0 md:border border-slate-200 dark:border-slate-800 p-2 md:p-5 shadow-none md:shadow-xs md:space-y-4">
+              <div class="hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center space-x-2.5">
                   <span class="p-2 bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 rounded-xl text-lg">☀️</span>
                   <div>
                     <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">สรุปงานประจำวันของ ${currentUser.name}</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">เช็กลิสต์งานที่ต้องทำในแต่ละวัน • ลากเพื่อปรับลำดับความสำคัญ (บน-ล่าง) ⇅ • ปรับสถานะงานได้โดยตรง (รอ / กำลังทำ ⚡ / เสร็จสิ้น ✓)</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">เช็กลิสต์งานที่ต้องทำในแต่ละวัน • ลากจัดลำดับ ⇅ • ปรับสถานะได้ทันที</p>
                   </div>
                 </div>
               </div>
@@ -5340,62 +5341,176 @@
       `;
       };
 
+      const formatDailyShortThaiDate = (iso) => {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+        const [, m, d] = iso.split('-').map(Number);
+        const shortM = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+        return `${d} ${shortM[m - 1] || ''}`;
+      };
+
       const renderDailySummary = (taskList, isManager) => {
         const todayStr = getTodayStr(0);
         const isToday = dailySelectedDate === todayStr;
         const dailyHoliday = getThaiHoliday(dailySelectedDate);
+        const activeNonArchived = (taskList || []).filter(t => !t.archived);
 
         const targetMembers = (!isManager)
           ? TEAM_MEMBERS.filter(m => m.id === currentUserId)
           : (dailyMemberFilter !== 'all' ? TEAM_MEMBERS.filter(m => m.id === dailyMemberFilter) : TEAM_MEMBERS);
 
+        // Compute 7-day Calendar Bento Strip (Sun..Sat containing dailySelectedDate)
+        const selDateObj = parseDateLocal(dailySelectedDate) || new Date();
+        const sundayObj = new Date(selDateObj.getFullYear(), selDateObj.getMonth(), selDateObj.getDate() - selDateObj.getDay());
+        const THAI_DOW_SHORT = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+        const weekDays = [];
+        for (let i = 0; i < 7; i++) {
+          const dObj = new Date(sundayObj.getFullYear(), sundayObj.getMonth(), sundayObj.getDate() + i);
+          const iso = `${dObj.getFullYear()}-${String(dObj.getMonth() + 1).padStart(2, '0')}-${String(dObj.getDate()).padStart(2, '0')}`;
+          weekDays.push({
+            iso,
+            dow: THAI_DOW_SHORT[i],
+            dayNum: dObj.getDate(),
+            isWeekend: i === 0 || i === 6,
+            isToday: iso === todayStr,
+            isSelected: iso === dailySelectedDate,
+            hasHoliday: !!getThaiHoliday(iso)
+          });
+        }
+
+        // Pre-compute member buckets for live KPI summary & member filter chips
+        const getMemberBuckets = (member) => {
+          const mTasks = activeNonArchived.filter(t => t.assigneeIds && t.assigneeIds.includes(member.id));
+          const dueToday = sortDailyList(mTasks.filter(t => t.deadline === dailySelectedDate && t.status !== 'done'), member.id, 'due-today');
+          const inProg = sortDailyList(mTasks.filter(t => {
+            const s = t.date || t.deadline; const e = t.deadline || t.date;
+            return s <= dailySelectedDate && dailySelectedDate <= e && t.deadline !== dailySelectedDate && t.status !== 'done';
+          }), member.id, 'in-progress');
+          const overdue = sortDailyList(mTasks.filter(t => t.deadline < dailySelectedDate && t.status !== 'done'), member.id, 'overdue');
+          const completed = sortDailyList(mTasks.filter(t => {
+            if (t.status !== 'done') return false;
+            const s = t.date || t.deadline; const e = t.deadline || t.date;
+            return (s <= dailySelectedDate && dailySelectedDate <= e) || t.deadline === dailySelectedDate;
+          }), member.id, 'completed');
+          return { dueToday, inProg, overdue, completed };
+        };
+
+        const memberBucketMap = new Map();
+        TEAM_MEMBERS.forEach(m => memberBucketMap.set(m.id, getMemberBuckets(m)));
+
+        // Deduplicated KPI totals across currently targeted members
+        const kpiDueIds = new Set();
+        const kpiProgIds = new Set();
+        const kpiOverIds = new Set();
+        const kpiDoneIds = new Set();
+        targetMembers.forEach(m => {
+          const b = memberBucketMap.get(m.id);
+          b.dueToday.forEach(t => kpiDueIds.add(t.id));
+          b.inProg.forEach(t => kpiProgIds.add(t.id));
+          b.overdue.forEach(t => kpiOverIds.add(t.id));
+          b.completed.forEach(t => kpiDoneIds.add(t.id));
+        });
+
+        const totalAllTeamActive = (() => {
+          const ids = new Set();
+          TEAM_MEMBERS.forEach(m => {
+            const b = memberBucketMap.get(m.id);
+            b.dueToday.forEach(t => ids.add(t.id));
+            b.inProg.forEach(t => ids.add(t.id));
+            b.overdue.forEach(t => ids.add(t.id));
+          });
+          return ids.size;
+        })();
+
         return `
-          <div class="space-y-6">
-            <!-- Date Navigator -->
-            <div class="bg-gradient-to-r from-purple-50/30 via-slate-50 to-indigo-50/30 dark:from-purple-950/20 dark:via-slate-900/60 dark:to-indigo-950/20 rounded-2xl p-3 sm:p-4 border border-purple-200/40 dark:border-purple-900/40 shadow-[0_4px_20px_-4px_rgba(147,51,234,0.06)] space-y-3">
-              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <!-- Top Row on Mobile: Prev, Date Display, Next -->
-                <div class="flex items-center justify-between space-x-2 w-full md:w-auto">
-                  <button type="button" onclick="window.appActions.changeDailyDate(-1)" title="วันก่อนหน้า" class="p-2 sm:px-3 sm:py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold transition shadow-xs cursor-pointer flex items-center justify-center space-x-1 shrink-0">
-                    <span>◀</span>
-                    <span class="text-xs font-normal text-slate-500 dark:text-slate-400 hidden sm:inline">ก่อนหน้า</span>
-                  </button>
-                  <div class="flex-1 md:flex-initial flex items-center justify-center space-x-2 bg-white dark:bg-slate-800 border border-purple-200/60 dark:border-purple-900/60 px-3 py-1.5 rounded-xl shadow-[0_2px_12px_rgba(147,51,234,0.08)] text-center">
-                    <span class="text-base shrink-0">📅</span>
-                    <div class="truncate">
-                      <div class="text-[10px] text-slate-400 dark:text-slate-500 font-medium">วันที่เลือกดูงาน:</div>
-                      <div class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
-                        ${formatThaiDate(dailySelectedDate)}
-                        ${isToday ? `<span class="ml-1 text-[9px] px-1.5 py-0.2 rounded-full bg-gradient-to-r from-violet-600 to-purple-600 text-white font-bold shadow-2xs">วันนี้</span>` : ''}
-                        ${dailyHoliday ? `<span class="ml-1 text-[9px] px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 font-bold" title="วันหยุด: ${escapeHtml(dailyHoliday)}">🇹🇭 ${escapeHtml(dailyHoliday)}</span>` : ''}
-                      </div>
-                    </div>
+          <div class="cal-bento-board rounded-2xl p-2 sm:p-3.5 space-y-3 sm:space-y-3.5">
+            <!-- Top Bento Control Card: Date Nav + KPI Satin Chips + 7-Day Strip + Member Pills -->
+            <div class="cal-bento-cell p-2.5 sm:p-3.5 space-y-2.5 sm:space-y-3">
+              <!-- Row 1: Date Controls + KPI Pills + Lark -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button type="button" onclick="window.appActions.changeDailyDate(-1)" title="วันก่อนหน้า" class="w-8 h-8 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#111218] hover:bg-slate-100 dark:hover:bg-[#1e202c] text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center transition cursor-pointer shrink-0">◀</button>
+                  <div class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#111218] border border-indigo-200 dark:border-indigo-400/35 flex items-center gap-1.5 min-w-0">
+                    <span class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-white truncate">${formatThaiDate(dailySelectedDate)}</span>
+                    ${isToday ? `<span class="text-[9.5px] px-1.5 py-0.5 rounded-md bg-gradient-to-b from-indigo-500 to-indigo-600 text-white font-bold shadow-2xs shrink-0">วันนี้</span>` : ''}
+                    ${dailyHoliday ? `<span class="text-[9.5px] px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-300 font-bold shrink-0 hidden sm:inline" title="${escapeHtml(dailyHoliday)}">🇹🇭 วันหยุด</span>` : ''}
                   </div>
-                  <button type="button" onclick="window.appActions.changeDailyDate(1)" title="วันถัดไป" class="p-2 sm:px-3 sm:py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold transition shadow-xs cursor-pointer flex items-center justify-center space-x-1 shrink-0">
-                    <span class="text-xs font-normal text-slate-500 dark:text-slate-400 hidden sm:inline">ถัดไป</span>
-                    <span>▶</span>
-                  </button>
+                  <button type="button" onclick="window.appActions.changeDailyDate(1)" title="วันถัดไป" class="w-8 h-8 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#111218] hover:bg-slate-100 dark:hover:bg-[#1e202c] text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center transition cursor-pointer shrink-0">▶</button>
+                  ${!isToday ? `<button type="button" onclick="window.appActions.setDailyDate('${todayStr}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-indigo-50 dark:bg-indigo-500/18 text-indigo-700 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-400/40 hover:brightness-105 transition cursor-pointer shrink-0">กลับมาวันนี้</button>` : ''}
+                  <input type="date" value="${dailySelectedDate}" onchange="window.appActions.setDailyDate(this.value)" title="เลือกวันที่" class="hidden sm:block px-2 py-1.5 text-[11px] font-semibold bg-slate-50 dark:bg-[#111218] border border-slate-200 dark:border-white/10 rounded-xl text-slate-600 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
                 </div>
 
-                <!-- Bottom Row on Mobile: Jump to Today, Date Picker, Member Filter -->
-                <div class="flex items-center gap-2 w-full md:w-auto flex-wrap">
-                  ${!isToday ? `<button type="button" onclick="window.appActions.setDailyDate('${todayStr}')" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-purple-100 to-indigo-100 text-purple-800 dark:bg-purple-950/80 dark:text-purple-200 hover:from-purple-200 hover:to-indigo-200 border border-purple-300/80 dark:border-purple-800 transition shadow-xs cursor-pointer shrink-0">กลับมาวันนี้</button>` : ''}
-                  <input type="date" value="${dailySelectedDate}" onchange="window.appActions.setDailyDate(this.value)" class="flex-1 min-w-[110px] md:flex-initial px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shadow-xs">
-                  ${isManager ? `
-                    <select onchange="window.appActions.setDailyMemberFilter(this.value)" class="flex-1 min-w-[120px] md:flex-initial px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shadow-xs truncate">
-                      <option value="all" ${dailyMemberFilter === 'all' ? 'selected' : ''}>👥 สรุปทุกคน (${TEAM_MEMBERS.length} คน)</option>
-                      ${TEAM_MEMBERS.map(m => `<option value="${m.id}" ${dailyMemberFilter === m.id ? 'selected' : ''}>${m.avatar} ${m.name}</option>`).join('')}
-                    </select>
-                  ` : ''}
-                  <button type="button" onclick="window.appActions.openLarkPreviewModal()" title="ดูตัวอย่าง แก้ไข และส่งสรุปงานประจำวันเข้ากลุ่มแชท Lark" class="relative group px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-sky-500 via-indigo-600 to-purple-600 hover:from-sky-400 hover:via-indigo-500 hover:to-purple-500 shadow-[0_6px_18px_-3px_rgba(99,102,241,0.45),0_2px_8px_-2px_rgba(147,51,234,0.3)] ring-2 ring-indigo-300/40 active:scale-95 transition-all cursor-pointer flex items-center space-x-1.5 shrink-0 overflow-hidden">
-                    <span class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/25 to-transparent pointer-events-none"></span>
-                    <span class="relative z-10 flex items-center space-x-1.5 filter drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)]">
-                      <span>🦜</span>
-                      <span>ส่งสรุปเข้า Lark</span>
+                <!-- Right: Calendar-Style Satin KPI Chips + Lark Button -->
+                <div class="flex items-center gap-1.5 flex-wrap ml-auto sm:ml-0">
+                  <div class="hidden xl:flex items-center gap-1.5">
+                    <span class="inline-flex items-center gap-1 pl-1 pr-2 py-1 rounded-[9px] bg-gradient-to-b from-amber-500 to-amber-600 text-white text-[10.5px] font-extrabold shadow-xs border border-amber-400/40">
+                      <span class="cal-white-icon-tile w-4 h-4 rounded text-[9.5px] inline-flex items-center justify-center">🚨</span>
+                      <span>ส่งวันนี้ ${kpiDueIds.size}</span>
                     </span>
+                    <span class="inline-flex items-center gap-1 pl-1 pr-2 py-1 rounded-[9px] bg-gradient-to-b from-sky-500 to-sky-600 text-white text-[10.5px] font-extrabold shadow-xs border border-sky-400/40">
+                      <span class="cal-white-icon-tile w-4 h-4 rounded text-[9.5px] inline-flex items-center justify-center">⚡</span>
+                      <span>ทำอยู่ ${kpiProgIds.size}</span>
+                    </span>
+                    ${kpiOverIds.size > 0 ? `
+                      <button type="button" onclick="window.appActions.openOverdueModal()" class="inline-flex items-center gap-1 pl-1 pr-2 py-1 rounded-[9px] bg-gradient-to-b from-rose-500 to-rose-600 text-white text-[10.5px] font-extrabold shadow-xs border border-rose-400/40 cursor-pointer hover:brightness-110 transition">
+                        <span class="cal-white-icon-tile w-4 h-4 rounded text-[9.5px] inline-flex items-center justify-center">⚠️</span>
+                        <span>ค้าง ${kpiOverIds.size}</span>
+                      </button>
+                    ` : ''}
+                    <span class="inline-flex items-center gap-1 pl-1 pr-2 py-1 rounded-[9px] bg-gradient-to-b from-emerald-500 to-emerald-600 text-white text-[10.5px] font-extrabold shadow-xs border border-emerald-400/40">
+                      <span class="cal-white-icon-tile w-4 h-4 rounded text-[9.5px] inline-flex items-center justify-center">✓</span>
+                      <span>เสร็จ ${kpiDoneIds.size}</span>
+                    </span>
+                  </div>
+
+                  <button type="button" onclick="window.appActions.openLarkPreviewModal()" title="ดูตัวอย่าง แก้ไข และส่งสรุปงานประจำวันเข้ากลุ่มแชท Lark" class="cal-banner-btn-create inline-flex items-center gap-1.5 pl-1.5 pr-2.5 sm:pr-3 py-1.5 rounded-[10px] text-white text-[11px] sm:text-xs font-bold cursor-pointer shrink-0">
+                    <span class="cal-white-icon-tile w-5 h-5 rounded-md inline-flex items-center justify-center text-[11px] leading-none shrink-0">🦜</span>
+                    <span class="whitespace-nowrap">ส่งสรุปเข้า Lark</span>
                   </button>
                 </div>
               </div>
+
+              <!-- Row 2: 7-Day Calendar Bento Strip (Hatched Weekends + Glowing Selected Day) -->
+              <div class="grid grid-cols-7 gap-1 sm:gap-1.5">
+                ${weekDays.map(d => {
+                  const cellCls = d.isSelected
+                    ? 'cal-bento-cell-today text-indigo-700 dark:text-white'
+                    : (d.isWeekend
+                      ? 'cal-bento-cell-weekend text-rose-600/80 dark:text-rose-300/80'
+                      : 'bg-slate-50 dark:bg-[#111218] border border-slate-200/90 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 hover:border-indigo-400/50');
+                  return `
+                    <button type="button" onclick="window.appActions.setDailyDate('${d.iso}')" class="${cellCls} py-1.5 rounded-xl flex flex-col items-center justify-center cursor-pointer transition active:scale-95">
+                      <span class="text-[9.5px] font-bold opacity-80 leading-none">${d.dow}</span>
+                      <span class="text-xs sm:text-sm font-extrabold leading-tight mt-0.5">${d.dayNum}</span>
+                      <span class="w-1.5 h-1.5 rounded-full mt-0.5 ${d.isToday ? 'bg-indigo-500 dark:bg-indigo-400' : (d.hasHoliday ? 'bg-rose-500' : 'bg-transparent')}"></span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Row 3: Clean Airy 1-Click Member Filter Pills (Manager View) -->
+              ${isManager ? `
+                <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pt-0.5">
+                  <button type="button" onclick="window.appActions.setDailyMemberFilter('all')" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 cursor-pointer transition ${dailyMemberFilter === 'all' ? 'bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-sm border border-indigo-400/50' : 'bg-slate-100 dark:bg-[#111218] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-indigo-400/50'}">
+                    <span>👥 ทุกคน</span>
+                    <span class="text-[10px] px-1.5 py-0.2 rounded-md ${dailyMemberFilter === 'all' ? 'bg-black/20 text-white' : 'bg-slate-200/80 dark:bg-white/[0.08]'}">${totalAllTeamActive}</span>
+                  </button>
+                  ${TEAM_MEMBERS.map(m => {
+                    const b = memberBucketMap.get(m.id);
+                    const actCnt = b.dueToday.length + b.inProg.length + b.overdue.length;
+                    const mLv = isMemberOnLeave(m.id, dailySelectedDate);
+                    const active = dailyMemberFilter === m.id;
+                    return `
+                      <button type="button" onclick="window.appActions.setDailyMemberFilter('${m.id}')" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 cursor-pointer transition ${active ? 'bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-sm border border-indigo-400/50' : 'bg-slate-100 dark:bg-[#111218] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-indigo-400/50'}">
+                        <span>${m.avatar}</span>
+                        <span>${m.name}</span>
+                        ${mLv
+                          ? `<span class="text-[10px] text-amber-500 dark:text-amber-300">🌴</span>`
+                          : `<span class="text-[10px] opacity-75">${actCnt}</span>`}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
             </div>
 
             <!-- Team Leave Alert Banner for the Selected Day -->
@@ -5403,36 +5518,31 @@
               const leavesToday = getLeavesOnDate(dailySelectedDate);
               if (leavesToday.length === 0) return '';
               return `
-                <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50/70 dark:from-amber-950/70 dark:via-orange-950/50 dark:to-slate-900 border border-amber-200/90 dark:border-amber-900/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-                  <div class="flex items-center space-x-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl shadow-xs border border-amber-200/60 dark:border-amber-900/60 shrink-0">
-                      🌴
-                    </div>
+                <div class="p-3 sm:p-3.5 rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50/70 dark:from-amber-950/60 dark:via-orange-950/40 dark:to-[#171822] border border-amber-200/90 dark:border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-xs">
+                  <div class="flex items-center space-x-2.5 min-w-0">
+                    <div class="cal-white-icon-tile w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0">🌴</div>
                     <div class="min-w-0">
                       <div class="flex items-center space-x-2">
-                        <h4 class="text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-200">
-                          มีสมาชิกในทีมลางานในวันนี้ (${leavesToday.length} คน)
-                        </h4>
-                        <span class="text-[10px] px-2 py-0.2 rounded-full bg-amber-200/80 dark:bg-amber-900 text-amber-800 dark:text-amber-300 font-semibold">วันลาของทีม</span>
+                        <h4 class="text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-200">มีสมาชิกในทีมลางานวันนี้ (${leavesToday.length} คน)</h4>
                       </div>
-                      <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                      <div class="flex flex-wrap items-center gap-1.5 mt-1">
                         ${leavesToday.map(lv => {
                           const m = TEAM_MEMBERS.find(tm => tm.id === lv.userId);
                           const tConf = LEAVE_TYPES[lv.type] || { name: lv.type, icon: '🌴' };
                           return `
-                            <span class="inline-flex items-center space-x-1 text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-white/90 dark:bg-slate-800/90 text-amber-900 dark:text-amber-100 border border-amber-300/60 dark:border-amber-700/60 shadow-2xs">
+                            <span class="inline-flex items-center space-x-1 text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-white/90 dark:bg-[#111218] text-amber-900 dark:text-amber-100 border border-amber-300/60 dark:border-amber-500/35">
                               <span>${m ? m.avatar : '👤'}</span>
                               <span class="font-bold">${escapeHtml(m ? m.name : lv.userName)}:</span>
                               <span class="text-amber-700 dark:text-amber-300">${tConf.icon} ${tConf.name}</span>
-                              ${lv.swapDate ? `<span class="text-[10px] opacity-75">(สลับกับ ${lv.swapDate})</span>` : ''}
+                              ${lv.swapDate ? `<span class="text-[10px] opacity-75">(สลับ ${lv.swapDate})</span>` : ''}
                             </span>
                           `;
                         }).join('')}
                       </div>
                     </div>
                   </div>
-                  <button type="button" onclick="window.appActions.openLeaveModal('history')" class="text-xs px-3.5 py-1.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-800 text-amber-800 dark:text-amber-200 font-bold hover:bg-amber-100 dark:hover:bg-amber-900 transition shrink-0 self-start sm:self-auto cursor-pointer shadow-xs">
-                    ดูรายละเอียดวันลา ➔
+                  <button type="button" onclick="window.appActions.openLeaveModal('history')" class="text-[11px] px-3 py-1.5 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-white dark:bg-[#111218] text-amber-800 dark:text-amber-200 font-bold hover:brightness-105 transition shrink-0 self-start sm:self-auto cursor-pointer">
+                    ดูวันลา ➔
                   </button>
                 </div>
               `;
@@ -5440,90 +5550,77 @@
 
             <!-- Thai Public Holiday Alert Banner for the Selected Day -->
             ${dailyHoliday ? `
-              <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-rose-50 via-pink-50 to-amber-50 dark:from-rose-950/70 dark:via-pink-950/50 dark:to-slate-900 border border-rose-200/90 dark:border-rose-900/70 flex items-center justify-between gap-3 shadow-xs">
-                <div class="flex items-center space-x-3 min-w-0">
-                  <div class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl shadow-xs border border-rose-100 dark:border-rose-900/60 shrink-0">
-                    🇹🇭
-                  </div>
+              <div class="p-3 sm:p-3.5 rounded-2xl bg-gradient-to-r from-rose-50 via-pink-50 to-amber-50 dark:from-rose-950/60 dark:via-pink-950/40 dark:to-[#171822] border border-rose-200/90 dark:border-rose-500/30 flex items-center justify-between gap-3 shadow-xs">
+                <div class="flex items-center space-x-2.5 min-w-0">
+                  <div class="cal-white-icon-tile w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0">🇹🇭</div>
                   <div class="min-w-0">
                     <div class="flex items-center space-x-2">
-                      <h5 class="font-bold text-slate-800 dark:text-slate-100 text-xs sm:text-sm">วันหยุดราชการ / วันหยุดนักขัตฤกษ์</h5>
-                      <span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/80 dark:text-rose-200 font-bold shrink-0">วันหยุดไทย</span>
+                      <h5 class="font-bold text-slate-800 dark:text-slate-100 text-xs sm:text-sm">วันหยุดนักขัตฤกษ์</h5>
+                      <span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-200 font-bold shrink-0">วันหยุดไทย</span>
                     </div>
                     <p class="text-xs sm:text-sm text-rose-700 dark:text-rose-300 font-bold mt-0.5 truncate">${escapeHtml(dailyHoliday)}</p>
                   </div>
                 </div>
-                <div class="text-[11px] text-rose-500/80 dark:text-rose-400/80 hidden sm:block text-right shrink-0">
-                  โปรดตรวจสอบกำหนดส่งงานกับทีม
-                </div>
+                <div class="text-[11px] text-rose-500/80 dark:text-rose-300/80 hidden sm:block text-right shrink-0">โปรดตรวจสอบกำหนดส่งงานกับทีม</div>
               </div>
             ` : ''}
 
-            <!-- Members Daily Agenda Cards -->
-            <div class="grid gap-3.5 sm:gap-5 ${targetMembers.length > 1 ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1 w-full'}">
+            <!-- Members Daily Agenda Cards (3 Columns x 2 Rows on Desktop, Collapsible 1-Col on Mobile) -->
+            <div class="grid gap-3 sm:gap-3.5 ${targetMembers.length > 1 ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1 w-full'}">
               ${targetMembers.map(member => {
-                const mTasks = taskList.filter(t => t.assigneeIds && t.assigneeIds.includes(member.id));
-                const dueToday = sortDailyList(mTasks.filter(t => t.deadline === dailySelectedDate && t.status !== 'done'), member.id, 'due-today');
-                const inProg = sortDailyList(mTasks.filter(t => {
-                  const s = t.date || t.deadline; const e = t.deadline || t.date;
-                  return s <= dailySelectedDate && dailySelectedDate <= e && t.deadline !== dailySelectedDate && t.status !== 'done';
-                }), member.id, 'in-progress');
-                const overdue = sortDailyList(mTasks.filter(t => t.deadline < dailySelectedDate && t.status !== 'done'), member.id, 'overdue');
-                const completed = sortDailyList(mTasks.filter(t => {
-                  if (t.status !== 'done') return false;
-                  const s = t.date || t.deadline; const e = t.deadline || t.date;
-                  return (s <= dailySelectedDate && dailySelectedDate <= e) || t.deadline === dailySelectedDate;
-                }), member.id, 'completed');
-
+                const { dueToday, inProg, overdue, completed } = memberBucketMap.get(member.id) || getMemberBuckets(member);
                 const activeTotal = dueToday.length + inProg.length + overdue.length;
                 const grandTotal = activeTotal + completed.length;
                 const rate = grandTotal > 0 ? Math.round((completed.length / grandTotal) * 100) : 0;
+                const mLeave = isMemberOnLeave(member.id, dailySelectedDate);
+                const leaveConf = mLeave ? (LEAVE_TYPES[mLeave.type] || { name: mLeave.type, icon: '🌴' }) : null;
+                const isCollapsedMob = Boolean(dailyCollapsedMembers[member.id]);
+
+                const rightStatusPill = mLeave
+                  ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-gradient-to-b from-amber-500 to-amber-600 text-white shadow-2xs shrink-0">${leaveConf.icon} ${escapeHtml(leaveConf.name)}</span>`
+                  : (grandTotal > 0 && completed.length === grandTotal
+                    ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-2xs shrink-0">✓ ครบ ${grandTotal}/${grandTotal}</span>`
+                    : `<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-[#111218] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 shrink-0">${completed.length}/${grandTotal}</span>`);
 
                 return `
-                  <div class="bg-white/95 dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-3 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] flex flex-col justify-between space-y-3.5 sm:space-y-4 hover:shadow-[0_10px_25px_-5px_rgba(147,51,234,0.15)] hover:border-purple-300/60 dark:hover:border-purple-800/60 hover:-translate-y-0.5 transition-all duration-200">
+                  <div class="cal-bento-cell p-3 sm:p-3.5 flex flex-col justify-between space-y-2.5">
                     <div>
-                      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-                        <div class="flex items-center space-x-2.5">
-                          <span class="text-2xl p-1 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">${member.avatar}</span>
-                          <div>
-                            <h4 class="font-bold text-slate-800 dark:text-slate-100 text-sm">${member.name}</h4>
-                            <span class="text-[11px] text-slate-400">ภาระงานวันนี้: <strong>${activeTotal}</strong> งาน</span>
+                      <!-- Airy, Uncrowded Member Header (Tap on Mobile to collapse/expand) -->
+                      <div onclick="if (window.innerWidth < 768) window.appActions.toggleDailyMemberCollapse('${member.id}')" class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-white/[0.08] cursor-pointer md:cursor-default select-none">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <span class="cal-white-icon-tile w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0">${member.avatar}</span>
+                          <div class="min-w-0">
+                            <h4 class="font-extrabold text-slate-800 dark:text-white text-[13.5px] leading-tight truncate">${member.name}</h4>
+                            <span class="text-[10.5px] text-slate-500 dark:text-slate-400 block mt-0.5">${activeTotal > 0 ? `เหลือ <strong class="text-slate-700 dark:text-slate-200">${activeTotal}</strong> งาน` : (mLeave ? 'ลางานวันนี้' : (grandTotal > 0 ? 'เคลียร์ครบแล้ว' : 'ไม่มีงานวันนี้'))}</span>
                           </div>
                         </div>
-                        <span class="text-xs font-bold px-2.5 py-1 rounded-full ${rate === 100 && grandTotal > 0 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}">
-                          เสร็จ ${completed.length}/${grandTotal}
-                        </span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          ${rightStatusPill}
+                          <span class="md:hidden text-slate-400 text-xs pl-0.5">${isCollapsedMob ? '▸' : '▾'}</span>
+                        </div>
                       </div>
+
                       ${grandTotal > 0 ? `
-                        <div class="mt-3 w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                          <div class="bg-emerald-500 h-full transition-all duration-300" style="width: ${rate}%"></div>
+                        <div class="mt-2 w-full bg-slate-200/80 dark:bg-[#0e0f15] rounded-full h-1.5 overflow-hidden">
+                          <div class="bg-gradient-to-r from-emerald-500 to-emerald-400 h-full transition-all duration-300" style="width: ${rate}%"></div>
                         </div>
                       ` : ''}
-                      
-                      ${(() => {
-                        const mLeave = isMemberOnLeave(member.id, dailySelectedDate);
-                        if (!mLeave) return '';
-                        const tConf = LEAVE_TYPES[mLeave.type] || { name: mLeave.type, icon: '🌴' };
-                        return `
-                          <div class="mt-2.5 p-2 rounded-xl bg-amber-50 dark:bg-amber-950/80 border border-amber-300/80 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs flex items-center space-x-2 shadow-2xs">
-                            <span class="text-base shrink-0">${tConf.icon}</span>
-                            <div class="min-w-0 flex-1 truncate">
-                              <div class="font-bold truncate">วันนี้ลางาน: ${tConf.name}</div>
-                              <div class="text-[10px] opacity-80 truncate">${escapeHtml(mLeave.reason || 'ไม่มีหมายเหตุ')}${mLeave.swapDate ? ' (สลับกับ ' + mLeave.swapDate + ')' : ''}</div>
-                            </div>
-                          </div>
-                        `;
-                      })()}
+
+                      ${mLeave ? `
+                        <div class="mt-2 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/12 border border-amber-300/80 dark:border-amber-500/35 text-amber-900 dark:text-amber-200 text-[11px] flex items-center gap-1.5">
+                          <span class="shrink-0">${leaveConf.icon}</span>
+                          <span class="truncate font-semibold">${escapeHtml(mLeave.reason || leaveConf.name)}${mLeave.swapDate ? ' (สลับ ' + mLeave.swapDate + ')' : ''}</span>
+                        </div>
+                      ` : ''}
                     </div>
 
-                    <div class="space-y-4 flex-1">
+                    <div class="${isCollapsedMob ? 'hidden md:block' : 'block'} space-y-3 flex-1">
                       ${dueToday.length > 0 ? `
-                        <div>
-                          <div class="text-xs font-bold text-amber-700 dark:text-amber-400 mb-2 flex items-center justify-between">
-                            <span>🚨 ต้องส่งวันนี้ (${dueToday.length})</span>
-                            <span class="text-[10px] text-slate-400 font-normal">ลากหรือกด ▲▼ จัดลำดับ</span>
+                        <div class="space-y-1.5">
+                          <div class="flex items-center justify-between gap-1">
+                            <span class="inline-flex items-center text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">🚨 ต้องส่งวันนี้ (${dueToday.length})</span>
                           </div>
-                          <div class="daily-group-container space-y-1.5 min-h-[36px] rounded-xl transition"
+                          <div class="daily-group-container space-y-2 min-h-[32px] rounded-xl transition"
                                ondragover="window.appActions.onDailyGroupDragOver(event)"
                                ondragenter="window.appActions.onDailyGroupDragEnter(event, this)"
                                ondragleave="window.appActions.onDailyGroupDragLeave(event, this)"
@@ -5534,12 +5631,11 @@
                       ` : ''}
 
                       ${inProg.length > 0 ? `
-                        <div>
-                          <div class="text-xs font-bold text-blue-700 dark:text-blue-400 mb-2 flex items-center justify-between">
-                            <span>⚡ กำลังทำอยู่ (${inProg.length})</span>
-                            <span class="text-[10px] text-slate-400 font-normal">ลากหรือกด ▲▼ จัดลำดับ</span>
+                        <div class="space-y-1.5">
+                          <div class="flex items-center justify-between gap-1">
+                            <span class="inline-flex items-center text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30">⚡ กำลังทำอยู่ (${inProg.length})</span>
                           </div>
-                          <div class="daily-group-container space-y-1.5 min-h-[36px] rounded-xl transition"
+                          <div class="daily-group-container space-y-2 min-h-[32px] rounded-xl transition"
                                ondragover="window.appActions.onDailyGroupDragOver(event)"
                                ondragenter="window.appActions.onDailyGroupDragEnter(event, this)"
                                ondragleave="window.appActions.onDailyGroupDragLeave(event, this)"
@@ -5550,12 +5646,12 @@
                       ` : ''}
 
                       ${overdue.length > 0 ? `
-                        <div>
-                          <div class="text-xs font-bold text-rose-700 dark:text-rose-400 mb-2 flex items-center justify-between">
-                            <span>⚠️ งานค้างเกินกำหนด (${overdue.length})</span>
-                            <button type="button" onclick="window.appActions.openOverdueModal()" class="text-[10px] text-rose-600 dark:text-rose-400 hover:underline cursor-pointer font-semibold">ดูทั้งหมด ➔</button>
+                        <div class="space-y-1.5">
+                          <div class="flex items-center justify-between gap-1">
+                            <span class="inline-flex items-center text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30">⚠️ งานค้างเกินกำหนด (${overdue.length})</span>
+                            <button type="button" onclick="window.appActions.openOverdueModal()" class="text-[10px] text-rose-600 dark:text-rose-400 hover:underline cursor-pointer font-bold">ดูทั้งหมด ➔</button>
                           </div>
-                          <div class="daily-group-container space-y-1.5 min-h-[36px] rounded-xl transition"
+                          <div class="daily-group-container space-y-2 min-h-[32px] rounded-xl transition"
                                ondragover="window.appActions.onDailyGroupDragOver(event)"
                                ondragenter="window.appActions.onDailyGroupDragEnter(event, this)"
                                ondragleave="window.appActions.onDailyGroupDragLeave(event, this)"
@@ -5566,12 +5662,11 @@
                       ` : ''}
 
                       ${completed.length > 0 ? `
-                        <div>
-                          <div class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mb-2 flex items-center justify-between">
-                            <span>✅ ทำเสร็จแล้ว (${completed.length})</span>
-                            <span class="text-[10px] text-slate-400 font-normal">ลากหรือกด ▲▼ จัดลำดับ</span>
+                        <div class="space-y-1.5">
+                          <div class="flex items-center justify-between gap-1">
+                            <span class="inline-flex items-center text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">✅ ทำเสร็จแล้ว (${completed.length})</span>
                           </div>
-                          <div class="daily-group-container space-y-1.5 opacity-85 min-h-[36px] rounded-xl transition"
+                          <div class="daily-group-container space-y-2 min-h-[32px] rounded-xl transition"
                                ondragover="window.appActions.onDailyGroupDragOver(event)"
                                ondragenter="window.appActions.onDailyGroupDragEnter(event, this)"
                                ondragleave="window.appActions.onDailyGroupDragLeave(event, this)"
@@ -5582,16 +5677,16 @@
                       ` : ''}
 
                       ${grandTotal === 0 ? `
-                        <div class="py-8 text-center text-slate-400 text-xs flex flex-col items-center justify-center space-y-1">
-                          <span class="text-2xl">🎉</span>
-                          <span class="font-medium text-slate-600 dark:text-slate-300">ไม่มีงานที่ต้องทำในวันนี้</span>
+                        <div class="py-6 text-center text-slate-400 text-xs flex flex-col items-center justify-center space-y-1">
+                          <span class="text-xl">${mLeave ? '🌴' : '🎉'}</span>
+                          <span class="font-medium text-slate-500 dark:text-slate-400">${mLeave ? 'ลางานในวันนี้' : 'ไม่มีงานที่ต้องทำในวันนี้'}</span>
                         </div>
                       ` : ''}
                     </div>
 
-                    <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-                      <span class="text-[11px] text-slate-400">แผนงานวันที่ ${dailySelectedDate}</span>
-                      <button onclick="window.appActions.openCreateModalForDate('${dailySelectedDate}')" class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">+ เพิ่มงานวันนี้</button>
+                    <div class="${isCollapsedMob ? 'hidden md:flex' : 'flex'} pt-2 border-t border-slate-100 dark:border-white/[0.07] items-center justify-between text-[11px]">
+                      <span class="text-slate-400 dark:text-slate-500">${formatDailyShortThaiDate(dailySelectedDate)}</span>
+                      <button type="button" onclick="window.appActions.openCreateModalForDate('${dailySelectedDate}')" class="text-xs text-indigo-600 dark:text-indigo-400 font-bold hover:underline cursor-pointer">+ เพิ่มงานวันนี้</button>
                     </div>
                   </div>
                 `;
@@ -5605,36 +5700,26 @@
         const isDone = task.status === 'done';
         const colConf = TASK_COLORS[task.color] || TASK_COLORS['blue'];
         const statusConf = STATUS_CONFIG[task.status] || STATUS_CONFIG['todo'];
+        const isDarkText = !!colConf.cardTextDark;
 
-        let borderClass = 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60';
-        if (type === 'due-today') borderClass = 'border-amber-200 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/30';
-        if (type === 'overdue') borderClass = 'border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/30';
-        if (type === 'completed') borderClass = 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/30 opacity-90';
-
-        let priorityBadge = '';
-        if (task.priority === 'high') {
-          priorityBadge = `<span class="text-[9px] px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300 font-bold shrink-0 border border-rose-200 dark:border-rose-800" title="ความสำคัญ: ด่วนมาก">🔥 ด่วน</span>`;
-        } else if (task.priority === 'low') {
-          priorityBadge = `<span class="text-[9px] px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 font-medium shrink-0 border border-slate-200 dark:border-slate-700" title="ความสำคัญ: ไม่รีบ">ไม่รีบ</span>`;
-        } else {
-          priorityBadge = `<span class="text-[9px] px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 font-medium shrink-0 border border-blue-200 dark:border-blue-800" title="ความสำคัญ: ปกติ">ปกติ</span>`;
-        }
-
-        // Left Status Icon & Style (Click to cycle status)
-        let statusIcon = '<span class="text-[11px]">📋</span>';
-        let statusIconClass = 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900';
-        if (task.status === 'in-progress') {
-          statusIcon = '<span class="text-[11px] font-bold">⚡</span>';
-          statusIconClass = 'bg-amber-50 text-amber-700 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900';
-        } else if (task.status === 'done') {
-          statusIcon = '<span class="text-[11px] font-bold">✓</span>';
-          statusIconClass = 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:border-emerald-600 shadow-2xs';
-        }
+        const fmt = task.videoFormat || task.workFormat || 'long';
+        const fmtIcon = fmt === 'short' ? '📱' : (fmt === 'graphic' ? '🎨' : '🎬');
+        const validOpts = Array.isArray(task.options)
+          ? task.options.map(o => TASK_OPTIONS_CONFIG[o] || { name: o, icon: fmtIcon })
+          : [];
+        const primaryOpt = validOpts[0] || null;
+        const showSecIcon = !!(primaryOpt && primaryOpt.icon && primaryOpt.icon !== fmtIcon);
 
         const memberId = member ? member.id : '';
+        const chipBg = isDarkText ? 'bg-slate-950/15 text-slate-950' : 'bg-black/20 text-white';
+        const editBtnCls = isDarkText ? 'bg-slate-950/12 hover:bg-slate-950/20 text-slate-900' : 'bg-black/20 hover:bg-black/35 text-white';
+
+        const statusBtnCls = (st, activeGrad) => task.status === st
+          ? `${activeGrad} text-white border-transparent shadow-2xs font-bold`
+          : 'bg-white dark:bg-[#191b26] text-slate-500 dark:text-slate-400 border-slate-200 dark:border-white/[0.08] hover:text-slate-800 dark:hover:text-white';
 
         return `
-          <div class="daily-task-item p-2.5 rounded-xl border flex items-start space-x-2 group hover:bg-white dark:hover:bg-slate-900 hover:shadow-[0_4px_16px_rgba(147,51,234,0.12)] hover:border-purple-300/80 dark:hover:border-purple-700/80 hover:-translate-y-0.5 transition-all duration-200 relative cursor-grab active:cursor-grabbing ${borderClass}"
+          <div class="daily-task-item cal-bento-card ${isDone ? 'cal-bento-card-done' : ''} rounded-[12px] overflow-hidden border border-slate-200/80 dark:border-white/[0.09] bg-white dark:bg-[#11121a] group relative cursor-grab active:cursor-grabbing"
                draggable="true"
                data-task-id="${task.id}"
                data-member-id="${memberId}"
@@ -5645,84 +5730,44 @@
                ondrop="window.appActions.onDailyTaskDrop(event, '${task.id}', '${memberId}', '${type}', this)"
                ondragend="window.appActions.onDailyTaskDragEnd(event)">
 
-            <!-- Drag Handle Icon -->
-            <div class="mt-0.5 text-slate-300 dark:text-slate-600 group-hover:text-slate-500 dark:group-hover:text-slate-400 hover:!text-indigo-600 dark:hover:!text-indigo-400 p-0.5 select-none shrink-0 transition" title="ลากเพื่อขยับจัดลำดับความสำคัญ (ขึ้น/ลง)">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M8 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm0 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm0 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm8-12a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm0 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm0 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"/>
-              </svg>
+            <!-- TOP: Calendar Satin Solid Colored Header + Crisp White Icon Tile -->
+            <div class="${colConf.card} px-2.5 py-2 flex items-start justify-between gap-1.5 border-0" onclick="window.appActions.openTaskDetails('${task.id}')" role="button" title="คลิกเพื่อดูรายละเอียดข้อมูลงาน">
+              <div class="flex items-start gap-2 min-w-0 flex-1">
+                <!-- White Icon Tile (Click to 1-click cycle status) -->
+                <button type="button" onclick="event.stopPropagation(); window.appActions.cycleDailyStatus('${task.id}')" title="สถานะ: ${statusConf.label} (คลิกเพื่อสลับสถานะถัดไป)" class="cal-white-icon-tile inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[7px] text-[10.5px] leading-none shrink-0 mt-0.5 cursor-pointer active:scale-95 transition">
+                  <span>${isDone ? '✅' : fmtIcon}</span>
+                  ${showSecIcon ? `<span class="cal-white-icon-sep"></span><span>${primaryOpt.icon}</span>` : ''}
+                </button>
+
+                <div class="min-w-0 flex-1">
+                  <div class="text-[12px] sm:text-[12.5px] font-extrabold leading-snug break-words ${isDarkText ? 'text-slate-950' : 'text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.22)]'} ${isDone ? 'line-through opacity-85' : ''}">${escapeHtml(task.title)}</div>
+                  <div class="flex items-center gap-1 mt-1 flex-wrap text-[9.5px] font-bold">
+                    ${task.sow ? `<span class="px-1.5 py-0.2 rounded ${chipBg}">${escapeHtml(task.sow)}</span>` : ''}
+                    ${validOpts.map(o => `<span class="px-1.5 py-0.2 rounded ${chipBg}">${escapeHtml(o.name)}</span>`).join('')}
+                    ${(!task.isAllDay && (task.startTime || task.endTime)) ? `<span class="px-1.5 py-0.2 rounded bg-white/95 text-slate-900 font-extrabold shadow-2xs">⏰ ${task.startTime}${task.endTime ? '-' + task.endTime : ''}</span>` : ''}
+                    ${(task.priority === 'high' && !isDone) ? `<span class="px-1.5 py-0.2 rounded bg-white/95 text-rose-600 font-extrabold shadow-2xs">🔥 ด่วน</span>` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" onclick="event.stopPropagation(); window.appActions.openEditModal('${task.id}')" title="แก้ไขงาน" class="w-6 h-6 rounded-lg ${editBtnCls} flex items-center justify-center text-[10.5px] shrink-0 cursor-pointer transition">✏️</button>
             </div>
 
-            <!-- Left Cycle Status Button -->
-            <button type="button" onclick="event.stopPropagation(); window.appActions.cycleDailyStatus('${task.id}')" title="สถานะปัจจุบัน: ${statusConf.label} (คลิกเพื่อเปลี่ยนเป็นสถานะถัดไป)" class="mt-0.5 w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer ${statusIconClass}">
-              ${statusIcon}
-            </button>
+            ${task.note ? `<div class="px-2.5 py-1.5 bg-slate-50/90 dark:bg-[#141520] border-t border-slate-100 dark:border-white/[0.06]" onclick="event.stopPropagation()">${renderNoteWithLinks(task.note, 'daily')}</div>` : ''}
 
-            <!-- Task Main Content -->
-            <div class="flex-1 min-w-0 cursor-pointer" onclick="window.appActions.openTaskDetails('${task.id}')" role="button" title="คลิกเพื่อดูรายละเอียดข้อมูลงาน">
-              <!-- 1. Task Title (ขึ้นก่อน เป็นหัวข้อหลัก อ่านง่าย ชัดเจน) -->
-              <div class="flex items-start justify-between gap-1.5">
-                <div class="flex items-start space-x-1.5 min-w-0 flex-1">
-                  <span class="w-2 h-2 rounded-full ${colConf.dot} shrink-0 mt-1" title="สีปฏิทิน: ${colConf.name}"></span>
-                  <span class="text-xs sm:text-[13px] font-bold leading-snug break-words ${isDone ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400'}">${escapeHtml(task.title)}</span>
-                </div>
-                ${priorityBadge}
+            <!-- BOTTOM: Clean Single-Line Status Switcher + Short Thai Date + Reorder -->
+            <div class="px-2 py-1.5 bg-slate-50/80 dark:bg-[#11121a] border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between gap-1" onclick="event.stopPropagation()">
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="event.stopPropagation(); window.appActions.quickStatus('${task.id}', 'todo')" title="ปรับสถานะเป็น: รอดำเนินการ" class="px-1.5 py-0.5 rounded-md text-[9.5px] font-semibold border transition cursor-pointer ${statusBtnCls('todo', 'bg-gradient-to-b from-sky-500 to-sky-600')}">รอ</button>
+                <button type="button" onclick="event.stopPropagation(); window.appActions.quickStatus('${task.id}', 'in-progress')" title="ปรับสถานะเป็น: กำลังทำ" class="px-1.5 py-0.5 rounded-md text-[9.5px] font-semibold border transition cursor-pointer ${statusBtnCls('in-progress', 'bg-gradient-to-b from-amber-500 to-amber-600')}">กำลังทำ ⚡</button>
+                <button type="button" onclick="event.stopPropagation(); window.appActions.quickStatus('${task.id}', 'done')" title="ปรับสถานะเป็น: เสร็จสิ้น" class="px-1.5 py-0.5 rounded-md text-[9.5px] font-semibold border transition cursor-pointer ${statusBtnCls('done', 'bg-gradient-to-b from-emerald-500 to-emerald-600')}">เสร็จ ✓</button>
               </div>
 
-              <!-- 2. Badges Row อยู่ข้างล่างชื่อ: เรียง SOW -> ประเภท -> ลักษณะ -->
-              <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                ${renderSowBadge(task.sow)}
-                ${renderWorkFormatBadge(task.videoFormat || task.workFormat)}
-                ${(Array.isArray(task.options) ? task.options : []).map(opt => {
-                  const conf = TASK_OPTIONS_CONFIG[opt] || { name: opt, icon: '🏷️', bg: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700' };
-                  return `
-                    <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${conf.bg} shadow-2xs" title="ลักษณะงาน: ${escapeHtml(conf.name)}">
-                      <span>${conf.icon}</span>
-                      <span>${escapeHtml(conf.name)}</span>
-                    </span>
-                  `;
-                }).join('')}
+              <div class="flex items-center gap-1 text-[9.5px] text-slate-400 dark:text-slate-400 font-semibold shrink-0">
+                <span>${formatDailyShortThaiDate(task.deadline)}</span>
+                ${index > 0 ? `<button type="button" onclick="event.stopPropagation(); window.appActions.moveDailyTask('${task.id}', '${memberId}', '${type}', 'up')" title="เลื่อนขึ้น" class="px-0.5 hover:text-indigo-500 cursor-pointer leading-none">▲</button>` : ''}
+                ${index < totalInGroup - 1 ? `<button type="button" onclick="event.stopPropagation(); window.appActions.moveDailyTask('${task.id}', '${memberId}', '${type}', 'down')" title="เลื่อนลง" class="px-0.5 hover:text-indigo-500 cursor-pointer leading-none">▼</button>` : ''}
               </div>
-
-              <!-- 3. หมายเหตุ & ลิงก์ (ถ้ามี) -->
-              ${task.note ? `<div class="mt-1.5">${renderNoteWithLinks(task.note, 'daily')}</div>` : ''}
-
-              <!-- 4. Status Switcher Controls & Info Bar -->
-              <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
-                <!-- Status Switcher Pills (รอ / กำลังทำ ⚡ / เสร็จสิ้น ✓) -->
-                <div class="flex items-center space-x-1" onclick="event.stopPropagation()">
-                  <button type="button" onclick="event.stopPropagation(); window.appActions.quickStatus('${task.id}', 'todo')" title="ปรับสถานะเป็น: รอดำเนินการ" class="px-2 py-0.5 rounded-md text-[9px] font-semibold border transition cursor-pointer ${task.status === 'todo' ? 'bg-blue-600 text-white border-blue-600 shadow-2xs font-bold' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'}">
-                    รอ
-                  </button>
-                  <button type="button" onclick="event.stopPropagation(); window.appActions.quickStatus('${task.id}', 'in-progress')" title="ปรับสถานะเป็น: กำลังทำ" class="px-2 py-0.5 rounded-md text-[9px] font-semibold border transition cursor-pointer ${task.status === 'in-progress' ? 'bg-amber-600 text-white border-amber-600 shadow-2xs font-bold' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'}">
-                    กำลังทำ ⚡
-                  </button>
-                  <button type="button" onclick="event.stopPropagation(); window.appActions.quickStatus('${task.id}', 'done')" title="ปรับสถานะเป็น: เสร็จสิ้น" class="px-2 py-0.5 rounded-md text-[9px] font-semibold border transition cursor-pointer ${task.status === 'done' ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs font-bold' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'}">
-                    เสร็จ ✓
-                  </button>
-                </div>
-
-                <!-- Deadline & Color Tag -->
-                <div class="flex items-center space-x-2 text-slate-400 dark:text-slate-500 text-[10px]">
-                  ${(!task.isAllDay && (task.startTime || task.endTime)) ? `<span class="inline-flex items-center space-x-0.5 px-1.5 py-0.2 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-semibold text-[9.5px] border border-amber-200 dark:border-amber-800"><span>⏰</span><span>${task.startTime}${task.endTime ? ' - ' + task.endTime : ''} น.</span></span>` : ''}
-                  <span>กำหนดส่ง: ${task.deadline}</span>
-                  <span class="text-[9px] ${colConf.textAccent}">สี${colConf.name}</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Action Buttons: Up, Down, Edit -->
-            <div class="flex items-center space-x-0.5 shrink-0 opacity-90 sm:opacity-60 group-hover:opacity-100 transition" onclick="event.stopPropagation()">
-              ${index > 0 ? `
-                <button type="button" onclick="event.stopPropagation(); window.appActions.moveDailyTask('${task.id}', '${memberId}', '${type}', 'up')" title="เลื่อนงานขึ้น (สำคัญกว่า) ⬆️" class="p-1 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition text-[10px] leading-none">
-                  ▲
-                </button>
-              ` : ''}
-              ${index < totalInGroup - 1 ? `
-                <button type="button" onclick="event.stopPropagation(); window.appActions.moveDailyTask('${task.id}', '${memberId}', '${type}', 'down')" title="เลื่อนงานลง ⬇️" class="p-1 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition text-[10px] leading-none">
-                  ▼
-                </button>
-              ` : ''}
-              <button type="button" onclick="event.stopPropagation(); window.appActions.openEditModal('${task.id}')" title="แก้ไขงาน" class="p-1 sm:p-1.5 text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition text-xs flex items-center justify-center">✏️</button>
             </div>
           </div>
         `;
@@ -8476,6 +8521,10 @@ switchUser: (newUserId) => {
         },
         getDailySelectedDate: () => dailySelectedDate,
         setDailyMemberFilter: (m) => { dailyMemberFilter = m; renderApp(); },
+        toggleDailyMemberCollapse: (memberId) => {
+          dailyCollapsedMembers[memberId] = !dailyCollapsedMembers[memberId];
+          renderApp();
+        },
         openTaskDetails: (taskId) => {
           openTaskDetails(taskId);
         },
