@@ -613,23 +613,32 @@
       }
       emptyEl.classList.add('hidden');
 
-      // Group by monthGroup preserving order
+      // Group by monthGroup -> then group by postDate (1C Date Rail Timeline Strip)
       const groups = [];
       const gMap = new Map();
       filtered.forEach(item => {
         const mg = item.monthGroup || deriveMonthGroup(item.postDate);
         if (!gMap.has(mg)) {
-          const grp = { month: mg, items: [] };
+          const grp = { month: mg, items: [], days: [], dayMap: new Map() };
           gMap.set(mg, grp);
           groups.push(grp);
         }
-        gMap.get(mg).items.push(item);
+        const grp = gMap.get(mg);
+        grp.items.push(item);
+        const dayKey = (item.postDate && /^\d{4}-\d{2}-\d{2}$/.test(item.postDate)) ? item.postDate : '__nodate__';
+        if (!grp.dayMap.has(dayKey)) {
+          const dayGrp = { dateKey: dayKey, items: [] };
+          grp.dayMap.set(dayKey, dayGrp);
+          grp.days.push(dayGrp);
+        }
+        grp.dayMap.get(dayKey).items.push(item);
       });
 
       container.innerHTML = groups.map(grp => {
         const grpLinks = grp.items.reduce((s, it) => s + (it.links || []).length, 0);
+        const daysHtml = grp.days.map(dayGrp => renderDayGroup(dayGrp)).join('');
         return `
-          <section class="space-y-2.5">
+          <section class="space-y-3">
             <div class="flex items-center justify-between gap-2 px-1">
               <div class="flex items-center gap-2">
                 <span class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-white">📅 ${escapeHtml(grp.month)}</span>
@@ -637,12 +646,57 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-              ${grp.items.map(renderCard).join('')}
+            <div class="space-y-2.5">
+              ${daysHtml}
             </div>
           </section>
         `;
       }).join('');
+    }
+
+    function renderDayGroup(dayGrp) {
+      const items = dayGrp.items || [];
+      const hasAis = items.some(it => String(it.brand || '').trim().toUpperCase() === 'AIS');
+      const count = items.length;
+
+      let dayNum = '—';
+      let monthShort = 'ไม่ระบุ';
+      if (dayGrp.dateKey && dayGrp.dateKey !== '__nodate__') {
+        const [, m, d] = dayGrp.dateKey.split('-').map(Number);
+        dayNum = String(d).padStart(2, '0');
+        monthShort = THAI_MONTHS_SHORT[m - 1] || '';
+      }
+
+      const dateBoxCls = hasAis
+        ? 'bg-lime-500/14 border-lime-500/35 text-lime-700 dark:text-lime-300'
+        : (count > 1
+          ? 'bg-sky-500/12 border-sky-500/30 text-sky-700 dark:text-sky-300'
+          : 'bg-slate-100/90 dark:bg-[#171822] border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100');
+
+      const railLineStyle = hasAis
+        ? 'background: linear-gradient(180deg, rgba(132,204,22,0.5), transparent);'
+        : (count > 1
+          ? 'background: linear-gradient(180deg, rgba(14,165,233,0.45), transparent);'
+          : 'background: linear-gradient(180deg, rgba(148,163,184,0.28), transparent);');
+
+      return `
+        <div class="flex items-stretch gap-2 sm:gap-3">
+          <!-- Left Grouped Date Rail -->
+          <div class="w-12 sm:w-14 shrink-0 flex flex-col items-center">
+            <div class="w-12 sm:w-14 rounded-xl border py-2 px-1 flex flex-col items-center justify-center text-center shrink-0 ${dateBoxCls}">
+              <span class="text-sm sm:text-base font-extrabold leading-none">${escapeHtml(dayNum)}</span>
+              <span class="text-[10px] font-bold mt-0.5 opacity-80">${escapeHtml(monthShort)}</span>
+              ${count > 1 ? `<span class="mt-1 text-[9px] font-extrabold px-1.5 py-0.2 rounded-full bg-black/10 dark:bg-white/12 leading-tight whitespace-nowrap">${count} งาน</span>` : ''}
+            </div>
+            ${count > 1 ? `<div class="flex-1 w-[2px] my-1.5 rounded-full min-h-[12px]" style="${railLineStyle}"></div>` : ''}
+          </div>
+
+          <!-- Right Single-Column Stacked Cards -->
+          <div class="flex-1 min-w-0 space-y-2">
+            ${items.map(renderCard).join('')}
+          </div>
+        </div>
+      `;
     }
 
     function renderCard(item) {
@@ -652,11 +706,15 @@
         ? 'bg-lime-500/15 text-lime-700 dark:text-lime-300 border border-lime-500/35'
         : 'bg-sky-500/12 text-sky-700 dark:text-sky-300 border border-sky-500/25';
 
+      const accentColor = isAis
+        ? '#84cc16'
+        : (item.format === 'long' ? '#3b82f6' : (item.format === 'graphic' ? '#f59e0b' : '#f43f5e'));
+
       const links = Array.isArray(item.links) ? item.links : [];
       const pillsHtml = links.map(l => {
         const pm = getPlatformMeta(l.platform);
         return `
-          <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(l.url)}" class="plat-pill ${pm.cls} inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11.5px] font-bold no-underline">
+          <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(l.url)}" class="plat-pill ${pm.cls} inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] sm:text-[11.5px] font-bold no-underline">
             <span>${pm.icon}</span>
             <span>${escapeHtml(pm.label)}</span>
           </a>
@@ -664,40 +722,34 @@
       }).join('');
 
       return `
-        <article class="link-card rounded-2xl p-3.5 flex flex-col justify-between gap-3">
-          <div class="space-y-2">
-            <!-- Meta header -->
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-                <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${brandCls}">${isAis ? '🟢 ' : ''}${escapeHtml(item.brand || 'อื่นๆ')}</span>
-                <span class="px-1.5 py-0.5 rounded-lg text-[10.5px] font-bold border ${fmt.cls}">${fmt.icon} ${fmt.label}</span>
-                <span class="text-[11px] font-medium text-slate-400 dark:text-slate-400">· ${escapeHtml(formatThaiDateShort(item.postDate))}</span>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="openModal('${escapeHtml(item.id)}')" title="แก้ไข" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs text-slate-400 hover:text-sky-500 hover:bg-slate-100 dark:hover:bg-white/[0.08] transition cursor-pointer">✏️</button>
-                <button type="button" onclick="confirmDelete('${escapeHtml(item.id)}')" title="ลบ" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition cursor-pointer">🗑️</button>
-              </div>
+        <article class="link-card rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4" style="border-left: 3.5px solid ${accentColor};">
+          <div class="min-w-0 flex-1 space-y-1.5">
+            <!-- Row 1: Brand + Format + Content Title -->
+            <div class="flex items-start sm:items-center gap-1.5 sm:gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold shrink-0 ${brandCls}">${isAis ? '🟢 ' : ''}${escapeHtml(item.brand || 'อื่นๆ')}</span>
+              <span class="px-1.5 py-0.5 rounded-lg text-[10px] font-bold border shrink-0 ${fmt.cls}">${fmt.icon} ${fmt.label}</span>
+              <h3 class="text-[13px] sm:text-[13.5px] font-bold text-slate-800 dark:text-slate-100 leading-snug break-words min-w-0">${escapeHtml(item.title)}</h3>
             </div>
 
-            <!-- Title -->
-            <div>
-              <h3 class="text-[13.5px] font-bold text-slate-800 dark:text-slate-100 leading-snug break-words">${escapeHtml(item.title)}</h3>
-              ${item.note ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">💬 ${escapeHtml(item.note)}</p>` : ''}
-            </div>
+            ${item.note ? `<p class="text-[11px] text-slate-500 dark:text-slate-400">💬 ${escapeHtml(item.note)}</p>` : ''}
 
-            <!-- Platform Link Pills -->
+            <!-- Row 2: Platform Link Pills -->
             <div class="flex items-center flex-wrap gap-1.5 pt-0.5">
               ${pillsHtml || '<span class="text-[11px] text-slate-400 italic">ยังไม่มีลิงค์</span>'}
             </div>
           </div>
 
-          <!-- Card Footer Action -->
-          <div class="pt-2.5 border-t border-slate-100 dark:border-white/[0.07] flex items-center justify-between gap-2">
-            <span class="text-[11px] font-semibold text-slate-400 dark:text-slate-400">${links.length} ช่องทาง</span>
-            <button type="button" id="copyBtn-${escapeHtml(item.id)}" onclick="copySingleItem('${escapeHtml(item.id)}')" class="btn-satin-emerald inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11.5px] font-bold text-white cursor-pointer">
-              <span>📋</span>
-              <span>ก๊อปส่งลูกค้า</span>
-            </button>
+          <!-- Right Actions (Copy + Edit + Delete) -->
+          <div class="flex items-center justify-between sm:justify-end gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-white/[0.07] shrink-0">
+            <span class="sm:hidden text-[11px] font-semibold text-slate-400">${links.length} ช่องทาง</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="copyBtn-${escapeHtml(item.id)}" onclick="copySingleItem('${escapeHtml(item.id)}')" class="btn-satin-emerald inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11.5px] font-bold text-white cursor-pointer whitespace-nowrap">
+                <span>📋</span>
+                <span>ก๊อปส่งลูกค้า</span>
+              </button>
+              <button type="button" onclick="openModal('${escapeHtml(item.id)}')" title="แก้ไข" class="w-8 h-8 rounded-xl flex items-center justify-center text-xs text-slate-400 hover:text-sky-500 bg-slate-100/80 dark:bg-white/[0.05] hover:bg-slate-200/80 dark:hover:bg-white/[0.1] border border-slate-200/70 dark:border-white/[0.08] transition cursor-pointer">✏️</button>
+              <button type="button" onclick="confirmDelete('${escapeHtml(item.id)}')" title="ลบ" class="w-8 h-8 rounded-xl flex items-center justify-center text-xs text-slate-400 hover:text-rose-500 bg-slate-100/80 dark:bg-white/[0.05] hover:bg-rose-50 dark:hover:bg-rose-500/15 border border-slate-200/70 dark:border-white/[0.08] transition cursor-pointer">🗑️</button>
+            </div>
           </div>
         </article>
       `;
