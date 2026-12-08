@@ -813,12 +813,6 @@
           </button>
 
           <!-- Lark Bot Settings Button -->
-          <!-- Smart Sheet Table UI Link (/sheet) -->
-          <a href="/sheet" title="เปิดหน้าตารางชีท Process Bar แบบ Smart Sheet UI (2-Way Sync)" class="flex items-center space-x-1 px-1.5 sm:px-2.5 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 font-semibold text-xs transition shadow-xs hover:shadow-[0_2px_12px_rgba(99,102,241,0.25)] cursor-pointer shrink-0">
-            <span class="text-xs">📋</span>
-            <span class="hidden md:inline text-xs">ตารางชีท</span>
-          </a>
-
           <button type="button" id="btnOpenLarkSettings" onclick="window.appActions.openLarkSettings()" title="ตั้งค่าการแจ้งเตือนเข้า Lark (Bot Webhook)" class="flex items-center space-x-1 px-1.5 sm:px-2.5 py-1.5 rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/70 hover:bg-sky-100 dark:hover:bg-sky-900 text-sky-700 dark:text-sky-300 font-semibold text-xs transition shadow-xs hover:shadow-[0_2px_12px_rgba(14,165,233,0.25)] cursor-pointer shrink-0">
             <span class="text-xs">🦜</span>
             <span class="hidden md:inline text-xs">Lark</span>
@@ -3041,11 +3035,11 @@
       let dailySelectedDate = getTodayStr(0);
       let dailyMemberFilter = 'all';
 
-      // Active View Tab Navigation ('calendar' | 'daily')
+      // Active View Tab Navigation ('calendar' | 'daily' | 'sheet')
       let activeViewTab = (function() {
         try {
           const saved = localStorage.getItem('team_taskflow_active_view');
-          if (saved && ['calendar', 'daily'].includes(saved)) {
+          if (saved && ['calendar', 'daily', 'sheet'].includes(saved)) {
             return saved;
           }
         } catch(e) {}
@@ -3074,6 +3068,10 @@
         try {
           localStorage.setItem('team_taskflow_theme', theme);
         } catch (e) {}
+        const embedFrame = document.getElementById('processBarEmbedFrame');
+        if (embedFrame && embedFrame.contentWindow) {
+          try { embedFrame.contentWindow.postMessage({ type: 'taskflow_theme', theme }, '*'); } catch (e) {}
+        }
         updateThemeToggleButton();
       };
 
@@ -4123,9 +4121,7 @@
           switch(tab) {
             case 'calendar': return '📅 ปฏิทินไทม์ไลน์';
             case 'daily': return '☀️ สรุปงานประจำวัน';
-            case 'kanban': return '📊 กระดาน Kanban';
-            case 'analytics': return '🏆 สถิติ & สรุปผลงาน';
-            case 'all': return '🎛️ ดูรวมทั้งหมด';
+            case 'sheet': return '📊 สรุปชีท (Process Bar)';
             default: return '📅 ปฏิทินไทม์ไลน์';
           }
         };
@@ -4147,6 +4143,12 @@
                   <span>☀️</span>
                   <span>สรุป<span class="hidden sm:inline">งานประจำวัน</span><span class="sm:hidden">รายวัน</span></span>
                   ${todayDueCount > 0 ? `<span class="ml-1 text-[10px] px-1.5 py-0.2 rounded-full font-bold ${activeTab === 'daily' ? 'bg-white/25 text-white ring-1 ring-white/30' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 ring-1 ring-amber-300/40'}">${todayDueCount}</span>` : ''}
+                </button>
+
+                <!-- 3. สรุปชีท (VDO Process Bar) -->
+                <button type="button" onclick="window.appActions.setActiveViewTab('sheet')" class="flex items-center space-x-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${activeTab === 'sheet' ? 'bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-[0_4px_16px_rgba(16,185,129,0.42)] ring-1 ring-emerald-300/40 font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-white/60 dark:hover:bg-slate-700/60 font-medium'}">
+                  <span>📊</span>
+                  <span>สรุปชีท<span class="hidden lg:inline"> (Process Bar)</span></span>
                 </button>
               </div>
 
@@ -4175,11 +4177,11 @@
       const renderMobileBottomNav = (activeTab, tasksCount, todayDueCount, overdueCount, archivedCount) => {
         return `
           <nav id="mobileBottomNav" class="fixed left-3 right-3 bottom-[calc(env(safe-area-inset-bottom,0px)+10px)] z-40 md:hidden cal-m-floating-dock rounded-[18px] select-none">
-            <div class="max-w-md mx-auto grid grid-cols-3 items-stretch h-[54px] px-1.5 py-1 gap-1">
+            <div class="max-w-md mx-auto grid grid-cols-4 items-stretch h-[54px] px-1.5 py-1 gap-1">
               <!-- 1. ปฏิทิน -->
               <button type="button" onclick="window.appActions.setActiveViewTab('calendar')" class="flex flex-col items-center justify-center py-1 px-1 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'calendar' ? 'text-indigo-700 dark:text-white font-bold bg-indigo-500/12 dark:bg-indigo-500/22 border border-indigo-400/35' : 'text-slate-500 dark:text-slate-400'}">
                 <span class="text-[16px] leading-none mb-0.5">📅</span>
-                <span class="text-[10px] leading-tight font-bold">ปฏิทิน</span>
+                <span class="text-[9.5px] leading-tight font-bold">ปฏิทิน</span>
               </button>
 
               <!-- 2. สรุปรายวัน -->
@@ -4190,10 +4192,16 @@
                     <span class="absolute -top-1 -right-2.5 px-1 min-w-[14px] h-[14px] flex items-center justify-center text-[9px] font-black bg-rose-500 text-white rounded-full ring-2 ring-white dark:ring-[#12131c]">${todayDueCount}</span>
                   ` : ''}
                 </div>
-                <span class="text-[10px] leading-tight font-bold">สรุปรายวัน</span>
+                <span class="text-[9.5px] leading-tight font-bold">รายวัน</span>
               </button>
 
-              <!-- 3. คลังงาน -->
+              <!-- 3. สรุปชีท (Process Bar) -->
+              <button type="button" onclick="window.appActions.setActiveViewTab('sheet')" class="flex flex-col items-center justify-center py-1 px-1 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'sheet' ? 'text-emerald-700 dark:text-emerald-200 font-bold bg-emerald-500/14 dark:bg-emerald-500/22 border border-emerald-400/40' : 'text-slate-500 dark:text-slate-400'}">
+                <span class="text-[16px] leading-none mb-0.5">📊</span>
+                <span class="text-[9.5px] leading-tight font-bold">สรุปชีท</span>
+              </button>
+
+              <!-- 4. คลังงาน -->
               <button type="button" onclick="window.appActions.openArchiveModal()" class="flex flex-col items-center justify-center py-1 px-1 rounded-[12px] transition cursor-pointer active:scale-95 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white">
                 <div class="relative inline-flex items-center justify-center leading-none mb-0.5">
                   <span class="text-[16px]">📦</span>
@@ -4201,7 +4209,7 @@
                     <span class="absolute -top-1 -right-2.5 px-1 min-w-[14px] h-[14px] flex items-center justify-center text-[9px] font-bold bg-emerald-600 text-white rounded-full ring-2 ring-white dark:ring-[#12131c]">${archivedCount}</span>
                   ` : ''}
                 </div>
-                <span class="text-[10px] leading-tight font-bold">คลังงาน</span>
+                <span class="text-[9.5px] leading-tight font-bold">คลัง</span>
               </button>
             </div>
           </nav>
@@ -4269,9 +4277,29 @@
         const root = document.getElementById('appRoot');
 
         // Render sections based on activeViewTab
+        const sheetEmbedSectionHtml = () => `
+          <div id="processBarEmbedHost" class="bg-white dark:bg-[#111218] rounded-none md:rounded-2xl border-0 md:border border-slate-200/80 dark:border-white/[0.09] shadow-none md:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.45)] overflow-hidden w-full">
+            <iframe id="processBarEmbedFrame" src="/sheet?embed=1" title="TECHMX VDO Process Bar" class="w-full h-[calc(100vh-132px)] md:h-[calc(100vh-205px)] min-h-[580px] border-0 block bg-slate-50 dark:bg-[#07070b]"></iframe>
+          </div>
+        `;
+
+        // Preserve live Process Bar iframe during background D1 sync so user never loses filter/edit state
+        const existingSheetFrame = document.getElementById('processBarEmbedFrame');
+        if (activeViewTab === 'sheet' && existingSheetFrame) {
+          const mobileNavContainer = document.getElementById('mobileBottomNavContainer');
+          if (mobileNavContainer) {
+            mobileNavContainer.innerHTML = renderMobileBottomNav(activeViewTab, displayedTasks.length, todayDueCount, overdueCount, archivedCount);
+          }
+          const mobileSel = document.getElementById('mobileUserSelector');
+          if (mobileSel) mobileSel.value = currentUserId;
+          return;
+        }
+
         let contentHtml = '';
 
-        if (isManager) {
+        if (activeViewTab === 'sheet') {
+          contentHtml = sheetEmbedSectionHtml();
+        } else if (isManager) {
           /* ================= MANAGER VIEW SECTIONS ================= */
           const calendarSectionHtml = () => `
             <div class="bg-white/95 dark:bg-slate-900/90 rounded-none md:rounded-2xl border-0 md:border border-slate-200/80 dark:border-slate-800/80 p-0 md:p-5 shadow-none md:shadow-[0_8px_30px_-6px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(147,51,234,0.05)] hover:border-purple-300/50 dark:hover:border-purple-800/50 transition-all md:space-y-4 max-w-full overflow-hidden">
@@ -5837,13 +5865,13 @@
               </div>
             </button>
 
-            <a href="/sheet" class="flex items-center gap-2.5 p-3 rounded-xl bg-indigo-50/80 dark:bg-indigo-500/12 border border-indigo-200 dark:border-indigo-400/30 text-left active:scale-[0.98] transition">
-              <span class="text-lg">📋</span>
+            <button type="button" onclick="window.appActions.closeMobileToolsModal(); window.appActions.setActiveViewTab('sheet')" class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-500/12 border border-emerald-200 dark:border-emerald-400/30 text-left cursor-pointer active:scale-[0.98] transition">
+              <span class="text-lg">📊</span>
               <div>
-                <div class="text-xs font-bold text-indigo-700 dark:text-indigo-200">ตารางชีท</div>
-                <div class="text-[10px] text-indigo-600/80 dark:text-indigo-300/80">Smart Sheet 2-Way</div>
+                <div class="text-xs font-bold text-emerald-700 dark:text-emerald-200">สรุปชีท</div>
+                <div class="text-[10px] text-emerald-600/80 dark:text-emerald-300/80">VDO Process Bar</div>
               </div>
-            </a>
+            </button>
 
             <button type="button" onclick="window.appActions.closeMobileToolsModal(); window.appActions.openLarkSettings()" class="flex items-center gap-2.5 p-3 rounded-xl bg-sky-50/80 dark:bg-sky-500/12 border border-sky-200 dark:border-sky-400/30 text-left cursor-pointer active:scale-[0.98] transition">
               <span class="text-lg">🦜</span>
@@ -9187,7 +9215,7 @@ switchUser: (newUserId) => {
           openModal();
         },
         setActiveViewTab: (tab) => {
-          activeViewTab = (tab === 'daily') ? 'daily' : 'calendar';
+          activeViewTab = ['calendar', 'daily', 'sheet'].includes(tab) ? tab : 'calendar';
           try {
             localStorage.setItem('team_taskflow_active_view', activeViewTab);
           } catch(e) {}
