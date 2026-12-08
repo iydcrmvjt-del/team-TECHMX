@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>TECHMX — รวมลิงค์งานลูกค้า (Client Links Hub)</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Prompt', 'Sarabun', 'sans-serif'] }
+        }
+      }
+    };
+    (function () {
+      try {
+        var t = localStorage.getItem('team_taskflow_theme') || 'dark';
+        if (t === 'dark') document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    body {
+      font-family: 'Prompt', 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    html.dark body {
+      background-color: #07070b !important;
+      color: #f1f5f9 !important;
+    }
+
+    .btn-satin-sky {
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.26), 0 5px 14px -4px rgba(14, 165, 233, 0.5);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-satin-sky:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .btn-satin-sky:active { transform: scale(0.97); }
+
+    .btn-satin-emerald {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(0, 0, 0, 0.24), 0 4px 12px -4px rgba(16, 185, 129, 0.48);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-satin-emerald:hover { filter: brightness(1.07); }
+    .btn-satin-emerald:active { transform: scale(0.97); }
+
+    .white-icon-tile {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 1.5px 3.5px rgba(0, 0, 0, 0.24);
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    html.dark .custom-scroll::-webkit-scrollbar-thumb { background: #2a2c3c; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .link-card {
+      background: #ffffff;
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05);
+      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .link-card:hover {
+      border-color: rgba(14, 165, 233, 0.4);
+      box-shadow: 0 8px 22px -8px rgba(15, 23, 42, 0.12);
+    }
+    html.dark .link-card {
+      background: #111218;
+      border-color: rgba(255, 255, 255, 0.085);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 24px -12px rgba(0, 0, 0, 0.65);
+    }
+    html.dark .link-card:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+      background: #14161e;
+    }
+
+    .plat-pill {
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .plat-pill:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .plat-pill:active { transform: scale(0.96); }
+
+    .plat-tiktok { background: rgba(244, 63, 94, 0.12); color: #e11d48; border: 1px solid rgba(244, 63, 94, 0.25); }
+    html.dark .plat-tiktok { background: rgba(244, 63, 94, 0.16); color: #fda4af; border-color: rgba(244, 63, 94, 0.32); }
+
+    .plat-ig { background: rgba(217, 70, 239, 0.12); color: #c026d3; border: 1px solid rgba(217, 70, 239, 0.25); }
+    html.dark .plat-ig { background: rgba(217, 70, 239, 0.16); color: #f0abfc; border-color: rgba(217, 70, 239, 0.32); }
+
+    .plat-fb { background: rgba(59, 130, 246, 0.12); color: #2563eb; border: 1px solid rgba(59, 130, 246, 0.25); }
+    html.dark .plat-fb { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border-color: rgba(59, 130, 246, 0.32); }
+
+    .plat-x { background: rgba(15, 23, 42, 0.08); color: #0f172a; border: 1px solid rgba(15, 23, 42, 0.16); }
+    html.dark .plat-x { background: rgba(255, 255, 255, 0.10); color: #f1f5f9; border-color: rgba(255, 255, 255, 0.18); }
+
+    .plat-yt { background: rgba(239, 68, 68, 0.12); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.25); }
+    html.dark .plat-yt { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.32); }
+
+    .plat-album { background: rgba(245, 158, 11, 0.13); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.28); }
+    html.dark .plat-album { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.32); }
+
+    .plat-web { background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.26); }
+    html.dark .plat-web { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.32); }
+
+    html.dark input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85);
+      cursor: pointer;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .pop-in { animation: popIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to   { transform: translateY(0); }
+    }
+    @media (max-width: 639px) {
+      .mobile-sheet-anim { animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Top Toolbar -->
+  <header class="sticky top-0 z-30 bg-white/92 dark:bg-[#0d0e15]/92 backdrop-blur-md border-b border-slate-200/80 dark:border-white/[0.08]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 space-y-2">
+      <!-- Row 1: Title + Search + Primary Add -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 text-white flex items-center justify-center text-sm shadow-sm shrink-0">🔗</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-sm sm:text-base font-bold text-slate-800 dark:text-white truncate">รวมลิงค์งานลูกค้า</h1>
+              <span id="totalBadge" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 shrink-0">0 งาน</span>
+            </div>
+            <p class="text-[10.5px] text-slate-500 dark:text-slate-400 hidden sm:block">รวมลิงค์ครบทุกแพลตฟอร์มไว้ในการ์ดเดียว • กดก๊อปส่งลูกค้าได้ทันที</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Copy All Filtered Button -->
+          <button type="button" id="btnCopyFiltered" onclick="copyFilteredWorks()" title="ก๊อปลิงค์ทุกรายการที่กรองอยู่ตอนนี้" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-[#171822] hover:bg-slate-200 dark:hover:bg-[#1f2130] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 transition cursor-pointer">
+            <span>📋</span>
+            <span id="copyFilteredLabel">ก๊อปทั้งหมด</span>
+          </button>
+
+          <!-- Refresh -->
+          <button type="button" onclick="loadData(true)" title="รีเฟรชข้อมูลจาก Cloud" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#171822] hover:bg-slate-200 dark:hover:bg-[#1f2130] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs transition cursor-pointer">
+            🔄
+          </button>
+
+          <!-- Add New Link Work -->
+          <button type="button" onclick="openModal(null)" class="btn-satin-sky inline-flex items-center gap-1.5 text-white text-xs font-bold pl-1.5 pr-3 py-1.5 rounded-xl cursor-pointer">
+            <span class="white-icon-tile w-5 h-5 rounded-md inline-flex items-center justify-center shrink-0">
+              <svg class="w-3 h-3 stroke-[3]" fill="none" stroke="#0284c7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
+            </span>
+            <span>เพิ่มลิงค์งาน</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Search + Month + Format -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <div class="relative flex-1 min-w-[150px]">
+          <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">🔍</span>
+          <input id="searchInput" type="text" oninput="renderList()" placeholder="ค้นหาแบรนด์, ชื่อคอนเทนต์, ลิงค์..." class="w-full pl-8 pr-7 py-1.5 text-xs rounded-xl bg-slate-100/90 dark:bg-[#151620] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500 transition" />
+          <button type="button" id="btnClearSearch" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">✕</button>
+        </div>
+
+        <select id="monthFilter" onchange="renderList()" class="py-1.5 pl-2.5 pr-7 text-xs font-semibold rounded-xl bg-slate-100/90 dark:bg-[#151620] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+          <option value="all">📅 ทุกเดือน</option>
+        </select>
+
+        <select id="formatFilter" onchange="renderList()" class="py-1.5 pl-2.5 pr-7 text-xs font-semibold rounded-xl bg-slate-100/90 dark:bg-[#151620] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+          <option value="all">🏷️ ทุกรูปแบบ</option>
+          <option value="short">📱 คลิปสั้น</option>
+          <option value="long">🎬 คลิปใหญ่</option>
+          <option value="graphic">🖼️ อัลบั้ม / เว็บ</option>
+        </select>
+
+        <!-- Mobile Copy Filtered -->
+        <button type="button" onclick="copyFilteredWorks()" class="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-[#171822] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10">
+          📋 ก๊อปชุดนี้
+        </button>
+      </div>
+
+      <!-- Row 3: Brand Filter Chips (Scrollable) -->
+      <div id="brandChipsBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3.5 pb-14">
+    <div id="loadingState" class="py-16 text-center text-slate-400 text-sm">
+      <div class="inline-block w-6 h-6 border-2 border-sky-500 border-t-transparent rounded-full animate-spin mb-2"></div>
+      <div>กำลังโหลดคลังลิงค์งานจาก Cloudflare D1...</div>
+    </div>
+
+    <div id="emptyState" class="hidden py-16 text-center space-y-3">
+      <div class="text-4xl">🔗</div>
+      <div class="text-sm font-bold text-slate-700 dark:text-slate-200">ไม่พบรายการลิงค์งานที่ตรงเงื่อนไข</div>
+      <div class="text-xs text-slate-500 dark:text-slate-400">ลองเปลี่ยนตัวกรอง หรือกดปุ่ม "+ เพิ่มลิงค์งาน" ด้านบนเพื่อเริ่มเก็บลิงค์</div>
+      <button type="button" onclick="resetFilters()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-[#171822] text-slate-700 dark:text-slate-200 cursor-pointer">ล้างตัวกรองทั้งหมด</button>
+    </div>
+
+    <div id="cardsContainer" class="space-y-5"></div>
+  </main>
+
+  <!-- Add / Edit Link Work Modal -->
+  <div id="linkModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="mobile-sheet-anim pop-in bg-white dark:bg-[#111218] rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col border-t border-x sm:border border-slate-200 dark:border-white/12 shadow-2xl overflow-hidden">
+      <!-- Mobile grab bar -->
+      <div class="sm:hidden w-full pt-2.5 pb-1 flex justify-center shrink-0">
+        <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></div>
+      </div>
+
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-4 sm:px-6 pt-2.5 pb-3 border-b border-slate-100 dark:border-white/[0.08] shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-xl bg-sky-100 dark:bg-sky-500/20 text-sky-600 dark:text-sky-300 flex items-center justify-center text-base shrink-0">🔗</span>
+          <div class="min-w-0">
+            <h2 id="modalTitle" class="text-sm sm:text-base font-bold text-slate-800 dark:text-white truncate">เพิ่มลิงค์งานใหม่</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">เก็บลิงค์ทุกช่องทางไว้ในการ์ดเดียว พร้อมก๊อปส่งลูกค้า</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <form id="linkForm" onsubmit="saveItem(event)" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+        <div class="flex-1 overflow-y-auto custom-scroll px-4 sm:px-6 py-4 space-y-3.5">
+          <input type="hidden" id="editItemId" value="" />
+
+          <!-- Quick Pick from Process bar -->
+          <div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-500/[0.08] border border-emerald-200/80 dark:border-emerald-500/25 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+              <span>📊</span>
+              <span>ดึงชื่อ & วันที่จาก Process bar (ไม่ต้องพิมพ์ซ้ำ)</span>
+            </div>
+            <select id="pbPickerSelect" onchange="applyProcessBarPick(this.value)" class="max-w-full sm:max-w-[260px] text-xs font-medium px-2.5 py-1 rounded-lg bg-white dark:bg-[#171822] border border-emerald-300/80 dark:border-emerald-500/35 text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer">
+              <option value="">-- เลือกงานจาก Process bar --</option>
+            </select>
+          </div>
+
+          <!-- Brand + Format + Date -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-5">
+              <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">แบรนด์ / ลูกค้า <span class="text-rose-500">*</span></label>
+              <input id="fBrand" type="text" required list="brandSuggestions" placeholder="เช่น AIS, vivo, OPPO, Samsung..." class="w-full px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-[#151620] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <datalist id="brandSuggestions"></datalist>
+              <div id="quickBrandBtns" class="flex items-center gap-1 flex-wrap mt-1.5"></div>
+            </div>
+
+            <div class="sm:col-span-4">
+              <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">รูปแบบงาน</label>
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" data-fmt="short" onclick="setFormFormat('short')" class="fmt-btn px-2 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer">📱 สั้น</button>
+                <button type="button" data-fmt="long" onclick="setFormFormat('long')" class="fmt-btn px-2 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer">🎬 ใหญ่</button>
+                <button type="button" data-fmt="graphic" onclick="setFormFormat('graphic')" class="fmt-btn px-2 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer">🖼️ ภาพ</button>
+              </div>
+              <input type="hidden" id="fFormat" value="short" />
+            </div>
+
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">วันที่โพสต์</label>
+              <input id="fPostDate" type="date" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-[#151620] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+
+            <div class="sm:col-span-12">
+              <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">ชื่อคอนเทนต์ / แคมเปญ <span class="text-rose-500">*</span></label>
+              <input id="fTitle" type="text" required placeholder="เช่น (Shorts) AIS 5G โปรย้ายค่าย, Full Review vivo X500..." class="w-full px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-50 dark:bg-[#151620] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+
+          <!-- Input Mode Switcher (Smart Paste vs Structured Slots) -->
+          <div class="pt-1">
+            <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+              <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 gap-1">
+                <button type="button" id="tabSmartPaste" onclick="switchInputMode('smart')" class="px-2.5 py-1 rounded-lg text-[11.5px] font-bold transition cursor-pointer">⚡ วางรวดเดียวแยกอัตโนมัติ</button>
+                <button type="button" id="tabManualSlots" onclick="switchInputMode('slots')" class="px-2.5 py-1 rounded-lg text-[11.5px] font-bold transition cursor-pointer">📋 กรอกแยกทีละช่อง</button>
+              </div>
+              <span class="text-[11px] font-semibold text-sky-600 dark:text-sky-400">ตรวจพบ <span id="modalLinkCount">0</span> ลิงค์</span>
+            </div>
+
+            <!-- Mode A: Smart Paste -->
+            <div id="modeSmartPanel" class="space-y-2.5">
+              <textarea id="smartPasteBox" rows="4" oninput="onSmartPasteInput()" placeholder="วางลิงค์ TikTok, IG, FB, X, YouTube, เว็บไซต์ ลงที่นี่ทีเดียว (ก๊อปข้อความจากแชทมาวางทั้งก้อนได้เลย ระบบจะดึงเฉพาะ URL และแยกแพลตฟอร์มให้อัตโนมัติ)..." class="w-full p-3 text-xs leading-relaxed rounded-xl bg-slate-50 dark:bg-[#151620] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500 resize-y"></textarea>
+
+              <div id="smartParsedList" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-0.5"></div>
+            </div>
+
+            <!-- Mode B: Structured Platform Slots -->
+            <div id="modeSlotsPanel" class="hidden space-y-2">
+              <div id="slotsContainer" class="space-y-1.5"></div>
+              <button type="button" onclick="addExtraSlotRow()" class="w-full py-1.5 rounded-xl border border-dashed border-slate-300 dark:border-white/15 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:border-sky-400 hover:text-sky-500 transition cursor-pointer">
+                + เพิ่มช่องลิงค์เสริม (เช่น FB อัลบั้ม / ลิงค์เว็บ)
+              </button>
+            </div>
+          </div>
+
+          <!-- Optional Note -->
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">หมายเหตุเพิ่มเติม (ถ้ามี)</label>
+            <input id="fNote" type="text" placeholder="เช่น Boost post 7 วัน / ส่งรีพอร์ตลูกค้าแล้ว..." class="w-full px-3 py-1.5 text-xs rounded-xl bg-slate-50 dark:bg-[#151620] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 border-t border-slate-100 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#0e0f15] shrink-0">
+          <button type="button" id="btnDeleteInsideModal" onclick="deleteEditingItem()" class="hidden px-3 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/12 border border-rose-200 dark:border-rose-500/25 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition cursor-pointer">
+            🗑️ ลบรายการนี้
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-200/80 dark:bg-[#171822] hover:bg-slate-300/80 dark:hover:bg-[#1f2130] transition cursor-pointer">
+              ยกเลิก
+            </button>
+            <button type="submit" id="btnSaveItem" class="btn-satin-sky px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer">
+              💾 บันทึกลิงค์งาน
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 rounded-full text-xs font-bold text-white bg-slate-900 dark:bg-emerald-600 shadow-xl opacity-0 pointer-events-none transition-all duration-200 translate-y-3"></div>
+
+  <script>
+    const THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    const PLATFORM_OPTIONS = ['TikTok', 'IG', 'FB', 'X', 'Shorts', 'YouTube', 'YT Post', 'Album', 'Web'];
+
+    let allItems = [];
+    let selectedBrand = 'all';
+    let modalLinks = [];
+    let currentInputMode = 'smart';
+    let pbRowsCache = [];
+
+    // Listen for live theme sync from parent TaskFlow shell
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'taskflow_theme') {
+        if (e.data.theme === 'dark') document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+      }
+    });
+
+    function showToast(msg, isError) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 rounded-full text-xs font-bold text-white shadow-xl transition-all duration-200 ' + (isError ? 'bg-rose-600' : 'bg-emerald-600');
+      t.style.opacity = '1';
+      t.style.transform = 'translate(-50%, 0)';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transform = 'translate(-50%, 12px)';
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function detectPlatformFromUrl(url) {
+      const u = String(url || '').toLowerCase();
+      if (u.includes('tiktok.com')) return 'TikTok';
+      if (u.includes('instagram.com') || u.includes('instagr.am')) return 'IG';
+      if (u.includes('x.com') || u.includes('twitter.com')) return 'X';
+      if (u.includes('youtube.com/shorts')) return 'Shorts';
+      if (u.includes('youtube.com/post')) return 'YT Post';
+      if (u.includes('youtube.com') || u.includes('youtu.be')) return 'YouTube';
+      if (u.includes('facebook.com') || u.includes('fb.watch') || u.includes('fb.com')) {
+        if (u.includes('/share/p/') || u.includes('photo') || u.includes('album')) return 'Album';
+        return 'FB';
+      }
+      return 'Web';
+    }
+
+    function getPlatformMeta(plat) {
+      const p = String(plat || 'Web');
+      switch (p) {
+        case 'TikTok':  return { icon: '🎵', label: 'TikTok',  cls: 'plat-tiktok' };
+        case 'IG':      return { icon: '📸', label: 'IG',      cls: 'plat-ig' };
+        case 'FB':      return { icon: '📘', label: 'FB',      cls: 'plat-fb' };
+        case 'X':       return { icon: '𝕏',  label: 'X',       cls: 'plat-x' };
+        case 'Shorts':  return { icon: '⚡', label: 'Shorts',  cls: 'plat-yt' };
+        case 'YouTube': return { icon: '▶️', label: 'YouTube', cls: 'plat-yt' };
+        case 'YT Post': return { icon: '📝', label: 'YT Post', cls: 'plat-yt' };
+        case 'Album':   return { icon: '🖼️', label: 'Album',   cls: 'plat-album' };
+        default:        return { icon: '🌐', label: p || 'Web', cls: 'plat-web' };
+      }
+    }
+
+    function getFormatMeta(fmt) {
+      if (fmt === 'long') return { icon: '🎬', label: 'Long', cls: 'bg-blue-500/12 text-blue-600 dark:text-blue-300 border-blue-500/25' };
+      if (fmt === 'graphic') return { icon: '🖼️', label: 'Album', cls: 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25' };
+      return { icon: '📱', label: 'Short', cls: 'bg-rose-500/12 text-rose-600 dark:text-rose-300 border-rose-500/25' };
+    }
+
+    function formatThaiDateShort(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return 'ไม่ระบุวันที่';
+      const [y, m, d] = iso.split('-').map(Number);
+      const thaiYearShort = String((y + 543) % 100).padStart(2, '0');
+      return `${d} ${THAI_MONTHS_SHORT[m - 1]} ${thaiYearShort}`;
+    }
+
+    function deriveMonthGroup(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+        const now = new Date();
+        return `${THAI_MONTHS_SHORT[now.getMonth()]} ${now.getFullYear()}`;
+      }
+      const [y, m] = iso.split('-').map(Number);
+      return `${THAI_MONTHS_SHORT[m - 1]} ${y}`;
+    }
+
+    function getTodayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    async function loadData(showFeedback) {
+      try {
+        const res = await fetch('/api/client-links', { cache: 'no-store' });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'โหลดข้อมูลไม่สำเร็จ');
+        allItems = Array.isArray(data.items) ? data.items : [];
+        document.getElementById('loadingState').classList.add('hidden');
+        populateFilterOptions();
+        renderList();
+        if (showFeedback) showToast(`🔄 ซิงค์ข้อมูลล่าสุดแล้ว (${allItems.length} งาน)`);
+      } catch (err) {
+        document.getElementById('loadingState').innerHTML = `<div class="text-rose-500 font-bold">⚠️ โหลดข้อมูลไม่ได้: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function loadProcessBarOptions() {
+      try {
+        const res = await fetch('/api/sheet-ui', { cache: 'no-store' });
+        const data = await res.json();
+        if (data.success && Array.isArray(data.rows)) {
+          pbRowsCache = data.rows;
+          const sel = document.getElementById('pbPickerSelect');
+          sel.innerHTML = '<option value="">-- เลือกงานจาก Process bar --</option>' +
+            pbRowsCache.slice(0, 60).map((r, idx) =>
+              `<option value="${idx}">${escapeHtml(r.product || 'ไม่มีชื่อ')} ${r.postDate ? '(' + escapeHtml(r.postDate) + ')' : ''}</option>`
+            ).join('');
+        }
+      } catch (e) {}
+    }
+
+    function applyProcessBarPick(idxStr) {
+      if (idxStr === '') return;
+      const row = pbRowsCache[Number(idxStr)];
+      if (!row) return;
+      document.getElementById('fTitle').value = row.product || '';
+      if (row.workFormat) setFormFormat(row.workFormat);
+      // Guess brand from first word if matches known brand
+      const prod = String(row.product || '').trim();
+      const knownBrands = Array.from(new Set(['AIS', ...allItems.map(i => i.brand).filter(Boolean)]));
+      const foundBrand = knownBrands.find(b => prod.toLowerCase().includes(b.toLowerCase()));
+      if (foundBrand) document.getElementById('fBrand').value = foundBrand;
+      // Try parse Thai date like "16 ธ.ค."
+      if (row.postDate) {
+        const m = String(row.postDate).match(/(\d{1,2})\s*([^\d\s\-–]+)/);
+        if (m) {
+          const d = Number(m[1]);
+          const moIdx = THAI_MONTHS_SHORT.findIndex(tm => m[2].includes(tm.replace('.', '')));
+          if (moIdx >= 0 && d >= 1 && d <= 31) {
+            const yrMatch = String(row.monthGroup || '').match(/(\d{4})/);
+            const yr = yrMatch ? Number(yrMatch[1]) : new Date().getFullYear();
+            document.getElementById('fPostDate').value = `${yr}-${String(moIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          }
+        }
+      }
+      showToast('📊 ดึงข้อมูลจาก Process bar แล้ว');
+    }
+
+    function populateFilterOptions() {
+      // Month dropdown
+      const monthSel = document.getElementById('monthFilter');
+      const prevMonth = monthSel.value;
+      const monthSet = [];
+      allItems.forEach(item => {
+        const mg = item.monthGroup || deriveMonthGroup(item.postDate);
+        if (mg && !monthSet.includes(mg)) monthSet.push(mg);
+      });
+      monthSel.innerHTML = '<option value="all">📅 ทุกเดือน</option>' +
+        monthSet.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      if (monthSet.includes(prevMonth)) monthSel.value = prevMonth;
+
+      // Brand chips & datalist
+      const brandCounts = {};
+      allItems.forEach(item => {
+        const b = String(item.brand || 'อื่นๆ').trim();
+        brandCounts[b] = (brandCounts[b] || 0) + 1;
+      });
+      // Pin AIS first if it exists, then sort by count desc
+      const brandsSorted = Object.keys(brandCounts).sort((a, b) => {
+        if (a.toUpperCase() === 'AIS') return -1;
+        if (b.toUpperCase() === 'AIS') return 1;
+        return brandCounts[b] - brandCounts[a] || a.localeCompare(b);
+      });
+
+      const bar = document.getElementById('brandChipsBar');
+      const chipHtml = (val, label, isAis) => {
+        const active = selectedBrand === val;
+        const base = 'px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition cursor-pointer shrink-0 border ';
+        const style = active
+          ? (isAis ? 'bg-lime-600 text-white border-lime-500 shadow-xs' : 'bg-sky-600 text-white border-sky-500 shadow-xs')
+          : (isAis ? 'bg-lime-500/12 text-lime-700 dark:text-lime-300 border-lime-500/30 hover:bg-lime-500/20' : 'bg-slate-100 dark:bg-[#171822] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:border-sky-400/50');
+        return `<button type="button" onclick="selectBrandFilter('${escapeHtml(val).replace(/'/g, "\\'")}')" class="${base + style}">${label}</button>`;
+      };
+
+      bar.innerHTML = chipHtml('all', `ทั้งหมด (${allItems.length})`, false) +
+        brandsSorted.map(b => {
+          const isAis = b.toUpperCase() === 'AIS';
+          return chipHtml(b, `${isAis ? '🟢 ' : ''}${escapeHtml(b)} (${brandCounts[b]})`, isAis);
+        }).join('');
+
+      // Suggestions for form
+      const dl = document.getElementById('brandSuggestions');
+      const sugBrands = Array.from(new Set(['AIS', ...brandsSorted]));
+      dl.innerHTML = sugBrands.map(b => `<option value="${escapeHtml(b)}"></option>`).join('');
+
+      // Quick brand buttons in modal
+      const qBtns = document.getElementById('quickBrandBtns');
+      const topQuick = ['AIS', ...brandsSorted.filter(b => b.toUpperCase() !== 'AIS').slice(0, 5)];
+      qBtns.innerHTML = topQuick.map(b => {
+        const isAis = b.toUpperCase() === 'AIS';
+        return `<button type="button" onclick="document.getElementById('fBrand').value='${escapeHtml(b).replace(/'/g, "\\'")}'" class="px-2 py-0.5 rounded-full text-[10.5px] font-bold border cursor-pointer transition ${isAis ? 'bg-lime-500/15 text-lime-700 dark:text-lime-300 border-lime-500/35' : 'bg-slate-100 dark:bg-[#171822] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:border-sky-400'}">${isAis ? '🟢 ' : ''}${escapeHtml(b)}</button>`;
+      }).join('');
+    }
+
+    function selectBrandFilter(b) {
+      selectedBrand = b;
+      populateFilterOptions();
+      renderList();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      renderList();
+    }
+
+    function resetFilters() {
+      selectedBrand = 'all';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('monthFilter').value = 'all';
+      document.getElementById('formatFilter').value = 'all';
+      populateFilterOptions();
+      renderList();
+    }
+
+    function getFilteredItems() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      document.getElementById('btnClearSearch').classList.toggle('hidden', !q);
+      const monthVal = document.getElementById('monthFilter').value;
+      const fmtVal = document.getElementById('formatFilter').value;
+
+      return allItems.filter(item => {
+        if (selectedBrand !== 'all' && String(item.brand || '').trim() !== selectedBrand) return false;
+        const mg = item.monthGroup || deriveMonthGroup(item.postDate);
+        if (monthVal !== 'all' && mg !== monthVal) return false;
+        if (fmtVal !== 'all' && (item.format || 'short') !== fmtVal) return false;
+        if (q) {
+          const hay = [
+            item.brand,
+            item.title,
+            item.note,
+            item.postDate,
+            ...(item.links || []).map(l => l.platform + ' ' + l.url)
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderList() {
+      const filtered = getFilteredItems();
+      const totalLinks = filtered.reduce((acc, it) => acc + ((it.links || []).length), 0);
+      document.getElementById('totalBadge').textContent = `${filtered.length} งาน · ${totalLinks} ลิงค์`;
+      document.getElementById('copyFilteredLabel').textContent = selectedBrand !== 'all'
+        ? `ก๊อปส่ง ${selectedBrand} (${filtered.length})`
+        : `ก๊อปชุดนี้ (${filtered.length})`;
+
+      const container = document.getElementById('cardsContainer');
+      const emptyEl = document.getElementById('emptyState');
+
+      if (!filtered.length) {
+        container.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      // Group by monthGroup preserving order
+      const groups = [];
+      const gMap = new Map();
+      filtered.forEach(item => {
+        const mg = item.monthGroup || deriveMonthGroup(item.postDate);
+        if (!gMap.has(mg)) {
+          const grp = { month: mg, items: [] };
+          gMap.set(mg, grp);
+          groups.push(grp);
+        }
+        gMap.get(mg).items.push(item);
+      });
+
+      container.innerHTML = groups.map(grp => {
+        const grpLinks = grp.items.reduce((s, it) => s + (it.links || []).length, 0);
+        return `
+          <section class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2 px-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-white">📅 ${escapeHtml(grp.month)}</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-white/[0.08] text-slate-600 dark:text-slate-300">${grp.items.length} งาน · ${grpLinks} ลิงค์</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+              ${grp.items.map(renderCard).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    function renderCard(item) {
+      const fmt = getFormatMeta(item.format);
+      const isAis = String(item.brand || '').trim().toUpperCase() === 'AIS';
+      const brandCls = isAis
+        ? 'bg-lime-500/15 text-lime-700 dark:text-lime-300 border border-lime-500/35'
+        : 'bg-sky-500/12 text-sky-700 dark:text-sky-300 border border-sky-500/25';
+
+      const links = Array.isArray(item.links) ? item.links : [];
+      const pillsHtml = links.map(l => {
+        const pm = getPlatformMeta(l.platform);
+        return `
+          <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(l.url)}" class="plat-pill ${pm.cls} inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11.5px] font-bold no-underline">
+            <span>${pm.icon}</span>
+            <span>${escapeHtml(pm.label)}</span>
+          </a>
+        `;
+      }).join('');
+
+      return `
+        <article class="link-card rounded-2xl p-3.5 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <!-- Meta header -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${brandCls}">${isAis ? '🟢 ' : ''}${escapeHtml(item.brand || 'อื่นๆ')}</span>
+                <span class="px-1.5 py-0.5 rounded-lg text-[10.5px] font-bold border ${fmt.cls}">${fmt.icon} ${fmt.label}</span>
+                <span class="text-[11px] font-medium text-slate-400 dark:text-slate-400">· ${escapeHtml(formatThaiDateShort(item.postDate))}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="openModal('${escapeHtml(item.id)}')" title="แก้ไข" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs text-slate-400 hover:text-sky-500 hover:bg-slate-100 dark:hover:bg-white/[0.08] transition cursor-pointer">✏️</button>
+                <button type="button" onclick="confirmDelete('${escapeHtml(item.id)}')" title="ลบ" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition cursor-pointer">🗑️</button>
+              </div>
+            </div>
+
+            <!-- Title -->
+            <div>
+              <h3 class="text-[13.5px] font-bold text-slate-800 dark:text-slate-100 leading-snug break-words">${escapeHtml(item.title)}</h3>
+              ${item.note ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">💬 ${escapeHtml(item.note)}</p>` : ''}
+            </div>
+
+            <!-- Platform Link Pills -->
+            <div class="flex items-center flex-wrap gap-1.5 pt-0.5">
+              ${pillsHtml || '<span class="text-[11px] text-slate-400 italic">ยังไม่มีลิงค์</span>'}
+            </div>
+          </div>
+
+          <!-- Card Footer Action -->
+          <div class="pt-2.5 border-t border-slate-100 dark:border-white/[0.07] flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold text-slate-400 dark:text-slate-400">${links.length} ช่องทาง</span>
+            <button type="button" id="copyBtn-${escapeHtml(item.id)}" onclick="copySingleItem('${escapeHtml(item.id)}')" class="btn-satin-emerald inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11.5px] font-bold text-white cursor-pointer">
+              <span>📋</span>
+              <span>ก๊อปส่งลูกค้า</span>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function formatItemForClient(item) {
+      const header = `[${item.brand || 'งาน'}] ${item.title}${item.postDate ? ' (' + formatThaiDateShort(item.postDate) + ')' : ''}`;
+      const lines = (item.links || []).map(l => `${l.platform}: ${l.url}`);
+      return [header, ...lines].join('\n');
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      }
+    }
+
+    async function copySingleItem(id) {
+      const item = allItems.find(x => x.id === id);
+      if (!item) return;
+      const text = formatItemForClient(item);
+      await copyText(text);
+      const btn = document.getElementById('copyBtn-' + id);
+      if (btn) {
+        const old = btn.innerHTML;
+        btn.innerHTML = '<span>✅</span><span>ก๊อปแล้ว!</span>';
+        setTimeout(() => { btn.innerHTML = old; }, 1600);
+      }
+      showToast(`📋 ก๊อปลิงค์ "${item.title}" (${(item.links || []).length} ช่องทาง) แล้ว!`);
+    }
+
+    async function copyFilteredWorks() {
+      const list = getFilteredItems();
+      if (!list.length) return showToast('ไม่มีรายการให้ก๊อป', true);
+      const text = list.map(formatItemForClient).join('\n\n');
+      await copyText(text);
+      const totalL = list.reduce((s, it) => s + (it.links || []).length, 0);
+      showToast(`📋 ก๊อปส่งลูกค้าครบ ${list.length} งาน (${totalL} ลิงค์) แล้ว!`);
+    }
+
+    /* ================= MODAL LOGIC ================= */
+    function setFormFormat(fmt) {
+      document.getElementById('fFormat').value = fmt;
+      document.querySelectorAll('.fmt-btn').forEach(btn => {
+        const active = btn.getAttribute('data-fmt') === fmt;
+        btn.className = 'fmt-btn px-2 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ' +
+          (active
+            ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500'
+            : 'bg-slate-50 dark:bg-[#151620] text-slate-500 dark:text-slate-400 border-slate-200 dark:border-white/10');
+      });
+    }
+
+    function openModal(itemId) {
+      loadProcessBarOptions();
+      const modal = document.getElementById('linkModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const delBtn = document.getElementById('btnDeleteInsideModal');
+      document.getElementById('pbPickerSelect').value = '';
+
+      if (itemId) {
+        const item = allItems.find(x => x.id === itemId);
+        if (!item) return;
+        document.getElementById('editItemId').value = item.id;
+        document.getElementById('modalTitle').textContent = 'แก้ไขลิงค์งาน';
+        document.getElementById('fBrand').value = item.brand || '';
+        document.getElementById('fTitle').value = item.title || '';
+        document.getElementById('fPostDate').value = item.postDate || '';
+        document.getElementById('fNote').value = item.note || '';
+        setFormFormat(item.format || 'short');
+        modalLinks = (item.links || []).map(l => ({ platform: l.platform || detectPlatformFromUrl(l.url), url: l.url }));
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('editItemId').value = '';
+        document.getElementById('modalTitle').textContent = 'เพิ่มลิงค์งานใหม่';
+        document.getElementById('fBrand').value = selectedBrand !== 'all' ? selectedBrand : 'AIS';
+        document.getElementById('fTitle').value = '';
+        document.getElementById('fPostDate').value = getTodayIso();
+        document.getElementById('fNote').value = '';
+        setFormFormat('short');
+        modalLinks = [];
+        delBtn.classList.add('hidden');
+      }
+
+      syncSmartBoxFromLinks();
+      switchInputMode('smart');
+      setTimeout(() => document.getElementById('fTitle').focus(), 60);
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('linkModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchInputMode(mode) {
+      if (mode === 'smart' && currentInputMode === 'slots') {
+        collectLinksFromSlots();
+        syncSmartBoxFromLinks();
+      } else if (mode === 'slots' && currentInputMode === 'smart') {
+        // modalLinks is already up to date from smart mode
+      }
+      currentInputMode = mode;
+
+      const isSmart = mode === 'smart';
+      document.getElementById('modeSmartPanel').classList.toggle('hidden', !isSmart);
+      document.getElementById('modeSlotsPanel').classList.toggle('hidden', isSmart);
+
+      document.getElementById('tabSmartPaste').className = 'px-2.5 py-1 rounded-lg text-[11.5px] font-bold transition cursor-pointer ' +
+        (isSmart ? 'bg-white dark:bg-[#111218] text-sky-600 dark:text-sky-300 shadow-xs' : 'text-slate-500 dark:text-slate-400');
+      document.getElementById('tabManualSlots').className = 'px-2.5 py-1 rounded-lg text-[11.5px] font-bold transition cursor-pointer ' +
+        (!isSmart ? 'bg-white dark:bg-[#111218] text-sky-600 dark:text-sky-300 shadow-xs' : 'text-slate-500 dark:text-slate-400');
+
+      if (isSmart) renderSmartParsedList();
+      else renderSlotsUI();
+    }
+
+    function syncSmartBoxFromLinks() {
+      document.getElementById('smartPasteBox').value = modalLinks.map(l => `${l.platform}: ${l.url}`).join('\n');
+      renderSmartParsedList();
+    }
+
+    function onSmartPasteInput() {
+      const raw = document.getElementById('smartPasteBox').value || '';
+      const lines = raw.split(/\r?\n/);
+      const parsed = [];
+      lines.forEach(line => {
+        const urls = line.match(/https?:\/\/[^\s<>"]+/g);
+        if (!urls) return;
+        const lowerLine = line.toLowerCase();
+        urls.forEach(u => {
+          const cleanUrl = u.replace(/[),.;]+$/, '');
+          let plat = detectPlatformFromUrl(cleanUrl);
+          if (lowerLine.includes('photo') || lowerLine.includes('album')) plat = 'Album';
+          else if (lowerLine.startsWith('yt post')) plat = 'YT Post';
+          parsed.push({ platform: plat, url: cleanUrl });
+        });
+      });
+      modalLinks = parsed;
+      renderSmartParsedList();
+    }
+
+    function renderSmartParsedList() {
+      document.getElementById('modalLinkCount').textContent = modalLinks.length;
+      const box = document.getElementById('smartParsedList');
+      if (!modalLinks.length) {
+        box.innerHTML = `<div class="text-center py-3 text-[11.5px] rounded-xl border border-dashed border-slate-200 dark:border-white/10 text-slate-400">วางลิงค์ลงช่องด้านบน ระบบจะแยกแพลตฟอร์มแสดงให้ตรวจที่นี่ทันที</div>`;
+        return;
+      }
+      box.innerHTML = modalLinks.map((l, idx) => {
+        const opts = PLATFORM_OPTIONS.map(p => `<option value="${p}" ${l.platform === p ? 'selected' : ''}>${p}</option>`).join('');
+        return `
+          <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-[#151620] border border-slate-200 dark:border-white/10">
+            <select onchange="updateParsedPlatform(${idx}, this.value)" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-white dark:bg-[#1e202c] border border-slate-200 dark:border-white/12 text-slate-700 dark:text-slate-200 shrink-0 cursor-pointer">
+              ${opts}
+            </select>
+            <span class="text-[11.5px] text-slate-700 dark:text-slate-200 truncate flex-1">${escapeHtml(l.url)}</span>
+            <button type="button" onclick="removeParsedLink(${idx})" class="text-xs text-slate-400 hover:text-rose-500 px-1 cursor-pointer">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateParsedPlatform(idx, val) {
+      if (modalLinks[idx]) modalLinks[idx].platform = val;
+    }
+
+    function removeParsedLink(idx) {
+      modalLinks.splice(idx, 1);
+      syncSmartBoxFromLinks();
+    }
+
+    function renderSlotsUI() {
+      const defaultPlats = ['TikTok', 'IG', 'FB', 'X', 'Shorts', 'YouTube', 'Album', 'Web'];
+      const usedIdx = new Set();
+      const rows = [];
+
+      defaultPlats.forEach(p => {
+        const foundIdx = modalLinks.findIndex((l, i) => !usedIdx.has(i) && l.platform === p);
+        if (foundIdx !== -1) {
+          usedIdx.add(foundIdx);
+          rows.push({ platform: p, url: modalLinks[foundIdx].url });
+        } else {
+          rows.push({ platform: p, url: '' });
+        }
+      });
+
+      // Any extra duplicate platform links
+      modalLinks.forEach((l, i) => {
+        if (!usedIdx.has(i)) rows.push({ platform: l.platform, url: l.url });
+      });
+
+      const container = document.getElementById('slotsContainer');
+      container.innerHTML = rows.map(r => makeSlotRowHtml(r.platform, r.url)).join('');
+      updateSlotLinkCount();
+    }
+
+    function makeSlotRowHtml(plat, url) {
+      const opts = PLATFORM_OPTIONS.map(p => `<option value="${p}" ${plat === p ? 'selected' : ''}>${p}</option>`).join('');
+      return `
+        <div class="slot-row flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-[#151620] border border-slate-200 dark:border-white/10">
+          <select onchange="updateSlotLinkCount()" class="slot-plat text-[11px] font-bold px-2 py-1 rounded-lg bg-white dark:bg-[#1e202c] border border-slate-200 dark:border-white/12 text-slate-700 dark:text-slate-200 w-24 shrink-0 cursor-pointer">
+            ${opts}
+          </select>
+          <input type="url" value="${escapeHtml(url)}" oninput="onSlotUrlInput(this)" placeholder="https://..." class="slot-url flex-1 bg-transparent text-xs text-slate-800 dark:text-white outline-none" />
+          <button type="button" onclick="this.parentElement.remove(); updateSlotLinkCount()" class="text-xs text-slate-400 hover:text-rose-500 px-1 cursor-pointer">✕</button>
+        </div>
+      `;
+    }
+
+    function addExtraSlotRow() {
+      const container = document.getElementById('slotsContainer');
+      const div = document.createElement('div');
+      div.innerHTML = makeSlotRowHtml('Web', '').trim();
+      container.appendChild(div.firstChild);
+    }
+
+    function onSlotUrlInput(inp) {
+      const url = (inp.value || '').trim();
+      if (url.startsWith('http')) {
+        const detected = detectPlatformFromUrl(url);
+        const sel = inp.parentElement.querySelector('.slot-plat');
+        if (sel && sel.value === 'Web' && detected !== 'Web') sel.value = detected;
+      }
+      updateSlotLinkCount();
+    }
+
+    function collectLinksFromSlots() {
+      const rows = document.querySelectorAll('#slotsContainer .slot-row');
+      const res = [];
+      rows.forEach(r => {
+        const p = r.querySelector('.slot-plat').value;
+        const u = (r.querySelector('.slot-url').value || '').trim();
+        if (u) res.push({ platform: p, url: u });
+      });
+      modalLinks = res;
+      return res;
+    }
+
+    function updateSlotLinkCount() {
+      collectLinksFromSlots();
+      document.getElementById('modalLinkCount').textContent = modalLinks.length;
+    }
+
+    async function saveItem(e) {
+      e.preventDefault();
+      if (currentInputMode === 'slots') collectLinksFromSlots();
+
+      const id = document.getElementById('editItemId').value.trim();
+      const brand = document.getElementById('fBrand').value.trim();
+      const title = document.getElementById('fTitle').value.trim();
+      const format = document.getElementById('fFormat').value || 'short';
+      const postDate = document.getElementById('fPostDate').value || '';
+      const note = document.getElementById('fNote').value.trim();
+
+      if (!brand || !title) {
+        return showToast('กรุณากรอกแบรนด์และชื่อคอนเทนต์', true);
+      }
+
+      const btn = document.getElementById('btnSaveItem');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+
+      try {
+        const res = await fetch('/api/client-links', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: id ? 'update_item' : 'add_item',
+            id: id || undefined,
+            brand,
+            title,
+            format,
+            postDate,
+            monthGroup: deriveMonthGroup(postDate),
+            links: modalLinks,
+            note
+          })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'บันทึกไม่สำเร็จ');
+        allItems = Array.isArray(data.items) ? data.items : allItems;
+        closeModal();
+        populateFilterOptions();
+        renderList();
+        showToast(id ? '✅ อัปเดตลิงค์งานเรียบร้อย' : `✅ เพิ่มงาน "${title}" (${modalLinks.length} ลิงค์) แล้ว!`);
+      } catch (err) {
+        showToast('⚠️ ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 บันทึกลิงค์งาน';
+      }
+    }
+
+    async function confirmDelete(id) {
+      const item = allItems.find(x => x.id === id);
+      if (!item) return;
+      if (!confirm(`ยืนยันลบรายการ "${item.title}" (${(item.links || []).length} ลิงค์)?`)) return;
+      await deleteById(id);
+    }
+
+    async function deleteEditingItem() {
+      const id = document.getElementById('editItemId').value.trim();
+      if (!id) return;
+      const item = allItems.find(x => x.id === id);
+      if (!confirm(`ยืนยันลบรายการ "${item ? item.title : ''}"?`)) return;
+      await deleteById(id);
+      closeModal();
+    }
+
+    async function deleteById(id) {
+      try {
+        const res = await fetch('/api/client-links', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'delete_item', id })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'ลบไม่สำเร็จ');
+        allItems = allItems.filter(x => x.id !== id);
+        populateFilterOptions();
+        renderList();
+        showToast('🗑️ ลบรายการเรียบร้อยแล้ว');
+      } catch (err) {
+        showToast('⚠️ ' + err.message, true);
+      }
+    }
+
+    // Close modal on backdrop click or ESC
+    document.getElementById('linkModal').addEventListener('click', (e) => {
+      if (e.target.id === 'linkModal') closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // Boot
+    loadData(false);
+  </script>
+</body>
+</html>

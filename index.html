@@ -3059,11 +3059,11 @@
       let dailySelectedDate = getTodayStr(0);
       let dailyMemberFilter = 'all';
 
-      // Active View Tab Navigation ('calendar' | 'daily' | 'sheet')
+      // Active View Tab Navigation ('calendar' | 'daily' | 'sheet' | 'links')
       let activeViewTab = (function() {
         try {
           const saved = localStorage.getItem('team_taskflow_active_view');
-          if (saved && ['calendar', 'daily', 'sheet'].includes(saved)) {
+          if (saved && ['calendar', 'daily', 'sheet', 'links'].includes(saved)) {
             return saved;
           }
         } catch(e) {}
@@ -3092,10 +3092,12 @@
         try {
           localStorage.setItem('team_taskflow_theme', theme);
         } catch (e) {}
-        const embedFrame = document.getElementById('processBarEmbedFrame');
-        if (embedFrame && embedFrame.contentWindow) {
-          try { embedFrame.contentWindow.postMessage({ type: 'taskflow_theme', theme }, '*'); } catch (e) {}
-        }
+        ['processBarEmbedFrame', 'linksEmbedFrame'].forEach((fid) => {
+          const embedFrame = document.getElementById(fid);
+          if (embedFrame && embedFrame.contentWindow) {
+            try { embedFrame.contentWindow.postMessage({ type: 'taskflow_theme', theme }, '*'); } catch (e) {}
+          }
+        });
         updateThemeToggleButton();
       };
 
@@ -4146,6 +4148,7 @@
             case 'calendar': return '📅 ปฏิทินไทม์ไลน์';
             case 'daily': return '☀️ สรุปงานประจำวัน';
             case 'sheet': return '📊 Process bar';
+            case 'links': return '🔗 รวมลิงค์งาน';
             default: return '📅 ปฏิทินไทม์ไลน์';
           }
         };
@@ -4174,6 +4177,12 @@
                   <span>📊</span>
                   <span>Process bar</span>
                 </button>
+
+                <!-- 4. รวมลิงค์งาน -->
+                <button type="button" onclick="window.appActions.setActiveViewTab('links')" class="flex items-center space-x-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${activeTab === 'links' ? 'bg-gradient-to-b from-sky-500 to-cyan-600 text-white shadow-[0_4px_16px_rgba(14,165,233,0.42)] ring-1 ring-sky-300/40 font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-sky-700 dark:hover:text-sky-300 hover:bg-white/60 dark:hover:bg-slate-700/60 font-medium'}">
+                  <span>🔗</span>
+                  <span>รวมลิงค์งาน</span>
+                </button>
               </div>
 
               <!-- Quick Action Shortcuts -->
@@ -4201,7 +4210,7 @@
       const renderMobileBottomNav = (activeTab, tasksCount, todayDueCount, overdueCount, archivedCount) => {
         return `
           <nav id="mobileBottomNav" class="fixed left-3 right-3 bottom-[calc(env(safe-area-inset-bottom,0px)+10px)] z-40 md:hidden cal-m-floating-dock rounded-[18px] select-none">
-            <div class="max-w-md mx-auto grid grid-cols-3 items-stretch h-[54px] px-1.5 py-1 gap-1">
+            <div class="max-w-md mx-auto grid grid-cols-4 items-stretch h-[54px] px-1.5 py-1 gap-1">
               <!-- 1. ปฏิทิน -->
               <button type="button" onclick="window.appActions.setActiveViewTab('calendar')" class="flex flex-col items-center justify-center py-1 px-1 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'calendar' ? 'text-indigo-700 dark:text-white font-bold bg-indigo-500/12 dark:bg-indigo-500/22 border border-indigo-400/35' : 'text-slate-500 dark:text-slate-400'}">
                 <span class="text-[16px] leading-none mb-0.5">📅</span>
@@ -4223,6 +4232,12 @@
               <button type="button" onclick="window.appActions.setActiveViewTab('sheet')" class="flex flex-col items-center justify-center py-1 px-1 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'sheet' ? 'text-emerald-700 dark:text-emerald-200 font-bold bg-emerald-500/14 dark:bg-emerald-500/22 border border-emerald-400/40' : 'text-slate-500 dark:text-slate-400'}">
                 <span class="text-[16px] leading-none mb-0.5">📊</span>
                 <span class="text-[9.5px] leading-tight font-bold whitespace-nowrap">Process bar</span>
+              </button>
+
+              <!-- 4. รวมลิงค์งาน -->
+              <button type="button" onclick="window.appActions.setActiveViewTab('links')" class="flex flex-col items-center justify-center py-1 px-1 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'links' ? 'text-sky-700 dark:text-sky-200 font-bold bg-sky-500/14 dark:bg-sky-500/22 border border-sky-400/40' : 'text-slate-500 dark:text-slate-400'}">
+                <span class="text-[16px] leading-none mb-0.5">🔗</span>
+                <span class="text-[9.5px] leading-tight font-bold whitespace-nowrap">รวมลิงค์</span>
               </button>
             </div>
           </nav>
@@ -4296,9 +4311,16 @@
           </div>
         `;
 
-        // Preserve live Process Bar iframe during background D1 sync so user never loses filter/edit state
+        const linksEmbedSectionHtml = () => `
+          <div id="linksEmbedHost" class="bg-white dark:bg-[#111218] rounded-none md:rounded-2xl border-0 md:border border-slate-200/80 dark:border-white/[0.09] shadow-none md:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.45)] overflow-hidden w-full">
+            <iframe id="linksEmbedFrame" src="/links?embed=1" title="TECHMX รวมลิงค์งานลูกค้า" class="w-full h-[calc(100vh-132px)] md:h-[calc(100vh-205px)] min-h-[580px] border-0 block bg-slate-50 dark:bg-[#07070b]"></iframe>
+          </div>
+        `;
+
+        // Preserve live Process Bar / Links Hub iframe during background D1 sync so user never loses filter/edit state
         const existingSheetFrame = document.getElementById('processBarEmbedFrame');
-        if (activeViewTab === 'sheet' && existingSheetFrame) {
+        const existingLinksFrame = document.getElementById('linksEmbedFrame');
+        if ((activeViewTab === 'sheet' && existingSheetFrame) || (activeViewTab === 'links' && existingLinksFrame)) {
           const mobileNavContainer = document.getElementById('mobileBottomNavContainer');
           if (mobileNavContainer) {
             mobileNavContainer.innerHTML = renderMobileBottomNav(activeViewTab, displayedTasks.length, todayDueCount, overdueCount, archivedCount);
@@ -4312,6 +4334,8 @@
 
         if (activeViewTab === 'sheet') {
           contentHtml = sheetEmbedSectionHtml();
+        } else if (activeViewTab === 'links') {
+          contentHtml = linksEmbedSectionHtml();
         } else if (isManager) {
           /* ================= MANAGER VIEW SECTIONS ================= */
           const calendarSectionHtml = () => `
@@ -9402,7 +9426,7 @@ switchUser: (newUserId) => {
           openModal();
         },
         setActiveViewTab: (tab) => {
-          activeViewTab = ['calendar', 'daily', 'sheet'].includes(tab) ? tab : 'calendar';
+          activeViewTab = ['calendar', 'daily', 'sheet', 'links'].includes(tab) ? tab : 'calendar';
           try {
             localStorage.setItem('team_taskflow_active_view', activeViewTab);
           } catch(e) {}
