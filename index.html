@@ -618,10 +618,82 @@
     html.dark #syncDiagnosticModal > div,
     html.dark #archiveModal > div,
     html.dark #overdueModal > div,
-    html.dark #calendarDayModal > div {
+    html.dark #calendarDayModal > div,
+    html.dark #mobileToolsModal > div,
+    html.dark #mobileCalFilterModal > div {
       background-color: #111218 !important;
       border-color: rgba(255, 255, 255, 0.11) !important;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 28px 60px -12px rgba(0, 0, 0, 0.82) !important;
+    }
+
+    /* ================= MODERN 2026 MOBILE APP UI (< 768px) ================= */
+    .cal-m-weighted-7 {
+      display: grid;
+      grid-template-columns: 0.52fr 1.192fr 1.192fr 1.192fr 1.192fr 1.192fr 0.52fr;
+    }
+    .cal-m-cell {
+      background: #ffffff;
+      border-right: 1px solid rgba(226, 232, 240, 0.9);
+    }
+    .cal-m-cell:last-child { border-right: none; }
+    html.dark .cal-m-cell {
+      background: #12131b !important;
+      border-right-color: rgba(255, 255, 255, 0.06) !important;
+    }
+    .cal-m-cell-muted {
+      background: #f8fafc;
+      opacity: 0.52;
+    }
+    html.dark .cal-m-cell-muted {
+      background: #0a0b0f !important;
+      opacity: 0.48;
+    }
+    .cal-m-cell-wknd {
+      background: repeating-linear-gradient(-45deg, rgba(15, 23, 42, 0.035) 0 3px, transparent 3px 7px), #f1f5f9;
+    }
+    html.dark .cal-m-cell-wknd {
+      background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.028) 0 3px, transparent 3px 7px), #090a0f !important;
+    }
+    .cal-m-cell-today {
+      background: #f5f3ff;
+      box-shadow: inset 0 0 0 1.25px rgba(99, 102, 241, 0.65);
+    }
+    html.dark .cal-m-cell-today {
+      background: #17162e !important;
+      box-shadow: inset 0 0 0 1.25px rgba(129, 140, 248, 0.72) !important;
+    }
+    .cal-m-bar {
+      border-radius: 5px;
+      padding: 2.5px 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 3px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      min-width: 0;
+    }
+    .cal-m-bar-wrap2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      word-break: break-word;
+    }
+    .cal-m-bar-one {
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      display: block;
+    }
+    .cal-m-floating-dock {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow: 0 10px 30px -6px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    html.dark .cal-m-floating-dock {
+      background: rgba(18, 19, 28, 0.94) !important;
+      border-color: rgba(255, 255, 255, 0.11) !important;
+      box-shadow: 0 14px 34px -6px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
     }
 
     /* Mobile Bottom Sheet Smooth Slide-up Keyframes */
@@ -667,9 +739,48 @@
 <body class="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200">
 
   <!-- Header Navigation -->
-  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 shadow-xs transition-colors duration-200">
-    <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-14 sm:h-16 gap-1.5 sm:gap-2">
+  <header class="bg-white dark:bg-[#0d0e15] border-b border-slate-200 dark:border-white/[0.08] sticky top-0 z-30 shadow-xs transition-colors duration-200">
+    <div class="max-w-7xl mx-auto px-2.5 md:px-6 lg:px-8">
+      <!-- Modern 2026 Single-Row Mobile Header (< 768px) -->
+      <div class="flex md:hidden items-center justify-between h-[52px] gap-1.5">
+        <div class="relative inline-flex items-center min-w-0">
+          <select id="mobileUserSelector" aria-label="สลับมุมมอง" class="appearance-none bg-slate-100 dark:bg-[#171822] text-slate-800 dark:text-white text-xs font-extrabold py-1.5 pl-2.5 pr-7 rounded-[10px] border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer max-w-[138px] truncate">
+            <option value="manager">👑 ภาพรวม</option>
+            <optgroup label="── บอร์ดทีม ──">
+              <option value="non">👨‍💻 นนท์</option>
+              <option value="aun">🧑‍💻 อั๋น</option>
+              <option value="eyeta">👩‍💼 อายตา</option>
+              <option value="rang">🧔 หรั่ง</option>
+              <option value="tanya">👩‍💻 ธัญญ่า</option>
+              <option value="france">🧑‍🎨 ฟร้องซ์</option>
+            </optgroup>
+          </select>
+          <span class="pointer-events-none absolute right-2 text-[10px] text-slate-500 dark:text-slate-400">▾</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="document.getElementById('btnOpenCreateModal').click()" class="cal-banner-btn-create inline-flex items-center gap-1.5 text-white text-[11.5px] font-bold pl-1.5 pr-2.5 h-[31px] rounded-[9px] cursor-pointer">
+            <span class="cal-white-icon-tile w-[18px] h-[18px] rounded-[5px] inline-flex items-center justify-center shrink-0">
+              <svg class="w-3 h-3 stroke-[3]" fill="none" stroke="#4f46e5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
+            </span>
+            <span>งาน</span>
+          </button>
+
+          <button type="button" onclick="window.appActions.openLeaveModal()" class="cal-banner-btn-leave inline-flex items-center gap-1 text-white text-[11.5px] font-bold pl-1.5 pr-2 h-[31px] rounded-[9px] cursor-pointer">
+            <span class="cal-white-icon-tile w-[18px] h-[18px] rounded-[5px] inline-flex items-center justify-center shrink-0 text-[10.5px] leading-none">🌴</span>
+            <span>ลา</span>
+            <span id="mobileLeaveBadge" class="hidden cal-banner-count-pill min-w-[16px] h-[16px] px-1 rounded-[5px] text-[9.5px] font-extrabold leading-none">0</span>
+          </button>
+
+          <button type="button" onclick="window.appActions.openMobileToolsModal()" title="ตั้งค่า & เครื่องมือ" class="relative w-[31px] h-[31px] rounded-[9px] bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 inline-flex items-center justify-center text-sm cursor-pointer active:scale-95 transition">
+            <span>⚙️</span>
+            <span id="mobileCloudDot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-slate-400 ring-2 ring-white dark:ring-[#0d0e15]"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Header (>= 768px, untouched) -->
+      <div class="hidden md:flex items-center justify-between h-14 sm:h-16 gap-1.5 sm:gap-2">
         <!-- Logo -->
         <div class="flex items-center space-x-1.5 sm:space-x-3 min-w-0 shrink">
           <div class="relative group w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-600 text-white flex items-center justify-center font-bold text-base sm:text-xl shadow-[0_4px_16px_rgba(147,51,234,0.45)] ring-2 ring-purple-300/40 shrink-0">
@@ -751,8 +862,8 @@
     </div>
   </header>
 
-  <!-- Banner Area (Modern 2026 Graphite Matte) -->
-  <div class="relative overflow-hidden bg-gradient-to-b from-[#12131b] to-[#0e0f15] text-white py-3.5 sm:py-4 px-2 sm:px-6 lg:px-8 border-b border-white/[0.08]">
+  <!-- Banner Area (Modern 2026 Graphite Matte - Desktop Only to save 180px on Mobile) -->
+  <div class="hidden md:block relative overflow-hidden bg-gradient-to-b from-[#12131b] to-[#0e0f15] text-white py-3.5 sm:py-4 px-2 sm:px-6 lg:px-8 border-b border-white/[0.08]">
     <!-- Subtle Top Rim Highlight -->
     <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent pointer-events-none"></div>
 
@@ -793,7 +904,7 @@
   <div class="fixed bottom-12 left-[-12rem] w-[34rem] h-[34rem] bg-gradient-to-tr from-indigo-500/10 via-purple-500/5 to-transparent rounded-full blur-3xl pointer-events-none -z-10"></div>
 
   <!-- Main Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-2 sm:px-6 lg:px-8 pt-3 sm:pt-6 pb-28 md:pb-6 space-y-3.5 sm:space-y-6 overflow-x-hidden">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-0 md:px-6 lg:px-8 pt-0 md:pt-6 pb-24 md:pb-6 space-y-3 md:space-y-6 overflow-x-hidden">
     <!-- Dynamic Content will be rendered here -->
     <div id="appRoot" class="space-y-4 sm:space-y-6 w-full"></div>
   </main>
@@ -1987,6 +2098,29 @@
     </div>
   </div>
 
+
+  <!-- Mobile Tools & Settings Bottom Sheet (md:hidden) -->
+  <div id="mobileToolsModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-end justify-center md:hidden" onclick="if(event.target===this) window.appActions.closeMobileToolsModal()">
+    <div class="mobile-bottom-sheet bg-white dark:bg-[#111218] border-t border-slate-200 dark:border-white/15 rounded-t-3xl w-full max-w-lg max-h-[85vh] overflow-y-auto px-4 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-2xl space-y-3.5">
+      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-white/20 mx-auto"></div>
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-white/[0.08]">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-800 dark:text-white">⚙️ เครื่องมือ & การตั้งค่า</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Team TaskFlow Mobile</p>
+        </div>
+        <button type="button" onclick="window.appActions.closeMobileToolsModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#171822] text-slate-500 dark:text-slate-300 flex items-center justify-center text-sm font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="mobileToolsContent" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Mobile Calendar Filter & Holidays Bottom Sheet (md:hidden) -->
+  <div id="mobileCalFilterModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-end justify-center md:hidden" onclick="if(event.target===this) window.appActions.closeMobileCalFilterModal()">
+    <div class="mobile-bottom-sheet bg-white dark:bg-[#111218] border-t border-slate-200 dark:border-white/15 rounded-t-3xl w-full max-w-lg max-h-[85vh] overflow-y-auto px-4 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-2xl space-y-3.5">
+      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-white/20 mx-auto"></div>
+      <div id="mobileCalFilterContent" class="space-y-3.5"></div>
+    </div>
+  </div>
 
   <!-- Mobile-First Bottom Navigation Bar Container (md:hidden) -->
   <div id="mobileBottomNavContainer"></div>
@@ -3218,10 +3352,24 @@
           }
         }
 
+        // Sync Mobile Header Cloud Dot
+        const mDot = document.getElementById('mobileCloudDot');
+        if (mDot) {
+          mDot.className = 'absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white dark:ring-[#0d0e15] transition-all duration-300';
+          if (status === 'connected') mDot.classList.add('bg-emerald-500');
+          else if (status === 'syncing') mDot.classList.add('bg-amber-400', 'animate-pulse');
+          else if (status === 'error') mDot.classList.add('bg-rose-500');
+          else mDot.classList.add('bg-slate-400');
+        }
+
         // Refresh modal if open
         const modal = document.getElementById('syncDiagnosticModal');
         if (modal && !modal.classList.contains('hidden')) {
           renderSyncDiagnosticModalContent();
+        }
+        const mTools = document.getElementById('mobileToolsModal');
+        if (mTools && !mTools.classList.contains('hidden')) {
+          renderMobileToolsContent();
         }
       };
 
@@ -3987,27 +4135,6 @@
         };
 
         return `
-          <!-- Mobile Top Quick Bar (md:hidden) -->
-          <div class="md:hidden flex items-center justify-between gap-2 px-1 py-1 bg-white/70 dark:bg-slate-900/70 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-2xs backdrop-blur-xs">
-            <div class="flex items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium pl-1">
-              <span>มุมมอง:</span>
-              <span class="font-bold text-indigo-600 dark:text-indigo-400">${getTabTitle(activeTab)}</span>
-            </div>
-            <div class="flex items-center space-x-1.5 shrink-0">
-              ${overdueCount > 0 ? `
-                <button type="button" onclick="window.appActions.openOverdueModal()" class="flex items-center space-x-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-900/70 shadow-2xs active:scale-95 transition cursor-pointer animate-pulse" title="มีงานค้างเกินกำหนด ${overdueCount} รายการ คลิกเพื่อดู">
-                  <span>🚨 ค้างส่ง</span>
-                  <span class="font-black">${overdueCount}</span>
-                </button>
-              ` : ''}
-
-              <button type="button" onclick="window.appActions.openArchiveModal()" class="flex items-center space-x-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition shadow-2xs active:scale-95 cursor-pointer" title="ดูคลังประวัติงานที่ทำเสร็จแล้ว">
-                <span>📦 คลัง</span>
-                <span class="text-[10px] px-1.5 py-0.2 rounded-full font-bold ${archivedCount > 0 ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300' : 'bg-slate-200 dark:bg-slate-700 text-slate-500'}">${archivedCount}</span>
-              </button>
-            </div>
-          </div>
-
           <!-- Desktop / Tablet Segmented Docked Card (hidden md:block) -->
           <div id="viewSwitcherNav" class="hidden md:block bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl border border-purple-200/50 dark:border-purple-900/40 p-2 sm:p-2.5 shadow-[0_10px_30px_-5px_rgba(147,51,234,0.12),0_4px_10px_-2px_rgba(0,0,0,0.04)] transition-all">
             <div class="flex items-center justify-between gap-2 overflow-x-auto custom-scrollbar no-scrollbar py-0.5">
@@ -4048,28 +4175,37 @@
         `;
       };
 
-      // Direction 3: Mobile-First Bottom Navigation Bar
+      // Modern 2026 Floating Mobile Bottom Dock
       const renderMobileBottomNav = (activeTab, tasksCount, todayDueCount, overdueCount, archivedCount) => {
         return `
-          <nav id="mobileBottomNav" class="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-purple-100/60 dark:border-purple-900/40 shadow-[0_-4px_25px_rgba(147,51,234,0.08)] pb-[calc(env(safe-area-inset-bottom,0px)+0.2rem)] select-none">
-            <div class="max-w-md mx-auto grid grid-cols-2 items-stretch h-[60px] px-2 py-1 gap-1.5">
-              <!-- 1. ปฏิทินไทม์ไลน์ -->
-              <button type="button" onclick="window.appActions.setActiveViewTab('calendar')" class="flex flex-col items-center justify-center py-1 px-1 rounded-xl transition cursor-pointer active:scale-95 ${activeTab === 'calendar' ? 'text-purple-600 dark:text-purple-300 font-bold bg-gradient-to-b from-purple-500/15 to-violet-500/10 dark:from-purple-500/25 dark:to-violet-500/15 border border-purple-400/35 shadow-[0_2px_12px_rgba(147,51,234,0.25)]' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">
-                <div class="relative inline-flex items-center justify-center leading-none mb-0.5">
-                  <span class="text-xl">📅</span>
-                </div>
-                <span class="text-[11px] leading-tight font-medium tracking-tight">ปฏิทินไทม์ไลน์</span>
+          <nav id="mobileBottomNav" class="fixed left-3 right-3 bottom-[calc(env(safe-area-inset-bottom,0px)+10px)] z-40 md:hidden cal-m-floating-dock rounded-[18px] select-none">
+            <div class="max-w-md mx-auto grid grid-cols-3 items-stretch h-[54px] px-1.5 py-1 gap-1">
+              <!-- 1. ปฏิทิน -->
+              <button type="button" onclick="window.appActions.setActiveViewTab('calendar')" class="flex flex-col items-center justify-center py-1 px-1 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'calendar' ? 'text-indigo-700 dark:text-white font-bold bg-indigo-500/12 dark:bg-indigo-500/22 border border-indigo-400/35' : 'text-slate-500 dark:text-slate-400'}">
+                <span class="text-[16px] leading-none mb-0.5">📅</span>
+                <span class="text-[10px] leading-tight font-bold">ปฏิทิน</span>
               </button>
 
-              <!-- 2. สรุปงานประจำวัน -->
-              <button type="button" onclick="window.appActions.setActiveViewTab('daily')" class="flex flex-col items-center justify-center py-1 px-1 rounded-xl transition cursor-pointer active:scale-95 ${activeTab === 'daily' ? 'text-purple-600 dark:text-purple-300 font-bold bg-gradient-to-b from-purple-500/15 to-violet-500/10 dark:from-purple-500/25 dark:to-violet-500/15 border border-purple-400/35 shadow-[0_2px_12px_rgba(147,51,234,0.25)]' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">
+              <!-- 2. สรุปรายวัน -->
+              <button type="button" onclick="window.appActions.setActiveViewTab('daily')" class="flex flex-col items-center justify-center py-1 px-1 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'daily' ? 'text-indigo-700 dark:text-white font-bold bg-indigo-500/12 dark:bg-indigo-500/22 border border-indigo-400/35' : 'text-slate-500 dark:text-slate-400'}">
                 <div class="relative inline-flex items-center justify-center leading-none mb-0.5">
-                  <span class="text-xl">☀️</span>
+                  <span class="text-[16px]">☀️</span>
                   ${todayDueCount > 0 ? `
-                    <span class="absolute -top-1 -right-2.5 px-1 min-w-[15px] h-[15px] flex items-center justify-center text-[9px] font-black bg-rose-500 text-white rounded-full ring-2 ring-white dark:ring-slate-900">${todayDueCount}</span>
+                    <span class="absolute -top-1 -right-2.5 px-1 min-w-[14px] h-[14px] flex items-center justify-center text-[9px] font-black bg-rose-500 text-white rounded-full ring-2 ring-white dark:ring-[#12131c]">${todayDueCount}</span>
                   ` : ''}
                 </div>
-                <span class="text-[11px] leading-tight font-medium tracking-tight">สรุปงานรายวัน</span>
+                <span class="text-[10px] leading-tight font-bold">สรุปรายวัน</span>
+              </button>
+
+              <!-- 3. คลังงาน -->
+              <button type="button" onclick="window.appActions.openArchiveModal()" class="flex flex-col items-center justify-center py-1 px-1 rounded-[12px] transition cursor-pointer active:scale-95 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white">
+                <div class="relative inline-flex items-center justify-center leading-none mb-0.5">
+                  <span class="text-[16px]">📦</span>
+                  ${archivedCount > 0 ? `
+                    <span class="absolute -top-1 -right-2.5 px-1 min-w-[14px] h-[14px] flex items-center justify-center text-[9px] font-bold bg-emerald-600 text-white rounded-full ring-2 ring-white dark:ring-[#12131c]">${archivedCount}</span>
+                  ` : ''}
+                </div>
+                <span class="text-[10px] leading-tight font-bold">คลังงาน</span>
               </button>
             </div>
           </nav>
@@ -4142,8 +4278,8 @@
         if (isManager) {
           /* ================= MANAGER VIEW SECTIONS ================= */
           const calendarSectionHtml = () => `
-            <div class="bg-white/95 dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-3 sm:p-5 shadow-[0_8px_30px_-6px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(147,51,234,0.05)] hover:border-purple-300/50 dark:hover:border-purple-800/50 transition-all space-y-3.5 sm:space-y-4 max-w-full overflow-hidden">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="bg-white/95 dark:bg-slate-900/90 rounded-none md:rounded-2xl border-0 md:border border-slate-200/80 dark:border-slate-800/80 p-0 md:p-5 shadow-none md:shadow-[0_8px_30px_-6px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(147,51,234,0.05)] hover:border-purple-300/50 dark:hover:border-purple-800/50 transition-all md:space-y-4 max-w-full overflow-hidden">
+              <div class="hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center space-x-2.5">
                   <span class="p-2 bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-600 text-white rounded-xl text-lg shadow-[0_4px_14px_rgba(147,51,234,0.4)] ring-1 ring-white/20">📅</span>
                   <div>
@@ -4157,7 +4293,7 @@
           `;
 
           const dailySectionHtml = () => `
-            <div class="bg-white/95 dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-3 sm:p-5 shadow-[0_8px_30px_-6px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(147,51,234,0.05)] hover:border-purple-300/50 dark:hover:border-purple-800/50 transition-all space-y-3.5 sm:space-y-4">
+            <div class="mx-2 md:mx-0 mt-2 md:mt-0 bg-white/95 dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-3 sm:p-5 shadow-[0_8px_30px_-6px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(147,51,234,0.05)] hover:border-purple-300/50 dark:hover:border-purple-800/50 transition-all space-y-3.5 sm:space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center space-x-2.5">
                   <span class="p-2 bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-xl text-lg shadow-[0_4px_14px_rgba(245,158,11,0.4)] ring-1 ring-white/20">☀️</span>
@@ -4182,7 +4318,7 @@
           }).length;
 
           const memberHeaderStatsHtml = `
-            <div class="space-y-4">
+            <div class="${activeViewTab === 'calendar' ? 'hidden md:block' : 'mx-2 md:mx-0 mt-2 md:mt-0'} space-y-4">
               <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center space-x-2.5 sm:space-x-3">
                   <span class="text-2xl sm:text-3xl">${currentUser.avatar}</span>
@@ -4207,8 +4343,8 @@
           `;
 
           const memberCalendarHtml = () => `
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-5 shadow-xs space-y-3.5 sm:space-y-4 max-w-full overflow-hidden">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="bg-white dark:bg-slate-900 rounded-none md:rounded-2xl border-0 md:border border-slate-200 dark:border-slate-800 p-0 md:p-5 shadow-none md:shadow-xs md:space-y-4 max-w-full overflow-hidden">
+              <div class="hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center space-x-2.5">
                   <span class="p-2 bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 rounded-xl text-lg">📅</span>
                   <div>
@@ -4222,7 +4358,7 @@
           `;
 
           const memberDailyHtml = () => `
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-5 shadow-xs space-y-3.5 sm:space-y-4">
+            <div class="mx-2 md:mx-0 mt-2 md:mt-0 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-5 shadow-xs space-y-3.5 sm:space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center space-x-2.5">
                   <span class="p-2 bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 rounded-xl text-lg">☀️</span>
@@ -4246,6 +4382,18 @@
         const mobileNavContainer = document.getElementById('mobileBottomNavContainer');
         if (mobileNavContainer) {
           mobileNavContainer.innerHTML = renderMobileBottomNav(activeViewTab, displayedTasks.length, todayDueCount, overdueCount, archivedCount);
+        }
+
+        // Sync Mobile User Selector & Open Sheets
+        const mobileSel = document.getElementById('mobileUserSelector');
+        if (mobileSel) mobileSel.value = currentUserId;
+        const mFilterModal = document.getElementById('mobileCalFilterModal');
+        if (mFilterModal && !mFilterModal.classList.contains('hidden')) {
+          renderMobileCalFilterContent();
+        }
+        const mToolsModal = document.getElementById('mobileToolsModal');
+        if (mToolsModal && !mToolsModal.classList.contains('hidden')) {
+          renderMobileToolsContent();
         }
 
         bindEventListeners();
@@ -4701,9 +4849,129 @@
         const longCount = taskList.filter(t => (t.videoFormat || t.workFormat) === 'long' || (!t.videoFormat && !t.workFormat)).length;
         const shortCount = taskList.filter(t => (t.videoFormat || t.workFormat) === 'short').length;
         const graphicCount = taskList.filter(t => (t.videoFormat || t.workFormat) === 'graphic').length;
+        const activeFilterCount = (calendarVideoFormatFilter !== 'all' ? 1 : 0) + currentSelectedTypes.length;
+        const mobileOverdueCount = taskList.filter(t => t.status !== 'done' && t.deadline && t.deadline < todayStr).length;
+        const mobileWeekdays = ['อา', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัส', 'ศุกร์', 'ส'];
 
         return `
-          <div class="space-y-3.5">
+          <div class="space-y-0 md:space-y-3.5">
+            <!-- ==================== MODERN 2026 MOBILE 7-DAY WEIGHTED CALENDAR (< 768px) ==================== -->
+            <div class="md:hidden bg-slate-50 dark:bg-[#09090d]">
+              <!-- Compact Mobile Month Bar -->
+              <div class="sticky top-[52px] z-20 bg-white/95 dark:bg-[#0b0c12]/95 backdrop-blur-md border-b border-slate-200 dark:border-white/[0.08] px-2.5 py-2 flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1 min-w-0">
+                  <button type="button" onclick="window.appActions.calendarPrevMonth()" class="w-6 h-6 rounded-[7px] bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 text-[10px] inline-flex items-center justify-center active:scale-90 transition cursor-pointer shrink-0" title="เดือนก่อนหน้า">◀</button>
+                  <span class="text-[13px] font-extrabold text-slate-800 dark:text-white truncate px-1">${THAI_MONTHS[month]} ${year + 543}</span>
+                  <button type="button" onclick="window.appActions.calendarNextMonth()" class="w-6 h-6 rounded-[7px] bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 text-[10px] inline-flex items-center justify-center active:scale-90 transition cursor-pointer shrink-0" title="เดือนถัดไป">▶</button>
+                  <button type="button" onclick="window.appActions.calendarToday()" class="ml-0.5 px-2 h-6 rounded-[7px] bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-[10.5px] font-bold text-indigo-600 dark:text-indigo-300 active:scale-95 transition cursor-pointer shrink-0">วันนี้</button>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${lastMovedTaskInfo ? `
+                    <button type="button" onclick="window.appActions.undoLastDateMove()" class="px-2 h-6 rounded-[7px] bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-200 text-[10px] font-bold cursor-pointer">↩️</button>
+                  ` : ''}
+                  ${mobileOverdueCount > 0 ? `
+                    <button type="button" onclick="window.appActions.openOverdueModal()" class="px-2 h-6 rounded-[7px] bg-rose-500/15 border border-rose-500/35 text-rose-600 dark:text-rose-300 text-[10px] font-extrabold inline-flex items-center gap-0.5 cursor-pointer animate-pulse">
+                      <span>🚨</span>
+                      <span>${mobileOverdueCount}</span>
+                    </button>
+                  ` : ''}
+                  <button type="button" onclick="window.appActions.openMobileCalFilterModal()" class="px-2.5 h-6 rounded-[8px] border text-[10.5px] font-bold inline-flex items-center gap-1 active:scale-95 transition cursor-pointer ${activeFilterCount > 0 ? 'bg-indigo-600 text-white border-indigo-400/50 shadow-xs' : 'bg-slate-100 dark:bg-[#171822] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200'}">
+                    <span>🎛️</span>
+                    <span>กรอง${activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 7-Day Weighted Weekday Header (Mon-Fri wide, Sat-Sun compact) -->
+              <div class="cal-m-weighted-7 text-center text-[10px] font-bold py-1.5 border-b border-slate-200 dark:border-white/[0.08] bg-slate-100/90 dark:bg-[#0d0e15] text-slate-600 dark:text-slate-400">
+                ${mobileWeekdays.map((w, idx) => `<div class="${idx === 0 || idx === 6 ? 'text-rose-500 dark:text-rose-400' : ''}">${w}</div>`).join('')}
+              </div>
+
+              <!-- Auto-Expanding Week Rows (Mode X: Shows ALL tasks, Zero hidden +N) -->
+              <div class="divide-y divide-slate-200 dark:divide-white/[0.08]">
+                ${packedWeeks.map(({ weekDays, segments, dayCounts }) => {
+                  const weekHasHolidayOrLeave = weekDays.some(c => c.isCurrentMonth && (getThaiHoliday(c.dateStr) || getLeavesOnDate(c.dateStr).length > 0));
+                  const taskStartRow = weekHasHolidayOrLeave ? 3 : 2;
+
+                  return `
+                    <div class="relative min-h-[96px]">
+                      <!-- Background Weighted 7-Day Cells (Tap day -> Bottom Sheet) -->
+                      <div class="absolute inset-0 cal-m-weighted-7">
+                        ${weekDays.map((cell, dayIdx) => {
+                          const isToday = cell.dateStr === todayStr;
+                          const isWeekend = dayIdx === 0 || dayIdx === 6;
+                          const cls = !cell.isCurrentMonth
+                            ? 'cal-m-cell cal-m-cell-muted'
+                            : (isToday
+                                ? 'cal-m-cell cal-m-cell-today'
+                                : (isWeekend ? 'cal-m-cell cal-m-cell-wknd' : 'cal-m-cell'));
+                          return `<div onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')" class="${cls} h-full cursor-pointer"></div>`;
+                        }).join('')}
+                      </div>
+
+                      <!-- Foreground Spanning Layer -->
+                      <div class="relative z-10 pointer-events-none cal-m-weighted-7 gap-y-[2.5px] gap-x-[1.5px] px-[1px] pb-[6px]">
+                        ${weekDays.map((cell, dayIdx) => {
+                          const isToday = cell.dateStr === todayStr;
+                          const isWeekend = dayIdx === 0 || dayIdx === 6;
+                          const holiday = cell.isCurrentMonth ? getThaiHoliday(cell.dateStr) : null;
+                          const cellLeaves = cell.isCurrentMonth ? getLeavesOnDate(cell.dateStr) : [];
+                          const totalCount = dayCounts[dayIdx] || 0;
+
+                          return `
+                            <div style="grid-column: ${dayIdx + 1}; grid-row: 1;" onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')" class="pointer-events-auto cursor-pointer px-1 pt-1 pb-0.5 flex items-center justify-between gap-0.5 min-w-0">
+                              <span class="text-[10px] font-extrabold leading-none ${isToday ? 'px-1.5 py-[2px] rounded-[4px] bg-indigo-600 text-white' : (holiday || isWeekend ? 'text-rose-500 dark:text-rose-400' : (!cell.isCurrentMonth ? 'text-slate-400 dark:text-slate-600' : 'text-slate-700 dark:text-slate-300'))}">
+                                ${cell.dayNumber}
+                              </span>
+                              ${totalCount >= 4 && !isWeekend ? `<span class="text-[8px] font-extrabold px-1 py-[0.5px] rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 leading-tight">${totalCount}</span>` : ''}
+                            </div>
+                            ${weekHasHolidayOrLeave && (holiday || cellLeaves.length > 0) ? `
+                              <div style="grid-column: ${dayIdx + 1}; grid-row: 2;" onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')" class="pointer-events-auto cursor-pointer px-[1px] space-y-[2px] min-w-0">
+                                ${holiday ? `
+                                  <div class="cal-m-bar cal-m-bar-one bg-gradient-to-b from-rose-600 to-rose-700 text-white !text-[8.5px] !py-[1.5px] !px-[3px]">🚩${isWeekend ? '' : ' '}${escapeHtml(holiday)}</div>
+                                ` : ''}
+                                ${cellLeaves.length > 0 ? (() => {
+                                  const lv = cellLeaves[0];
+                                  const m = TEAM_MEMBERS.find(tm => tm.id === lv.userId);
+                                  const lvName = m ? m.name : lv.userName;
+                                  return `<div class="cal-m-bar cal-m-bar-one bg-gradient-to-b from-amber-500 to-amber-600 text-slate-950 !text-[8.5px] !py-[1.5px] !px-[3px]">🌴 ${escapeHtml(lvName)}${cellLeaves.length > 1 ? ` +${cellLeaves.length - 1}` : ''}</div>`;
+                                })() : ''}
+                              </div>
+                            ` : ''}
+                          `;
+                        }).join('')}
+
+                        ${segments.map(seg => {
+                          const { task, startIdx, spanCols, slotIdx, maxDate, continuesFromPrevWeek, continuesToNextWeek } = seg;
+                          const isDone = task.status === 'done';
+                          const isOverdue = !isDone && maxDate < todayStr;
+                          const colConf = TASK_COLORS[task.color] || TASK_COLORS['blue'];
+                          const isBusyDay = (dayCounts[startIdx] || 0) >= 4;
+                          const isSingleDay = spanCols === 1;
+                          const barTextMode = (isSingleDay && !isBusyDay && startIdx > 0 && startIdx < 6) ? 'cal-m-bar-wrap2' : 'cal-m-bar-one';
+                          const leftCap = continuesFromPrevWeek ? 'rounded-l-none' : '';
+                          const rightCap = continuesToNextWeek ? 'rounded-r-none' : '';
+                          const overdueCls = isOverdue ? 'ring-1 ring-rose-400' : '';
+                          const doneCls = isDone ? 'opacity-60 line-through' : '';
+
+                          return `
+                            <div style="grid-column: ${startIdx + 1} / span ${spanCols}; grid-row: ${slotIdx + taskStartRow};"
+                                 onclick="event.stopPropagation(); window.appActions.openTaskDetails('${task.id}')"
+                                 class="pointer-events-auto cursor-pointer cal-m-bar ${barTextMode} ${colConf.card} ${leftCap} ${rightCap} ${overdueCls} ${doneCls} active:scale-[0.98] transition">
+                              ${continuesFromPrevWeek ? '◂' : ''}${isOverdue ? '⚠️' : ''}${escapeHtml(task.title)}
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- ==================== DESKTOP CALENDAR TOOLBAR & GRID (>= 768px, UNTOUCHED) ==================== -->
+            <div class="hidden md:block space-y-3.5">
             <!-- Modern 2026 Unified Pill Toolbar (Option 1) -->
             <div class="space-y-2.5 pb-3 border-b border-slate-100 dark:border-white/[0.08]">
               <!-- Row 1: Month Nav | Work Format Segmented Pill | Density Toggle -->
@@ -4791,20 +5059,6 @@
                   `).join('')}
                 </div>
               ` : ''}
-            </div>
-
-            <!-- Mobile Pinch Hint & Zoom Controls Bar -->
-            <div class="sm:hidden flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300 bg-slate-100/90 dark:bg-slate-800/80 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 gap-1 select-none">
-              <div class="flex items-center space-x-1 shrink-0 font-medium text-indigo-600 dark:text-indigo-400">
-                <span class="text-xs">🤌</span>
-                <span class="text-[10px]">ใช้นิ้วซูมเข้า-ออกได้</span>
-              </div>
-              <div class="flex items-center space-x-1 shrink-0">
-                <button type="button" onclick="window.appActions.zoomCalendarStep(-0.2)" class="w-6 h-6 flex items-center justify-center rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 shadow-2xs font-bold text-xs active:scale-90 transition cursor-pointer" title="ซูมออก (-)">−</button>
-                <button type="button" id="btnCalZoomReset" onclick="window.appActions.resetCalendarZoom()" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 border border-slate-200 dark:border-slate-600 shadow-2xs font-bold text-[10px] active:scale-95 transition cursor-pointer" title="รีเซ็ตขนาด 100%">${Math.round(calendarZoomScale * 100)}%</button>
-                <button type="button" onclick="window.appActions.zoomCalendarStep(0.2)" class="w-6 h-6 flex items-center justify-center rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 shadow-2xs font-bold text-xs active:scale-90 transition cursor-pointer" title="ซูมเข้า (+)">+</button>
-                <button type="button" onclick="window.appActions.fitCalendarToScreen()" class="px-1.5 py-0.5 rounded-lg ${calendarZoomScale <= 0.65 ? 'bg-indigo-600 text-white font-bold' : 'bg-slate-200/90 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold'} text-[9.5px] active:scale-95 transition cursor-pointer" title="ย่อให้พอดีหน้าจอโทรศัพท์">พอดีจอ</button>
-              </div>
             </div>
 
             <!-- Month Team Leaves Banner -->
@@ -5019,6 +5273,7 @@
                 }).join('')}
               </div>
             </div>
+          </div>
           </div>
         </div>
       `;
@@ -5550,18 +5805,208 @@
         });
       };
 
+      const renderMobileToolsContent = () => {
+        const container = document.getElementById('mobileToolsContent');
+        if (!container) return;
+        const activeTasks = tasks.filter(t => !t.archived);
+        const todayStr = getTodayStr(0);
+        const overdueCount = activeTasks.filter(t => t.status !== 'done' && t.deadline && t.deadline < todayStr).length;
+        const statusLabel = cloudSyncStatus === 'connected'
+          ? 'เชื่อมต่อ Cloudflare D1 แล้ว'
+          : (cloudSyncStatus === 'syncing' ? 'กำลังซิงค์ข้อมูล...' : (cloudSyncStatus === 'error' ? 'ซิงค์ผิดพลาด (แตะดูรายละเอียด)' : 'โหมด Local (แตะเพื่อเชื่อมต่อ D1)'));
+        const statusDot = cloudSyncStatus === 'connected'
+          ? 'bg-emerald-500'
+          : (cloudSyncStatus === 'syncing' ? 'bg-amber-400 animate-pulse' : (cloudSyncStatus === 'error' ? 'bg-rose-500' : 'bg-slate-400'));
+
+        container.innerHTML = `
+          <!-- Cloud D1 Status -->
+          <button type="button" onclick="window.appActions.closeMobileToolsModal(); document.getElementById('btnCloudSync').click()" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-left cursor-pointer active:scale-[0.99] transition">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full ${statusDot}"></span>
+              <div>
+                <div class="text-xs font-bold text-slate-800 dark:text-white">☁️ Cloudflare D1 Sync</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">${statusLabel}</div>
+              </div>
+            </div>
+            <span class="text-xs text-slate-400">›</span>
+          </button>
+
+          <!-- Main Mobile Tool Grid -->
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="window.appActions.toggleTheme(); renderMobileToolsContent()" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-left cursor-pointer active:scale-[0.98] transition">
+              <span class="text-lg">${currentTheme === 'dark' ? '☀️' : '🌙'}</span>
+              <div>
+                <div class="text-xs font-bold text-slate-800 dark:text-white">${currentTheme === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด'}</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">สลับธีมหน้าจอ</div>
+              </div>
+            </button>
+
+            <a href="/sheet" class="flex items-center gap-2.5 p-3 rounded-xl bg-indigo-50/80 dark:bg-indigo-500/12 border border-indigo-200 dark:border-indigo-400/30 text-left active:scale-[0.98] transition">
+              <span class="text-lg">📋</span>
+              <div>
+                <div class="text-xs font-bold text-indigo-700 dark:text-indigo-200">ตารางชีท</div>
+                <div class="text-[10px] text-indigo-600/80 dark:text-indigo-300/80">Smart Sheet 2-Way</div>
+              </div>
+            </a>
+
+            <button type="button" onclick="window.appActions.closeMobileToolsModal(); window.appActions.openLarkSettings()" class="flex items-center gap-2.5 p-3 rounded-xl bg-sky-50/80 dark:bg-sky-500/12 border border-sky-200 dark:border-sky-400/30 text-left cursor-pointer active:scale-[0.98] transition">
+              <span class="text-lg">🦜</span>
+              <div>
+                <div class="text-xs font-bold text-sky-700 dark:text-sky-200">แจ้งเตือน Lark</div>
+                <div class="text-[10px] text-sky-600/80 dark:text-sky-300/80">ตั้งค่า Bot Webhook</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="window.appActions.closeMobileToolsModal(); window.appActions.openOverdueModal()" class="flex items-center gap-2.5 p-3 rounded-xl ${overdueCount > 0 ? 'bg-rose-50 dark:bg-rose-500/15 border-rose-300 dark:border-rose-400/40' : 'bg-slate-50 dark:bg-[#171822] border-slate-200 dark:border-white/10'} border text-left cursor-pointer active:scale-[0.98] transition">
+              <span class="text-lg">🚨</span>
+              <div>
+                <div class="text-xs font-bold ${overdueCount > 0 ? 'text-rose-700 dark:text-rose-200' : 'text-slate-800 dark:text-white'}">งานค้างส่ง (${overdueCount})</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">ตรวจสอบงานเกินกำหนด</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Secondary Utilities -->
+          <div class="grid grid-cols-3 gap-2 pt-1 border-t border-slate-100 dark:border-white/[0.07]">
+            <button type="button" onclick="window.appActions.closeMobileToolsModal(); document.getElementById('btnExport').click()" class="py-2 px-2 rounded-xl bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer">⬇️ Export</button>
+            <button type="button" onclick="window.appActions.closeMobileToolsModal(); document.getElementById('importFileInput').click()" class="py-2 px-2 rounded-xl bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer">⬆️ Import</button>
+            <button type="button" onclick="window.appActions.closeMobileToolsModal(); window.appActions.triggerPWAInstall()" class="py-2 px-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-400/30 text-[11px] font-bold text-indigo-700 dark:text-indigo-200 cursor-pointer">📲 ติดตั้งแอป</button>
+          </div>
+        `;
+      };
+
+      const renderMobileCalFilterContent = () => {
+        const container = document.getElementById('mobileCalFilterContent');
+        if (!container) return;
+
+        const isManager = currentUserId === 'manager';
+        const activeTasks = tasks.filter(t => !t.archived);
+        const taskList = isManager ? activeTasks : activeTasks.filter(t => t.assigneeIds && t.assigneeIds.includes(currentUserId));
+        const currentSelectedTypes = isManager ? (calendarSelectedTypes || []) : (memberCalendarSelectedTypes[currentUserId] || []);
+
+        const longCount = taskList.filter(t => (t.videoFormat || t.workFormat) === 'long' || (!t.videoFormat && !t.workFormat)).length;
+        const shortCount = taskList.filter(t => (t.videoFormat || t.workFormat) === 'short').length;
+        const graphicCount = taskList.filter(t => (t.videoFormat || t.workFormat) === 'graphic').length;
+
+        const filteredCount = taskList.filter(t => {
+          const fmt = t.videoFormat || t.workFormat || 'long';
+          if (calendarVideoFormatFilter !== 'all' && fmt !== calendarVideoFormatFilter) return false;
+          if (currentSelectedTypes.length > 0) {
+            if (!Array.isArray(t.options) || !currentSelectedTypes.some(sel => t.options.includes(sel))) return false;
+          }
+          return true;
+        }).length;
+
+        const year = calendarCurrentDate.getFullYear();
+        const month = calendarCurrentDate.getMonth();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const monthHolidays = [];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const h = getThaiHoliday(dateStr);
+          if (h) monthHolidays.push({ day: d, dateStr, name: h });
+        }
+
+        const currentMonthStr = `${year}-${String(month + 1).padStart(2, '0')}`;
+        const monthLeaves = teamLeaves.filter(lv => {
+          const s = lv.startDate || lv.endDate || '';
+          const e = lv.endDate || lv.startDate || '';
+          return (s.startsWith(currentMonthStr) || e.startsWith(currentMonthStr));
+        });
+
+        const optsList = calendarVideoFormatFilter === 'graphic'
+          ? GRAPHIC_TASK_OPTIONS
+          : (calendarVideoFormatFilter === 'long' || calendarVideoFormatFilter === 'short' ? VIDEO_TASK_OPTIONS : ALL_TASK_OPTIONS);
+
+        container.innerHTML = `
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-white/[0.08]">
+            <h3 class="text-sm font-extrabold text-slate-800 dark:text-white">🎛️ ตัวกรองปฏิทิน & วันหยุด</h3>
+            <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('all'); window.appActions.resetCalendarTypeFilter()" class="text-xs font-bold text-indigo-600 dark:text-indigo-300 cursor-pointer">ล้างทั้งหมด</button>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">รูปแบบงาน</div>
+            <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#09090d] border border-slate-200 dark:border-white/[0.08] text-[11px] font-bold">
+              <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('all')" class="py-1.5 rounded-lg transition cursor-pointer ${calendarVideoFormatFilter === 'all' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'}">ทั้งหมด (${taskList.length})</button>
+              <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('long')" class="py-1.5 rounded-lg transition cursor-pointer ${calendarVideoFormatFilter === 'long' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'}">🎬 ${longCount}</button>
+              <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('short')" class="py-1.5 rounded-lg transition cursor-pointer ${calendarVideoFormatFilter === 'short' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'}">📱 ${shortCount}</button>
+              <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('graphic')" class="py-1.5 rounded-lg transition cursor-pointer ${calendarVideoFormatFilter === 'graphic' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'}">🎨 ${graphicCount}</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">ประเภทงาน</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="window.appActions.resetCalendarTypeFilter()" class="px-3 py-1.5 rounded-full border text-[11px] font-bold cursor-pointer ${currentSelectedTypes.length === 0 ? 'bg-indigo-600 text-white border-indigo-500' : 'border-dashed border-slate-300 dark:border-white/20 text-slate-600 dark:text-slate-300'}">ทุกประเภท</button>
+              ${optsList.map(opt => {
+                const conf = TASK_OPTIONS_CONFIG[opt] || { name: opt, icon: '🏷️' };
+                const count = taskList.filter(t => Array.isArray(t.options) && t.options.includes(opt)).length;
+                const isSel = currentSelectedTypes.includes(opt);
+                return `
+                  <button type="button" onclick="window.appActions.toggleCalendarTypeFilter('${opt}')" class="pl-1 pr-2.5 py-1 rounded-[10px] border text-[11px] inline-flex items-center gap-1.5 cursor-pointer ${isSel ? 'bg-indigo-500/20 border-indigo-400/60 text-indigo-700 dark:text-white font-bold' : 'bg-slate-100 dark:bg-[#171822] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 font-semibold'}">
+                    <span class="cal-white-filter-icon w-[20px] h-[20px] rounded-[6px] inline-flex items-center justify-center text-[12px]">${conf.icon}</span>
+                    <span>${conf.name}</span>
+                    <span class="text-[10px] opacity-65">${count}</span>
+                    ${isSel ? `<span class="text-[10px] text-indigo-500 dark:text-indigo-300">✓</span>` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          ${monthHolidays.length > 0 ? `
+            <div>
+              <div class="text-[11px] font-bold text-rose-600 dark:text-rose-300 mb-1.5">🇹🇭 วันหยุดเดือน${THAI_MONTHS[month]}</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${monthHolidays.map(h => `
+                  <button type="button" onclick="window.appActions.closeMobileCalFilterModal(); window.appActions.setDailyDate('${h.dateStr}')" class="pl-1 pr-2.5 py-1 rounded-full bg-gradient-to-b from-rose-600 to-rose-700 text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-xs">
+                    <span class="px-1.5 py-[1px] rounded-full bg-black/25 text-[10px] font-extrabold">${h.day} ${THAI_MONTHS[month].slice(0, 3)}</span>
+                    <span>${escapeHtml(h.name)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${monthLeaves.length > 0 ? `
+            <div>
+              <div class="text-[11px] font-bold text-amber-700 dark:text-amber-300 mb-1.5">🌴 วันลาในเดือนนี้ (${monthLeaves.length})</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${monthLeaves.map(lv => {
+                  const m = TEAM_MEMBERS.find(tm => tm.id === lv.userId);
+                  const tConf = LEAVE_TYPES[lv.type] || { name: lv.type, icon: '🌴', badgeBg: 'bg-amber-100 text-amber-800 border-amber-300' };
+                  const dateRangeText = lv.startDate === lv.endDate ? lv.startDate.slice(5) : `${lv.startDate.slice(5)}–${lv.endDate.slice(5)}`;
+                  return `
+                    <button type="button" onclick="window.appActions.closeMobileCalFilterModal(); window.appActions.openLeaveModal('history')" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer ${tConf.badgeBg}">
+                      <span>${tConf.icon}</span>
+                      <span><strong>${escapeHtml(m ? m.name : lv.userName)}</strong> (${dateRangeText})</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <button type="button" onclick="window.appActions.closeMobileCalFilterModal()" class="w-full py-2.5 rounded-xl cal-banner-btn-create text-white text-xs font-extrabold cursor-pointer">
+            แสดงผลปฏิทิน (${filteredCount} งาน)
+          </button>
+        `;
+      };
+
       const updateLeaveBadge = () => {
         const todayStr = getTodayStr(0);
         const leavesToday = getLeavesOnDate(todayStr);
-        const badge = document.getElementById('headerLeaveBadge');
-        if (badge) {
-          if (leavesToday.length > 0) {
-            badge.textContent = leavesToday.length;
-            badge.classList.remove('hidden');
-          } else {
-            badge.classList.add('hidden');
+        ['headerLeaveBadge', 'mobileLeaveBadge'].forEach(id => {
+          const badge = document.getElementById(id);
+          if (badge) {
+            if (leavesToday.length > 0) {
+              badge.textContent = leavesToday.length;
+              badge.classList.remove('hidden');
+            } else {
+              badge.classList.add('hidden');
+            }
           }
-        }
+        });
       };
 
       const updateModalLeaveConflicts = () => {
@@ -7716,7 +8161,27 @@ switchUser: (newUserId) => {
             memberCalendarSelectedTypes[newUserId] = []; // ปฏิทินของแต่ละคน ให้แสดงค่าทั้งหมดเป็นค่าแรก
           }
           document.getElementById('userSelector').value = newUserId;
+          const mobileSel = document.getElementById('mobileUserSelector');
+          if (mobileSel) mobileSel.value = newUserId;
           renderApp();
+        },
+        openMobileToolsModal: () => {
+          renderMobileToolsContent();
+          const modal = document.getElementById('mobileToolsModal');
+          if (modal) modal.classList.remove('hidden');
+        },
+        closeMobileToolsModal: () => {
+          const modal = document.getElementById('mobileToolsModal');
+          if (modal) modal.classList.add('hidden');
+        },
+        openMobileCalFilterModal: () => {
+          renderMobileCalFilterContent();
+          const modal = document.getElementById('mobileCalFilterModal');
+          if (modal) modal.classList.remove('hidden');
+        },
+        closeMobileCalFilterModal: () => {
+          const modal = document.getElementById('mobileCalFilterModal');
+          if (modal) modal.classList.add('hidden');
         },
         setCalendarMode: (mode) => { calendarMode = mode; renderApp(); },
         calendarPrevMonth: () => {
@@ -8922,6 +9387,12 @@ switchUser: (newUserId) => {
       document.getElementById('userSelector').onchange = (e) => {
         window.appActions.switchUser(e.target.value);
       };
+      const mobileUserSel = document.getElementById('mobileUserSelector');
+      if (mobileUserSel) {
+        mobileUserSel.onchange = (e) => {
+          window.appActions.switchUser(e.target.value);
+        };
+      }
 
       document.getElementById('btnOpenCreateModal').onclick = () => {
         openModal();
