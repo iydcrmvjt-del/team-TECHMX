@@ -140,7 +140,7 @@
 
         <span id="syncStatusPill" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-[11px] font-bold text-slate-600 dark:text-slate-300 shrink-0">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="syncLabel">กำลังโหลดชีท...</span>
+          <span id="syncLabel">กำลังโหลด...</span>
         </span>
       </div>
 
@@ -153,19 +153,12 @@
           <span>เพิ่มคลิปใหม่</span>
         </button>
 
-        <button type="button" id="btnRefresh" onclick="loadSheetData(true)" title="รีเฟรชข้อมูลล่าสุดจาก Google Sheet" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-[34px] rounded-[10px] bg-slate-100 dark:bg-[#171822] hover:bg-slate-200 dark:hover:bg-[#1f2130] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">
+        <button type="button" id="btnRefresh" onclick="loadSheetData(true)" title="รีเฟรชข้อมูลล่าสุด" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-[34px] rounded-[10px] bg-slate-100 dark:bg-[#171822] hover:bg-slate-200 dark:hover:bg-[#1f2130] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">
           <span id="refreshIco">🔄</span>
-          <span class="hidden sm:inline">รีเฟรชชีท</span>
+          <span class="hidden sm:inline">รีเฟรช</span>
         </button>
 
-        <a id="btnOpenSheetLink" href="https://docs.google.com/spreadsheets/d/1w2R76GkgdIcX-j4Du11WGPeB3tvABLxfFuYkWWOFj7I/edit?usp=sharing" target="_blank" rel="noopener noreferrer" title="เปิด Google Sheet ต้นฉบับ" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-[34px] rounded-[10px] bg-emerald-50 dark:bg-emerald-500/12 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 border border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition">
-          <span>↗</span>
-          <span class="hidden md:inline">เปิดชีทต้นฉบับ</span>
-        </a>
-
         <button type="button" id="btnTheme" onclick="toggleTheme()" title="สลับโหมดมืด / สว่าง" class="w-[34px] h-[34px] rounded-[10px] bg-slate-100 dark:bg-[#171822] hover:bg-slate-200 dark:hover:bg-[#1f2130] border border-slate-200 dark:border-white/10 text-sm inline-flex items-center justify-center transition cursor-pointer">🌙</button>
-
-        <button type="button" onclick="openSettingsModal()" title="ตั้งค่าการซิงค์ Google Apps Script" class="w-[34px] h-[34px] rounded-[10px] bg-slate-100 dark:bg-[#171822] hover:bg-slate-200 dark:hover:bg-[#1f2130] border border-slate-200 dark:border-white/10 text-sm inline-flex items-center justify-center transition cursor-pointer">⚙️</button>
       </div>
     </div>
   </header>
@@ -203,7 +196,7 @@
           <thead id="sheetThead" class="sticky top-0 z-25"></thead>
           <tbody id="sheetTbody">
             <tr>
-              <td colspan="19" class="py-16 text-center text-slate-400 text-sm">⏳ กำลังดึงข้อมูลจาก Google Sheet «VDO Process bar»...</td>
+              <td colspan="19" class="py-16 text-center text-slate-400 text-sm">⏳ กำลังโหลดข้อมูล Process bar...</td>
             </tr>
           </tbody>
         </table>
@@ -314,37 +307,6 @@
     </div>
   </div>
 
-  <!-- 6. Settings Modal (Optional Apps Script 2-Way Write Back to Google Sheet) -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs items-center justify-center p-4" onclick="if(event.target===this) closeSettingsModal()">
-    <div class="bg-white dark:bg-[#111218] border border-slate-200 dark:border-white/12 rounded-2xl w-full max-w-lg p-5 shadow-2xl space-y-4 pop-in">
-      <div class="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-white/[0.08]">
-        <div>
-          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">⚙️ ตั้งค่าการเชื่อมต่อ Google Sheet</h3>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">ชีทปัจจุบัน: TECHMX - VDO Process Bar (แยกอิสระจากปฏิทิน)</p>
-        </div>
-        <button type="button" onclick="closeSettingsModal()" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-[#171822] text-slate-500 dark:text-slate-300 text-xs font-bold cursor-pointer">✕</button>
-      </div>
-
-      <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-400/30 text-[11.5px] text-emerald-800 dark:text-emerald-200 leading-relaxed">
-        ✅ <strong>พร้อมใช้งานทันที:</strong> หน้าเว็บดึงข้อมูลจากชีทและบันทึกการแก้ไขลง <strong>Cloudflare D1</strong> ให้ทุกเครื่องอัตโนมัติ (หากต้องการให้เขียนทับกลับลงไฟล์ Google Sheet ด้วย สามารถวาง Apps Script Webhook URL ด้านล่างได้ครับ)
-      </div>
-
-      <div class="space-y-2 text-xs">
-        <label class="block font-bold text-slate-700 dark:text-slate-300">Apps Script Webhook URL (สำหรับเขียนกลับลงชีท — ไม่บังคับ)</label>
-        <input id="settingsWebhookUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        <div id="testWebhookResult" class="text-[11px] min-h-[16px]"></div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-white/[0.08]">
-        <div class="flex items-center gap-1.5">
-          <button type="button" onclick="copyAppsScript()" class="px-3 h-8 rounded-lg bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-[11px] font-bold cursor-pointer">📋 คัดลอก Apps Script</button>
-          <button type="button" onclick="testWebhookConnection()" class="px-3 h-8 rounded-lg bg-sky-50 dark:bg-sky-500/12 border border-sky-200 dark:border-sky-400/30 text-sky-700 dark:text-sky-300 text-[11px] font-bold cursor-pointer">⚡ ทดสอบ</button>
-        </div>
-        <button type="button" onclick="saveWebhookUrl()" class="px-4 h-8 rounded-lg btn-satin-primary text-white text-xs font-extrabold cursor-pointer">💾 บันทึก</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Toast Container -->
   <div id="toastWrap" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none max-w-sm"></div>
 
@@ -441,8 +403,6 @@
     ];
 
     let allRows = [];
-    let webhookUrl = '';
-    let spreadsheetUrl = 'https://docs.google.com/spreadsheets/d/1w2R76GkgdIcX-j4Du11WGPeB3tvABLxfFuYkWWOFj7I/edit?usp=sharing';
     let selectedMonth = 'ALL';
     let selectedSow = 'ALL';
     let searchQuery = '';
@@ -978,7 +938,7 @@
         });
         const data = await res.json();
         if (data && data.success) {
-          showToast(data.syncedToSheet ? 'บันทึกและซิงค์ลง Google Sheet แล้ว ✅' : 'บันทึกข้อมูลเรียบร้อยแล้ว (Cloudflare D1) ✅', 'success');
+          showToast('บันทึกข้อมูลเรียบร้อยแล้ว ✅', 'success');
         } else {
           showToast('บันทึกไม่สำเร็จ: ' + ((data && data.error) || 'unknown'), 'error');
         }
@@ -1336,90 +1296,20 @@
       }
     }
 
-    // Settings & Theme
+    // Theme Toggle
     function toggleTheme() {
       const isDark = document.documentElement.classList.toggle('dark');
       try { localStorage.setItem('team_taskflow_theme', isDark ? 'dark' : 'light'); } catch (e) {}
       document.getElementById('btnTheme').textContent = isDark ? '🌙' : '☀️';
     }
 
-    function openSettingsModal() {
-      closePopover();
-      document.getElementById('settingsWebhookUrl').value = webhookUrl || '';
-      document.getElementById('testWebhookResult').textContent = '';
-      const m = document.getElementById('settingsModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-    function closeSettingsModal() {
-      const m = document.getElementById('settingsModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    async function saveWebhookUrl() {
-      const url = document.getElementById('settingsWebhookUrl').value.trim();
-      try {
-        const res = await fetch('/api/sheet-ui', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'save_config', webhookUrl: url })
-        });
-        const data = await res.json();
-        if (data && data.success) {
-          webhookUrl = url;
-          showToast('บันทึก Webhook URL เรียบร้อยแล้ว ✅', 'success');
-          closeSettingsModal();
-          await loadSheetData(false);
-        }
-      } catch (err) {
-        showToast('บันทึกไม่สำเร็จ: ' + err.message, 'error');
-      }
-    }
-
-    async function testWebhookConnection() {
-      const url = document.getElementById('settingsWebhookUrl').value.trim() || webhookUrl;
-      const out = document.getElementById('testWebhookResult');
-      out.textContent = '⏳ กำลังทดสอบการเชื่อมต่อ...';
-      out.className = 'text-[11px] text-slate-400';
-      try {
-        const res = await fetch('/api/sheet-ui', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'test', webhookUrl: url })
-        });
-        const data = await res.json();
-        if (data && data.success) {
-          out.textContent = `✅ เชื่อมต่อสำเร็จ! ${data.sheetTitle ? '(' + data.sheetTitle + ')' : ''}`;
-          out.className = 'text-[11px] text-emerald-500 font-bold';
-        } else {
-          out.textContent = '❌ ' + ((data && data.error) || 'เชื่อมต่อไม่ได้');
-          out.className = 'text-[11px] text-rose-500 font-semibold';
-        }
-      } catch (err) {
-        out.textContent = '❌ ' + err.message;
-        out.className = 'text-[11px] text-rose-500 font-semibold';
-      }
-    }
-
-    async function copyAppsScript() {
-      try {
-        const res = await fetch('/api/sheet-ui?action=script');
-        const code = await res.text();
-        await navigator.clipboard.writeText(code);
-        showToast('คัดลอกโค้ด Apps Script แล้ว 📋 นำไปวางในชีทและ Deploy เป็น Web App ได้เลย', 'success');
-      } catch (err) {
-        showToast('คัดลอกไม่สำเร็จ: ' + err.message, 'error');
-      }
-    }
-
-    // Load Data from /api/sheet-ui
+    // Load Data from Standalone Cloudflare D1 (/api/sheet-ui)
     async function loadSheetData(showFeedback = false) {
       const dot = document.getElementById('syncDot');
       const lbl = document.getElementById('syncLabel');
       const ico = document.getElementById('refreshIco');
       if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
-      if (lbl) lbl.textContent = 'กำลังดึงข้อมูลชีท...';
+      if (lbl) lbl.textContent = 'กำลังโหลดข้อมูล...';
       if (ico) ico.classList.add('animate-spin', 'inline-block');
 
       try {
@@ -1427,20 +1317,15 @@
         const data = await res.json();
         if (data && data.success && Array.isArray(data.rows)) {
           allRows = data.rows;
-          webhookUrl = data.webhookUrl || '';
-          if (data.spreadsheetUrl) {
-            spreadsheetUrl = data.spreadsheetUrl;
-            document.getElementById('btnOpenSheetLink').href = spreadsheetUrl;
-          }
           if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
-          if (lbl) lbl.textContent = `${data.source === 'apps_script' ? '2-Way Sheet' : 'ซิงค์ชีท + D1'} • ${allRows.length} รายการ`;
+          if (lbl) lbl.textContent = `Cloud D1 • ${allRows.length} รายการ`;
 
           renderAll();
-          if (showFeedback) showToast(`ดึงข้อมูลล่าสุดจากชีทแล้ว (${allRows.length} รายการ) ✅`, 'success');
+          if (showFeedback) showToast(`โหลดข้อมูลล่าสุดแล้ว (${allRows.length} รายการ) ✅`, 'success');
         } else {
           if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-500';
           if (lbl) lbl.textContent = 'โหลดไม่สำเร็จ';
-          document.getElementById('sheetTbody').innerHTML = `<tr><td colspan="19" class="py-12 text-center text-rose-400 text-xs">❌ โหลดข้อมูลจากชีทไม่สำเร็จ: ${escapeHtml((data && data.error) || 'ไม่ทราบสาเหตุ')}</td></tr>`;
+          document.getElementById('sheetTbody').innerHTML = `<tr><td colspan="19" class="py-12 text-center text-rose-400 text-xs">❌ โหลดข้อมูลไม่สำเร็จ: ${escapeHtml((data && data.error) || 'ไม่ทราบสาเหตุ')}</td></tr>`;
         }
       } catch (err) {
         if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-500';
@@ -1462,7 +1347,6 @@
       if (e.key === 'Escape') {
         closePopover();
         closeRowModal();
-        closeSettingsModal();
       } else if (e.key === 'Enter' && activePopover && document.activeElement === document.getElementById('popValueInput')) {
         savePopoverCell();
       }
