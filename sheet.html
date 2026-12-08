@@ -223,7 +223,7 @@
 
     <!-- Value Input + Native Date Picker -->
     <div class="flex items-center gap-1.5">
-      <input id="popValueInput" type="text" placeholder="เช่น 11 ธ.ค. หรือ 8-11 Dec" class="flex-1 h-9 px-2.5 rounded-[10px] bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-indigo-400/40 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <input id="popValueInput" type="text" placeholder="เช่น 11 ธ.ค. หรือ 8-11 ธ.ค." class="flex-1 h-9 px-2.5 rounded-[10px] bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-indigo-400/40 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
       <label title="เลือกจากปฏิทิน" class="relative w-9 h-9 rounded-[10px] bg-slate-100 dark:bg-[#1c1d2a] border border-slate-200 dark:border-white/10 flex items-center justify-center cursor-pointer shrink-0 hover:bg-slate-200 dark:hover:bg-[#252738]">
         <span class="text-sm">📅</span>
         <input id="popDatePicker" type="date" onchange="onPopDatePicked(this.value)" class="absolute inset-0 opacity-0 cursor-pointer" />
@@ -350,7 +350,41 @@
 
   <script>
     const THAI_SHORT_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-    const ENG_SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const MONTH_TO_THAI_SHORT_RULES = [
+      [/(^|[^A-Za-z])(?:january|jan\.?)(?=$|[^A-Za-z])/gi, '$1ม.ค.'],
+      [/(^|[^A-Za-z])(?:february|feb\.?)(?=$|[^A-Za-z])/gi, '$1ก.พ.'],
+      [/(^|[^A-Za-z])(?:march|mar\.?)(?=$|[^A-Za-z])/gi, '$1มี.ค.'],
+      [/(^|[^A-Za-z])(?:april|apr\.?)(?=$|[^A-Za-z])/gi, '$1เม.ย.'],
+      [/(^|[^A-Za-z])(?:may\.?)(?=$|[^A-Za-z])/gi, '$1พ.ค.'],
+      [/(^|[^A-Za-z])(?:june|jun\.?)(?=$|[^A-Za-z])/gi, '$1มิ.ย.'],
+      [/(^|[^A-Za-z])(?:july|jul\.?)(?=$|[^A-Za-z])/gi, '$1ก.ค.'],
+      [/(^|[^A-Za-z])(?:august|aug\.?)(?=$|[^A-Za-z])/gi, '$1ส.ค.'],
+      [/(^|[^A-Za-z])(?:september|sept\.?|sep\.?)(?=$|[^A-Za-z])/gi, '$1ก.ย.'],
+      [/(^|[^A-Za-z])(?:october|oct\.?)(?=$|[^A-Za-z])/gi, '$1ต.ค.'],
+      [/(^|[^A-Za-z])(?:november|nov\.?)(?=$|[^A-Za-z])/gi, '$1พ.ย.'],
+      [/(^|[^A-Za-z])(?:december|dec\.?)(?=$|[^A-Za-z])/gi, '$1ธ.ค.'],
+      [/มกราคม/g, 'ม.ค.'],
+      [/กุมภาพันธ์/g, 'ก.พ.'],
+      [/มีนาคม/g, 'มี.ค.'],
+      [/เมษายน/g, 'เม.ย.'],
+      [/พฤษภาคม/g, 'พ.ค.'],
+      [/มิถุนายน/g, 'มิ.ย.'],
+      [/กรกฎาคม/g, 'ก.ค.'],
+      [/สิงหาคม/g, 'ส.ค.'],
+      [/กันยายน/g, 'ก.ย.'],
+      [/ตุลาคม/g, 'ต.ค.'],
+      [/พฤศจิกายน/g, 'พ.ย.'],
+      [/ธันวาคม/g, 'ธ.ค.']
+    ];
+
+    function formatThaiMonthText(str) {
+      let out = String(str || '').trim();
+      if (!out) return '';
+      for (const [re, rep] of MONTH_TO_THAI_SHORT_RULES) {
+        out = out.replace(re, rep);
+      }
+      return out;
+    }
 
     const PHASES = [
       {
@@ -650,7 +684,7 @@
       byGroup.forEach(({ group, items }) => {
         const isWaiting = group === 'Waiting';
         const safeGroup = escapeHtml(group);
-        const groupLabel = isWaiting ? '⏳ Waiting — รอลงคิว' : `📅 เดือน${safeGroup}`;
+        const groupLabel = isWaiting ? '⏳ Waiting — รอลงคิว' : `📅 ${escapeHtml(formatThaiMonthText(group))}`;
         html += `
           <tr data-group-header="${safeGroup}" ondragover="onGroupDragOver(event, '${safeGroup}')" ondragleave="onGroupDragLeave(event)" ondrop="onGroupDrop(event, '${safeGroup}')" class="${isWaiting ? 'bg-amber-50/80 dark:bg-[#1a160c]' : 'bg-slate-200/80 dark:bg-[#161824]'} transition-colors">
             <td colspan="3" class="sticky-prod ${isWaiting ? 'bg-amber-50 dark:bg-[#1a160c]' : 'bg-slate-200 dark:bg-[#161824]'} px-3 py-2 text-left">
@@ -707,13 +741,13 @@
               </td>
 
               <td class="sticky-post ${stickyBgCls} py-2 px-2.5 text-center cursor-pointer" onclick="openRowModal('${rowKey}')">
-                ${row.postDate ? `<div class="font-bold text-[11px] ${isAllDone ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(row.postDate)}</div>` : '<span class="text-slate-400 dark:text-slate-600 text-[10px]">รอระบุ</span>'}
+                ${row.postDate ? `<div class="font-bold text-[11px] ${isAllDone ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(formatThaiMonthText(row.postDate))}</div>` : '<span class="text-slate-400 dark:text-slate-600 text-[10px]">รอระบุ</span>'}
                 ${row.postTime ? `<div class="text-[9.5px] ${isAllDone ? 'text-emerald-600/80 dark:text-emerald-400/80' : 'text-slate-400 dark:text-slate-500'} font-medium">${escapeHtml(row.postTime)}</div>` : ''}
               </td>
 
               ${activeCols.map(c => {
                 const cell = (row.cells && row.cells[c.col]) || { value: '', done: false };
-                const val = String(cell.value || '').trim();
+                const val = formatThaiMonthText(cell.value);
                 const isDone = Boolean(cell.done);
                 const isBarter = val.toLowerCase() === 'barter';
                 const isFinishCol = c.col === 19;
@@ -851,7 +885,7 @@
       activePopover = { rowIndex: row.rowIndex, colIndex };
       document.getElementById('popProduct').textContent = row.product || '(ไม่มีชื่อ)';
       document.getElementById('popColLabel').textContent = meta ? `${meta.phase.label} • ${meta.col.label}` : `คอลัมน์ ${colIndex}`;
-      document.getElementById('popValueInput').value = cell.value || '';
+      document.getElementById('popValueInput').value = formatThaiMonthText(cell.value || '');
       document.getElementById('popDoneToggle').checked = Boolean(cell.done);
       document.getElementById('popRangeBox').classList.add('hidden');
 
@@ -901,8 +935,8 @@
       const [sy, sm, sd] = s.split('-').map(Number);
       const [ey, em, ed] = e.split('-').map(Number);
       const text = (sm === em && sy === ey)
-        ? `${sd}-${ed} ${ENG_SHORT_MONTHS[sm - 1]}`
-        : `${sd} ${ENG_SHORT_MONTHS[sm - 1]}-${ed} ${ENG_SHORT_MONTHS[em - 1]}`;
+        ? `${sd}-${ed} ${THAI_SHORT_MONTHS[sm - 1]}`
+        : `${sd} ${THAI_SHORT_MONTHS[sm - 1]}-${ed} ${THAI_SHORT_MONTHS[em - 1]}`;
       document.getElementById('popValueInput').value = text;
       document.getElementById('popRangeBox').classList.add('hidden');
     }
@@ -925,7 +959,7 @@
     async function savePopoverCell() {
       if (!activePopover) return;
       const { rowIndex, colIndex } = activePopover;
-      const val = document.getElementById('popValueInput').value.trim();
+      const val = formatThaiMonthText(document.getElementById('popValueInput').value);
       const done = document.getElementById('popDoneToggle').checked;
 
       const row = allRows.find(r => String(r.rowIndex) === String(rowIndex));
@@ -1184,7 +1218,7 @@
         if (data && data.success) {
           const prod = (movedRow && movedRow.product) || 'รายการ';
           showToast(changedMonthGroup
-            ? `↕️ ย้าย «${prod}» ไป ${changedMonthGroup === 'Waiting' ? 'Waiting' : 'เดือน' + changedMonthGroup} แล้ว`
+            ? `↕️ ย้าย «${prod}» ไป ${changedMonthGroup === 'Waiting' ? 'Waiting' : formatThaiMonthText(changedMonthGroup)} แล้ว`
             : `↕️ สลับลำดับ «${prod}» แล้ว`, 'success');
         } else {
           showToast('บันทึกลำดับไม่สำเร็จ: ' + ((data && data.error) || 'unknown'), 'error');
@@ -1204,14 +1238,14 @@
       document.getElementById('rowModalTitle').textContent = isEdit ? '✏️ แก้ไขข้อมูลคลิป' : '➕ เพิ่มคลิปใหม่ลง Process Bar';
       document.getElementById('rmProduct').value = row ? (row.product || '') : '';
       document.getElementById('rmSow').value = row && row.sow ? row.sow : 'Buy';
-      document.getElementById('rmPostDate').value = row ? (row.postDate || '') : '';
+      document.getElementById('rmPostDate').value = row ? formatThaiMonthText(row.postDate || '') : '';
       document.getElementById('rmPostTime').value = row ? (row.postTime || '') : '';
 
       // Populate Month Group options
       const baseGroups = ['ตุลาคม 2026', 'พฤศจิกายน 2026', 'ธันวาคม 2026', 'มกราคม 2027', 'กุมภาพันธ์ 2027', 'Waiting'];
       getMonthGroupsOrdered().forEach(g => { if (!baseGroups.includes(g)) baseGroups.push(g); });
       const sel = document.getElementById('rmMonth');
-      sel.innerHTML = baseGroups.map(g => `<option value="${escapeHtml(g)}">${g === 'Waiting' ? '⏳ Waiting' : g}</option>`).join('');
+      sel.innerHTML = baseGroups.map(g => `<option value="${escapeHtml(g)}">${g === 'Waiting' ? '⏳ Waiting' : escapeHtml(formatThaiMonthText(g))}</option>`).join('');
       sel.value = row ? (row.monthGroup || 'ธันวาคม 2026') : (selectedMonth !== 'ALL' ? selectedMonth : 'ธันวาคม 2026');
 
       document.getElementById('btnDeleteRowModal').classList.toggle('hidden', !isEdit);
@@ -1233,7 +1267,7 @@
       if (!product) return showToast('กรุณาระบุชื่อสินค้า / คลิปครับ', 'error');
       const sow = document.getElementById('rmSow').value;
       const monthGroup = document.getElementById('rmMonth').value;
-      const postDate = document.getElementById('rmPostDate').value.trim();
+      const postDate = formatThaiMonthText(document.getElementById('rmPostDate').value);
       const postTime = document.getElementById('rmPostTime').value.trim();
 
       if (editingRowIndex !== null) {
