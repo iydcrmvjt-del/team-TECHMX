@@ -4121,7 +4121,7 @@
           switch(tab) {
             case 'calendar': return '📅 ปฏิทินไทม์ไลน์';
             case 'daily': return '☀️ สรุปงานประจำวัน';
-            case 'sheet': return '📊 สรุปชีท (Process Bar)';
+            case 'sheet': return '📊 Process bar';
             default: return '📅 ปฏิทินไทม์ไลน์';
           }
         };
@@ -4145,10 +4145,10 @@
                   ${todayDueCount > 0 ? `<span class="ml-1 text-[10px] px-1.5 py-0.2 rounded-full font-bold ${activeTab === 'daily' ? 'bg-white/25 text-white ring-1 ring-white/30' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 ring-1 ring-amber-300/40'}">${todayDueCount}</span>` : ''}
                 </button>
 
-                <!-- 3. สรุปชีท (VDO Process Bar) -->
+                <!-- 3. Process bar -->
                 <button type="button" onclick="window.appActions.setActiveViewTab('sheet')" class="flex items-center space-x-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${activeTab === 'sheet' ? 'bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-[0_4px_16px_rgba(16,185,129,0.42)] ring-1 ring-emerald-300/40 font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-white/60 dark:hover:bg-slate-700/60 font-medium'}">
                   <span>📊</span>
-                  <span>สรุปชีท<span class="hidden lg:inline"> (Process Bar)</span></span>
+                  <span>Process bar</span>
                 </button>
               </div>
 
@@ -4195,10 +4195,10 @@
                 <span class="text-[9.5px] leading-tight font-bold">รายวัน</span>
               </button>
 
-              <!-- 3. สรุปชีท (Process Bar) -->
+              <!-- 3. Process bar -->
               <button type="button" onclick="window.appActions.setActiveViewTab('sheet')" class="flex flex-col items-center justify-center py-1 px-1 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'sheet' ? 'text-emerald-700 dark:text-emerald-200 font-bold bg-emerald-500/14 dark:bg-emerald-500/22 border border-emerald-400/40' : 'text-slate-500 dark:text-slate-400'}">
                 <span class="text-[16px] leading-none mb-0.5">📊</span>
-                <span class="text-[9.5px] leading-tight font-bold">สรุปชีท</span>
+                <span class="text-[9.5px] leading-tight font-bold whitespace-nowrap">Process bar</span>
               </button>
 
               <!-- 4. คลังงาน -->
@@ -5868,8 +5868,8 @@
             <button type="button" onclick="window.appActions.closeMobileToolsModal(); window.appActions.setActiveViewTab('sheet')" class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-500/12 border border-emerald-200 dark:border-emerald-400/30 text-left cursor-pointer active:scale-[0.98] transition">
               <span class="text-lg">📊</span>
               <div>
-                <div class="text-xs font-bold text-emerald-700 dark:text-emerald-200">สรุปชีท</div>
-                <div class="text-[10px] text-emerald-600/80 dark:text-emerald-300/80">VDO Process Bar</div>
+                <div class="text-xs font-bold text-emerald-700 dark:text-emerald-200">Process bar</div>
+                <div class="text-[10px] text-emerald-600/80 dark:text-emerald-300/80">ตารางติดตามงาน</div>
               </div>
             </button>
 
