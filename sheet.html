@@ -257,18 +257,43 @@
 
   <!-- 5. Add / Edit Clip Row Modal -->
   <div id="rowModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs items-center justify-center p-4" onclick="if(event.target===this) closeRowModal()">
-    <div class="bg-white dark:bg-[#111218] border border-slate-200 dark:border-white/12 rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-4 pop-in">
+    <div class="bg-white dark:bg-[#111218] border border-slate-200 dark:border-white/12 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto custom-scroll p-5 shadow-2xl space-y-3.5 pop-in">
       <div class="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-white/[0.08]">
-        <h3 id="rowModalTitle" class="text-sm font-extrabold text-slate-900 dark:text-white">➕ เพิ่มคลิปใหม่ลง Process Bar</h3>
+        <h3 id="rowModalTitle" class="text-sm font-extrabold text-slate-900 dark:text-white">➕ เพิ่มคลิปใหม่ลง Process bar</h3>
         <button type="button" onclick="closeRowModal()" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-[#171822] text-slate-500 dark:text-slate-300 text-xs font-bold cursor-pointer">✕</button>
       </div>
 
       <div class="space-y-3 text-xs">
         <div>
-          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">ชื่อสินค้า / คลิป (Product) *</label>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">ชื่อโปรเจกต์ / สินค้า (Product) *</label>
           <input id="rmProduct" type="text" placeholder="เช่น iPhone 18 Pro Max (Review)" class="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
 
+        <!-- Work Format (รูปแบบงาน) -->
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">รูปแบบงาน</label>
+          <div id="rmFormatWrap" class="grid grid-cols-3 gap-1.5"></div>
+        </div>
+
+        <!-- Task Types (ประเภทงาน) -->
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">ประเภทงาน</label>
+          <div id="rmTypesWrap" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Unified Post Date + Auto Month Group -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label class="font-bold text-slate-700 dark:text-slate-300">วันปล่อยงาน (Post Date)</label>
+            <span id="rmAutoMonthBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-400/35">📅 กลุ่มเดือน: ธ.ค. 2026</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="rmPostDatePicker" type="date" onchange="onRmDateChanged()" class="flex-1 h-9 px-3 rounded-xl bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="button" id="btnRmWaiting" onclick="setRmWaiting()" title="ยังไม่กำหนดวันปล่อย (จัดเข้า Waiting)" class="px-2.5 h-9 rounded-xl bg-amber-50 dark:bg-amber-500/12 hover:bg-amber-100 dark:hover:bg-amber-500/20 border border-amber-200 dark:border-amber-400/35 text-amber-700 dark:text-amber-300 text-[11px] font-bold cursor-pointer shrink-0">⏳ รอลงคิว</button>
+          </div>
+        </div>
+
+        <!-- SOW + Post Time -->
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Type of SOW</label>
@@ -280,19 +305,8 @@
             </select>
           </div>
           <div>
-            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">กลุ่มเดือน / คิว</label>
-            <select id="rmMonth" class="w-full h-9 px-2.5 rounded-xl bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Post Date (วันปล่อยงาน ON❗️)</label>
-            <input id="rmPostDate" type="text" placeholder="เช่น 20 ธ.ค." class="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Post Time (เวลาโพสต์คลิป)</label>
-            <input id="rmPostTime" type="text" placeholder="เช่น 7:00 PM" class="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">เวลาโพสต์ (Post Time)</label>
+            <input id="rmPostTime" type="time" value="19:00" class="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
 
@@ -689,6 +703,7 @@
                       <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor"><circle cx="5.5" cy="3.5" r="1.3"/><circle cx="10.5" cy="3.5" r="1.3"/><circle cx="5.5" cy="8" r="1.3"/><circle cx="10.5" cy="8" r="1.3"/><circle cx="5.5" cy="12.5" r="1.3"/><circle cx="10.5" cy="12.5" r="1.3"/></svg>
                     </span>
                     <span class="font-bold cursor-grab active:cursor-grabbing ${isAllDone ? 'text-emerald-950 dark:text-emerald-100' : 'text-slate-900 dark:text-white'} truncate text-[11.5px]" title="${escapeHtml(row.product)} (ลากเพื่อสลับลำดับได้)">${escapeHtml(row.product || '(ไม่มีชื่อ)')}</span>
+                    ${row.workFormat ? `<span title="รูปแบบงาน: ${row.workFormat === 'short' ? 'Short' : (row.workFormat === 'graphic' ? 'Graphic' : 'Long')}" class="shrink-0 text-[10px] opacity-85">${row.workFormat === 'short' ? '📱' : (row.workFormat === 'graphic' ? '🎨' : '🎬')}</span>` : ''}
                     ${(row.projectId || row.fromCalendar) ? '<span title="ซิงค์เชื่อมกับปฏิทินอัตโนมัติ" class="shrink-0 px-1.5 py-[1px] rounded-full text-[9px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-400/30">🔗</span>' : ''}
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
@@ -1218,25 +1233,178 @@
       }
     }
 
-    // Add / Edit Row Modal
+    // Add / Edit Row Modal (Work Format, Task Types & Unified Date -> Auto Month Group)
+    const THAI_FULL_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    const RM_WORK_FORMATS = [
+      { id: 'long', label: '🎬 Long' },
+      { id: 'short', label: '📱 Short' },
+      { id: 'graphic', label: '🎨 Graphic' }
+    ];
+    const RM_TASK_TYPES_BY_FORMAT = {
+      long: ['Script', 'Roll A', 'ins', 'Edit', 'ปกคลิป', 'ปล่อยงาน', 'แก้งาน'],
+      short: ['Script', 'Roll A', 'ins', 'Edit', 'ปกคลิป', 'ปล่อยงาน', 'แก้งาน'],
+      graphic: ['ปกคลิป', 'Photo Album']
+    };
+    let rmSelectedFormat = 'long';
+    let rmSelectedTypes = ['ปล่อยงาน'];
+    let rmDerivedMonthGroup = 'ธันวาคม 2026';
+
+    function isoToMonthGroup(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return 'Waiting';
+      const [y, m] = iso.split('-').map(Number);
+      return `${THAI_FULL_MONTHS[m - 1]} ${y}`;
+    }
+
+    function parseThaiDateToIsoForPicker(rawDate, monthGroup) {
+      const s = formatThaiMonthText(rawDate || '');
+      if (!s) return '';
+      const m = s.match(/(\d{1,2})\s*(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)/);
+      if (!m) return '';
+      const day = parseInt(m[1], 10);
+      const monthIdx = THAI_SHORT_MONTHS.indexOf(m[2]) + 1;
+      if (!monthIdx || day < 1 || day > 31) return '';
+      const now = new Date();
+      let refYear = now.getFullYear();
+      let refMonth = now.getMonth() + 1;
+      const mg = String(monthGroup || '').match(/^(\S+)\s+(\d{4})$/);
+      if (mg) {
+        const y = parseInt(mg[2], 10);
+        if (!isNaN(y)) refYear = y > 2400 ? y - 543 : y;
+        if (THAI_FULL_MONTH_IDX[mg[1]]) refMonth = THAI_FULL_MONTH_IDX[mg[1]];
+      }
+      let yr = refYear;
+      if (refMonth <= 3 && monthIdx >= 10) yr = refYear - 1;
+      else if (refMonth >= 10 && monthIdx <= 3) yr = refYear + 1;
+      return `${yr}-${String(monthIdx).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function time12hTo24h(t) {
+      const s = String(t || '').trim();
+      if (!s) return '19:00';
+      let m = s.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+      if (m) {
+        let h = parseInt(m[1], 10);
+        const ap = m[3].toUpperCase();
+        if (ap === 'PM' && h < 12) h += 12;
+        if (ap === 'AM' && h === 12) h = 0;
+        return `${String(h).padStart(2, '0')}:${m[2]}`;
+      }
+      m = s.match(/^(\d{1,2}):(\d{2})$/);
+      if (m) return `${String(parseInt(m[1], 10)).padStart(2, '0')}:${m[2]}`;
+      return '19:00';
+    }
+
+    function time24hTo12h(t24) {
+      const s = String(t24 || '').trim();
+      if (!s || !s.includes(':')) return '';
+      const [hStr, mStr] = s.split(':');
+      let h = parseInt(hStr, 10);
+      if (isNaN(h)) return s;
+      const ap = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${(mStr || '00').padStart(2, '0')} ${ap}`;
+    }
+
+    function renderRmFormatAndTypes() {
+      const fWrap = document.getElementById('rmFormatWrap');
+      if (fWrap) {
+        fWrap.innerHTML = RM_WORK_FORMATS.map(f => {
+          const on = rmSelectedFormat === f.id;
+          return `<button type="button" onclick="selectRmFormat('${f.id}')" class="h-9 rounded-xl border text-xs font-bold transition cursor-pointer ${on
+            ? 'bg-indigo-600 text-white border-indigo-500 shadow-xs'
+            : 'bg-slate-50 dark:bg-[#0b0c12] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-indigo-400/50'}">${f.label}</button>`;
+        }).join('');
+      }
+      const allowed = RM_TASK_TYPES_BY_FORMAT[rmSelectedFormat] || RM_TASK_TYPES_BY_FORMAT.long;
+      rmSelectedTypes = rmSelectedTypes.filter(t => allowed.includes(t));
+      const tWrap = document.getElementById('rmTypesWrap');
+      if (tWrap) {
+        tWrap.innerHTML = allowed.map(t => {
+          const on = rmSelectedTypes.includes(t);
+          return `<button type="button" onclick="toggleRmType('${escapeHtml(t)}')" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition cursor-pointer ${on
+            ? 'bg-emerald-500/18 border-emerald-500/60 text-emerald-700 dark:text-emerald-200'
+            : 'bg-slate-50 dark:bg-[#0b0c12] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-white/25'}">${escapeHtml(t)}</button>`;
+        }).join('');
+      }
+    }
+
+    function selectRmFormat(fmt) {
+      rmSelectedFormat = fmt;
+      const allowed = RM_TASK_TYPES_BY_FORMAT[fmt] || [];
+      rmSelectedTypes = rmSelectedTypes.filter(t => allowed.includes(t));
+      if (rmSelectedTypes.length === 0) {
+        rmSelectedTypes = fmt === 'graphic' ? ['ปกคลิป'] : ['ปล่อยงาน'];
+      }
+      renderRmFormatAndTypes();
+    }
+
+    function toggleRmType(t) {
+      if (rmSelectedTypes.includes(t)) {
+        rmSelectedTypes = rmSelectedTypes.filter(x => x !== t);
+      } else {
+        rmSelectedTypes.push(t);
+      }
+      renderRmFormatAndTypes();
+    }
+
+    function updateRmMonthBadge() {
+      const badge = document.getElementById('rmAutoMonthBadge');
+      const waitBtn = document.getElementById('btnRmWaiting');
+      const isWait = rmDerivedMonthGroup === 'Waiting';
+      if (badge) {
+        badge.textContent = isWait ? '⏳ กลุ่มเดือน: Waiting (รอลงคิว)' : `📅 กลุ่มเดือน: ${formatThaiMonthText(rmDerivedMonthGroup)}`;
+        badge.className = isWait
+          ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-200 border border-amber-200 dark:border-amber-400/35'
+          : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-400/35';
+      }
+      if (waitBtn) {
+        waitBtn.className = isWait
+          ? 'px-2.5 h-9 rounded-xl bg-amber-500 text-slate-950 border border-amber-400 text-[11px] font-extrabold cursor-pointer shrink-0'
+          : 'px-2.5 h-9 rounded-xl bg-amber-50 dark:bg-amber-500/12 hover:bg-amber-100 dark:hover:bg-amber-500/20 border border-amber-200 dark:border-amber-400/35 text-amber-700 dark:text-amber-300 text-[11px] font-bold cursor-pointer shrink-0';
+      }
+    }
+
+    function onRmDateChanged() {
+      const iso = document.getElementById('rmPostDatePicker').value;
+      rmDerivedMonthGroup = iso ? isoToMonthGroup(iso) : 'Waiting';
+      updateRmMonthBadge();
+    }
+
+    function setRmWaiting() {
+      document.getElementById('rmPostDatePicker').value = '';
+      rmDerivedMonthGroup = 'Waiting';
+      updateRmMonthBadge();
+    }
+
     function openRowModal(rowIndex) {
       closePopover();
       editingRowIndex = rowIndex;
       const isEdit = rowIndex !== null && rowIndex !== undefined;
       const row = isEdit ? allRows.find(r => String(r.rowIndex) === String(rowIndex)) : null;
 
-      document.getElementById('rowModalTitle').textContent = isEdit ? '✏️ แก้ไขข้อมูลคลิป' : '➕ เพิ่มคลิปใหม่ลง Process Bar';
+      document.getElementById('rowModalTitle').textContent = isEdit ? '✏️ แก้ไขข้อมูลคลิป' : '➕ เพิ่มคลิปใหม่ลง Process bar';
       document.getElementById('rmProduct').value = row ? (row.product || '') : '';
       document.getElementById('rmSow').value = row && row.sow ? row.sow : 'Buy';
-      document.getElementById('rmPostDate').value = row ? formatThaiMonthText(row.postDate || '') : '';
-      document.getElementById('rmPostTime').value = row ? (row.postTime || '') : '';
+      document.getElementById('rmPostTime').value = row && row.postTime ? time12hTo24h(row.postTime) : '19:00';
 
-      // Populate Month Group options
-      const baseGroups = ['ตุลาคม 2026', 'พฤศจิกายน 2026', 'ธันวาคม 2026', 'มกราคม 2027', 'กุมภาพันธ์ 2027', 'Waiting'];
-      getMonthGroupsOrdered().forEach(g => { if (!baseGroups.includes(g)) baseGroups.push(g); });
-      const sel = document.getElementById('rmMonth');
-      sel.innerHTML = baseGroups.map(g => `<option value="${escapeHtml(g)}">${g === 'Waiting' ? '⏳ Waiting' : escapeHtml(formatThaiMonthText(g))}</option>`).join('');
-      sel.value = row ? (row.monthGroup || 'ธันวาคม 2026') : (selectedMonth !== 'ALL' ? selectedMonth : 'ธันวาคม 2026');
+      rmSelectedFormat = (row && row.workFormat) ? row.workFormat : 'long';
+      rmSelectedTypes = (row && Array.isArray(row.taskTypes) && row.taskTypes.length > 0)
+        ? [...row.taskTypes]
+        : (rmSelectedFormat === 'graphic' ? ['ปกคลิป'] : ['ปล่อยงาน']);
+      renderRmFormatAndTypes();
+
+      const picker = document.getElementById('rmPostDatePicker');
+      if (row) {
+        const iso = parseThaiDateToIsoForPicker(row.postDate, row.monthGroup);
+        picker.value = iso;
+        rmDerivedMonthGroup = iso ? isoToMonthGroup(iso) : (row.monthGroup || 'Waiting');
+      } else {
+        const now = new Date();
+        const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        picker.value = todayIso;
+        rmDerivedMonthGroup = isoToMonthGroup(todayIso);
+      }
+      updateRmMonthBadge();
 
       document.getElementById('btnDeleteRowModal').classList.toggle('hidden', !isEdit);
       const modal = document.getElementById('rowModal');
@@ -1254,11 +1422,15 @@
 
     async function saveRowModal() {
       const product = document.getElementById('rmProduct').value.trim();
-      if (!product) return showToast('กรุณาระบุชื่อสินค้า / คลิปครับ', 'error');
+      if (!product) return showToast('กรุณาระบุชื่อโปรเจกต์ / สินค้าครับ', 'error');
       const sow = document.getElementById('rmSow').value;
-      const monthGroup = document.getElementById('rmMonth').value;
-      const postDate = formatThaiMonthText(document.getElementById('rmPostDate').value);
-      const postTime = document.getElementById('rmPostTime').value.trim();
+      const isoDate = document.getElementById('rmPostDatePicker').value;
+      const monthGroup = isoDate ? isoToMonthGroup(isoDate) : (rmDerivedMonthGroup || 'Waiting');
+      const postDate = isoDate ? formatIsoToThai(isoDate) : '';
+      const rawTime = document.getElementById('rmPostTime').value;
+      const postTime = rawTime ? time24hTo12h(rawTime) : '';
+      const workFormat = rmSelectedFormat;
+      const taskTypes = [...rmSelectedTypes];
 
       if (editingRowIndex !== null) {
         const row = allRows.find(r => String(r.rowIndex) === String(editingRowIndex));
@@ -1268,6 +1440,8 @@
           row.monthGroup = monthGroup;
           row.postDate = postDate;
           row.postTime = postTime;
+          row.workFormat = workFormat;
+          row.taskTypes = taskTypes;
         }
         const syncToCalendar = document.getElementById('rmSyncCalendar') ? document.getElementById('rmSyncCalendar').checked : true;
         const targetIdx = editingRowIndex;
@@ -1277,7 +1451,7 @@
           const res = await fetch('/api/sheet-ui', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'update_row_meta', rowIndex: targetIdx, product, sow, monthGroup, postDate, postTime, syncToCalendar })
+            body: JSON.stringify({ action: 'update_row_meta', rowIndex: targetIdx, product, sow, monthGroup, postDate, postTime, workFormat, taskTypes, syncToCalendar })
           });
           const data = await res.json();
           if (data && data.row) mergeReturnedRow(data.row);
@@ -1293,7 +1467,7 @@
           const res = await fetch('/api/sheet-ui', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'add_row', product, sow, monthGroup, postDate, postTime, syncToCalendar })
+            body: JSON.stringify({ action: 'add_row', product, sow, monthGroup, postDate, postTime, workFormat, taskTypes, syncToCalendar })
           });
           const data = await res.json();
           if (data && data.success) {

@@ -9856,6 +9856,8 @@ switchUser: (newUserId) => {
               projectId,
               product: title,
               sow: currentModalSow || 'Buy',
+              workFormat: currentModalFormat || 'long',
+              taskTypes: enabledStages.map(s => s.id),
               monthGroup: window.appActions.formatPbMonthGroup(finalLaunchDate),
               postDate: window.appActions.formatPbDateRange(finalLaunchDate, finalLaunchDate),
               postTime: window.appActions.formatPbTime12h(finalLaunchTime),
