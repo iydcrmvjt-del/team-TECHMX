@@ -5838,7 +5838,7 @@
 
           <!-- Main Mobile Tool Grid -->
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="window.appActions.toggleTheme(); renderMobileToolsContent()" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-left cursor-pointer active:scale-[0.98] transition">
+            <button type="button" onclick="window.appActions.toggleTheme(); window.appActions.openMobileToolsModal()" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-left cursor-pointer active:scale-[0.98] transition">
               <span class="text-lg">${currentTheme === 'dark' ? '☀️' : '🌙'}</span>
               <div>
                 <div class="text-xs font-bold text-slate-800 dark:text-white">${currentTheme === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด'}</div>
@@ -5887,7 +5887,7 @@
         const isManager = currentUserId === 'manager';
         const activeTasks = tasks.filter(t => !t.archived);
         const taskList = isManager ? activeTasks : activeTasks.filter(t => t.assigneeIds && t.assigneeIds.includes(currentUserId));
-        const currentSelectedTypes = isManager ? (calendarSelectedTypes || []) : (memberCalendarSelectedTypes[currentUserId] || []);
+        const currentSelectedTypes = isManager ? (managerCalendarSelectedTypes || []) : (memberCalendarSelectedTypes[currentUserId] || []);
 
         const longCount = taskList.filter(t => (t.videoFormat || t.workFormat) === 'long' || (!t.videoFormat && !t.workFormat)).length;
         const shortCount = taskList.filter(t => (t.videoFormat || t.workFormat) === 'short').length;
