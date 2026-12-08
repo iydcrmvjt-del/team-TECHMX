@@ -5932,10 +5932,10 @@
           <div>
             <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">รูปแบบงาน</div>
             <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#09090d] border border-slate-200 dark:border-white/[0.08] text-[11px] font-bold">
-              <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('all')" class="py-1.5 rounded-lg transition cursor-pointer ${calendarVideoFormatFilter === 'all' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'}">ทั้งหมด (${taskList.length})</button>
-              <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('long')" class="py-1.5 rounded-lg transition cursor-pointer ${calendarVideoFormatFilter === 'long' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'}">🎬 ${longCount}</button>
-              <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('short')" class="py-1.5 rounded-lg transition cursor-pointer ${calendarVideoFormatFilter === 'short' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'}">📱 ${shortCount}</button>
-              <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('graphic')" class="py-1.5 rounded-lg transition cursor-pointer ${calendarVideoFormatFilter === 'graphic' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'}">🎨 ${graphicCount}</button>
+              <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('all')" class="py-1.5 rounded-lg transition cursor-pointer ${calendarVideoFormatFilter === 'all' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'}">ทั้งหมด</button>
+              <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('long')" class="py-1.5 rounded-lg transition cursor-pointer ${calendarVideoFormatFilter === 'long' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'}">🎬 Long</button>
+              <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('short')" class="py-1.5 rounded-lg transition cursor-pointer ${calendarVideoFormatFilter === 'short' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'}">📱 Short</button>
+              <button type="button" onclick="window.appActions.setCalendarVideoFormatFilter('graphic')" class="py-1.5 rounded-lg transition cursor-pointer ${calendarVideoFormatFilter === 'graphic' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'}">🎨 Graphic</button>
             </div>
           </div>
 
@@ -5945,13 +5945,11 @@
               <button type="button" onclick="window.appActions.resetCalendarTypeFilter()" class="px-3 py-1.5 rounded-full border text-[11px] font-bold cursor-pointer ${currentSelectedTypes.length === 0 ? 'bg-indigo-600 text-white border-indigo-500' : 'border-dashed border-slate-300 dark:border-white/20 text-slate-600 dark:text-slate-300'}">ทุกประเภท</button>
               ${optsList.map(opt => {
                 const conf = TASK_OPTIONS_CONFIG[opt] || { name: opt, icon: '🏷️' };
-                const count = taskList.filter(t => Array.isArray(t.options) && t.options.includes(opt)).length;
                 const isSel = currentSelectedTypes.includes(opt);
                 return `
                   <button type="button" onclick="window.appActions.toggleCalendarTypeFilter('${opt}')" class="pl-1 pr-2.5 py-1 rounded-[10px] border text-[11px] inline-flex items-center gap-1.5 cursor-pointer ${isSel ? 'bg-indigo-500/20 border-indigo-400/60 text-indigo-700 dark:text-white font-bold' : 'bg-slate-100 dark:bg-[#171822] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 font-semibold'}">
                     <span class="cal-white-filter-icon w-[20px] h-[20px] rounded-[6px] inline-flex items-center justify-center text-[12px]">${conf.icon}</span>
                     <span>${conf.name}</span>
-                    <span class="text-[10px] opacity-65">${count}</span>
                     ${isSel ? `<span class="text-[10px] text-indigo-500 dark:text-indigo-300">✓</span>` : ''}
                   </button>
                 `;
