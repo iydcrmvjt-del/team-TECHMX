@@ -89,6 +89,24 @@
       background-color: rgba(99, 102, 241, 0.2) !important;
     }
 
+    /* Drag & Drop Product Row Reorder */
+    .drag-handle {
+      cursor: grab;
+      touch-action: none;
+    }
+    .drag-handle:active { cursor: grabbing; }
+    tr.row-dragging { opacity: 0.42 !important; }
+    tr.drop-before > td {
+      box-shadow: inset 0 3px 0 0 #6366f1 !important;
+    }
+    tr.drop-after > td {
+      box-shadow: inset 0 -3px 0 0 #6366f1 !important;
+    }
+    tr.drop-group > td {
+      box-shadow: inset 0 0 0 2px #6366f1 !important;
+      background-color: rgba(99, 102, 241, 0.16) !important;
+    }
+
     @keyframes popIn {
       from { opacity: 0; transform: translateY(5px) scale(0.98); }
       to   { opacity: 1; transform: translateY(0) scale(1); }
@@ -397,6 +415,12 @@
     let visiblePhases = { deal: true, script: true, prod: true, post: true };
     let activePopover = null; // { rowIndex, colIndex, cellEl }
     let editingRowIndex = null;
+    let dragArmedRowKey = null;
+    let draggedRowKey = null;
+    let dragOverTarget = null; // { rowKey, pos: 'before'|'after' }
+    let dragHighlightEl = null;
+
+    window.addEventListener('mouseup', () => { dragArmedRowKey = null; });
 
     try {
       const savedPhases = JSON.parse(localStorage.getItem('techmx_pb_phases') || 'null');
@@ -467,12 +491,28 @@
       return `<span class="inline-flex px-2 py-0.5 rounded-[6px] text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(s)}</span>`;
     }
 
+    const THAI_FULL_MONTH_IDX = {
+      'มกราคม': 1, 'กุมภาพันธ์': 2, 'มีนาคม': 3, 'เมษายน': 4,
+      'พฤษภาคม': 5, 'มิถุนายน': 6, 'กรกฎาคม': 7, 'สิงหาคม': 8,
+      'กันยายน': 9, 'ตุลาคม': 10, 'พฤศจิกายน': 11, 'ธันวาคม': 12
+    };
+
+    function monthGroupSortKey(g) {
+      if (g === 'Waiting') return 999999;
+      const m = String(g || '').match(/^(\S+)\s+(\d{4})$/);
+      if (m && THAI_FULL_MONTH_IDX[m[1]]) {
+        return parseInt(m[2], 10) * 100 + THAI_FULL_MONTH_IDX[m[1]];
+      }
+      return 999998;
+    }
+
     function getMonthGroupsOrdered() {
       const seen = [];
       allRows.forEach(r => {
         const g = r.monthGroup || 'อื่นๆ';
         if (!seen.includes(g)) seen.push(g);
       });
+      seen.sort((a, b) => monthGroupSortKey(a) - monthGroupSortKey(b));
       return seen;
     }
 
@@ -595,24 +635,24 @@
         return;
       }
 
-      // Group filtered rows by monthGroup while preserving sheet order
-      const byGroup = [];
+      // Group filtered rows by monthGroup in stable chronological month order, preserving dragged item order inside each month
       const groupMap = {};
       filtered.forEach(r => {
         const g = r.monthGroup || 'อื่นๆ';
-        if (!groupMap[g]) {
-          groupMap[g] = [];
-          byGroup.push({ group: g, items: groupMap[g] });
-        }
+        if (!groupMap[g]) groupMap[g] = [];
         groupMap[g].push(r);
       });
+      const byGroup = Object.keys(groupMap)
+        .sort((a, b) => monthGroupSortKey(a) - monthGroupSortKey(b))
+        .map(g => ({ group: g, items: groupMap[g] }));
 
       let html = '';
       byGroup.forEach(({ group, items }) => {
         const isWaiting = group === 'Waiting';
-        const groupLabel = isWaiting ? '⏳ Waiting — รอลงคิว' : `📅 เดือน${escapeHtml(group)}`;
+        const safeGroup = escapeHtml(group);
+        const groupLabel = isWaiting ? '⏳ Waiting — รอลงคิว' : `📅 เดือน${safeGroup}`;
         html += `
-          <tr class="${isWaiting ? 'bg-amber-50/80 dark:bg-[#1a160c]' : 'bg-slate-200/80 dark:bg-[#161824]'}">
+          <tr data-group-header="${safeGroup}" ondragover="onGroupDragOver(event, '${safeGroup}')" ondragleave="onGroupDragLeave(event)" ondrop="onGroupDrop(event, '${safeGroup}')" class="${isWaiting ? 'bg-amber-50/80 dark:bg-[#1a160c]' : 'bg-slate-200/80 dark:bg-[#161824]'} transition-colors">
             <td colspan="3" class="sticky-prod ${isWaiting ? 'bg-amber-50 dark:bg-[#1a160c]' : 'bg-slate-200 dark:bg-[#161824]'} px-3 py-2 text-left">
               <div class="inline-flex items-center gap-2">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${isWaiting ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-400/40' : 'bg-indigo-600 text-white shadow-xs'}">
@@ -641,10 +681,15 @@
             : 'bg-white dark:bg-[#111218] group-hover:bg-indigo-50/70 dark:group-hover:bg-[#161724]';
 
           html += `
-            <tr class="${rowTrCls}">
-              <td class="sticky-prod ${stickyBgCls} ${isAllDone ? 'border-l-[3px] border-l-emerald-500' : ''} py-2 px-3 text-left max-w-[230px]">
+            <tr data-row-key="${rowKey}" draggable="true" ondragstart="onRowDragStart(event, '${rowKey}')" ondragover="onRowDragOver(event, '${rowKey}')" ondragleave="onRowDragLeave(event)" ondrop="onRowDrop(event, '${rowKey}')" ondragend="onRowDragEnd(event)" class="${rowTrCls}">
+              <td onmousedown="armRowDrag(event, '${rowKey}')" class="sticky-prod ${stickyBgCls} ${isAllDone ? 'border-l-[3px] border-l-emerald-500' : ''} py-2 pl-2 pr-3 text-left max-w-[230px]">
                 <div class="flex items-center justify-between gap-1.5">
-                  <span class="font-bold ${isAllDone ? 'text-emerald-950 dark:text-emerald-100' : 'text-slate-900 dark:text-white'} truncate text-[11.5px]" title="${escapeHtml(row.product)}">${escapeHtml(row.product || '(ไม่มีชื่อ)')}</span>
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="drag-handle inline-flex items-center justify-center w-4 h-5 rounded text-slate-400/70 dark:text-slate-500 hover:text-indigo-500 dark:hover:text-indigo-300 hover:bg-indigo-500/10 shrink-0 transition" title="ลากเพื่อสลับลำดับ Product (ลากข้ามเดือนได้)">
+                      <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor"><circle cx="5.5" cy="3.5" r="1.3"/><circle cx="10.5" cy="3.5" r="1.3"/><circle cx="5.5" cy="8" r="1.3"/><circle cx="10.5" cy="8" r="1.3"/><circle cx="5.5" cy="12.5" r="1.3"/><circle cx="10.5" cy="12.5" r="1.3"/></svg>
+                    </span>
+                    <span class="font-bold cursor-grab active:cursor-grabbing ${isAllDone ? 'text-emerald-950 dark:text-emerald-100' : 'text-slate-900 dark:text-white'} truncate text-[11.5px]" title="${escapeHtml(row.product)} (ลากเพื่อสลับลำดับได้)">${escapeHtml(row.product || '(ไม่มีชื่อ)')}</span>
+                  </div>
                   <div class="flex items-center gap-1 shrink-0">
                     <span class="group-hover:hidden text-[9.5px] font-extrabold ${isAllDone ? 'px-1.5 py-[1px] rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35' : 'text-slate-400'}">${row.monthGroup === 'Waiting' ? 'รอคิว' : (isAllDone ? '✓ 100%' : `${pct}%`)}</span>
                     <div class="hidden group-hover:inline-flex items-center gap-0.5">
@@ -979,6 +1024,175 @@
       }
     }
     const quickMarkFinish = quickToggleFinish;
+
+    // Drag & Drop Product Row Reordering (Same Month or Cross-Month)
+    function clearDragHighlights() {
+      if (dragHighlightEl) {
+        dragHighlightEl.classList.remove('drop-before', 'drop-after', 'drop-group');
+        dragHighlightEl = null;
+      }
+      document.querySelectorAll('#sheetTbody tr.drop-before, #sheetTbody tr.drop-after, #sheetTbody tr.drop-group').forEach(tr => {
+        tr.classList.remove('drop-before', 'drop-after', 'drop-group');
+      });
+    }
+
+    function armRowDrag(e, rowKey) {
+      if (e.target && e.target.closest && e.target.closest('button, input, select, a')) {
+        dragArmedRowKey = null;
+        return;
+      }
+      dragArmedRowKey = String(rowKey);
+    }
+
+    function onRowDragStart(e, rowKey) {
+      const keyStr = String(rowKey);
+      if (dragArmedRowKey !== keyStr) {
+        e.preventDefault();
+        return;
+      }
+      draggedRowKey = keyStr;
+      dragOverTarget = null;
+      closePopover();
+      try {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', keyStr);
+      } catch (err) {}
+      const tr = e.currentTarget;
+      requestAnimationFrame(() => {
+        if (tr) tr.classList.add('row-dragging');
+      });
+    }
+
+    function onRowDragOver(e, targetRowKey) {
+      const targetStr = String(targetRowKey);
+      if (!draggedRowKey || draggedRowKey === targetStr) return;
+      e.preventDefault();
+      try { e.dataTransfer.dropEffect = 'move'; } catch (err) {}
+      const tr = e.currentTarget;
+      const rect = tr.getBoundingClientRect();
+      const pos = (e.clientY - rect.top) < (rect.height / 2) ? 'before' : 'after';
+
+      if (dragHighlightEl && dragHighlightEl !== tr) {
+        dragHighlightEl.classList.remove('drop-before', 'drop-after', 'drop-group');
+      }
+      tr.classList.toggle('drop-before', pos === 'before');
+      tr.classList.toggle('drop-after', pos === 'after');
+      dragHighlightEl = tr;
+      dragOverTarget = { rowKey: targetStr, pos };
+    }
+
+    function onRowDragLeave(e) {
+      const tr = e.currentTarget;
+      if (tr && !tr.contains(e.relatedTarget)) {
+        tr.classList.remove('drop-before', 'drop-after');
+      }
+    }
+
+    function onRowDrop(e, targetRowKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      const fromKey = draggedRowKey;
+      const toKey = String(targetRowKey);
+      const pos = (dragOverTarget && dragOverTarget.rowKey === toKey) ? dragOverTarget.pos : 'before';
+      onRowDragEnd();
+      if (!fromKey || fromKey === toKey) return;
+
+      const fromIdx = allRows.findIndex(r => String(r.rowIndex) === fromKey);
+      const targetRow = allRows.find(r => String(r.rowIndex) === toKey);
+      if (fromIdx < 0 || !targetRow) return;
+
+      const [movedRow] = allRows.splice(fromIdx, 1);
+      const prevGroup = movedRow.monthGroup || '';
+      const nextGroup = targetRow.monthGroup || prevGroup;
+      movedRow.monthGroup = nextGroup;
+
+      const toIdx = allRows.findIndex(r => String(r.rowIndex) === toKey);
+      const insertAt = pos === 'after' ? (toIdx + 1) : toIdx;
+      allRows.splice(insertAt, 0, movedRow);
+
+      renderAll();
+      persistRowOrder(movedRow, prevGroup !== nextGroup ? nextGroup : null);
+    }
+
+    function onGroupDragOver(e, groupName) {
+      if (!draggedRowKey) return;
+      e.preventDefault();
+      try { e.dataTransfer.dropEffect = 'move'; } catch (err) {}
+      const tr = e.currentTarget;
+      if (dragHighlightEl && dragHighlightEl !== tr) {
+        dragHighlightEl.classList.remove('drop-before', 'drop-after', 'drop-group');
+      }
+      tr.classList.add('drop-group');
+      dragHighlightEl = tr;
+    }
+
+    function onGroupDragLeave(e) {
+      const tr = e.currentTarget;
+      if (tr && !tr.contains(e.relatedTarget)) {
+        tr.classList.remove('drop-group');
+      }
+    }
+
+    function onGroupDrop(e, groupName) {
+      e.preventDefault();
+      e.stopPropagation();
+      const fromKey = draggedRowKey;
+      onRowDragEnd();
+      if (!fromKey) return;
+
+      const fromIdx = allRows.findIndex(r => String(r.rowIndex) === fromKey);
+      if (fromIdx < 0) return;
+      const [movedRow] = allRows.splice(fromIdx, 1);
+      const prevGroup = movedRow.monthGroup || '';
+      movedRow.monthGroup = groupName;
+
+      // Insert as the first item of that monthGroup
+      const firstInGroupIdx = allRows.findIndex(r => (r.monthGroup || 'อื่นๆ') === groupName);
+      if (firstInGroupIdx >= 0) {
+        allRows.splice(firstInGroupIdx, 0, movedRow);
+      } else {
+        allRows.push(movedRow);
+      }
+
+      renderAll();
+      persistRowOrder(movedRow, prevGroup !== groupName ? groupName : null);
+    }
+
+    function onRowDragEnd() {
+      dragArmedRowKey = null;
+      draggedRowKey = null;
+      dragOverTarget = null;
+      clearDragHighlights();
+      document.querySelectorAll('#sheetTbody tr.row-dragging').forEach(tr => tr.classList.remove('row-dragging'));
+    }
+
+    async function persistRowOrder(movedRow, changedMonthGroup) {
+      const rowOrder = allRows.map(r => String(r.rowIndex));
+      try {
+        const payload = {
+          action: 'reorder_rows',
+          rowOrder,
+          movedRowIndex: movedRow ? String(movedRow.rowIndex) : undefined,
+          targetMonthGroup: changedMonthGroup || undefined
+        };
+        const res = await fetch('/api/sheet-ui', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data && data.success) {
+          const prod = (movedRow && movedRow.product) || 'รายการ';
+          showToast(changedMonthGroup
+            ? `↕️ ย้าย «${prod}» ไป ${changedMonthGroup === 'Waiting' ? 'Waiting' : 'เดือน' + changedMonthGroup} แล้ว`
+            : `↕️ สลับลำดับ «${prod}» แล้ว`, 'success');
+        } else {
+          showToast('บันทึกลำดับไม่สำเร็จ: ' + ((data && data.error) || 'unknown'), 'error');
+        }
+      } catch (err) {
+        showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+      }
+    }
 
     // Add / Edit Row Modal
     function openRowModal(rowIndex) {
