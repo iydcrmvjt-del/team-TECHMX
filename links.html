@@ -225,13 +225,126 @@
       .lnk-card-title-tap { cursor: pointer !important; }
       .mobile-sheet-anim { animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     }
+
+    /* ==================== OPTION 2: FOLDER SHEET TABS + AIS PROJECT SATIN SOLID ==================== */
+    .folder-tabs-bar {
+      background: #e2e8f0;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    html.dark .folder-tabs-bar {
+      background: #0b0c12;
+      border-bottom-color: rgba(255, 255, 255, 0.1);
+    }
+    .folder-tab {
+      border: 1px solid #cbd5e1;
+      border-bottom: 0;
+      background: #f1f5f9;
+      color: #64748b;
+      border-radius: 11px 11px 0 0;
+      position: relative;
+      top: 1px;
+      transition: all 0.14s ease;
+    }
+    html.dark .folder-tab {
+      border-color: rgba(255, 255, 255, 0.09);
+      background: #141622;
+      color: #94a3b8;
+    }
+    .folder-tab:hover { color: #1e293b; }
+    html.dark .folder-tab:hover { color: #f8fafc; }
+    .folder-tab.tab-active-main {
+      background: #ffffff;
+      color: #4338ca;
+      border-color: #818cf8;
+      box-shadow: inset 0 3px 0 #6366f1;
+    }
+    html.dark .folder-tab.tab-active-main {
+      background: #11131e;
+      color: #ffffff;
+      border-color: rgba(129, 140, 248, 0.6);
+      box-shadow: inset 0 3px 0 #6366f1;
+    }
+    .folder-tab.tab-active-ais {
+      background: #ffffff;
+      color: #3f6212;
+      border-color: #84cc16;
+      box-shadow: inset 0 3px 0 #84cc16;
+    }
+    html.dark .folder-tab.tab-active-ais {
+      background: #11131e;
+      color: #bef264;
+      border-color: rgba(132, 204, 22, 0.65);
+      box-shadow: inset 0 3px 0 #84cc16;
+    }
+    .ais-live-dot {
+      width: 8.5px;
+      height: 8.5px;
+      border-radius: 999px;
+      background: #84cc16;
+      box-shadow: 0 0 8px rgba(163, 230, 53, 0.85);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* AIS Satin Solid Buttons & Month Trigger */
+    .btn-satin-ais {
+      background: linear-gradient(180deg, #84cc16 0%, #4d7c0f 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 4px 12px -3px rgba(101, 163, 13, 0.55);
+      color: #ffffff;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-satin-ais:hover { filter: brightness(1.07); }
+    .btn-satin-ais:active { transform: scale(0.97); }
+
+    /* AIS Full Satin Solid Quota Cards */
+    .ais-q-solid {
+      border-radius: 14px;
+      padding: 10px 13px;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 20px -10px rgba(0, 0, 0, 0.45);
+    }
+    .ais-q-long         { background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 58%, #0369a1 100%); }
+    .ais-q-long-swapped { background: linear-gradient(135deg, #d97706 0%, #b45309 62%, #92400e 100%); }
+    .ais-q-short        { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 58%, #be123c 100%); }
+    .ais-q-campaign     { background: linear-gradient(135deg, #65a30d 0%, #4d7c0f 58%, #3f6212 100%); }
+
+    /* AIS Full Satin Solid Section Header Bands */
+    .ais-band-long  { background: linear-gradient(90deg, #0284c7 0%, #0ea5e9 55%, #0369a1 100%); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22); }
+    .ais-band-short { background: linear-gradient(90deg, #be123c 0%, #e11d48 55%, #f43f5e 100%); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22); }
+    .ais-band-ais   { background: linear-gradient(90deg, #4d7c0f 0%, #65a30d 55%, #3f6212 100%); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22); }
+    .ais-band-swap  { background: linear-gradient(90deg, #b45309 0%, #d97706 58%, #92400e 100%); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.24); }
+    .solid-pill-swap { background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%); }
+    .solid-pill-album { background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%); }
+    .solid-pill-news  { background: linear-gradient(180deg, #10b981 0%, #059669 100%); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Sticky Top Toolbar (Option 3A: Slim 1-Row Solid Header + Brand Solid Filter Strip) -->
+  <!-- Sticky Top Toolbar (Option 2 Folder Tabs + Slim Solid Active Toolbar) -->
   <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#11131e]/95 backdrop-blur-md border-b border-slate-200 dark:border-white/[0.09]">
-    <div class="max-w-[1720px] mx-auto px-2.5 sm:px-4 py-2 space-y-2">
+    <!-- Option 2: Folder Sheet Tabs Bar -->
+    <div class="folder-tabs-bar">
+      <div class="max-w-[1720px] mx-auto px-2.5 sm:px-4 pt-1.5 flex items-end justify-between gap-2">
+        <div class="flex items-end gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" id="folderTabMain" onclick="switchLinksPart('client')" class="folder-tab tab-active-main inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 text-[11.5px] font-extrabold cursor-pointer whitespace-nowrap">
+            <span>📁</span>
+            <span>รวมลิงค์งานลูกค้า</span>
+            <span id="tabMainCount" class="px-1.5 py-0.2 rounded-full text-[9.5px] font-black bg-indigo-500/15 dark:bg-white/10">0</span>
+          </button>
+          <button type="button" id="folderTabAis" onclick="switchLinksPart('ais')" class="folder-tab inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 text-[11.5px] font-extrabold cursor-pointer whitespace-nowrap">
+            <span class="ais-live-dot"></span>
+            <span>AIS Project</span>
+            <span id="tabAisCount" class="px-1.5 py-0.2 rounded-full text-[9.5px] font-black bg-lime-500/20 text-lime-700 dark:text-lime-200">Long · Short</span>
+          </button>
+        </div>
+        <span class="lnk-desk-only hidden md:inline-block text-[10px] font-bold text-slate-500 dark:text-slate-400 pb-1.5 whitespace-nowrap">สลับพาร์ทงานลูกค้า ⇄ AIS Project</span>
+      </div>
+    </div>
+
+    <!-- Toolbar A: Client Links Hub (Original 3A Slim Header) -->
+    <div id="clientLinksToolbar" class="max-w-[1720px] mx-auto px-2.5 sm:px-4 py-2 space-y-2">
       <!-- Row 1: Unified Solid Slim Control Row -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 flex-1 min-w-0">
@@ -300,10 +413,58 @@
         <span id="totalBadge" class="lnk-desk-only hidden sm:inline-flex text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-400/35 whitespace-nowrap shrink-0">0 งาน</span>
       </div>
     </div>
+
+    <!-- Toolbar B: AIS Project Slim Header (Single-Button Month/Year Picker + Copy Month + เพิ่มลิงค์ AIS) -->
+    <div id="aisToolbar" class="hidden max-w-[1720px] mx-auto px-2.5 sm:px-4 py-2">
+      <div class="flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
+        <div class="flex items-center gap-2 flex-1 min-w-0">
+          <!-- Single-Button Month & Year Picker Trigger + Stepper -->
+          <div class="relative inline-flex items-center shrink-0">
+            <div class="inline-flex items-center p-[2.5px] rounded-[11px] bg-slate-100 dark:bg-[#07070b] border border-lime-500/60 dark:border-lime-500/45 shadow-xs">
+              <button type="button" onclick="aisStepMonth(-1)" title="เดือนก่อนหน้า" class="w-[26px] h-[26px] rounded-[8px] text-[11px] font-black text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 inline-flex items-center justify-center cursor-pointer transition">◀</button>
+              <button type="button" id="aisMonthPickerTrigger" onclick="toggleAisMonthPicker()" class="btn-satin-ais h-[26px] px-2.5 sm:px-3 rounded-[8px] text-[11.5px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                <span>📅</span>
+                <span id="aisMonthBtnLabel">ธันวาคม 2569</span>
+                <span id="aisMonthBtnChev" class="text-[9px] opacity-90 transition-transform">▾</span>
+              </button>
+              <button type="button" onclick="aisStepMonth(1)" title="เดือนถัดไป" class="w-[26px] h-[26px] rounded-[8px] text-[11px] font-black text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 inline-flex items-center justify-center cursor-pointer transition">▶</button>
+            </div>
+            <!-- Popover Panel -->
+            <div id="aisMonthPickerPopover" class="hidden fixed sm:absolute left-2.5 right-2.5 sm:left-0 sm:right-auto top-[104px] sm:top-[calc(100%+7px)] sm:w-[354px] rounded-2xl bg-white dark:bg-[#131522] border border-lime-500/70 dark:border-lime-400/45 shadow-2xl p-3 z-50"></div>
+          </div>
+
+          <div class="relative flex-1 min-w-0 max-w-full sm:max-w-[240px] hidden sm:block">
+            <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">🔍</span>
+            <input id="aisSearchInput" type="text" oninput="renderAisView()" placeholder="ค้นหาคลิป / แคมเปญ AIS..." class="w-full h-[30px] pl-7 pr-6 text-xs rounded-[9px] bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/[0.12] text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-lime-500 transition" />
+            <button type="button" id="aisBtnClearSearch" onclick="clearAisSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer">✕</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="loadAisData(true)" title="รีเฟรชข้อมูล AIS" class="lnk-desk-only hidden sm:inline-flex w-[30px] h-[30px] rounded-[9px] btn-satin-slate items-center justify-center text-[11px] cursor-pointer">🔄</button>
+
+          <button type="button" onclick="openAisCopyMonthModal()" title="คัดลอกลิงค์ AIS ทั้งเดือน" class="btn-satin-emerald inline-flex items-center gap-1 px-2.5 h-[30px] rounded-[9px] text-[11px] font-extrabold text-white cursor-pointer whitespace-nowrap">
+            <span>📋</span>
+            <span class="sm:hidden">ก๊อปเดือน</span>
+            <span class="hidden sm:inline">คัดลอกทั้งเดือน</span>
+          </button>
+
+          <button type="button" onclick="openAisModal(null, 'short')" class="btn-satin-ais inline-flex items-center gap-1.5 text-white text-xs sm:text-[11.5px] font-extrabold pl-1.5 pr-3 h-[30px] rounded-[9px] cursor-pointer whitespace-nowrap">
+            <span class="white-icon-tile w-[18px] h-[18px] rounded-[5px] inline-flex items-center justify-center shrink-0">
+              <svg class="w-3 h-3 stroke-[3.2]" fill="none" stroke="#4d7c0f" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
+            </span>
+            <span>เพิ่มลิงค์ AIS</span>
+          </button>
+        </div>
+      </div>
+    </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-[1720px] w-full mx-auto px-2 sm:px-4 py-2.5 sm:py-3 pb-20 sm:pb-12">
+  <!-- Popover Backdrop for AIS Month Picker -->
+  <div id="aisMonthPickerBackdrop" onclick="closeAisMonthPicker()" class="hidden fixed inset-0 z-20 bg-slate-950/35"></div>
+
+  <!-- Main Content A: Client Links Hub -->
+  <main id="clientLinksMain" class="flex-1 max-w-[1720px] w-full mx-auto px-2 sm:px-4 py-2.5 sm:py-3 pb-20 sm:pb-12">
     <div id="loadingState" class="py-16 text-center text-slate-400 text-sm">
       <div class="inline-block w-6 h-6 border-2 border-sky-500 border-t-transparent rounded-full animate-spin mb-2"></div>
       <div>กำลังโหลดคลังลิงค์งานจาก Cloudflare D1...</div>
@@ -317,6 +478,15 @@
     </div>
 
     <div id="cardsContainer" class="space-y-5"></div>
+  </main>
+
+  <!-- Main Content B: AIS Project -->
+  <main id="aisMain" class="hidden flex-1 max-w-[1720px] w-full mx-auto px-2 sm:px-4 py-2.5 sm:py-3 pb-20 sm:pb-12 space-y-3">
+    <div id="aisLoadingState" class="py-16 text-center text-slate-400 text-sm">
+      <div class="inline-block w-6 h-6 border-2 border-lime-500 border-t-transparent rounded-full animate-spin mb-2"></div>
+      <div>กำลังโหลดข้อมูล AIS Project จาก Cloudflare D1...</div>
+    </div>
+    <div id="aisContentWrap" class="hidden space-y-3"></div>
   </main>
 
   <!-- Add / Edit Link Work Modal -->
@@ -606,6 +776,154 @@
         <span>📋</span>
         <span id="mobileCopyBulkLabel">ก๊อปส่งทั้งชุดที่กรองไว้</span>
       </button>
+    </div>
+  </div>
+
+  <!-- AIS Project Add / Edit Link Modal -->
+  <div id="aisAddModal" onclick="if (event.target.id === 'aisAddModal') closeAisModal()" class="fixed inset-0 z-[55] hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="mobile-sheet-anim pop-in bg-white dark:bg-[#111218] rounded-t-3xl sm:rounded-2xl max-w-xl w-full max-h-[92vh] flex flex-col border-t border-x sm:border border-lime-500/50 shadow-2xl overflow-hidden">
+      <div class="sm:hidden w-full pt-2 pb-0.5 flex justify-center shrink-0">
+        <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700"></div>
+      </div>
+
+      <!-- Modal Header -->
+      <div class="ais-band-ais flex items-center justify-between px-4 sm:px-5 py-3 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-7 h-7 rounded-lg bg-white text-lime-700 flex items-center justify-center font-black text-base shrink-0">+</span>
+          <div class="min-w-0">
+            <h2 id="aisModalTitle" class="text-sm sm:text-[15px] font-black text-white truncate">เพิ่มลิงค์ AIS</h2>
+            <p class="text-[10.5px] text-lime-100/90 truncate">เลือกหมวด Long / Short / โควต้า AIS แล้ววางลิงค์รวมได้เลย</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAisModal()" class="w-7 h-7 rounded-lg bg-black/25 hover:bg-black/40 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <!-- Modal Form Body -->
+      <form id="aisLinkForm" onsubmit="saveAisItem(event)" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+        <input type="hidden" id="aisEditId" value="" />
+        <div class="p-4 sm:p-5 overflow-y-auto custom-scroll space-y-3.5 flex-1">
+          <!-- 3 Satin Solid Category Tabs -->
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/10">
+            <button type="button" id="aisCatBtn-long" onclick="setAisModalCat('long')" class="ais-cat-btn py-2 px-1.5 rounded-lg text-center transition cursor-pointer">
+              <div class="text-xs font-black">🎬 Long</div>
+              <div class="text-[9.5px] opacity-85 font-bold">YT + FB</div>
+            </button>
+            <button type="button" id="aisCatBtn-short" onclick="setAisModalCat('short')" class="ais-cat-btn py-2 px-1.5 rounded-lg text-center transition cursor-pointer">
+              <div class="text-xs font-black">📱 Short</div>
+              <div class="text-[9.5px] opacity-85 font-bold">5 ช่องทาง</div>
+            </button>
+            <button type="button" id="aisCatBtn-campaign" onclick="setAisModalCat('campaign')" class="ais-cat-btn py-2 px-1.5 rounded-lg text-center transition cursor-pointer">
+              <div class="text-xs font-black">🟢 โควต้า AIS</div>
+              <div class="text-[9.5px] opacity-85 font-bold">ภาพ/ข่าว/Short</div>
+            </button>
+          </div>
+
+          <!-- Quota Context Banner -->
+          <div id="aisModalSlotBanner" class="px-3 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-2 flex-wrap"></div>
+
+          <!-- Month + Post Date -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">เดือนโควต้า AIS</label>
+              <div class="grid grid-cols-2 gap-1.5">
+                <select id="aisFormMonth" class="w-full px-2 py-2 text-xs font-bold rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-lime-500"></select>
+                <select id="aisFormYear" class="w-full px-2 py-2 text-xs font-bold rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-lime-500"></select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">วันที่โพสต์</label>
+              <input id="aisFormDate" type="date" class="w-full px-2.5 py-2 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-lime-500" />
+            </div>
+          </div>
+
+          <!-- Title -->
+          <div>
+            <label id="aisFormTitleLabel" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">ชื่อคลิป *</label>
+            <input id="aisFormTitle" type="text" required placeholder="เช่น Galaxy Z Fold8 VS Galaxy Z Fold8 Ultra" class="w-full px-3 py-2 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-lime-500" />
+          </div>
+
+          <!-- Dynamic Links / Campaign Pieces Container -->
+          <div id="aisModalLinksSection" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="flex items-center justify-between gap-2 px-4 sm:px-5 py-3 border-t border-slate-100 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#0e0f15] shrink-0 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:pb-3">
+          <button type="button" id="aisBtnDeleteInModal" onclick="deleteAisItemFromModal()" class="hidden px-3 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 hover:bg-rose-100 cursor-pointer">
+            🗑️ ลบ
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeAisModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-200/80 dark:bg-[#171822] hover:bg-slate-300/80 cursor-pointer">ยกเลิก</button>
+            <button type="submit" id="aisBtnSave" class="btn-satin-ais px-4 py-2 rounded-xl text-xs font-black text-white flex items-center gap-1.5 cursor-pointer">
+              <span>💾</span>
+              <span>บันทึกลิงค์ AIS</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AIS Copy Whole Month Modal -->
+  <div id="aisCopyMonthModal" onclick="if (event.target.id === 'aisCopyMonthModal') closeAisCopyMonthModal()" class="fixed inset-0 z-[58] hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="mobile-sheet-anim pop-in bg-white dark:bg-[#111218] rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col border-t border-x sm:border border-emerald-500/50 shadow-2xl overflow-hidden">
+      <div class="sm:hidden w-full pt-2 pb-0.5 flex justify-center shrink-0">
+        <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700"></div>
+      </div>
+
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600 flex items-center justify-between px-4 sm:px-5 py-3 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-7 h-7 rounded-lg bg-white text-emerald-700 flex items-center justify-center text-sm shrink-0">📋</span>
+          <div class="min-w-0">
+            <h2 id="aisCopyModalTitle" class="text-sm sm:text-[15px] font-black text-white truncate">คัดลอกลิงค์ทั้งเดือน</h2>
+            <p class="text-[10.5px] text-emerald-50/90 truncate">เลือกรูปแบบและหมวดที่ต้องการ แล้วกดคัดลอกส่งลูกค้าหรือวางลง Google Sheet ได้เลย</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAisCopyMonthModal()" class="w-7 h-7 rounded-lg bg-black/25 hover:bg-black/40 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-4 sm:p-5 overflow-y-auto custom-scroll space-y-3 flex-1">
+        <!-- 3 Output Format Switcher -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/10">
+          <button type="button" id="aisCopyFmt-line" onclick="setAisCopyFmt('line')" class="ais-cfmt-btn py-1.5 px-2 rounded-lg text-center cursor-pointer transition">
+            <div class="text-[11px] font-black">💬 ส่งไลน์ / แชท</div>
+            <div class="text-[9px] opacity-80 font-bold">อ่านง่าย มีไอคอน</div>
+          </button>
+          <button type="button" id="aisCopyFmt-formal" onclick="setAisCopyFmt('formal')" class="ais-cfmt-btn py-1.5 px-2 rounded-lg text-center cursor-pointer transition">
+            <div class="text-[11px] font-black">📄 แบบทางการ / เมล</div>
+            <div class="text-[9px] opacity-80 font-bold">เรียบหรู ไม่มีอีโมจิ</div>
+          </button>
+          <button type="button" id="aisCopyFmt-sheet" onclick="setAisCopyFmt('sheet')" class="ais-cfmt-btn py-1.5 px-2 rounded-lg text-center cursor-pointer transition">
+            <div class="text-[11px] font-black">📊 วาง Google Sheet</div>
+            <div class="text-[9px] opacity-80 font-bold">แยกคอลัมน์อัตโนมัติ</div>
+          </button>
+        </div>
+
+        <!-- Category Toggles -->
+        <div id="aisCopyToggles" class="flex items-center gap-1.5 flex-wrap"></div>
+
+        <!-- Preview Textarea -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-600 dark:text-slate-300">
+            <span id="aisCopyPreviewLabel">ตัวอย่างข้อความที่จะคัดลอก</span>
+            <span id="aisCopyUrlCount" class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">0 ลิงค์</span>
+          </div>
+          <textarea id="aisCopyEditor" rows="11" class="w-full p-3 text-[11.5px] leading-relaxed font-mono rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y"></textarea>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="flex items-center justify-between gap-2 px-4 sm:px-5 py-3 border-t border-slate-100 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#0e0f15] shrink-0 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:pb-3">
+        <span class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:inline">💡 แก้ไขข้อความในกล่องก่อนคัดลอกได้อิสระ</span>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="closeAisCopyMonthModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-200/80 dark:bg-[#171822] hover:bg-slate-300/80 cursor-pointer">ปิด</button>
+          <button type="button" id="aisCopyConfirmBtn" onclick="confirmAisCopyMonth()" class="btn-satin-emerald px-4 py-2 rounded-xl text-xs font-black text-white flex items-center gap-1.5 cursor-pointer">
+            <span>📋</span>
+            <span>คัดลอกข้อความทั้งหมด</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -967,6 +1285,8 @@
       const filtered = getFilteredItems();
       const totalLinks = filtered.reduce((acc, it) => acc + ((it.links || []).length), 0);
       document.getElementById('totalBadge').textContent = `${filtered.length} งาน · ${totalLinks} ลิงค์`;
+      const tabMainCnt = document.getElementById('tabMainCount');
+      if (tabMainCnt) tabMainCnt.textContent = String(allItems.length);
       const mSheetBadge = document.getElementById('mobileSheetCountBadge');
       if (mSheetBadge) mSheetBadge.textContent = `${filtered.length} งาน · ${totalLinks} ลิงค์`;
       const copyTxt = selectedBrand !== 'all'
@@ -1810,6 +2130,9 @@
         closeCopyModal();
         closeLinkPreview();
         closeModal();
+        closeAisMonthPicker();
+        closeAisModal();
+        closeAisCopyMonthModal();
       }
     });
 
@@ -1819,11 +2142,1368 @@
       if (nowMob !== lastMobLayout) {
         lastMobLayout = nowMob;
         if (allItems.length) renderList();
+        if (aisLoaded) renderAisView();
       }
     });
 
+    // ==================== AIS PROJECT ENGINE ====================
+    const THAI_MONTHS_FULL = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+    const AIS_LONG_PLATS = ['YouTube', 'FB'];
+    const AIS_SHORT_PLATS = ['TikTok', 'X', 'IG', 'FB', 'Shorts'];
+
+    let activeLinksPart = 'client'; // 'client' | 'ais'
+    let aisItems = [];
+    let aisMonthConfigs = {};
+    let aisLoaded = false;
+    let aisSelYear = new Date().getFullYear() + 543;
+    let aisSelMonth = new Date().getMonth(); // 0..11
+    let aisBrowseYear = aisSelYear;
+    let aisPickerOpen = false;
+    let aisCustomQuotaOpen = false;
+
+    // AIS Add/Edit Modal state
+    let aisModalCat = 'short';
+    let aisModalLongLinks = { YouTube: '', FB: '' };
+    let aisModalShortLinks = { TikTok: '', X: '', IG: '', FB: '', Shorts: '' };
+    let aisModalCampState = {
+      album: { on: true, url: '' },
+      news:  { on: true, url: '' },
+      short: { on: true, links: { TikTok: '', X: '', IG: '', FB: '', Shorts: '' } }
+    };
+
+    // AIS Copy Month Modal state
+    let aisCopyFmt = 'line'; // 'line' | 'formal' | 'sheet'
+    let aisCopyInc = { long: true, short: true, campaign: true, note: true };
+
+    function getAisMonthKey(yBe, mIdx) {
+      return `${yBe}-${String(mIdx + 1).padStart(2, '0')}`;
+    }
+
+    function parseAisMonthKey(mk) {
+      const m = String(mk || '').match(/^(\d{4})-(\d{2})$/);
+      if (!m) return { yBe: aisSelYear, mIdx: aisSelMonth };
+      return { yBe: Number(m[1]), mIdx: Math.max(0, Math.min(11, Number(m[2]) - 1)) };
+    }
+
+    function getAisMonthConfig(mk) {
+      const raw = (aisMonthConfigs && aisMonthConfigs[mk]) || {};
+      const baseLong = raw.baseLong !== undefined ? Number(raw.baseLong) : 2;
+      const baseShort = raw.baseShort !== undefined ? Number(raw.baseShort) : 5;
+      const ratio = raw.ratio !== undefined ? Math.max(1, Number(raw.ratio)) : 4;
+      const swappedLong = raw.swappedLong !== undefined ? Math.max(0, Number(raw.swappedLong)) : 0;
+      const customLong = (raw.customLong !== undefined && raw.customLong !== null && raw.customLong !== '') ? Math.max(0, Number(raw.customLong)) : null;
+      const customShort = (raw.customShort !== undefined && raw.customShort !== null && raw.customShort !== '') ? Math.max(0, Number(raw.customShort)) : null;
+
+      if (customLong !== null && customShort !== null) {
+        return {
+          baseLong, baseShort, ratio, swappedLong: Math.max(0, baseLong - customLong),
+          customLong, customShort,
+          longTarget: customLong,
+          shortTarget: customShort,
+          extraShort: Math.max(0, customShort - baseShort),
+          isCustom: true
+        };
+      }
+      const longTarget = Math.max(0, baseLong - swappedLong);
+      const extraShort = swappedLong * ratio;
+      const shortTarget = baseShort + extraShort;
+      return {
+        baseLong, baseShort, ratio, swappedLong,
+        customLong: null, customShort: null,
+        longTarget, shortTarget, extraShort,
+        isCustom: false
+      };
+    }
+
+    function switchLinksPart(part) {
+      activeLinksPart = part === 'ais' ? 'ais' : 'client';
+      try { sessionStorage.setItem('techmx_links_part', activeLinksPart); } catch (e) {}
+      closeAisMonthPicker();
+
+      const isAis = activeLinksPart === 'ais';
+      document.getElementById('folderTabMain').classList.toggle('tab-active-main', !isAis);
+      document.getElementById('folderTabAis').classList.toggle('tab-active-ais', isAis);
+      document.getElementById('clientLinksToolbar').classList.toggle('hidden', isAis);
+      document.getElementById('clientLinksMain').classList.toggle('hidden', isAis);
+      document.getElementById('aisToolbar').classList.toggle('hidden', !isAis);
+      document.getElementById('aisMain').classList.toggle('hidden', !isAis);
+
+      if (isAis) {
+        if (!aisLoaded) loadAisData(false);
+        else renderAisView();
+      }
+    }
+
+    async function loadAisData(showRefreshToast) {
+      const loading = document.getElementById('aisLoadingState');
+      const wrap = document.getElementById('aisContentWrap');
+      if (!aisLoaded) {
+        loading.classList.remove('hidden');
+        wrap.classList.add('hidden');
+      }
+      try {
+        const res = await fetch('/api/ais-project?t=' + Date.now(), { cache: 'no-store' });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'โหลดข้อมูล AIS ไม่สำเร็จ');
+        aisItems = Array.isArray(data.items) ? data.items : [];
+        aisMonthConfigs = (data.monthConfigs && typeof data.monthConfigs === 'object') ? data.monthConfigs : {};
+        aisLoaded = true;
+
+        // Default to latest month that has data if current month has none on first boot
+        if (!showRefreshToast) {
+          const curMk = getAisMonthKey(aisSelYear, aisSelMonth);
+          const hasCur = aisItems.some(it => it.monthKey === curMk);
+          if (!hasCur && aisItems.length) {
+            const sortedKeys = Array.from(new Set(aisItems.map(i => i.monthKey).filter(Boolean))).sort();
+            const latest = sortedKeys[sortedKeys.length - 1];
+            if (latest) {
+              const p = parseAisMonthKey(latest);
+              aisSelYear = p.yBe;
+              aisSelMonth = p.mIdx;
+              aisBrowseYear = p.yBe;
+            }
+          }
+        }
+
+        const tabAisCnt = document.getElementById('tabAisCount');
+        if (tabAisCnt) tabAisCnt.textContent = `${aisItems.length} งาน`;
+
+        loading.classList.add('hidden');
+        wrap.classList.remove('hidden');
+        renderAisView();
+        if (showRefreshToast) showToast('🔄 อัปเดตข้อมูล AIS Project ล่าสุดแล้ว');
+      } catch (err) {
+        loading.innerHTML = `<div class="text-rose-500 font-bold text-sm">โหลดข้อมูล AIS ไม่สำเร็จ: ${escapeHtml(err.message)}</div><button type="button" onclick="loadAisData(true)" class="mt-3 px-4 py-1.5 rounded-xl text-xs font-bold bg-lime-600 text-white cursor-pointer">ลองใหม่</button>`;
+      }
+    }
+
+    function updateAisMonthTriggerLabel() {
+      const lbl = document.getElementById('aisMonthBtnLabel');
+      const isMob = isMobileLinksViewport() || window.innerWidth < 640;
+      if (lbl) {
+        lbl.textContent = isMob
+          ? `${THAI_MONTHS_SHORT[aisSelMonth]} ${String(aisSelYear).slice(-2)}`
+          : `${THAI_MONTHS_FULL[aisSelMonth]} ${aisSelYear}`;
+      }
+    }
+
+    function toggleAisMonthPicker() {
+      aisPickerOpen = !aisPickerOpen;
+      if (aisPickerOpen) {
+        aisBrowseYear = aisSelYear;
+        renderAisMonthPicker();
+      }
+      document.getElementById('aisMonthPickerPopover').classList.toggle('hidden', !aisPickerOpen);
+      document.getElementById('aisMonthPickerBackdrop').classList.toggle('hidden', !aisPickerOpen);
+      const chev = document.getElementById('aisMonthBtnChev');
+      if (chev) chev.style.transform = aisPickerOpen ? 'rotate(180deg)' : '';
+    }
+
+    function closeAisMonthPicker() {
+      aisPickerOpen = false;
+      const pop = document.getElementById('aisMonthPickerPopover');
+      const bd = document.getElementById('aisMonthPickerBackdrop');
+      const chev = document.getElementById('aisMonthBtnChev');
+      if (pop) pop.classList.add('hidden');
+      if (bd) bd.classList.add('hidden');
+      if (chev) chev.style.transform = '';
+    }
+
+    function setAisBrowseYear(yBe) {
+      aisBrowseYear = yBe;
+      renderAisMonthPicker();
+    }
+
+    function pickAisMonth(yBe, mIdx) {
+      aisSelYear = yBe;
+      aisSelMonth = mIdx;
+      aisBrowseYear = yBe;
+      aisCustomQuotaOpen = false;
+      closeAisMonthPicker();
+      renderAisView();
+    }
+
+    function aisStepMonth(delta) {
+      let m = aisSelMonth + delta;
+      let y = aisSelYear;
+      if (m < 0) { m = 11; y -= 1; }
+      if (m > 11) { m = 0; y += 1; }
+      aisSelYear = y;
+      aisSelMonth = m;
+      aisBrowseYear = y;
+      aisCustomQuotaOpen = false;
+      closeAisMonthPicker();
+      renderAisView();
+    }
+
+    function renderAisMonthPicker() {
+      const pop = document.getElementById('aisMonthPickerPopover');
+      if (!pop) return;
+
+      const curNowY = new Date().getFullYear() + 543;
+      const curNowM = new Date().getMonth();
+      const yearSet = new Set([2567, 2568, 2569, curNowY, aisSelYear, aisBrowseYear]);
+      aisItems.forEach(it => {
+        const p = parseAisMonthKey(it.monthKey);
+        if (p.yBe >= 2560 && p.yBe <= 2599) yearSet.add(p.yBe);
+      });
+      const years = Array.from(yearSet).sort((a, b) => a - b);
+
+      const gridHtml = THAI_MONTHS_SHORT.map((mShort, idx) => {
+        const mk = getAisMonthKey(aisBrowseYear, idx);
+        const mItems = aisItems.filter(it => it.monthKey === mk);
+        const lCnt = mItems.filter(it => it.category === 'long').length;
+        const sCnt = mItems.filter(it => it.category === 'short').length;
+        const cCnt = mItems.filter(it => it.category === 'campaign').length;
+        const cfg = getAisMonthConfig(mk);
+        const hasAny = mItems.length > 0;
+        const isSel = (aisBrowseYear === aisSelYear && idx === aisSelMonth);
+
+        let badgeTxt = 'ว่าง';
+        let badgeCls = 'text-slate-400 dark:text-slate-500';
+        if (hasAny) {
+          const longOk = lCnt >= cfg.longTarget;
+          const shortOk = sCnt >= cfg.shortTarget;
+          if (cfg.swappedLong > 0 && longOk && shortOk) {
+            badgeTxt = cfg.longTarget === 0 ? `🔄 ${sCnt}S` : `🔄 ${lCnt}L+${sCnt}S`;
+            badgeCls = isSel ? 'bg-black/25 text-white' : 'bg-amber-500/20 text-amber-700 dark:text-amber-300';
+          } else if (longOk && shortOk) {
+            badgeTxt = `✓ ${lCnt}L+${sCnt}S`;
+            badgeCls = isSel ? 'bg-black/25 text-white' : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300';
+          } else {
+            badgeTxt = `⏳ ${lCnt}/${cfg.longTarget}·${sCnt}/${cfg.shortTarget}`;
+            badgeCls = isSel ? 'bg-black/25 text-white' : 'bg-sky-500/20 text-sky-700 dark:text-sky-300';
+          }
+        }
+
+        const cellCls = isSel
+          ? 'btn-satin-ais border-lime-300 text-white shadow-md'
+          : hasAny
+            ? 'bg-slate-50 dark:bg-[#191c2b] border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 hover:border-lime-400'
+            : 'bg-slate-100/60 dark:bg-[#10121c] border-slate-200/70 dark:border-white/[0.06] text-slate-400 dark:text-slate-500 hover:border-lime-400/60';
+
+        return `
+          <button type="button" onclick="pickAisMonth(${aisBrowseYear}, ${idx})" class="rounded-xl border p-1.5 flex flex-col items-center gap-0.5 transition cursor-pointer ${cellCls}">
+            <span class="text-[12px] font-black">${mShort}</span>
+            <span class="text-[8.8px] font-extrabold px-1.5 py-0.5 rounded-md whitespace-nowrap ${badgeCls}">${badgeTxt}${cCnt ? ` · ${cCnt}A` : ''}</span>
+          </button>
+        `;
+      }).join('');
+
+      pop.innerHTML = `
+        <div class="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-200 dark:border-white/10">
+          <span class="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">เลือกปี (พ.ศ.)</span>
+          <div class="inline-flex items-center gap-1 p-0.5 rounded-xl bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/10">
+            ${years.map(y => `
+              <button type="button" onclick="setAisBrowseYear(${y})" class="px-2.5 py-1 rounded-lg text-[11px] font-black cursor-pointer transition ${y === aisBrowseYear ? 'bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-xs' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">${y}</button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5">${gridHtml}</div>
+        <div class="flex items-center justify-between gap-2 pt-2.5 mt-2.5 border-t border-slate-200 dark:border-white/10">
+          <button type="button" onclick="pickAisMonth(${curNowY}, ${curNowM})" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold border border-lime-500/50 bg-lime-500/10 text-lime-700 dark:text-lime-300 cursor-pointer">📍 เดือนปัจจุบัน (${THAI_MONTHS_SHORT[curNowM]} ${String(curNowY).slice(-2)})</button>
+          <span class="text-[9.5px] font-bold text-slate-400">✓ ครบ · 🔄 สลับ · ⏳ ทำอยู่</span>
+        </div>
+      `;
+    }
+
+    async function saveAisMonthConfig(mk, cfgPayload) {
+      aisMonthConfigs[mk] = cfgPayload;
+      renderAisView();
+      try {
+        await fetch('/api/ais-project', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'set_month_config', monthKey: mk, ...cfgPayload })
+        });
+      } catch (e) {
+        showToast('บันทึกแผนโควต้าไม่สำเร็จ', true);
+      }
+    }
+
+    function setAisSwapPreset(swappedLong) {
+      const mk = getAisMonthKey(aisSelYear, aisSelMonth);
+      const cur = getAisMonthConfig(mk);
+      aisCustomQuotaOpen = false;
+      saveAisMonthConfig(mk, {
+        baseLong: cur.baseLong,
+        baseShort: cur.baseShort,
+        ratio: cur.ratio,
+        swappedLong,
+        customLong: null,
+        customShort: null
+      });
+      const txt = swappedLong === 0
+        ? `เปลี่ยนแผนเป็น ปกติ (Long 2 · Short 5)`
+        : swappedLong === 1
+          ? `สลับ 1 Long → Long 1 · Short ${cur.baseShort + cur.ratio}`
+          : `งด Long เดือนนี้ → Long 0 · Short ${cur.baseShort + cur.ratio * 2}`;
+      showToast(`🔄 ${txt}`);
+    }
+
+    function toggleAisCustomQuota() {
+      aisCustomQuotaOpen = !aisCustomQuotaOpen;
+      renderAisView();
+    }
+
+    function stepAisCustomQuota(field, delta) {
+      const mk = getAisMonthKey(aisSelYear, aisSelMonth);
+      const cur = getAisMonthConfig(mk);
+      let nextLong = cur.longTarget;
+      let nextShort = cur.shortTarget;
+      let nextRatio = cur.ratio;
+      if (field === 'ratio') {
+        nextRatio = Math.max(1, Math.min(8, cur.ratio + delta));
+        nextShort = cur.baseShort + Math.max(0, cur.baseLong - nextLong) * nextRatio;
+      } else if (field === 'long') {
+        nextLong = Math.max(0, Math.min(6, cur.longTarget + delta));
+        nextShort = cur.baseShort + Math.max(0, cur.baseLong - nextLong) * nextRatio;
+      } else if (field === 'short') {
+        nextShort = Math.max(0, Math.min(30, cur.shortTarget + delta));
+      }
+      saveAisMonthConfig(mk, {
+        baseLong: cur.baseLong,
+        baseShort: cur.baseShort,
+        ratio: nextRatio,
+        swappedLong: Math.max(0, cur.baseLong - nextLong),
+        customLong: nextLong,
+        customShort: nextShort
+      });
+    }
+
+    function clearAisSearch() {
+      const inp = document.getElementById('aisSearchInput');
+      if (inp) inp.value = '';
+      renderAisView();
+    }
+
+    function renderAisPlatformButtons(links) {
+      const arr = Array.isArray(links) ? links : [];
+      if (!arr.length) return '<span class="text-[10.5px] text-slate-400 italic">ยังไม่มีลิงค์</span>';
+      return `<div class="flex items-center gap-1 flex-wrap">${arr.map(l => {
+        const pm = getPlatformMeta(l.platform);
+        return `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener" title="${escapeHtml(pm.label)}: ${escapeHtml(l.url)}" class="plat-pill ${pm.cls} w-[26px] h-[26px] rounded-[7.5px] inline-flex items-center justify-center shrink-0">${pm.icon}</a>`;
+      }).join('')}</div>`;
+    }
+
+    function renderAisView() {
+      updateAisMonthTriggerLabel();
+      const wrap = document.getElementById('aisContentWrap');
+      if (!wrap) return;
+
+      const mk = getAisMonthKey(aisSelYear, aisSelMonth);
+      const monthLabel = `${THAI_MONTHS_FULL[aisSelMonth]} ${aisSelYear}`;
+      const shortMonthLabel = `${THAI_MONTHS_SHORT[aisSelMonth]} ${String(aisSelYear).slice(-2)}`;
+      const cfg = getAisMonthConfig(mk);
+
+      const qInput = document.getElementById('aisSearchInput');
+      const q = qInput ? qInput.value.trim().toLowerCase() : '';
+      const clearBtn = document.getElementById('aisBtnClearSearch');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !q);
+
+      const mItemsAll = aisItems.filter(it => it.monthKey === mk);
+      const matchQ = (it) => {
+        if (!q) return true;
+        if (String(it.title || '').toLowerCase().includes(q)) return true;
+        if ((it.links || []).some(l => String(l.url || '').toLowerCase().includes(q))) return true;
+        if ((it.pieces || []).some(p => (p.links || []).some(l => String(l.url || '').toLowerCase().includes(q)))) return true;
+        return false;
+      };
+
+      const longAll = mItemsAll.filter(it => it.category === 'long');
+      const shortAll = mItemsAll.filter(it => it.category === 'short');
+      const campAll = mItemsAll.filter(it => it.category === 'campaign');
+
+      const longItems = longAll.filter(matchQ);
+      const shortItems = shortAll.filter(matchQ);
+      const campItems = campAll.filter(matchQ);
+
+      const longDone = longAll.length;
+      const shortDone = shortAll.length;
+      const campCount = campAll.length;
+      const campPiecesCount = campAll.reduce((acc, c) => acc + ((c.pieces || []).length), 0);
+
+      const longPct = cfg.longTarget === 0 ? 100 : Math.min(100, Math.round((longDone / cfg.longTarget) * 100));
+      const baseFilled = Math.min(shortDone, cfg.baseShort);
+      const swapFilled = Math.max(0, Math.min(shortDone - cfg.baseShort, cfg.extraShort));
+      const basePct = cfg.shortTarget > 0 ? Math.round((baseFilled / cfg.shortTarget) * 100) : 0;
+      const swapPct = cfg.shortTarget > 0 ? Math.round((swapFilled / cfg.shortTarget) * 100) : 0;
+
+      const mode = cfg.isCustom ? 'custom' : (cfg.swappedLong === 0 ? 'std' : cfg.swappedLong === 1 ? 'swap1' : 'swap2');
+      const isMob = isMobileLinksViewport() || window.innerWidth < 768;
+
+      // Build Long Section
+      const longPending = Math.max(0, cfg.longTarget - longDone);
+      let longSectionHtml = '';
+      if (cfg.longTarget === 0 && longDone === 0 && !q) {
+        longSectionHtml = `
+          <div class="ais-band-swap rounded-[13px] px-3.5 py-2.5 flex items-center justify-between gap-2 flex-wrap border border-white/20">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md bg-black/25 border border-white/20 text-[10px] font-black">🔄 งด Long เดือนนี้</span>
+              <span class="text-xs font-extrabold">🎬 Long — โอนโควต้า ${cfg.swappedLong} คลิป ไปลงเป็น Short (+${cfg.extraShort} คลิป) ด้านล่างแล้ว</span>
+            </div>
+            <button type="button" onclick="setAisSwapPreset(0)" class="px-2.5 py-1 rounded-lg bg-black/25 hover:bg-black/40 border border-white/30 text-[10.5px] font-black text-white cursor-pointer">↩️ เปิด Long กลับมา</button>
+          </div>
+        `;
+      } else {
+        longSectionHtml = `
+          <section class="rounded-2xl bg-white dark:bg-[#111218] border border-slate-200 dark:border-white/[0.11] overflow-hidden shadow-xs">
+            <div class="ais-band-long px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[12.5px] font-black">🎬 Long — ${escapeHtml(monthLabel)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-black/20 border border-white/20 text-[10px] font-black">${longDone} / ${cfg.longTarget} คลิป</span>
+                ${cfg.swappedLong > 0 ? `<span class="solid-pill solid-pill-swap">🔄 โอนไป Short ${cfg.swappedLong} (+${cfg.extraShort})</span>` : ''}
+              </div>
+              <button type="button" onclick="openAisModal(null, 'long')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 border border-white/30 text-[10.5px] font-extrabold text-white cursor-pointer">+ เพิ่มลิงค์ Long</button>
+            </div>
+            ${renderAisFlatSectionBody(longItems, longPending, cfg.longTarget, 'long', '#0ea5e9', 'YT · FB', isMob, q)}
+          </section>
+        `;
+      }
+
+      // Build Short Section (Separates Base #1-#5 vs Swap Substitute #6+)
+      const baseShortItems = shortItems.slice(0, cfg.baseShort);
+      const swapShortItems = shortItems.slice(cfg.baseShort);
+      const basePending = q ? 0 : Math.max(0, cfg.baseShort - Math.min(shortDone, cfg.baseShort));
+      const swapPending = q ? 0 : Math.max(0, cfg.extraShort - Math.max(0, shortDone - cfg.baseShort));
+
+      const shortSectionHtml = `
+        <section class="rounded-2xl bg-white dark:bg-[#111218] border border-slate-200 dark:border-white/[0.11] overflow-hidden shadow-xs">
+          <div class="ais-band-short px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[12.5px] font-black">📱 Short — ${escapeHtml(monthLabel)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-black/20 border border-white/20 text-[10px] font-black">${shortDone} / ${cfg.shortTarget} คลิป</span>
+              ${cfg.extraShort > 0 ? `<span class="solid-pill solid-pill-swap">หลัก ${cfg.baseShort} + แทน Long ${cfg.extraShort}</span>` : ''}
+            </div>
+            <button type="button" onclick="openAisModal(null, 'short')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 border border-white/30 text-[10.5px] font-extrabold text-white cursor-pointer">+ เพิ่มลิงค์ Short</button>
+          </div>
+          ${renderAisShortSectionBody(baseShortItems, swapShortItems, basePending, swapPending, cfg, isMob, q)}
+        </section>
+      `;
+
+      // Build Campaign Section (โควต้า AIS)
+      const campSectionHtml = `
+        <section class="rounded-2xl bg-white dark:bg-[#111218] border border-slate-200 dark:border-white/[0.11] overflow-hidden shadow-xs">
+          <div class="ais-band-ais px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[12.5px] font-black">🟢 โควต้า AIS (ชุดแคมเปญ: ภาพ / ข่าว / Short)</span>
+              <span class="px-2 py-0.5 rounded-full bg-black/20 border border-white/20 text-[10px] font-black">${campCount} แคมเปญ</span>
+            </div>
+            <button type="button" onclick="openAisModal(null, 'campaign')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 border border-white/30 text-[10.5px] font-extrabold text-white cursor-pointer">+ เพิ่มแคมเปญ AIS</button>
+          </div>
+          ${campItems.length ? campItems.map(c => renderAisCampaignBox(c)).join('') : `
+            <div class="py-6 px-4 text-center text-xs text-slate-400">
+              ยังไม่มีแคมเปญโควต้า AIS ในเดือน ${escapeHtml(monthLabel)} — กด <b>"+ เพิ่มแคมเปญ AIS"</b> ด้านขวาบนเพื่อเพิ่มชุดภาพ/ข่าว/Short ได้เลย
+            </div>
+          `}
+        </section>
+      `;
+
+      wrap.innerHTML = `
+        <!-- 1-Click Quota Swap Control Bar (1 Long = 4 Short) -->
+        <div class="rounded-xl bg-white dark:bg-[#131624] border border-slate-200 dark:border-white/[0.11] px-3 py-2 flex items-center justify-between gap-2 flex-wrap shadow-2xs">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] font-black text-slate-800 dark:text-white">🔄 แผนโควต้า ${escapeHtml(shortMonthLabel)}:</span>
+            <span class="hidden md:inline text-[10px] font-bold text-slate-500 dark:text-slate-400">(งด 1 Long = +${cfg.ratio} Short)</span>
+          </div>
+          <div class="inline-flex items-center gap-0.5 p-[3px] rounded-[10px] bg-slate-200/80 dark:bg-[#07070b] border border-slate-200 dark:border-white/[0.09] flex-wrap">
+            <button type="button" onclick="setAisSwapPreset(0)" class="px-2.5 py-1 rounded-[7px] text-[10.5px] font-extrabold cursor-pointer transition ${mode === 'std' ? 'solid-fmt-long text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">ปกติ (Long 2 · Short 5)</button>
+            <button type="button" onclick="setAisSwapPreset(1)" class="px-2.5 py-1 rounded-[7px] text-[10.5px] font-extrabold cursor-pointer transition ${mode === 'swap1' ? 'solid-pill-swap text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">สลับ 1 Long (Long 1 · Short ${cfg.baseShort + cfg.ratio})</button>
+            <button type="button" onclick="setAisSwapPreset(2)" class="px-2.5 py-1 rounded-[7px] text-[10.5px] font-extrabold cursor-pointer transition ${mode === 'swap2' ? 'solid-fmt-short text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">งด Long (Long 0 · Short ${cfg.baseShort + cfg.ratio * 2})</button>
+            <button type="button" onclick="toggleAisCustomQuota()" class="px-2.5 py-1 rounded-[7px] text-[10.5px] font-extrabold cursor-pointer transition ${(aisCustomQuotaOpen || mode === 'custom') ? 'btn-satin-ais text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">⚙️ ตั้งเอง</button>
+          </div>
+        </div>
+
+        ${aisCustomQuotaOpen ? `
+          <div class="rounded-xl bg-amber-50 dark:bg-[#141726] border border-dashed border-amber-500/70 px-3.5 py-2.5 flex items-center justify-between gap-3 flex-wrap text-xs">
+            <div class="flex items-center gap-4 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-slate-700 dark:text-slate-200">🎬 เป้า Long:</span>
+                <div class="inline-flex items-center gap-1 bg-white dark:bg-[#090a10] border border-slate-200 dark:border-white/15 rounded-lg p-0.5">
+                  <button type="button" onclick="stepAisCustomQuota('long', -1)" class="w-6 h-6 rounded-md bg-slate-200 dark:bg-[#232638] font-black cursor-pointer">−</button>
+                  <span class="min-w-[24px] text-center font-black">${cfg.longTarget}</span>
+                  <button type="button" onclick="stepAisCustomQuota('long', 1)" class="w-6 h-6 rounded-md bg-slate-200 dark:bg-[#232638] font-black cursor-pointer">+</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-slate-700 dark:text-slate-200">📱 เป้า Short:</span>
+                <div class="inline-flex items-center gap-1 bg-white dark:bg-[#090a10] border border-slate-200 dark:border-white/15 rounded-lg p-0.5">
+                  <button type="button" onclick="stepAisCustomQuota('short', -1)" class="w-6 h-6 rounded-md bg-slate-200 dark:bg-[#232638] font-black cursor-pointer">−</button>
+                  <span class="min-w-[24px] text-center font-black">${cfg.shortTarget}</span>
+                  <button type="button" onclick="stepAisCustomQuota('short', 1)" class="w-6 h-6 rounded-md bg-slate-200 dark:bg-[#232638] font-black cursor-pointer">+</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-amber-700 dark:text-amber-300">⚖️ 1 Long = กี่ Short:</span>
+                <div class="inline-flex items-center gap-1 bg-white dark:bg-[#090a10] border border-slate-200 dark:border-white/15 rounded-lg p-0.5">
+                  <button type="button" onclick="stepAisCustomQuota('ratio', -1)" class="w-6 h-6 rounded-md bg-slate-200 dark:bg-[#232638] font-black cursor-pointer">−</button>
+                  <span class="min-w-[24px] text-center font-black">${cfg.ratio}</span>
+                  <button type="button" onclick="stepAisCustomQuota('ratio', 1)" class="w-6 h-6 rounded-md bg-slate-200 dark:bg-[#232638] font-black cursor-pointer">+</button>
+                </div>
+              </div>
+            </div>
+            <button type="button" onclick="toggleAisCustomQuota()" class="px-3 py-1 rounded-lg bg-slate-800 text-white text-[11px] font-bold cursor-pointer">✓ เสร็จสิ้น</button>
+          </div>
+        ` : ''}
+
+        <!-- Full Satin Solid 3-Bucket Quota Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <!-- Solid Card 1: Long -->
+          <div class="ais-q-solid ${cfg.longTarget === 0 ? 'ais-q-long-swapped' : 'ais-q-long'} flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[12.5px] font-black">🎬 Long</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-black ${cfg.longTarget > 0 && longDone >= cfg.longTarget ? 'bg-white text-emerald-700' : 'bg-black/25 border border-white/20 text-white'}">
+                ${cfg.longTarget === 0 ? `🔄 โอนเป็น Short (+${cfg.extraShort})` : longDone >= cfg.longTarget ? '✓ ครบแล้ว' : `ขาด ${cfg.longTarget - longDone}`}
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-lg font-black leading-none">${longDone} <span class="text-[11px] font-bold opacity-85">/ ${cfg.longTarget} คลิป</span></span>
+              <span class="text-[10.5px] font-bold opacity-90">YT + FB</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-black/25 overflow-hidden"><div class="h-full rounded-full bg-white transition-all" style="width:${longPct}%"></div></div>
+          </div>
+
+          <!-- Solid Card 2: Short -->
+          <div class="ais-q-solid ais-q-short flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[12.5px] font-black">📱 Short</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-black ${shortDone >= cfg.shortTarget ? 'bg-white text-emerald-700' : 'bg-black/25 border border-white/20 text-white'}">
+                ${shortDone >= cfg.shortTarget ? '✓ ครบโควต้า' : `ต้องทำอีก ${cfg.shortTarget - shortDone}`}
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-lg font-black leading-none">${shortDone} <span class="text-[11px] font-bold opacity-85">/ ${cfg.shortTarget} คลิป</span></span>
+              <span class="text-[10.5px] font-bold opacity-90">${cfg.extraShort > 0 ? `หลัก ${cfg.baseShort} + แทน Long ${cfg.extraShort}` : '5 ช่องทาง'}</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-black/25 overflow-hidden flex gap-0.5">
+              <div class="h-full rounded-full bg-white transition-all" style="width:${basePct}%"></div>
+              ${swapPct > 0 ? `<div class="h-full rounded-full bg-yellow-300 transition-all" style="width:${swapPct}%"></div>` : ''}
+            </div>
+          </div>
+
+          <!-- Solid Card 3: โควต้า AIS -->
+          <div class="ais-q-solid ais-q-campaign flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[12.5px] font-black">🟢 โควต้า AIS</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-black/25 border border-white/20 text-white">${campCount} แคมเปญ</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-lg font-black leading-none">${campPiecesCount} <span class="text-[11px] font-bold opacity-85">ชิ้นงาน</span></span>
+              <span class="text-[10.5px] font-bold opacity-90">ภาพ / ข่าว / Short</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-black/25 overflow-hidden"><div class="h-full rounded-full bg-white transition-all" style="width:${campCount ? 100 : 12}%"></div></div>
+          </div>
+        </div>
+
+        ${longSectionHtml}
+        ${shortSectionHtml}
+        ${campSectionHtml}
+      `;
+    }
+
+    function renderAisFlatSectionBody(items, pendingCount, target, cat, accent, expectedPlats, isMob, q) {
+      if (isMob) {
+        return `
+          <div class="divide-y divide-slate-200 dark:divide-white/[0.08]">
+            ${items.map((it, idx) => `
+              <div class="p-2.5 space-y-1.5" style="border-left:4px solid ${accent};">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
+                    <span class="solid-date-pill text-[10px]">#${idx + 1}${it.postDate ? ' · ' + escapeHtml(formatThaiDateShort(it.postDate)) : ''}</span>
+                    <span class="solid-pill solid-fmt-long">🎬 Long</span>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="copyAisSingleItem('${escapeHtml(it.id)}')" class="btn-satin-emerald px-2 py-0.5 rounded-md text-[10px] font-extrabold text-white cursor-pointer">📋 ก๊อป</button>
+                    <button type="button" onclick="openAisModal('${escapeHtml(it.id)}')" class="w-6 h-6 rounded-md btn-satin-slate inline-flex items-center justify-center text-[10px] cursor-pointer">✏️</button>
+                  </div>
+                </div>
+                <div class="text-xs font-extrabold text-slate-900 dark:text-white leading-snug">${escapeHtml(it.title)}</div>
+                ${renderAisPlatformButtons(it.links)}
+              </div>
+            `).join('')}
+            ${!q && pendingCount > 0 ? `
+              <div class="p-2.5 flex items-center justify-between gap-2 bg-slate-50/70 dark:bg-white/[0.02]" style="border-left:4px dashed ${accent};">
+                <span class="text-[11px] font-bold text-slate-400">⏳ รอลงลิงค์ Long อีก ${pendingCount} คลิป</span>
+                <button type="button" onclick="openAisModal(null, 'long')" class="px-2.5 py-1 rounded-lg border border-dashed border-sky-500/60 text-[10.5px] font-extrabold text-sky-600 dark:text-sky-400 cursor-pointer">+ เพิ่มลิงค์</button>
+              </div>
+            ` : ''}
+            ${!items.length && (q || pendingCount === 0) ? `<div class="p-4 text-center text-xs text-slate-400">ไม่พบรายการ Long</div>` : ''}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="overflow-x-auto">
+          <table class="pro-links-tbl">
+            <thead>
+              <tr>
+                <th style="width:46px;text-align:center;">#</th>
+                <th style="width:94px;">วันที่โพสต์</th>
+                <th>ชื่อคลิป Long</th>
+                <th style="width:180px;">ช่องทาง (${expectedPlats})</th>
+                <th style="width:136px;text-align:center;">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${items.map((it, idx) => `
+                <tr>
+                  <td style="border-left:4px solid ${accent};text-align:center;" class="font-black text-sky-500 text-xs">${idx + 1}</td>
+                  <td><span class="solid-date-pill">${it.postDate ? escapeHtml(formatThaiDateShort(it.postDate)) : 'ไม่ระบุ'}</span></td>
+                  <td class="font-bold text-slate-900 dark:text-slate-100 text-xs">${escapeHtml(it.title)}</td>
+                  <td>${renderAisPlatformButtons(it.links)}</td>
+                  <td class="text-center whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" onclick="copyAisSingleItem('${escapeHtml(it.id)}')" class="btn-satin-emerald px-2.5 h-[26px] rounded-md text-[10.5px] font-extrabold text-white cursor-pointer">📋 ก๊อป</button>
+                      <button type="button" onclick="openAisModal('${escapeHtml(it.id)}')" title="แก้ไข" class="w-[26px] h-[26px] rounded-md btn-satin-slate inline-flex items-center justify-center text-[11px] cursor-pointer">✏️</button>
+                      <button type="button" onclick="deleteAisItem('${escapeHtml(it.id)}')" title="ลบ" class="w-[26px] h-[26px] rounded-md btn-satin-slate inline-flex items-center justify-center text-[11px] hover:!bg-rose-600 cursor-pointer">🗑️</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join('')}
+              ${!q ? Array.from({ length: pendingCount }).map((_, i) => `
+                <tr class="bg-slate-50/70 dark:bg-white/[0.015] text-slate-400 italic">
+                  <td style="border-left:4px dashed rgba(14,165,233,0.45);text-align:center;" class="font-extrabold text-xs">${items.length + i + 1}</td>
+                  <td class="text-xs">—</td>
+                  <td class="text-xs">⏳ รอลงลิงค์ Long (ช่องที่ ${items.length + i + 1}/${target})</td>
+                  <td class="text-[10.5px] opacity-75">${expectedPlats}</td>
+                  <td class="text-center"><button type="button" onclick="openAisModal(null, 'long')" class="px-2.5 py-1 rounded-lg border border-dashed border-sky-500/60 text-[10.5px] font-extrabold text-sky-600 dark:text-sky-400 not-italic cursor-pointer">+ เพิ่มลิงค์</button></td>
+                </tr>
+              `).join('') : ''}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderAisShortSectionBody(baseItems, swapItems, basePending, swapPending, cfg, isMob, q) {
+      const renderMobRow = (it, num, isSwap) => `
+        <div class="p-2.5 space-y-1.5" style="border-left:4px solid ${isSwap ? '#f59e0b' : '#e11d48'};">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="solid-date-pill text-[10px]">#${num}${it.postDate ? ' · ' + escapeHtml(formatThaiDateShort(it.postDate)) : ''}</span>
+              ${isSwap ? '<span class="solid-pill solid-pill-swap">🔄 แทน Long</span>' : '<span class="solid-pill solid-fmt-short">📱 Short</span>'}
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="copyAisSingleItem('${escapeHtml(it.id)}')" class="btn-satin-emerald px-2 py-0.5 rounded-md text-[10px] font-extrabold text-white cursor-pointer">📋 ก๊อป</button>
+              <button type="button" onclick="openAisModal('${escapeHtml(it.id)}')" class="w-6 h-6 rounded-md btn-satin-slate inline-flex items-center justify-center text-[10px] cursor-pointer">✏️</button>
+            </div>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900 dark:text-white leading-snug">${escapeHtml(it.title)}</div>
+          ${renderAisPlatformButtons(it.links)}
+        </div>
+      `;
+
+      if (isMob) {
+        return `
+          <div class="divide-y divide-slate-200 dark:divide-white/[0.08]">
+            ${baseItems.map((it, idx) => renderMobRow(it, idx + 1, false)).join('')}
+            ${basePending > 0 ? `
+              <div class="p-2.5 flex items-center justify-between gap-2 bg-slate-50/70 dark:bg-white/[0.02]" style="border-left:4px dashed rgba(244,63,94,0.5);">
+                <span class="text-[11px] font-bold text-slate-400">⏳ รอลง Short หลักอีก ${basePending} คลิป</span>
+                <button type="button" onclick="openAisModal(null, 'short')" class="px-2.5 py-1 rounded-lg border border-dashed border-rose-500/60 text-[10.5px] font-extrabold text-rose-500 cursor-pointer">+ เพิ่มลิงค์</button>
+              </div>
+            ` : ''}
+            ${(cfg.extraShort > 0 || swapItems.length > 0) ? `
+              <div class="ais-band-swap px-3 py-1.5 text-[10.5px] font-black">🔄 โควต้า Short แทน Long (+${cfg.extraShort} คลิป · ช่อง #${cfg.baseShort + 1}–#${cfg.shortTarget})</div>
+              ${swapItems.map((it, idx) => renderMobRow(it, cfg.baseShort + idx + 1, true)).join('')}
+              ${swapPending > 0 ? `
+                <div class="p-2.5 flex items-center justify-between gap-2 bg-amber-50/50 dark:bg-amber-500/[0.04]" style="border-left:4px dashed #f59e0b;">
+                  <span class="text-[11px] font-bold text-amber-600 dark:text-amber-300">⏳ รอลง Short แทน Long อีก ${swapPending} คลิป</span>
+                  <button type="button" onclick="openAisModal(null, 'short')" class="px-2.5 py-1 rounded-lg border border-dashed border-amber-500 text-[10.5px] font-extrabold text-amber-600 dark:text-amber-300 cursor-pointer">+ เพิ่มแทน Long</button>
+                </div>
+              ` : ''}
+            ` : ''}
+          </div>
+        `;
+      }
+
+      const renderDeskRow = (it, num, isSwap) => `
+        <tr>
+          <td style="border-left:4px solid ${isSwap ? '#f59e0b' : '#e11d48'};text-align:center;" class="font-black text-xs ${isSwap ? 'text-amber-500' : 'text-rose-500'}">${num}</td>
+          <td><span class="solid-date-pill">${it.postDate ? escapeHtml(formatThaiDateShort(it.postDate)) : 'ไม่ระบุ'}</span></td>
+          <td class="font-bold text-slate-900 dark:text-slate-100 text-xs">
+            <span>${escapeHtml(it.title)}</span>
+            ${isSwap ? '<span class="solid-pill solid-pill-swap ml-1.5">🔄 แทน Long</span>' : ''}
+          </td>
+          <td>${renderAisPlatformButtons(it.links)}</td>
+          <td class="text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" onclick="copyAisSingleItem('${escapeHtml(it.id)}')" class="btn-satin-emerald px-2.5 h-[26px] rounded-md text-[10.5px] font-extrabold text-white cursor-pointer">📋 ก๊อป</button>
+              <button type="button" onclick="openAisModal('${escapeHtml(it.id)}')" title="แก้ไข" class="w-[26px] h-[26px] rounded-md btn-satin-slate inline-flex items-center justify-center text-[11px] cursor-pointer">✏️</button>
+              <button type="button" onclick="deleteAisItem('${escapeHtml(it.id)}')" title="ลบ" class="w-[26px] h-[26px] rounded-md btn-satin-slate inline-flex items-center justify-center text-[11px] hover:!bg-rose-600 cursor-pointer">🗑️</button>
+            </div>
+          </td>
+        </tr>
+      `;
+
+      return `
+        <div class="overflow-x-auto">
+          <table class="pro-links-tbl">
+            <thead>
+              <tr>
+                <th style="width:46px;text-align:center;">#</th>
+                <th style="width:94px;">วันที่โพสต์</th>
+                <th>ชื่อคลิป Short</th>
+                <th style="width:186px;">ช่องทาง (TT · X · IG · FB · Shorts)</th>
+                <th style="width:136px;text-align:center;">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${baseItems.map((it, idx) => renderDeskRow(it, idx + 1, false)).join('')}
+              ${basePending > 0 ? `
+                <tr class="bg-slate-50/70 dark:bg-white/[0.015] text-slate-400 italic">
+                  <td style="border-left:4px dashed rgba(244,63,94,0.45);text-align:center;" class="font-extrabold text-xs">${baseItems.length + 1}${basePending > 1 ? '–' + cfg.baseShort : ''}</td>
+                  <td class="text-xs">—</td>
+                  <td class="text-xs">⏳ รอลงลิงค์ Short โควต้าหลักอีก <b class="not-italic">${basePending} คลิป</b> (เป้าพื้นฐาน ${cfg.baseShort} คลิป)</td>
+                  <td class="text-[10.5px] opacity-75">TT · X · IG · FB · YT</td>
+                  <td class="text-center"><button type="button" onclick="openAisModal(null, 'short')" class="px-2.5 py-1 rounded-lg border border-dashed border-rose-500/60 text-[10.5px] font-extrabold text-rose-500 not-italic cursor-pointer">+ เพิ่มลิงค์</button></td>
+                </tr>
+              ` : ''}
+              ${(cfg.extraShort > 0 || swapItems.length > 0) ? `
+                <tr>
+                  <td colspan="5" class="ais-band-swap !py-1.5 !px-3 text-[11px] font-black">
+                    🔄 โควต้า Short แทน Long (+${cfg.extraShort} คลิป จากที่โอน Long มา ${cfg.swappedLong} คลิป · 1 Long = ${cfg.ratio} Short)
+                  </td>
+                </tr>
+                ${swapItems.map((it, idx) => renderDeskRow(it, cfg.baseShort + idx + 1, true)).join('')}
+                ${swapPending > 0 ? `
+                  <tr class="bg-amber-50/50 dark:bg-amber-500/[0.04] italic">
+                    <td style="border-left:4px dashed #f59e0b;text-align:center;" class="font-extrabold text-xs text-amber-500">${cfg.baseShort + swapItems.length + 1}${swapPending > 1 ? '–' + cfg.shortTarget : ''}</td>
+                    <td class="text-xs text-slate-400">—</td>
+                    <td class="text-xs text-amber-700 dark:text-amber-300">⏳ รอลง <b class="not-italic">Short แทน Long</b> อีก <b class="not-italic">${swapPending} คลิป</b> (รวมโควต้าเดือนนี้ ${cfg.shortTarget} คลิป)</td>
+                    <td class="text-[10.5px] text-slate-400">TT · X · IG · FB · YT</td>
+                    <td class="text-center"><button type="button" onclick="openAisModal(null, 'short')" class="px-2.5 py-1 rounded-lg border border-dashed border-amber-500 text-[10.5px] font-extrabold text-amber-600 dark:text-amber-300 not-italic cursor-pointer">+ เพิ่มแทน Long</button></td>
+                  </tr>
+                ` : ''}
+              ` : ''}
+              ${!baseItems.length && !swapItems.length && q ? `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-400">ไม่พบคลิป Short ที่ตรงคำค้นหา</td></tr>` : ''}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderAisCampaignBox(c) {
+      const pieceMeta = (t) => {
+        if (t === 'album') return { label: '🖼️ ชุดภาพ', cls: 'solid-pill-album' };
+        if (t === 'news')  return { label: '📰 ข่าว', cls: 'solid-pill-news' };
+        return { label: '📱 Short', cls: 'solid-fmt-short' };
+      };
+      const pieces = Array.isArray(c.pieces) ? c.pieces : [];
+      return `
+        <div class="p-3 border-b last:border-b-0 border-slate-200 dark:border-white/[0.08] space-y-2" style="border-left:4px solid #84cc16;">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="solid-date-pill ais">${c.postDate ? escapeHtml(formatThaiDateShort(c.postDate)) : 'ไม่ระบุ'}</span>
+              <span class="text-xs sm:text-[13px] font-black text-slate-900 dark:text-white">${escapeHtml(c.title)}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="copyAisSingleItem('${escapeHtml(c.id)}')" class="btn-satin-emerald px-2.5 h-[26px] rounded-md text-[10.5px] font-extrabold text-white cursor-pointer">📋 ก๊อปทั้งแคมเปญ</button>
+              <button type="button" onclick="openAisModal('${escapeHtml(c.id)}')" title="แก้ไข" class="w-[26px] h-[26px] rounded-md btn-satin-slate inline-flex items-center justify-center text-[11px] cursor-pointer">✏️</button>
+              <button type="button" onclick="deleteAisItem('${escapeHtml(c.id)}')" title="ลบ" class="w-[26px] h-[26px] rounded-md btn-satin-slate inline-flex items-center justify-center text-[11px] hover:!bg-rose-600 cursor-pointer">🗑️</button>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            ${pieces.map(pc => {
+              const pm = pieceMeta(pc.type);
+              return `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.06] flex-wrap">
+                  <div class="flex items-center gap-2">
+                    <span class="solid-pill ${pm.cls}">${pm.label}</span>
+                    <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">${escapeHtml(c.title)}</span>
+                  </div>
+                  ${renderAisPlatformButtons(pc.links)}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    async function copyAisSingleItem(id) {
+      const it = aisItems.find(x => String(x.id) === String(id));
+      if (!it) return;
+      const lines = [];
+      const datePart = it.postDate ? ` (${formatThaiDateShort(it.postDate)})` : '';
+      if (it.category === 'campaign') {
+        lines.push(`🟢 ${it.title}${datePart}`);
+        (it.pieces || []).forEach(pc => {
+          const tag = pc.type === 'album' ? 'ชุดภาพ' : pc.type === 'news' ? 'ข่าว' : 'Short';
+          (pc.links || []).forEach(l => lines.push(`• [${tag}] ${l.platform}: ${l.url}`));
+        });
+      } else {
+        const ico = it.category === 'long' ? '🎬' : '📱';
+        lines.push(`${ico} ${it.title}${datePart}`);
+        (it.links || []).forEach(l => lines.push(`• ${l.platform}: ${l.url}`));
+      }
+      await copyText(lines.join('\n'));
+      showToast('📋 คัดลอกลิงค์เรียบร้อยแล้ว!');
+    }
+
+    // ==================== AIS ADD / EDIT MODAL ====================
+    function populateAisModalMonthSelects(yBe, mIdx) {
+      const mSel = document.getElementById('aisFormMonth');
+      const ySel = document.getElementById('aisFormYear');
+      mSel.innerHTML = THAI_MONTHS_SHORT.map((mn, i) => `<option value="${i}" ${i === mIdx ? 'selected' : ''}>${mn}</option>`).join('');
+      const curY = new Date().getFullYear() + 543;
+      const ySet = new Set([2567, 2568, 2569, 2570, curY, yBe]);
+      const ys = Array.from(ySet).sort((a, b) => a - b);
+      ySel.innerHTML = ys.map(y => `<option value="${y}" ${y === yBe ? 'selected' : ''}>${y}</option>`).join('');
+    }
+
+    function openAisModal(editId, defaultCat) {
+      const modal = document.getElementById('aisAddModal');
+      const titleEl = document.getElementById('aisModalTitle');
+      const delBtn = document.getElementById('aisBtnDeleteInModal');
+
+      aisModalLongLinks = { YouTube: '', FB: '' };
+      aisModalShortLinks = { TikTok: '', X: '', IG: '', FB: '', Shorts: '' };
+      aisModalCampState = {
+        album: { on: true, url: '' },
+        news:  { on: true, url: '' },
+        short: { on: true, links: { TikTok: '', X: '', IG: '', FB: '', Shorts: '' } }
+      };
+
+      if (editId) {
+        const it = aisItems.find(x => String(x.id) === String(editId));
+        if (!it) return;
+        document.getElementById('aisEditId').value = it.id;
+        titleEl.textContent = 'แก้ไขลิงค์ AIS';
+        delBtn.classList.remove('hidden');
+        const p = parseAisMonthKey(it.monthKey);
+        populateAisModalMonthSelects(p.yBe, p.mIdx);
+        document.getElementById('aisFormDate').value = it.postDate || '';
+        document.getElementById('aisFormTitle').value = it.title || '';
+        aisModalCat = it.category || 'short';
+
+        if (aisModalCat === 'long') {
+          (it.links || []).forEach(l => {
+            if (l.platform === 'YouTube' || l.platform === 'Shorts') aisModalLongLinks.YouTube = l.url;
+            else if (l.platform === 'FB' || l.platform === 'Album') aisModalLongLinks.FB = l.url;
+          });
+        } else if (aisModalCat === 'short') {
+          (it.links || []).forEach(l => {
+            if (l.platform in aisModalShortLinks) aisModalShortLinks[l.platform] = l.url;
+            else if (l.platform === 'YouTube') aisModalShortLinks.Shorts = l.url;
+          });
+        } else if (aisModalCat === 'campaign') {
+          aisModalCampState.album.on = false;
+          aisModalCampState.news.on = false;
+          aisModalCampState.short.on = false;
+          (it.pieces || []).forEach(pc => {
+            if (pc.type === 'album' && pc.links && pc.links[0]) {
+              aisModalCampState.album = { on: true, url: pc.links[0].url };
+            } else if (pc.type === 'news' && pc.links && pc.links[0]) {
+              aisModalCampState.news = { on: true, url: pc.links[0].url };
+            } else if (pc.type === 'short') {
+              aisModalCampState.short.on = true;
+              (pc.links || []).forEach(l => {
+                if (l.platform in aisModalCampState.short.links) aisModalCampState.short.links[l.platform] = l.url;
+                else if (l.platform === 'YouTube') aisModalCampState.short.links.Shorts = l.url;
+              });
+            }
+          });
+        }
+      } else {
+        document.getElementById('aisEditId').value = '';
+        titleEl.textContent = 'เพิ่มลิงค์ AIS';
+        delBtn.classList.add('hidden');
+        populateAisModalMonthSelects(aisSelYear, aisSelMonth);
+        document.getElementById('aisFormDate').value = getTodayIso();
+        document.getElementById('aisFormTitle').value = '';
+        aisModalCat = defaultCat || 'short';
+      }
+
+      setAisModalCat(aisModalCat);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('aisFormTitle').focus(), 80);
+    }
+
+    function closeAisModal() {
+      const modal = document.getElementById('aisAddModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setAisModalCat(cat) {
+      aisModalCat = cat;
+      const styles = {
+        long:     'solid-fmt-long text-white shadow-sm',
+        short:    'solid-fmt-short text-white shadow-sm',
+        campaign: 'btn-satin-ais text-white shadow-sm'
+      };
+      ['long', 'short', 'campaign'].forEach(c => {
+        const b = document.getElementById('aisCatBtn-' + c);
+        if (!b) return;
+        b.className = 'ais-cat-btn py-2 px-1.5 rounded-lg text-center transition cursor-pointer ' +
+          (c === cat ? styles[c] : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white');
+      });
+
+      const mk = getAisMonthKey(aisSelYear, aisSelMonth);
+      const cfg = getAisMonthConfig(mk);
+      const mItems = aisItems.filter(it => it.monthKey === mk);
+      const lCnt = mItems.filter(it => it.category === 'long').length;
+      const sCnt = mItems.filter(it => it.category === 'short').length;
+      const banner = document.getElementById('aisModalSlotBanner');
+      const titleLbl = document.getElementById('aisFormTitleLabel');
+
+      if (cat === 'long') {
+        titleLbl.textContent = 'ชื่อคลิป Long *';
+        banner.className = 'px-3 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-2 flex-wrap bg-sky-500/15 border border-sky-500/35 text-sky-700 dark:text-sky-300';
+        banner.innerHTML = `<span>🎬 โควต้า Long เดือนนี้: ${lCnt} / ${cfg.longTarget} คลิป</span><span>YT + FB</span>`;
+      } else if (cat === 'short') {
+        titleLbl.textContent = 'ชื่อคลิป Short *';
+        const isSwapSlot = sCnt >= cfg.baseShort && cfg.extraShort > 0;
+        banner.className = isSwapSlot
+          ? 'px-3 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-2 flex-wrap bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300'
+          : 'px-3 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-2 flex-wrap bg-rose-500/15 border border-rose-500/35 text-rose-700 dark:text-rose-300';
+        banner.innerHTML = `<span>📱 โควต้า Short เดือนนี้: ${sCnt} / ${cfg.shortTarget} คลิป</span><span>${isSwapSlot ? '🔄 ช่องนี้จะติดป้าย แทน Long อัตโนมัติ' : 'ครบ 5 ช่องทาง'}</span>`;
+      } else {
+        titleLbl.textContent = 'ชื่อแคมเปญ AIS *';
+        banner.className = 'px-3 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-2 flex-wrap bg-lime-500/15 border border-lime-500/40 text-lime-700 dark:text-lime-300';
+        banner.innerHTML = `<span>🟢 โควต้า AIS แคมเปญ — รวมชุดภาพ + ข่าว + Short ในกล่องเดียว</span><span>ติ๊กเฉพาะชิ้นที่มีได้</span>`;
+      }
+
+      renderAisModalLinksSection();
+    }
+
+    function renderAisPlatInputRow(plat, label, val, onchangeExpr, ph) {
+      const pm = getPlatformMeta(plat);
+      return `
+        <div class="flex items-center gap-2 px-2 py-1.5 rounded-xl bg-slate-50 dark:bg-[#090a10] border ${val ? 'border-emerald-500/50' : 'border-slate-200 dark:border-white/10'}">
+          <span class="plat-pill ${pm.cls} w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0">${pm.icon}</span>
+          <span class="w-16 text-[11px] font-extrabold text-slate-600 dark:text-slate-300 shrink-0">${label}</span>
+          <input type="text" value="${escapeHtml(val)}" oninput="${onchangeExpr}" placeholder="${ph}" class="flex-1 min-w-0 bg-transparent text-xs text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none" />
+          ${val ? '<span class="text-emerald-500 font-black text-xs pr-1">✓</span>' : ''}
+        </div>
+      `;
+    }
+
+    function aisBulkSplitPaste(targetKind, rawText) {
+      const urls = String(rawText || '').match(/https?:\/\/[^\s]+/g) || [];
+      if (!urls.length) return;
+      let count = 0;
+      const targetObj = targetKind === 'long'
+        ? aisModalLongLinks
+        : targetKind === 'short'
+          ? aisModalShortLinks
+          : aisModalCampState.short.links;
+
+      urls.forEach(u => {
+        const low = u.toLowerCase();
+        if (low.includes('tiktok.com') && 'TikTok' in targetObj) { targetObj.TikTok = u; count++; }
+        else if ((low.includes('x.com') || low.includes('twitter.com')) && 'X' in targetObj) { targetObj.X = u; count++; }
+        else if (low.includes('instagram.com') && 'IG' in targetObj) { targetObj.IG = u; count++; }
+        else if ((low.includes('facebook.com') || low.includes('fb.watch') || low.includes('fb.com')) && 'FB' in targetObj) { targetObj.FB = u; count++; }
+        else if ((low.includes('youtube.com/shorts') || low.includes('youtu.be') || low.includes('youtube.com')) && 'Shorts' in targetObj) { targetObj.Shorts = u; count++; }
+        else if ((low.includes('youtube.com') || low.includes('youtu.be')) && 'YouTube' in targetObj) { targetObj.YouTube = u; count++; }
+      });
+
+      if (count > 0) {
+        renderAisModalLinksSection();
+        showToast(`✨ แยกลิงค์ลงครบ ${count} ช่องทางอัตโนมัติ!`);
+      }
+    }
+
+    function toggleAisCampPiece(k) {
+      aisModalCampState[k].on = !aisModalCampState[k].on;
+      renderAisModalLinksSection();
+    }
+
+    function renderAisModalLinksSection() {
+      const sec = document.getElementById('aisModalLinksSection');
+      if (!sec) return;
+
+      if (aisModalCat === 'long') {
+        sec.innerHTML = `
+          <div class="p-2.5 rounded-xl bg-lime-500/10 border border-dashed border-lime-500/50 space-y-1.5">
+            <div class="text-[10.5px] font-black text-lime-700 dark:text-lime-300">⚡ วางลิงค์รวมทีเดียว (ระบบแยก YouTube / FB ให้อัตโนมัติ)</div>
+            <textarea rows="2" oninput="aisBulkSplitPaste('long', this.value)" placeholder="วางลิงค์ YouTube + FB รวมกันที่นี่..." class="w-full p-2 text-xs rounded-lg bg-white dark:bg-[#090a10] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white focus:outline-none"></textarea>
+          </div>
+          <div class="space-y-1.5">
+            ${renderAisPlatInputRow('YouTube', 'YouTube', aisModalLongLinks.YouTube, "aisModalLongLinks.YouTube=this.value", 'https://youtu.be/...')}
+            ${renderAisPlatInputRow('FB', 'Facebook', aisModalLongLinks.FB, "aisModalLongLinks.FB=this.value", 'https://www.facebook.com/share/v/...')}
+          </div>
+        `;
+      } else if (aisModalCat === 'short') {
+        sec.innerHTML = `
+          <div class="p-2.5 rounded-xl bg-lime-500/10 border border-dashed border-lime-500/50 space-y-1.5">
+            <div class="text-[10.5px] font-black text-lime-700 dark:text-lime-300">⚡ ก๊อปมา 5 ลิงค์รวดเดียว วางที่นี่แยกช่อง TT / X / IG / FB / Shorts ให้ทันที!</div>
+            <textarea rows="2" oninput="aisBulkSplitPaste('short', this.value)" placeholder="วางลิงค์ TT / X / IG / FB / Shorts หลายบรรทัดรวมกันได้เลย..." class="w-full p-2 text-xs rounded-lg bg-white dark:bg-[#090a10] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white focus:outline-none"></textarea>
+          </div>
+          <div class="space-y-1.5">
+            ${renderAisPlatInputRow('TikTok', 'TikTok', aisModalShortLinks.TikTok, "aisModalShortLinks.TikTok=this.value", 'https://vt.tiktok.com/...')}
+            ${renderAisPlatInputRow('X', 'X', aisModalShortLinks.X, "aisModalShortLinks.X=this.value", 'https://x.com/TECHMX_NET/...')}
+            ${renderAisPlatInputRow('IG', 'Instagram', aisModalShortLinks.IG, "aisModalShortLinks.IG=this.value", 'https://www.instagram.com/reel/...')}
+            ${renderAisPlatInputRow('FB', 'Facebook', aisModalShortLinks.FB, "aisModalShortLinks.FB=this.value", 'https://www.facebook.com/share/r/...')}
+            ${renderAisPlatInputRow('Shorts', 'YT Shorts', aisModalShortLinks.Shorts, "aisModalShortLinks.Shorts=this.value", 'https://youtube.com/shorts/...')}
+          </div>
+        `;
+      } else {
+        const st = aisModalCampState;
+        sec.innerHTML = `
+          <div class="rounded-xl border border-slate-200 dark:border-white/10 overflow-hidden bg-slate-50/70 dark:bg-[#0d0f18]">
+            <div onclick="toggleAisCampPiece('album')" class="px-3 py-2 flex items-center justify-between cursor-pointer">
+              <div class="flex items-center gap-2 text-xs font-extrabold text-slate-800 dark:text-white">
+                <span class="w-4 h-4 rounded flex items-center justify-center text-[10px] font-black ${st.album.on ? 'bg-lime-500 text-slate-950' : 'border border-slate-400'}">${st.album.on ? '✓' : ''}</span>
+                <span>🖼️ ชุดภาพ (Facebook Album)</span>
+              </div>
+              <span class="text-[10px] font-bold text-slate-400">${st.album.on ? 'เปิดใช้งาน' : 'ไม่รวม'}</span>
+            </div>
+            ${st.album.on ? `<div class="px-3 pb-2.5">${renderAisPlatInputRow('Album', 'ชุดภาพ', st.album.url, "aisModalCampState.album.url=this.value", 'https://www.facebook.com/share/p/...')}</div>` : ''}
+          </div>
+
+          <div class="rounded-xl border border-slate-200 dark:border-white/10 overflow-hidden bg-slate-50/70 dark:bg-[#0d0f18]">
+            <div onclick="toggleAisCampPiece('news')" class="px-3 py-2 flex items-center justify-between cursor-pointer">
+              <div class="flex items-center gap-2 text-xs font-extrabold text-slate-800 dark:text-white">
+                <span class="w-4 h-4 rounded flex items-center justify-center text-[10px] font-black ${st.news.on ? 'bg-lime-500 text-slate-950' : 'border border-slate-400'}">${st.news.on ? '✓' : ''}</span>
+                <span>📰 ข่าว / บทความ (Web / FB)</span>
+              </div>
+              <span class="text-[10px] font-bold text-slate-400">${st.news.on ? 'เปิดใช้งาน' : 'ไม่รวม'}</span>
+            </div>
+            ${st.news.on ? `<div class="px-3 pb-2.5">${renderAisPlatInputRow('Web', 'ข่าวเว็บ/FB', st.news.url, "aisModalCampState.news.url=this.value", 'https://techmx.net/... หรือ FB Post')}</div>` : ''}
+          </div>
+
+          <div class="rounded-xl border border-slate-200 dark:border-white/10 overflow-hidden bg-slate-50/70 dark:bg-[#0d0f18]">
+            <div onclick="toggleAisCampPiece('short')" class="px-3 py-2 flex items-center justify-between cursor-pointer">
+              <div class="flex items-center gap-2 text-xs font-extrabold text-slate-800 dark:text-white">
+                <span class="w-4 h-4 rounded flex items-center justify-center text-[10px] font-black ${st.short.on ? 'bg-lime-500 text-slate-950' : 'border border-slate-400'}">${st.short.on ? '✓' : ''}</span>
+                <span>📱 Short แคมเปญ (5 ช่องทาง)</span>
+              </div>
+              <span class="text-[10px] font-bold text-slate-400">${st.short.on ? 'เปิดใช้งาน' : 'ไม่รวม'}</span>
+            </div>
+            ${st.short.on ? `
+              <div class="px-3 pb-2.5 space-y-1.5">
+                <textarea rows="2" oninput="aisBulkSplitPaste('camp', this.value)" placeholder="⚡ วาง 5 ลิงค์รวดเดียวแยกช่องให้อัตโนมัติ..." class="w-full p-2 text-xs rounded-lg bg-white dark:bg-[#090a10] border border-dashed border-lime-500/50 text-slate-800 dark:text-white focus:outline-none"></textarea>
+                ${renderAisPlatInputRow('TikTok', 'TikTok', st.short.links.TikTok, "aisModalCampState.short.links.TikTok=this.value", 'https://vt.tiktok.com/...')}
+                ${renderAisPlatInputRow('X', 'X', st.short.links.X, "aisModalCampState.short.links.X=this.value", 'https://x.com/...')}
+                ${renderAisPlatInputRow('IG', 'IG', st.short.links.IG, "aisModalCampState.short.links.IG=this.value", 'https://instagram.com/reel/...')}
+                ${renderAisPlatInputRow('FB', 'FB', st.short.links.FB, "aisModalCampState.short.links.FB=this.value", 'https://facebook.com/share/r/...')}
+                ${renderAisPlatInputRow('Shorts', 'Shorts', st.short.links.Shorts, "aisModalCampState.short.links.Shorts=this.value", 'https://youtube.com/shorts/...')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+    }
+
+    async function saveAisItem(e) {
+      e.preventDefault();
+      const editId = document.getElementById('aisEditId').value.trim();
+      const title = document.getElementById('aisFormTitle').value.trim();
+      const postDate = document.getElementById('aisFormDate').value.trim();
+      const mIdx = Number(document.getElementById('aisFormMonth').value);
+      const yBe = Number(document.getElementById('aisFormYear').value);
+      const monthKey = getAisMonthKey(yBe, mIdx);
+
+      if (!title) { showToast('กรุณากรอกชื่อคลิป / แคมเปญ', true); return; }
+
+      const payload = {
+        action: editId ? 'update_item' : 'add_item',
+        id: editId || undefined,
+        category: aisModalCat,
+        monthKey,
+        postDate,
+        title
+      };
+
+      if (aisModalCat === 'long') {
+        payload.links = AIS_LONG_PLATS
+          .filter(p => (aisModalLongLinks[p] || '').trim())
+          .map(p => ({ platform: p, url: aisModalLongLinks[p].trim() }));
+      } else if (aisModalCat === 'short') {
+        payload.links = AIS_SHORT_PLATS
+          .filter(p => (aisModalShortLinks[p] || '').trim())
+          .map(p => ({ platform: p, url: aisModalShortLinks[p].trim() }));
+      } else {
+        const pieces = [];
+        if (aisModalCampState.album.on && aisModalCampState.album.url.trim()) {
+          pieces.push({ type: 'album', links: [{ platform: 'Album', url: aisModalCampState.album.url.trim() }] });
+        }
+        if (aisModalCampState.news.on && aisModalCampState.news.url.trim()) {
+          const nu = aisModalCampState.news.url.trim();
+          const np = nu.toLowerCase().includes('facebook.com') ? 'FB' : 'Web';
+          pieces.push({ type: 'news', links: [{ platform: np, url: nu }] });
+        }
+        if (aisModalCampState.short.on) {
+          const sl = AIS_SHORT_PLATS
+            .filter(p => (aisModalCampState.short.links[p] || '').trim())
+            .map(p => ({ platform: p, url: aisModalCampState.short.links[p].trim() }));
+          if (sl.length) pieces.push({ type: 'short', links: sl });
+        }
+        payload.pieces = pieces;
+      }
+
+      const btn = document.getElementById('aisBtnSave');
+      const oldHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳</span><span>กำลังบันทึก...</span>';
+
+      try {
+        const res = await fetch('/api/ais-project', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'บันทึกไม่สำเร็จ');
+        aisItems = Array.isArray(data.items) ? data.items : aisItems;
+        aisSelYear = yBe;
+        aisSelMonth = mIdx;
+        const tabAisCnt = document.getElementById('tabAisCount');
+        if (tabAisCnt) tabAisCnt.textContent = `${aisItems.length} งาน`;
+        closeAisModal();
+        renderAisView();
+        showToast(editId ? '✅ แก้ไขลิงค์ AIS เรียบร้อย!' : '✅ เพิ่มลิงค์ AIS ลง D1 เรียบร้อย!');
+      } catch (err) {
+        showToast('บันทึกไม่สำเร็จ: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+      }
+    }
+
+    async function deleteAisItem(id) {
+      const it = aisItems.find(x => String(x.id) === String(id));
+      if (!it) return;
+      if (!confirm(`ลบรายการ "${it.title}" ออกจาก AIS Project ใช่ไหมครับ?`)) return;
+      try {
+        const res = await fetch('/api/ais-project', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'delete_item', id })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'ลบไม่สำเร็จ');
+        aisItems = Array.isArray(data.items) ? data.items : aisItems.filter(x => String(x.id) !== String(id));
+        const tabAisCnt = document.getElementById('tabAisCount');
+        if (tabAisCnt) tabAisCnt.textContent = `${aisItems.length} งาน`;
+        renderAisView();
+        showToast('🗑️ ลบรายการเรียบร้อยแล้ว');
+      } catch (err) {
+        showToast('ลบไม่สำเร็จ: ' + err.message, true);
+      }
+    }
+
+    async function deleteAisItemFromModal() {
+      const id = document.getElementById('aisEditId').value;
+      if (!id) return;
+      closeAisModal();
+      await deleteAisItem(id);
+    }
+
+    // ==================== AIS COPY WHOLE MONTH MODAL ====================
+    function openAisCopyMonthModal() {
+      const modal = document.getElementById('aisCopyMonthModal');
+      const monthLabel = `${THAI_MONTHS_FULL[aisSelMonth]} ${aisSelYear}`;
+      document.getElementById('aisCopyModalTitle').textContent = `คัดลอกลิงค์ทั้งเดือน — ${monthLabel}`;
+      aisCopyInc = { long: true, short: true, campaign: true, note: true };
+      setAisCopyFmt(aisCopyFmt);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAisCopyMonthModal() {
+      const modal = document.getElementById('aisCopyMonthModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setAisCopyFmt(fmt) {
+      aisCopyFmt = fmt;
+      ['line', 'formal', 'sheet'].forEach(f => {
+        const b = document.getElementById('aisCopyFmt-' + f);
+        if (!b) return;
+        b.className = 'ais-cfmt-btn py-1.5 px-2 rounded-lg text-center cursor-pointer transition ' +
+          (f === fmt ? 'btn-satin-emerald text-white shadow-xs' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white');
+      });
+      renderAisCopyMonthContent();
+    }
+
+    function toggleAisCopyInc(key) {
+      aisCopyInc[key] = !aisCopyInc[key];
+      renderAisCopyMonthContent();
+    }
+
+    function renderAisCopyMonthContent() {
+      const mk = getAisMonthKey(aisSelYear, aisSelMonth);
+      const monthLabel = `${THAI_MONTHS_FULL[aisSelMonth]} ${aisSelYear}`;
+      const cfg = getAisMonthConfig(mk);
+      const mItems = aisItems.filter(it => it.monthKey === mk);
+      const longs = mItems.filter(it => it.category === 'long');
+      const shorts = mItems.filter(it => it.category === 'short');
+      const camps = mItems.filter(it => it.category === 'campaign');
+
+      const tgl = document.getElementById('aisCopyToggles');
+      if (tgl) {
+        const mkPill = (k, label, onCls) => `
+          <button type="button" onclick="toggleAisCopyInc('${k}')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold border cursor-pointer transition ${aisCopyInc[k] ? onCls : 'bg-slate-100 dark:bg-[#171a29] border-slate-200 dark:border-white/10 text-slate-400'}">
+            ${aisCopyInc[k] ? '☑' : '☐'} ${label}
+          </button>
+        `;
+        tgl.innerHTML =
+          mkPill('long', `🎬 Long (${longs.length})`, 'bg-sky-500/15 border-sky-500/50 text-sky-700 dark:text-sky-300') +
+          mkPill('short', `📱 Short (${shorts.length})`, 'bg-rose-500/15 border-rose-500/50 text-rose-700 dark:text-rose-300') +
+          mkPill('campaign', `🟢 โควต้า AIS (${camps.length})`, 'bg-lime-500/15 border-lime-500/50 text-lime-700 dark:text-lime-300') +
+          mkPill('note', 'ใส่สรุปโควต้า', 'bg-indigo-500/15 border-indigo-500/50 text-indigo-700 dark:text-indigo-300');
+      }
+
+      const swapNote = cfg.swappedLong === 0
+        ? `ปกติ (Long ${cfg.longTarget} · Short ${cfg.shortTarget})`
+        : cfg.longTarget === 0
+          ? `งด Long (โอน ${cfg.swappedLong} Long → +${cfg.extraShort} Short · รวม Short ${cfg.shortTarget})`
+          : `สลับ ${cfg.swappedLong} Long (Long ${cfg.longTarget} · Short ${cfg.shortTarget})`;
+
+      const lines = [];
+      if (aisCopyFmt === 'sheet') {
+        lines.push('หมวด\tวันที่\tชื่อคลิป/แคมเปญ\tช่องทาง\tลิงค์');
+        if (aisCopyInc.long) {
+          longs.forEach(it => {
+            const dStr = it.postDate ? formatThaiDateShort(it.postDate) : '';
+            const ls = (it.links && it.links.length) ? it.links : [{ platform: 'YT', url: '' }];
+            ls.forEach((l, idx) => lines.push(`${idx === 0 ? 'Long' : ''}\t${idx === 0 ? dStr : ''}\t${idx === 0 ? it.title : ''}\t${l.platform}:\t${l.url}`));
+          });
+        }
+        if (aisCopyInc.short) {
+          shorts.forEach((it, sIdx) => {
+            const dStr = it.postDate ? formatThaiDateShort(it.postDate) : '';
+            const catLbl = sIdx >= cfg.baseShort && cfg.extraShort > 0 ? 'Short (แทน Long)' : 'Short';
+            const ls = (it.links && it.links.length) ? it.links : [{ platform: 'TikTok', url: '' }];
+            ls.forEach((l, idx) => lines.push(`${idx === 0 ? catLbl : ''}\t${idx === 0 ? dStr : ''}\t${idx === 0 ? it.title : ''}\t${l.platform}:\t${l.url}`));
+          });
+        }
+        if (aisCopyInc.campaign) {
+          camps.forEach(c => {
+            const dStr = c.postDate ? formatThaiDateShort(c.postDate) : '';
+            (c.pieces || []).forEach((pc, pIdx) => {
+              const pTag = pc.type === 'album' ? 'ชุดภาพ' : pc.type === 'news' ? 'ข่าว' : 'Short';
+              (pc.links || []).forEach((l, lIdx) => {
+                lines.push(`${pIdx === 0 && lIdx === 0 ? 'โควต้า AIS' : ''}\t${pIdx === 0 && lIdx === 0 ? dStr : ''}\t${lIdx === 0 ? `(${pTag}) ${c.title}` : ''}\t${l.platform}:\t${l.url}`);
+              });
+            });
+          });
+        }
+      } else if (aisCopyFmt === 'formal') {
+        lines.push(`สรุปรายงานลิงค์งาน AIS Project — ประจำเดือน${monthLabel}`);
+        if (aisCopyInc.note) {
+          lines.push(`สรุปโควต้า: ${swapNote} | Long ${longs.length}/${cfg.longTarget} | Short ${shorts.length}/${cfg.shortTarget} | แคมเปญ AIS ${camps.length} ชุด`);
+        }
+        lines.push('----------------------------------------');
+        if (aisCopyInc.long) {
+          if (longs.length) {
+            lines.push(`\n[1] Long (${longs.length}/${cfg.longTarget} คลิป)`);
+            longs.forEach((it, i) => {
+              const dStr = it.postDate ? ` (${formatThaiDateShort(it.postDate)})` : '';
+              lines.push(`${i + 1}. ${it.title}${dStr}`);
+              (it.links || []).forEach(l => lines.push(`   - ${l.platform}: ${l.url}`));
+            });
+          } else if (aisCopyInc.note && cfg.longTarget === 0) {
+            lines.push(`\n[1] Long: งดลงเดือนนี้ (โอนเป็น Short แทน +${cfg.extraShort} คลิป)`);
+          }
+        }
+        if (aisCopyInc.short && shorts.length) {
+          lines.push(`\n[2] Short (${shorts.length}/${cfg.shortTarget} คลิป)`);
+          shorts.forEach((it, i) => {
+            const dStr = it.postDate ? ` (${formatThaiDateShort(it.postDate)})` : '';
+            const sw = (i >= cfg.baseShort && cfg.extraShort > 0) ? ' [แทน Long]' : '';
+            lines.push(`${i + 1}. ${it.title}${dStr}${sw}`);
+            (it.links || []).forEach(l => lines.push(`   - ${l.platform}: ${l.url}`));
+          });
+        }
+        if (aisCopyInc.campaign && camps.length) {
+          lines.push(`\n[3] โควต้า AIS แคมเปญ (${camps.length} ชุด)`);
+          camps.forEach((c, i) => {
+            const dStr = c.postDate ? ` (${formatThaiDateShort(c.postDate)})` : '';
+            lines.push(`${i + 1}. ${c.title}${dStr}`);
+            (c.pieces || []).forEach(pc => {
+              const pTag = pc.type === 'album' ? 'ชุดภาพ' : pc.type === 'news' ? 'ข่าว' : 'Short';
+              (pc.links || []).forEach(l => lines.push(`   - [${pTag}] ${l.platform}: ${l.url}`));
+            });
+          });
+        }
+      } else {
+        // Default LINE / Chat format
+        lines.push(`🟢 สรุปลิงค์งาน AIS Project — ${monthLabel}`);
+        if (aisCopyInc.note) {
+          lines.push(`📊 แผนโควต้าเดือนนี้: ${swapNote}`);
+        }
+        if (aisCopyInc.long) {
+          lines.push('');
+          if (longs.length) {
+            lines.push(`🎬 Long (${longs.length}/${cfg.longTarget} คลิป)`);
+            longs.forEach((it, i) => {
+              const dStr = it.postDate ? ` (${formatThaiDateShort(it.postDate)})` : '';
+              lines.push(`${i + 1}. ${it.title}${dStr}`);
+              (it.links || []).forEach(l => lines.push(`  • ${l.platform}: ${l.url}`));
+            });
+          } else if (aisCopyInc.note && cfg.longTarget === 0) {
+            lines.push(`🎬 Long: 🔄 โอนโควต้าไปลง Short แทน (+${cfg.extraShort} คลิป)`);
+          }
+        }
+        if (aisCopyInc.short && shorts.length) {
+          lines.push('');
+          lines.push(`📱 Short (${shorts.length}/${cfg.shortTarget} คลิป)`);
+          shorts.forEach((it, i) => {
+            const dStr = it.postDate ? ` (${formatThaiDateShort(it.postDate)})` : '';
+            const sw = (i >= cfg.baseShort && cfg.extraShort > 0) ? ' [แทน Long]' : '';
+            lines.push(`${i + 1}. ${it.title}${dStr}${sw}`);
+            (it.links || []).forEach(l => lines.push(`  • ${l.platform}: ${l.url}`));
+          });
+        }
+        if (aisCopyInc.campaign && camps.length) {
+          lines.push('');
+          lines.push(`🟢 โควต้า AIS แคมเปญ (${camps.length} แคมเปญ)`);
+          camps.forEach((c, i) => {
+            const dStr = c.postDate ? ` (${formatThaiDateShort(c.postDate)})` : '';
+            lines.push(`${i + 1}. ${c.title}${dStr}`);
+            (c.pieces || []).forEach(pc => {
+              const pTag = pc.type === 'album' ? 'ชุดภาพ' : pc.type === 'news' ? 'ข่าว' : 'Short';
+              (pc.links || []).forEach(l => lines.push(`  • [${pTag}] ${l.platform}: ${l.url}`));
+            });
+          });
+        }
+      }
+
+      const outText = lines.join('\n').trim();
+      const editor = document.getElementById('aisCopyEditor');
+      if (editor) editor.value = outText;
+      const urlCount = (outText.match(/https?:\/\//g) || []).length;
+      const cntEl = document.getElementById('aisCopyUrlCount');
+      if (cntEl) cntEl.textContent = `${urlCount} ลิงค์`;
+      const lblEl = document.getElementById('aisCopyPreviewLabel');
+      if (lblEl) {
+        lblEl.textContent = aisCopyFmt === 'line'
+          ? 'ตัวอย่างข้อความสำหรับ LINE / แชท'
+          : aisCopyFmt === 'formal'
+            ? 'ตัวอย่างข้อความแบบทางการ / อีเมล'
+            : 'ตาราง TSV พร้อมวางลง Google Sheet (แยกคอลัมน์อัตโนมัติ)';
+      }
+    }
+
+    async function confirmAisCopyMonth() {
+      const editor = document.getElementById('aisCopyEditor');
+      const txt = editor ? editor.value : '';
+      if (!txt.trim()) { showToast('ไม่มีข้อความให้คัดลอก', true); return; }
+      await copyText(txt);
+      const btn = document.getElementById('aisCopyConfirmBtn');
+      const old = btn.innerHTML;
+      btn.innerHTML = '<span>✅</span><span>คัดลอกทั้งเดือนเรียบร้อย!</span>';
+      showToast('📋 คัดลอกรายงาน AIS ทั้งเดือนแล้ว!');
+      setTimeout(() => { btn.innerHTML = old; }, 1600);
+    }
+
     // Boot
     loadData(false);
+    // Pre-fetch AIS count silently in background so Folder Tab badge shows real total immediately!
+    loadAisData(false);
+    try {
+      const savedPart = sessionStorage.getItem('techmx_links_part');
+      if (savedPart === 'ais') switchLinksPart('ais');
+    } catch (e) {}
   </script>
 </body>
 </html>
