@@ -4201,7 +4201,7 @@
       const renderMobileBottomNav = (activeTab, tasksCount, todayDueCount, overdueCount, archivedCount) => {
         return `
           <nav id="mobileBottomNav" class="fixed left-3 right-3 bottom-[calc(env(safe-area-inset-bottom,0px)+10px)] z-40 md:hidden cal-m-floating-dock rounded-[18px] select-none">
-            <div class="max-w-md mx-auto grid grid-cols-4 items-stretch h-[54px] px-1.5 py-1 gap-1">
+            <div class="max-w-md mx-auto grid grid-cols-3 items-stretch h-[54px] px-1.5 py-1 gap-1">
               <!-- 1. ปฏิทิน -->
               <button type="button" onclick="window.appActions.setActiveViewTab('calendar')" class="flex flex-col items-center justify-center py-1 px-1 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'calendar' ? 'text-indigo-700 dark:text-white font-bold bg-indigo-500/12 dark:bg-indigo-500/22 border border-indigo-400/35' : 'text-slate-500 dark:text-slate-400'}">
                 <span class="text-[16px] leading-none mb-0.5">📅</span>
@@ -4223,17 +4223,6 @@
               <button type="button" onclick="window.appActions.setActiveViewTab('sheet')" class="flex flex-col items-center justify-center py-1 px-1 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'sheet' ? 'text-emerald-700 dark:text-emerald-200 font-bold bg-emerald-500/14 dark:bg-emerald-500/22 border border-emerald-400/40' : 'text-slate-500 dark:text-slate-400'}">
                 <span class="text-[16px] leading-none mb-0.5">📊</span>
                 <span class="text-[9.5px] leading-tight font-bold whitespace-nowrap">Process bar</span>
-              </button>
-
-              <!-- 4. คลังงาน -->
-              <button type="button" onclick="window.appActions.openArchiveModal()" class="flex flex-col items-center justify-center py-1 px-1 rounded-[12px] transition cursor-pointer active:scale-95 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white">
-                <div class="relative inline-flex items-center justify-center leading-none mb-0.5">
-                  <span class="text-[16px]">📦</span>
-                  ${archivedCount > 0 ? `
-                    <span class="absolute -top-1 -right-2.5 px-1 min-w-[14px] h-[14px] flex items-center justify-center text-[9px] font-bold bg-emerald-600 text-white rounded-full ring-2 ring-white dark:ring-[#12131c]">${archivedCount}</span>
-                  ` : ''}
-                </div>
-                <span class="text-[9.5px] leading-tight font-bold">คลัง</span>
               </button>
             </div>
           </nav>
