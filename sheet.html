@@ -287,14 +287,20 @@
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Post Date (วันออนแอร์)</label>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Post Date (วันปล่อยงาน ON❗️)</label>
             <input id="rmPostDate" type="text" placeholder="เช่น 20 ธ.ค." class="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div>
-            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Post Time</label>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Post Time (เวลาโพสต์คลิป)</label>
             <input id="rmPostTime" type="text" placeholder="เช่น 7:00 PM" class="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
+
+        <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-indigo-50/75 dark:bg-indigo-500/12 border border-indigo-200 dark:border-indigo-400/35 cursor-pointer select-none">
+          <span class="text-[11px] font-bold text-indigo-800 dark:text-indigo-200">📅 ซิงค์เข้าปฏิทินทีมอัตโนมัติ (2 ทาง)</span>
+          <input id="rmSyncCalendar" type="checkbox" checked class="sr-only peer" />
+          <div class="w-9 h-5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-indigo-500 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4 shrink-0"></div>
+        </label>
       </div>
 
       <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-white/[0.08]">
@@ -939,13 +945,32 @@
         });
         const data = await res.json();
         if (data && data.success) {
-          showToast('บันทึกข้อมูลเรียบร้อยแล้ว ✅', 'success');
+          if (data.row) mergeReturnedRow(data.row);
+          if (data.calendarSynced) notifyParentCalendarRefresh();
+          showToast(data.calendarSynced ? 'บันทึกและซิงค์เข้าปฏิทินแล้ว ✅' : 'บันทึกข้อมูลเรียบร้อยแล้ว ✅', 'success');
         } else {
           showToast('บันทึกไม่สำเร็จ: ' + ((data && data.error) || 'unknown'), 'error');
         }
       } catch (err) {
         showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
       }
+    }
+
+    function mergeReturnedRow(updatedRow) {
+      if (!updatedRow) return;
+      const idx = allRows.findIndex(r => String(r.rowIndex) === String(updatedRow.rowIndex));
+      if (idx >= 0) {
+        allRows[idx] = updatedRow;
+        renderAll();
+      }
+    }
+
+    function notifyParentCalendarRefresh() {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'taskflow_cal_refresh' }, '*');
+        }
+      } catch (e) {}
     }
 
     // 1-Click Stage Toggle Done / Undone (Option 3 Split Pill Right Button)
@@ -973,8 +998,10 @@
         });
         const data = await res.json();
         if (data && data.success) {
+          if (data.row) mergeReturnedRow(data.row);
+          if (data.calendarSynced) notifyParentCalendarRefresh();
           showToast(nextDone
-            ? `✓ ติ๊กเสร็จ «${colName}» (${row.product}) แล้ว`
+            ? `✓ ติ๊กเสร็จ «${colName}» (${row.product})${data.calendarSynced ? ' + ซิงค์ปฏิทินแล้ว' : ' แล้ว'}`
             : `↩ เอาสถานะเสร็จ «${colName}» (${row.product}) ออกแล้ว`, nextDone ? 'success' : 'info');
         } else {
           showToast('บันทึกไม่สำเร็จ: ' + ((data && data.error) || 'unknown'), 'error');
@@ -1008,8 +1035,10 @@
         });
         const data = await res.json();
         if (data && data.success) {
+          if (data.row) mergeReturnedRow(data.row);
+          if (data.calendarSynced) notifyParentCalendarRefresh();
           showToast(nextDone
-            ? `✅ ปิดจบ 100% «${row.product}» (${nextVal}) แล้ว`
+            ? `✅ ปิดจบ 100% «${row.product}» (${nextVal})${data.calendarSynced ? ' + ซิงค์ปฏิทินแล้ว' : ' แล้ว'}`
             : `↩ เอาสถานะเสร็จ 100% «${row.product}» ออกแล้ว`, nextDone ? 'success' : 'info');
         } else {
           showToast('บันทึกไม่สำเร็จ: ' + ((data && data.error) || 'unknown'), 'error');
@@ -1240,30 +1269,36 @@
           row.postDate = postDate;
           row.postTime = postTime;
         }
+        const syncToCalendar = document.getElementById('rmSyncCalendar') ? document.getElementById('rmSyncCalendar').checked : true;
         const targetIdx = editingRowIndex;
         closeRowModal();
         renderAll();
         try {
-          await fetch('/api/sheet-ui', {
+          const res = await fetch('/api/sheet-ui', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'update_row_meta', rowIndex: targetIdx, product, sow, monthGroup, postDate, postTime })
+            body: JSON.stringify({ action: 'update_row_meta', rowIndex: targetIdx, product, sow, monthGroup, postDate, postTime, syncToCalendar })
           });
-          showToast(`อัปเดต «${product}» เรียบร้อยแล้ว ✅`, 'success');
+          const data = await res.json();
+          if (data && data.row) mergeReturnedRow(data.row);
+          if (data && data.calendarSynced) notifyParentCalendarRefresh();
+          showToast(`อัปเดต «${product}»${(data && data.calendarSynced) ? ' + ซิงค์ปฏิทินแล้ว ✅' : ' เรียบร้อยแล้ว ✅'}`, 'success');
         } catch (err) {
           showToast('บันทึกไม่สำเร็จ: ' + err.message, 'error');
         }
       } else {
+        const syncToCalendar = document.getElementById('rmSyncCalendar') ? document.getElementById('rmSyncCalendar').checked : true;
         closeRowModal();
         try {
           const res = await fetch('/api/sheet-ui', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'add_row', product, sow, monthGroup, postDate, postTime })
+            body: JSON.stringify({ action: 'add_row', product, sow, monthGroup, postDate, postTime, syncToCalendar })
           });
           const data = await res.json();
           if (data && data.success) {
-            showToast(`เพิ่ม «${product}» เรียบร้อยแล้ว ✅`, 'success');
+            if (data.calendarSynced) notifyParentCalendarRefresh();
+            showToast(`เพิ่ม «${product}»${data.calendarSynced ? ' + ซิงค์เข้าปฏิทินแล้ว ✅' : ' เรียบร้อยแล้ว ✅'}`, 'success');
             await loadSheetData(false);
           }
         } catch (err) {

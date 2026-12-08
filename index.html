@@ -7524,7 +7524,7 @@
           }
         },
 
-        syncTaskStatusToProcessBar: async (task, createIfMissing = false) => {
+        syncTaskStatusToProcessBar: async (task, createIfMissing = false, updateDate = false) => {
           if (!task || !window.location.protocol.startsWith('http')) return;
           if (task.sheetId === 'no_pb_sync' && !createIfMissing) return;
           const colMeta = window.appActions.resolvePbColForTask(task);
@@ -7532,10 +7532,14 @@
           if (!colIndex && !createIfMissing) return;
 
           const isDone = task.status === 'done';
-          const dateValue = window.appActions.formatPbDateRange(task.date, task.deadline);
+          const endOnly = window.appActions.formatPbDateRange(task.deadline || task.date, task.deadline || task.date);
+          const fullRange = window.appActions.formatPbDateRange(task.date, task.deadline);
+          const dateValue = (colIndex === 10 || colIndex === 18 || colIndex === 19) ? endOnly : fullRange;
+          const draftDateValue = (colIndex === 16) ? endOnly : '';
+
           const cleanProduct = task.projectTitle || String(task.title || '')
             .replace(/^(?:Shooting[❗️!]*|ON[❗️!]*)\s*/i, '')
-            .replace(/\s*\((?:เขียนบทสคริปต์|Script|Roll A|ins|Edit|ตัดต่อ|ปกคลิป|Photo Album|ปล่อยงาน|แก้งาน)\)\s*$/i, '')
+            .replace(/\s*\((?:เขียนบทสคริปต์|Script|Roll A|ins|Edit|ตัดต่อ|ตัดต่อคลิป|ถ่ายภาพแทรก|ออกแบบภาพปก|ปกคลิป|Photo Album|ปล่อยงาน|แก้งาน)\)\s*$/i, '')
             .trim();
 
           try {
@@ -7548,11 +7552,13 @@
                 product: cleanProduct,
                 colIndex: colIndex || 19,
                 dateValue,
+                draftDateValue,
+                updateDate: Boolean(updateDate),
                 done: isDone,
                 createIfMissing: Boolean(createIfMissing),
                 sow: task.sow || 'Buy',
                 monthGroup: window.appActions.formatPbMonthGroup(task.deadline || task.date),
-                postDate: colIndex === 19 ? window.appActions.formatPbDateRange(task.deadline || task.date) : '',
+                postDate: colIndex === 19 ? endOnly : '',
                 postTime: colIndex === 19 ? window.appActions.formatPbTime12h(task.startTime) : ''
               })
             });
@@ -7560,9 +7566,11 @@
             if (data && data.success && data.matched) {
               window.appActions.notifyProcessBarEmbed();
               if (colMeta) {
-                showToast(isDone
-                  ? `📊 ซิงค์ติ๊กสีเขียว «${colMeta.label}» ใน Process bar แล้ว ✓`
-                  : `📊 อัปเดตสถานะ «${colMeta.label}» ใน Process bar แล้ว`, isDone ? 'success' : 'info');
+                showToast(updateDate
+                  ? `📊 อัปเดตวันที่ «${colMeta.label}» ใน Process bar แล้ว`
+                  : (isDone
+                    ? `📊 ซิงค์ติ๊กสีเขียว «${colMeta.label}» ใน Process bar แล้ว ✓`
+                    : `📊 อัปเดตสถานะ «${colMeta.label}» ใน Process bar แล้ว`), isDone || updateDate ? 'success' : 'info');
               }
             }
           } catch (err) {
@@ -8800,8 +8808,8 @@ switchUser: (newUserId) => {
 
           saveTasks(updatedTask, 'save');
           renderApp();
-          if (googleSheetsConfig && googleSheetsConfig.autoSync && !updatedTask.noSheetSync && (updatedTask.sheetRow || updatedTask.sheetId)) {
-            window.appActions.pushSingleTaskToGoogleSheets(updatedTask, false);
+          if (updatedTask && updatedTask.sheetId !== 'no_pb_sync' && (updatedTask.sheetId === 'd1_process_bar' || updatedTask.projectId)) {
+            window.appActions.syncTaskStatusToProcessBar(updatedTask, false, true);
           }
 
           const targetHoliday = getThaiHoliday(newDeadline);
@@ -9779,11 +9787,31 @@ switchUser: (newUserId) => {
             const isInitDone = statusVal === 'done';
 
             const pbCells = {};
-            if (stageScript) pbCells[10] = { value: window.appActions.formatPbDateRange(stageScript.startDate, stageScript.endDate), done: isInitDone };
-            if (stageRollA) pbCells[13] = { value: window.appActions.formatPbDateRange(stageRollA.startDate, stageRollA.endDate), done: isInitDone };
-            if (stageRollB) pbCells[14] = { value: window.appActions.formatPbDateRange(stageRollB.startDate, stageRollB.endDate), done: isInitDone };
-            if (stageEdit) pbCells[16] = { value: window.appActions.formatPbDateRange(stageEdit.startDate, stageEdit.endDate), done: isInitDone };
-            if (stageCover) pbCells[18] = { value: window.appActions.formatPbDateRange(stageCover.startDate, stageCover.endDate), done: isInitDone };
+            // 1. Storyline ส่ง (col 10) = วันส่งงาน (deadline) ของ เขียนบทสคริปต์ (Script)
+            if (stageScript) {
+              const scriptDue = stageScript.endDate || stageScript.startDate;
+              pbCells[10] = { value: window.appActions.formatPbDateRange(scriptDue, scriptDue), done: isInitDone };
+            }
+            // 2. ถ่าย Roll A (col 13) = วันถ่ายทำ Shooting❗️ (Roll A)
+            if (stageRollA) {
+              pbCells[13] = { value: window.appActions.formatPbDateRange(stageRollA.startDate, stageRollA.endDate), done: isInitDone };
+            }
+            // 3. ถ่าย Roll B (col 14) = วันถ่ายภาพแทรก (ins / B-Roll) วันเริ่ม - วันสุดท้าย
+            if (stageRollB) {
+              pbCells[14] = { value: window.appActions.formatPbDateRange(stageRollB.startDate, stageRollB.endDate), done: isInitDone };
+            }
+            // 4. ตัดต่อ (col 16) = วันเริ่ม - วันสุดท้าย ของ ตัดต่อคลิป (Edit)
+            // 5. ส่ง Draft+caption (col 17) = วันสุดท้ายที่ส่งงานของ ตัดต่อคลิป (Edit)
+            if (stageEdit) {
+              const editEnd = stageEdit.endDate || stageEdit.startDate;
+              pbCells[16] = { value: window.appActions.formatPbDateRange(stageEdit.startDate, stageEdit.endDate), done: isInitDone };
+              pbCells[17] = { value: window.appActions.formatPbDateRange(editEnd, editEnd), done: isInitDone };
+            }
+            // 6. ปกงาน (col 18) = วันส่งงานของ ออกแบบภาพปก
+            if (stageCover) {
+              const coverDue = stageCover.endDate || stageCover.startDate;
+              pbCells[18] = { value: window.appActions.formatPbDateRange(coverDue, coverDue), done: isInitDone };
+            }
             if (isInitDone) pbCells[19] = { value: window.appActions.formatPbDateRange(finalLaunchDate, finalLaunchDate), done: true };
 
             window.appActions.syncProjectToProcessBar({
@@ -9875,9 +9903,18 @@ switchUser: (newUserId) => {
 
         // Direct D1 Sync: Single Task -> Process bar when toggle is ON (or linked project task edited)
         if (savedTask && syncToPb) {
-          window.appActions.syncTaskStatusToProcessBar(savedTask, isNew || !savedTask.projectId);
+          window.appActions.syncTaskStatusToProcessBar(savedTask, isNew || !savedTask.projectId, true);
         }
       };
+
+      // Live reverse sync listener from Process bar iframe -> Calendar
+      window.addEventListener('message', (ev) => {
+        if (ev.data && ev.data.type === 'taskflow_cal_refresh') {
+          if (typeof initCloudSync === 'function') {
+            initCloudSync(false);
+          }
+        }
+      });
 
       // Export / Import / Reset
       document.getElementById('btnExport').onclick = () => {
