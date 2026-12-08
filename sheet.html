@@ -437,7 +437,7 @@
     function computeRowProgress(row) {
       const cells = row.cells || {};
       const finishCell = cells[19];
-      if (finishCell && (finishCell.done || (finishCell.value && finishCell.value.trim() !== ''))) {
+      if (finishCell && finishCell.done) {
         return 100;
       }
       // Track core pipeline steps that have value or done
@@ -584,7 +584,7 @@
           <th class="sticky-prod bg-slate-50 dark:bg-[#14151e] py-2 px-3 text-left min-w-[230px]">Product</th>
           <th class="sticky-sow bg-slate-50 dark:bg-[#14151e] py-2 px-2 text-center min-w-[90px]">SOW</th>
           <th class="sticky-post bg-slate-50 dark:bg-[#14151e] py-2 px-2.5 text-center min-w-[110px]">Post Date</th>
-          ${activeCols.map(c => `<th class="py-2 px-2 text-center min-w-[82px]">${c.label}</th>`).join('')}
+          ${activeCols.map(c => `<th class="py-2 px-2 text-center ${c.col === 19 ? 'min-w-[136px]' : 'min-w-[94px]'}">${c.label}</th>`).join('')}
         </tr>
       `;
 
@@ -649,7 +649,7 @@
                     <span class="group-hover:hidden text-[9.5px] font-extrabold ${isAllDone ? 'px-1.5 py-[1px] rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35' : 'text-slate-400'}">${row.monthGroup === 'Waiting' ? 'รอคิว' : (isAllDone ? '✓ 100%' : `${pct}%`)}</span>
                     <div class="hidden group-hover:inline-flex items-center gap-0.5">
                       <button type="button" onclick="openRowModal('${rowKey}')" title="แก้ไขทั้งแถว" class="w-5 h-5 rounded bg-slate-200/80 dark:bg-[#222434] hover:bg-indigo-500 hover:text-white text-[10px] inline-flex items-center justify-center cursor-pointer">✏️</button>
-                      <button type="button" onclick="quickMarkFinish('${rowKey}')" title="ปิด All Process Finish วันนี้" class="w-5 h-5 rounded bg-emerald-100 dark:bg-emerald-500/20 hover:bg-emerald-500 hover:text-white text-emerald-700 dark:text-emerald-300 text-[10px] font-bold inline-flex items-center justify-center cursor-pointer">✓</button>
+                      <button type="button" onclick="quickToggleFinish('${rowKey}', event)" title="${isAllDone ? 'เอาสถานะเสร็จ 100% ออก' : 'ปิด All Process Finish วันนี้'}" class="w-5 h-5 rounded ${isAllDone ? 'bg-emerald-500 text-white hover:bg-emerald-600' : 'bg-emerald-100 dark:bg-emerald-500/20 hover:bg-emerald-500 hover:text-white text-emerald-700 dark:text-emerald-300'} text-[10px] font-bold inline-flex items-center justify-center cursor-pointer">✓</button>
                       <button type="button" onclick="confirmDeleteRow('${rowKey}')" title="ลบแถวนี้" class="w-5 h-5 rounded bg-rose-100 dark:bg-rose-500/20 hover:bg-rose-500 hover:text-white text-rose-600 dark:text-rose-300 text-[10px] inline-flex items-center justify-center cursor-pointer">🗑️</button>
                     </div>
                   </div>
@@ -671,34 +671,70 @@
                 const val = String(cell.value || '').trim();
                 const isDone = Boolean(cell.done);
                 const isBarter = val.toLowerCase() === 'barter';
+                const isFinishCol = c.col === 19;
                 const isEditing = activePopover && String(activePopover.rowIndex) === String(row.rowIndex) && activePopover.colIndex === c.col;
 
-                let cellCls = 'text-slate-300 dark:text-slate-700 hover:bg-slate-100 dark:hover:bg-white/[0.05]';
-                let display = '—';
+                // Option 3: Dedicated Finish Split Pill (Date Editor + 1-Click Toggle 100% Done/Undone)
+                if (isFinishCol) {
+                  const tdBg = isDone
+                    ? 'bg-emerald-100/80 dark:bg-emerald-500/20'
+                    : 'hover:bg-slate-100/70 dark:hover:bg-white/[0.04]';
+                  const pillWrap = isDone
+                    ? 'border-emerald-500 dark:border-emerald-400/70 bg-emerald-50 dark:bg-emerald-950/60 shadow-[0_1px_5px_-1px_rgba(16,185,129,0.35)]'
+                    : 'border-emerald-400/45 dark:border-emerald-400/35 bg-white dark:bg-[#171822] hover:border-emerald-500/70';
+                  const leftCls = isDone
+                    ? 'text-emerald-900 dark:text-emerald-100 font-bold hover:bg-emerald-200/60 dark:hover:bg-emerald-500/25'
+                    : (val ? 'text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-100 dark:hover:bg-white/[0.06]' : 'text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]');
+                  const rightCls = isDone
+                    ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-500 font-extrabold'
+                    : 'border-emerald-400/35 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500 hover:text-white hover:border-emerald-500 font-bold';
 
-                if (isAllDone) {
-                  if (isBarter) {
-                    cellCls = 'bg-emerald-100/75 dark:bg-emerald-500/18 text-emerald-800 dark:text-emerald-200 font-extrabold text-[10px] hover:bg-emerald-200/70 dark:hover:bg-emerald-500/28';
-                    display = '✓ barter';
-                  } else if (val) {
-                    cellCls = 'bg-emerald-100/85 dark:bg-emerald-500/22 text-emerald-900 dark:text-emerald-200 font-bold hover:bg-emerald-200/80 dark:hover:bg-emerald-500/30';
-                    display = `✓ ${escapeHtml(val)}`;
-                  } else {
-                    cellCls = 'bg-emerald-50/70 dark:bg-emerald-500/[0.11] text-emerald-500/50 dark:text-emerald-400/35 hover:bg-emerald-100/70 dark:hover:bg-emerald-500/20';
-                    display = '—';
-                  }
-                } else if (isDone) {
-                  cellCls = 'bg-emerald-50 dark:bg-emerald-500/14 text-emerald-700 dark:text-emerald-300 font-bold hover:bg-emerald-100 dark:hover:bg-emerald-500/22';
-                  display = `✓ ${escapeHtml(val || 'เสร็จ')}`;
-                } else if (isBarter) {
-                  cellCls = 'bg-amber-50 dark:bg-amber-500/14 text-amber-700 dark:text-amber-300 font-extrabold text-[10px] hover:bg-amber-100 dark:hover:bg-amber-500/22';
-                  display = 'barter';
-                } else if (val) {
-                  cellCls = 'text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-100 dark:hover:bg-white/[0.06]';
-                  display = escapeHtml(val);
+                  return `<td onclick="openCellPopover(event, '${rowKey}', 19)" class="py-1.5 px-1.5 text-center cursor-pointer transition select-none ${tdBg} ${isEditing ? 'cell-editing' : ''}">
+                    <div class="inline-flex items-stretch rounded-[7px] overflow-hidden border transition-all ${pillWrap}">
+                      <button type="button" onclick="openCellPopover(event, '${rowKey}', 19)" title="คลิกเพื่อแก้ไขวันที่ Finish" class="px-2 py-1 text-[10.5px] leading-none cursor-pointer transition ${leftCls}">${val ? escapeHtml(val) : '—'}</button>
+                      <button type="button" onclick="quickToggleFinish('${rowKey}', event)" title="${isDone ? 'เสร็จ 100% แล้ว — คลิกอีกครั้งเพื่อเอาสถานะเสร็จออก' : 'คลิกเพื่อปิดจบ 100% (ทั้งแถวสีเขียว)'}" class="px-2 py-1 border-l text-[10px] leading-none cursor-pointer transition ${rightCls}">${isDone ? '✓ เสร็จ' : 'ปิด 100%'}</button>
+                    </div>
+                  </td>`;
                 }
 
-                return `<td onclick="openCellPopover(event, '${rowKey}', ${c.col})" class="py-2 px-2 text-center cursor-pointer transition select-none ${cellCls} ${isEditing ? 'cell-editing' : ''}">${display}</td>`;
+                // Option 3: Stage Split Pill (Left = Original Popover Editor, Right = 1-Click Toggle Done/Undone)
+                const visualGreen = isDone || (isAllDone && Boolean(val));
+                let tdBg = 'hover:bg-slate-100/60 dark:hover:bg-white/[0.03]';
+                let pillWrap = 'border-slate-200/90 dark:border-white/[0.11] bg-slate-50/70 dark:bg-white/[0.02] hover:border-slate-300 dark:hover:border-white/22';
+                let leftCls = val
+                  ? (isBarter ? 'text-amber-700 dark:text-amber-300 font-extrabold text-[10px] hover:bg-amber-500/15' : 'text-slate-700 dark:text-slate-200 font-semibold hover:bg-indigo-500/10')
+                  : 'text-slate-400 dark:text-slate-600 hover:bg-indigo-500/10';
+                let rightCls = 'border-slate-200/90 dark:border-white/[0.1] text-slate-400 dark:text-slate-500 hover:bg-emerald-500 hover:text-white hover:border-emerald-500';
+                let displayLeft = val ? escapeHtml(val) : '—';
+
+                if (isDone) {
+                  tdBg = isAllDone ? 'bg-emerald-100/75 dark:bg-emerald-500/20' : 'bg-emerald-50/85 dark:bg-emerald-500/14';
+                  pillWrap = 'border-emerald-400/75 dark:border-emerald-400/55 bg-emerald-100/75 dark:bg-emerald-500/20 shadow-[0_1px_4px_-1px_rgba(16,185,129,0.22)]';
+                  leftCls = 'text-emerald-900 dark:text-emerald-100 font-bold hover:bg-emerald-200/60 dark:hover:bg-emerald-500/30';
+                  rightCls = 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-500';
+                  displayLeft = val ? escapeHtml(val) : 'เสร็จ';
+                } else if (visualGreen) {
+                  tdBg = 'bg-emerald-100/70 dark:bg-emerald-500/18';
+                  pillWrap = 'border-emerald-400/55 dark:border-emerald-400/40 bg-emerald-100/60 dark:bg-emerald-500/16';
+                  leftCls = 'text-emerald-900 dark:text-emerald-100 font-bold hover:bg-emerald-200/60 dark:hover:bg-emerald-500/25';
+                  rightCls = 'border-emerald-400/45 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500 hover:text-white hover:border-emerald-500';
+                } else if (isAllDone) {
+                  tdBg = 'bg-emerald-50/70 dark:bg-emerald-500/[0.11]';
+                  pillWrap = 'border-emerald-300/45 dark:border-emerald-400/20 bg-emerald-50/60 dark:bg-emerald-500/[0.08]';
+                  leftCls = 'text-emerald-600/60 dark:text-emerald-300/45 hover:bg-emerald-500/15';
+                  rightCls = 'border-emerald-300/45 dark:border-emerald-400/20 text-emerald-500/60 dark:text-emerald-400/45 hover:bg-emerald-500 hover:text-white';
+                } else if (isBarter) {
+                  tdBg = 'bg-amber-50/70 dark:bg-amber-500/10';
+                  pillWrap = 'border-amber-300/80 dark:border-amber-400/40 bg-amber-50 dark:bg-amber-500/15';
+                  rightCls = 'border-amber-300/70 dark:border-amber-400/35 text-amber-600/75 dark:text-amber-300/75 hover:bg-emerald-500 hover:text-white hover:border-emerald-500';
+                }
+
+                return `<td onclick="openCellPopover(event, '${rowKey}', ${c.col})" class="py-1.5 px-1.5 text-center cursor-pointer transition select-none ${tdBg} ${isEditing ? 'cell-editing' : ''}">
+                  <div class="inline-flex items-stretch rounded-[7px] overflow-hidden border transition-all ${pillWrap}">
+                    <button type="button" onclick="openCellPopover(event, '${rowKey}', ${c.col})" title="คลิกเพื่อแก้ไขวันที่ / ข้อมูล" class="px-2 py-1 text-[10.5px] leading-none cursor-pointer transition ${leftCls}">${displayLeft}</button>
+                    <button type="button" onclick="quickToggleCellDone(event, '${rowKey}', ${c.col})" title="${isDone ? 'เสร็จแล้ว — คลิกอีกครั้งเพื่อเอาสถานะเสร็จออก' : 'คลิกเพื่อติ๊กเสร็จ (สีเขียว)'}" class="px-1.5 py-1 border-l text-[10.5px] leading-none font-bold cursor-pointer transition ${rightCls}">✓</button>
+                  </div>
+                </td>`;
               }).join('')}
             </tr>
           `;
@@ -778,7 +814,8 @@
       pop.classList.remove('hidden');
 
       // Smart Viewport Positioning
-      const rect = e.currentTarget.getBoundingClientRect();
+      const anchorEl = (e.currentTarget && e.currentTarget.closest) ? (e.currentTarget.closest('td') || e.currentTarget) : e.currentTarget;
+      const rect = anchorEl.getBoundingClientRect();
       const pw = pop.offsetWidth || 320;
       const ph = pop.offsetHeight || 245;
       let left = rect.left + rect.width / 2 - pw / 2;
@@ -871,29 +908,77 @@
       }
     }
 
-    // 1-Click Finish Action
-    async function quickMarkFinish(rowIndex) {
+    // 1-Click Stage Toggle Done / Undone (Option 3 Split Pill Right Button)
+    async function quickToggleCellDone(e, rowIndex, colIndex) {
+      if (e) e.stopPropagation();
       const row = allRows.find(r => String(r.rowIndex) === String(rowIndex));
       if (!row) return;
-      const todayTxt = formatTodayThai();
       if (!row.cells) row.cells = {};
-      row.cells[19] = { value: todayTxt, done: true };
+      const prev = row.cells[colIndex] || { value: '', done: false };
+      const nextDone = !Boolean(prev.done);
+      const val = String(prev.value || '').trim();
+
+      row.cells[colIndex] = { value: val, done: nextDone };
+      closePopover();
+      renderAll();
+
+      const meta = findColMeta(colIndex);
+      const colName = meta ? meta.col.label : `คอลัมน์ ${colIndex}`;
+
+      try {
+        const res = await fetch('/api/sheet-ui', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'update_cell', rowIndex: row.rowIndex, colIndex, value: val, done: nextDone })
+        });
+        const data = await res.json();
+        if (data && data.success) {
+          showToast(nextDone
+            ? `✓ ติ๊กเสร็จ «${colName}» (${row.product}) แล้ว`
+            : `↩ เอาสถานะเสร็จ «${colName}» (${row.product}) ออกแล้ว`, nextDone ? 'success' : 'info');
+        } else {
+          showToast('บันทึกไม่สำเร็จ: ' + ((data && data.error) || 'unknown'), 'error');
+        }
+      } catch (err) {
+        showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+      }
+    }
+
+    // 1-Click Finish 100% Toggle Done / Undone
+    async function quickToggleFinish(rowIndex, e) {
+      if (e) e.stopPropagation();
+      const row = allRows.find(r => String(r.rowIndex) === String(rowIndex));
+      if (!row) return;
+      if (!row.cells) row.cells = {};
+      const prev = row.cells[19] || { value: '', done: false };
+      const nextDone = !Boolean(prev.done);
+      let nextVal = String(prev.value || '').trim();
+      if (nextDone && !nextVal) {
+        nextVal = formatTodayThai();
+      }
+      row.cells[19] = { value: nextVal, done: nextDone };
+      closePopover();
       renderAll();
 
       try {
         const res = await fetch('/api/sheet-ui', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'update_cell', rowIndex: row.rowIndex, colIndex: 19, value: todayTxt, done: true })
+          body: JSON.stringify({ action: 'update_cell', rowIndex: row.rowIndex, colIndex: 19, value: nextVal, done: nextDone })
         });
         const data = await res.json();
         if (data && data.success) {
-          showToast(`ปิด All Process Finish «${row.product}» (${todayTxt}) แล้ว ✅`, 'success');
+          showToast(nextDone
+            ? `✅ ปิดจบ 100% «${row.product}» (${nextVal}) แล้ว`
+            : `↩ เอาสถานะเสร็จ 100% «${row.product}» ออกแล้ว`, nextDone ? 'success' : 'info');
+        } else {
+          showToast('บันทึกไม่สำเร็จ: ' + ((data && data.error) || 'unknown'), 'error');
         }
       } catch (err) {
-        showToast('บันทึกไม่สำเร็จ: ' + err.message, 'error');
+        showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
       }
     }
+    const quickMarkFinish = quickToggleFinish;
 
     // Add / Edit Row Modal
     function openRowModal(rowIndex) {
