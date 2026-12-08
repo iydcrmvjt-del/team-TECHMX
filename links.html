@@ -138,48 +138,57 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Sticky Top Toolbar (Ultra-Slim 1-Row + Brand Strip) -->
+  <!-- Sticky Top Toolbar (Desktop 1-Row Unified | Mobile M3 Slim Bar + Filter Sheet) -->
   <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#0d0e15]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-white/[0.08]">
-    <div class="max-w-full mx-auto px-2.5 sm:px-4 py-1.5 space-y-1.5">
+    <div class="max-w-full mx-auto px-2.5 sm:px-4 py-1.5 sm:py-1.5 space-y-1.5">
       <!-- Single Unified Control Row -->
-      <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
-        <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-1.5">
+        <div class="hidden sm:flex items-center gap-1.5 shrink-0">
           <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-sky-500 to-cyan-600 text-white inline-flex items-center justify-center text-xs shadow-xs">🔗</span>
           <span id="totalBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 whitespace-nowrap">0 งาน</span>
         </div>
 
-        <div class="relative flex-1 min-w-[140px]">
+        <div class="relative flex-1 min-w-0">
           <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">🔍</span>
-          <input id="searchInput" type="text" oninput="renderList()" placeholder="ค้นหาแบรนด์, ชื่อคอนเทนต์, ลิงค์..." class="w-full pl-7 pr-6 py-1 text-xs rounded-lg bg-slate-100/90 dark:bg-[#151620] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500 transition" />
+          <input id="searchInput" type="text" oninput="renderList()" placeholder="ค้นหาแบรนด์, ชื่อคลิป, ลิงค์..." class="w-full pl-7 pr-6 py-1.5 sm:py-1 text-xs rounded-xl sm:rounded-lg bg-slate-100/90 dark:bg-[#151620] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500 transition" />
           <button type="button" id="btnClearSearch" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">✕</button>
         </div>
 
-        <select id="monthFilter" onchange="renderList()" class="py-1 pl-2 pr-6 text-[11.5px] font-semibold rounded-lg bg-slate-100/90 dark:bg-[#151620] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer shrink-0">
+        <!-- Mobile Filter Sheet Trigger -->
+        <button type="button" onclick="openMobileFilterSheet()" class="sm:hidden relative inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-[#171822] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 shrink-0 cursor-pointer">
+          <span>⚙️</span>
+          <span>กรอง</span>
+          <span id="mobileFilterDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-sky-500 ring-2 ring-white dark:ring-[#0d0e15]"></span>
+        </button>
+
+        <!-- Desktop Inline Filters -->
+        <select id="monthFilter" onchange="syncFiltersFromDesktop()" class="hidden sm:block py-1 pl-2 pr-6 text-[11.5px] font-semibold rounded-lg bg-slate-100/90 dark:bg-[#151620] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer shrink-0">
           <option value="all">📅 ทุกเดือน</option>
         </select>
 
-        <select id="formatFilter" onchange="renderList()" class="py-1 pl-2 pr-6 text-[11.5px] font-semibold rounded-lg bg-slate-100/90 dark:bg-[#151620] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer shrink-0">
+        <select id="formatFilter" onchange="syncFiltersFromDesktop()" class="hidden sm:block py-1 pl-2 pr-6 text-[11.5px] font-semibold rounded-lg bg-slate-100/90 dark:bg-[#151620] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer shrink-0">
           <option value="all">🏷️ ทุกแบบ</option>
           <option value="long">🎬 Long</option>
           <option value="short">📱 Short</option>
           <option value="graphic">🎨 Graphic</option>
         </select>
 
-        <div class="flex items-center gap-1 shrink-0 ml-auto sm:ml-0">
-          <button type="button" id="btnCopyFiltered" onclick="copyFilteredWorks()" title="พรีวิว & ก๊อปส่งทุกรายการที่กรองอยู่" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-[#171822] hover:bg-slate-200 dark:hover:bg-[#1f2130] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 transition cursor-pointer whitespace-nowrap">
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" id="btnCopyFiltered" onclick="copyFilteredWorks()" title="พรีวิว & ก๊อปส่งทุกรายการที่กรองอยู่" class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-[#171822] hover:bg-slate-200 dark:hover:bg-[#1f2130] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 transition cursor-pointer whitespace-nowrap">
             <span>📋</span>
             <span id="copyFilteredLabel">ก๊อปชุด</span>
           </button>
 
-          <button type="button" onclick="loadData(true)" title="รีเฟรชข้อมูล" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-[#171822] hover:bg-slate-200 dark:hover:bg-[#1f2130] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center text-[11px] transition cursor-pointer">
+          <button type="button" onclick="loadData(true)" title="รีเฟรชข้อมูล" class="hidden sm:flex w-7 h-7 rounded-lg bg-slate-100 dark:bg-[#171822] hover:bg-slate-200 dark:hover:bg-[#1f2130] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 items-center justify-center text-[11px] transition cursor-pointer">
             🔄
           </button>
 
-          <button type="button" onclick="openModal(null)" class="btn-satin-sky inline-flex items-center gap-1 text-white text-[11.5px] font-bold pl-1.5 pr-2.5 py-1 rounded-lg cursor-pointer whitespace-nowrap">
+          <button type="button" onclick="openModal(null)" class="btn-satin-sky inline-flex items-center gap-1 text-white text-xs sm:text-[11.5px] font-bold pl-2 pr-3 sm:pl-1.5 sm:pr-2.5 py-1.5 sm:py-1 rounded-xl sm:rounded-lg cursor-pointer whitespace-nowrap">
             <span class="white-icon-tile w-4 h-4 rounded inline-flex items-center justify-center shrink-0">
               <svg class="w-2.5 h-2.5 stroke-[3.2]" fill="none" stroke="#0284c7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
             </span>
-            <span>เพิ่มลิงค์</span>
+            <span class="sm:hidden">เพิ่ม</span>
+            <span class="hidden sm:inline">เพิ่มลิงค์</span>
           </button>
         </div>
       </div>
@@ -190,7 +199,7 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-full w-full mx-auto px-2.5 sm:px-4 py-2.5 pb-12">
+  <main class="flex-1 max-w-full w-full mx-auto px-2.5 sm:px-4 py-2 sm:py-2.5 pb-20 sm:pb-12">
     <div id="loadingState" class="py-16 text-center text-slate-400 text-sm">
       <div class="inline-block w-6 h-6 border-2 border-sky-500 border-t-transparent rounded-full animate-spin mb-2"></div>
       <div>กำลังโหลดคลังลิงค์งานจาก Cloudflare D1...</div>
@@ -454,6 +463,48 @@
     </div>
   </div>
 
+  <!-- Mobile Filter & Bulk Copy Bottom Sheet -->
+  <div id="mobileFilterSheet" onclick="if (event.target.id === 'mobileFilterSheet') closeMobileFilterSheet()" class="fixed inset-0 z-[62] hidden items-end justify-center bg-slate-950/65 backdrop-blur-[1px]">
+    <div class="mobile-sheet-anim w-full max-w-lg bg-white dark:bg-[#13151e] border-t border-slate-200 dark:border-white/15 rounded-t-3xl p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-2xl space-y-3.5">
+      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-extrabold text-slate-800 dark:text-white">⚙️ ตัวกรอง & เครื่องมือ</span>
+          <span id="mobileSheetCountBadge" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300">0 งาน</span>
+        </div>
+        <button type="button" onclick="closeMobileFilterSheet()" class="w-7 h-7 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 flex items-center justify-center text-xs cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">เดือน</label>
+          <select id="mobileMonthFilter" onchange="syncFiltersFromMobile()" class="w-full py-2 px-2.5 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-[#1a1d28] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white">
+            <option value="all">📅 ทุกเดือน</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">รูปแบบงาน</label>
+          <select id="mobileFormatFilter" onchange="syncFiltersFromMobile()" class="w-full py-2 px-2.5 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-[#1a1d28] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white">
+            <option value="all">🏷️ ทุกรูปแบบ</option>
+            <option value="long">🎬 Long</option>
+            <option value="short">📱 Short</option>
+            <option value="graphic">🎨 Graphic</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="loadData(true); closeMobileFilterSheet()" class="py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-[#1a1d28] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 cursor-pointer">🔄 รีเฟรชข้อมูล</button>
+        <button type="button" onclick="resetFilters(); closeMobileFilterSheet()" class="py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-[#1a1d28] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 cursor-pointer">↺ ล้างตัวกรอง</button>
+      </div>
+
+      <button type="button" onclick="closeMobileFilterSheet(); copyFilteredWorks()" class="btn-satin-emerald w-full py-2.5 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer">
+        <span>📋</span>
+        <span id="mobileCopyBulkLabel">ก๊อปส่งทั้งชุดที่กรองไว้</span>
+      </button>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 rounded-full text-xs font-bold text-white bg-slate-900 dark:bg-emerald-600 shadow-xl opacity-0 pointer-events-none transition-all duration-200 translate-y-3"></div>
 
@@ -618,17 +669,23 @@
     }
 
     function populateFilterOptions() {
-      // Month dropdown
+      // Month dropdown (Desktop + Mobile Sheet)
       const monthSel = document.getElementById('monthFilter');
+      const mobileMonthSel = document.getElementById('mobileMonthFilter');
       const prevMonth = monthSel.value;
       const monthSet = [];
       allItems.forEach(item => {
         const mg = item.monthGroup || deriveMonthGroup(item.postDate);
         if (mg && !monthSet.includes(mg)) monthSet.push(mg);
       });
-      monthSel.innerHTML = '<option value="all">📅 ทุกเดือน</option>' +
+      const monthOptsHtml = '<option value="all">📅 ทุกเดือน</option>' +
         monthSet.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
-      if (monthSet.includes(prevMonth)) monthSel.value = prevMonth;
+      monthSel.innerHTML = monthOptsHtml;
+      if (mobileMonthSel) mobileMonthSel.innerHTML = monthOptsHtml;
+      if (monthSet.includes(prevMonth)) {
+        monthSel.value = prevMonth;
+        if (mobileMonthSel) mobileMonthSel.value = prevMonth;
+      }
 
       // Brand chips & datalist
       const brandCounts = {};
@@ -689,7 +746,43 @@
       document.getElementById('searchInput').value = '';
       document.getElementById('monthFilter').value = 'all';
       document.getElementById('formatFilter').value = 'all';
+      const mm = document.getElementById('mobileMonthFilter');
+      const mf = document.getElementById('mobileFormatFilter');
+      if (mm) mm.value = 'all';
+      if (mf) mf.value = 'all';
       populateFilterOptions();
+      renderList();
+    }
+
+    function openMobileFilterSheet() {
+      const mm = document.getElementById('mobileMonthFilter');
+      const mf = document.getElementById('mobileFormatFilter');
+      if (mm) mm.value = document.getElementById('monthFilter').value;
+      if (mf) mf.value = document.getElementById('formatFilter').value;
+      const sheet = document.getElementById('mobileFilterSheet');
+      sheet.classList.remove('hidden');
+      sheet.classList.add('flex');
+    }
+
+    function closeMobileFilterSheet() {
+      const sheet = document.getElementById('mobileFilterSheet');
+      sheet.classList.add('hidden');
+      sheet.classList.remove('flex');
+    }
+
+    function syncFiltersFromDesktop() {
+      const mm = document.getElementById('mobileMonthFilter');
+      const mf = document.getElementById('mobileFormatFilter');
+      if (mm) mm.value = document.getElementById('monthFilter').value;
+      if (mf) mf.value = document.getElementById('formatFilter').value;
+      renderList();
+    }
+
+    function syncFiltersFromMobile() {
+      const mm = document.getElementById('mobileMonthFilter');
+      const mf = document.getElementById('mobileFormatFilter');
+      if (mm) document.getElementById('monthFilter').value = mm.value;
+      if (mf) document.getElementById('formatFilter').value = mf.value;
       renderList();
     }
 
@@ -722,9 +815,20 @@
       const filtered = getFilteredItems();
       const totalLinks = filtered.reduce((acc, it) => acc + ((it.links || []).length), 0);
       document.getElementById('totalBadge').textContent = `${filtered.length} งาน · ${totalLinks} ลิงค์`;
-      document.getElementById('copyFilteredLabel').textContent = selectedBrand !== 'all'
+      const mSheetBadge = document.getElementById('mobileSheetCountBadge');
+      if (mSheetBadge) mSheetBadge.textContent = `${filtered.length} งาน · ${totalLinks} ลิงค์`;
+      const copyTxt = selectedBrand !== 'all'
         ? `ก๊อปส่ง ${selectedBrand} (${filtered.length})`
         : `ก๊อปชุดนี้ (${filtered.length})`;
+      document.getElementById('copyFilteredLabel').textContent = copyTxt;
+      const mBulkLbl = document.getElementById('mobileCopyBulkLabel');
+      if (mBulkLbl) mBulkLbl.textContent = selectedBrand !== 'all'
+        ? `ก๊อปส่งแบรนด์ ${selectedBrand} (${filtered.length} งาน)`
+        : `ก๊อปส่งทั้งชุดที่กรองไว้ (${filtered.length} งาน)`;
+
+      const filterActive = document.getElementById('monthFilter').value !== 'all' || document.getElementById('formatFilter').value !== 'all';
+      const dot = document.getElementById('mobileFilterDot');
+      if (dot) dot.classList.toggle('hidden', !filterActive);
 
       const container = document.getElementById('cardsContainer');
       const emptyEl = document.getElementById('emptyState');
@@ -780,10 +884,14 @@
       const hasAis = items.some(it => String(it.brand || '').trim().toUpperCase() === 'AIS');
       const count = items.length;
 
+      let dayNum = '—';
+      let monthShort = 'ไม่ระบุ';
       let dateLabel = 'ไม่ระบุ';
       if (dayGrp.dateKey && dayGrp.dateKey !== '__nodate__') {
         const [, m, d] = dayGrp.dateKey.split('-').map(Number);
-        dateLabel = `${String(d).padStart(2, '0')} ${THAI_MONTHS_SHORT[m - 1] || ''}`;
+        dayNum = String(d).padStart(2, '0');
+        monthShort = THAI_MONTHS_SHORT[m - 1] || '';
+        dateLabel = `${dayNum} ${monthShort}`;
       }
 
       const datePillCls = hasAis
@@ -795,10 +903,14 @@
       return items.map((item, idx) => {
         const isFirst = idx === 0;
         const leftDateCell = isFirst
-          ? `<div class="w-[54px] sm:w-[62px] shrink-0 rounded-lg border py-1 px-1 text-center text-[10.5px] font-extrabold leading-tight whitespace-nowrap ${datePillCls}" title="${count > 1 ? count + ' งานในวันนี้' : dateLabel}">${escapeHtml(dateLabel)}${count > 1 ? `<span class="ml-0.5 text-[9px] opacity-75">(${count})</span>` : ''}</div>`
-          : `<div class="w-[54px] sm:w-[62px] shrink-0 flex items-center justify-center text-slate-300 dark:text-slate-600 text-xs font-bold select-none">↳</div>`;
+          ? `<div class="w-11 sm:w-[62px] shrink-0 rounded-xl sm:rounded-lg border py-1.5 sm:py-1 px-1 text-center flex flex-col sm:block items-center justify-center leading-tight ${datePillCls}" title="${count > 1 ? count + ' งานในวันนี้' : dateLabel}">
+               <span class="sm:hidden text-xs font-extrabold leading-none">${escapeHtml(dayNum)}</span>
+               <span class="sm:hidden text-[9.5px] font-bold opacity-80 mt-0.5">${escapeHtml(monthShort)}</span>
+               <span class="hidden sm:inline text-[10.5px] font-extrabold whitespace-nowrap">${escapeHtml(dateLabel)}${count > 1 ? `<span class="ml-0.5 text-[9px] opacity-75">(${count})</span>` : ''}</span>
+             </div>`
+          : `<div class="w-11 sm:w-[62px] shrink-0 flex items-center justify-center text-slate-400 dark:text-slate-600 text-sm sm:text-xs font-bold select-none">↳</div>`;
         return `
-          <div class="flex items-center gap-1.5 sm:gap-2">
+          <div class="flex items-stretch sm:items-center gap-1.5 sm:gap-2">
             ${leftDateCell}
             ${renderCard(item)}
           </div>
@@ -821,34 +933,34 @@
       const pillsHtml = links.map((l, idx) => {
         const pm = getPlatformMeta(l.platform);
         return `
-          <button type="button" onclick="openLinkPreview(event, '${escapeHtml(item.id)}', ${idx})" title="${escapeHtml(pm.label)} — คลิกพรีวิว / คัดลอก / เปิดเว็บ" class="plat-pill ${pm.cls} inline-flex items-center justify-center gap-1 w-7 h-7 sm:w-7 sm:h-7 rounded-lg font-bold cursor-pointer shrink-0">
+          <button type="button" onclick="openLinkPreview(event, '${escapeHtml(item.id)}', ${idx})" title="${escapeHtml(pm.label)} — คลิกพรีวิว / คัดลอก / เปิดเว็บ" class="plat-pill ${pm.cls} inline-flex items-center justify-center gap-1 w-7 h-7 rounded-lg font-bold cursor-pointer shrink-0">
             ${pm.icon}
           </button>
         `;
       }).join('');
 
       return `
-        <article class="link-card flex-1 min-w-0 rounded-xl px-2.5 sm:px-3 py-1.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2.5" style="border-left: 3px solid ${accentColor};">
-          <!-- Left: Brand + Format Icon + Single-line Title -->
-          <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+        <article class="link-card flex-1 min-w-0 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2.5" style="border-left: 3px solid ${accentColor};">
+          <!-- Left / Mobile Top: Brand + Format Icon + Single-line Title (tap on mobile to edit) -->
+          <div onclick="if (window.innerWidth < 640) openModal('${escapeHtml(item.id)}')" class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 cursor-pointer sm:cursor-default">
             <span class="px-1.5 py-0.5 rounded-md text-[10.5px] font-extrabold shrink-0 whitespace-nowrap ${brandCls}">${isAis ? '🟢 ' : ''}${escapeHtml(item.brand || 'อื่นๆ')}</span>
-            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold border shrink-0 whitespace-nowrap ${fmt.cls}" title="${fmt.label}">${fmt.icon}<span class="hidden lg:inline ml-0.5">${fmt.label}</span></span>
+            <span class="px-1 sm:px-1.5 py-0.5 rounded-md text-[10px] font-bold border shrink-0 whitespace-nowrap ${fmt.cls}" title="${fmt.label}">${fmt.icon}<span class="hidden lg:inline ml-0.5">${fmt.label}</span></span>
             <h3 class="text-[12.5px] sm:text-[13px] font-bold text-slate-800 dark:text-slate-100 truncate min-w-0 flex-1" title="${escapeHtml(item.title)}${item.note ? ' — ' + escapeHtml(item.note) : ''}">${escapeHtml(item.title)}</h3>
             ${item.note ? `<span class="text-[11px] text-slate-400 shrink-0 hidden md:inline" title="${escapeHtml(item.note)}">💬</span>` : ''}
           </div>
 
-          <!-- Right: Crisp Real SVG Social Icons + Copy + Edit + Delete -->
+          <!-- Right / Mobile Bottom: Real SVG Social Icons + Copy (+ Desktop Edit/Delete) -->
           <div class="flex items-center justify-between sm:justify-end gap-1.5 shrink-0">
             <div class="flex items-center gap-1 flex-wrap">
               ${pillsHtml || '<span class="text-[10.5px] text-slate-400 italic">ไม่มีลิงค์</span>'}
             </div>
-            <div class="flex items-center gap-1 pl-1 border-l border-slate-200/80 dark:border-white/[0.08] shrink-0">
+            <div class="flex items-center gap-1 sm:pl-1 sm:border-l border-slate-200/80 dark:border-white/[0.08] shrink-0">
               <button type="button" id="copyBtn-${escapeHtml(item.id)}" onclick="copySingleItem('${escapeHtml(item.id)}')" title="พรีวิว & ก๊อปส่งลูกค้า" class="btn-satin-emerald inline-flex items-center gap-1 px-2.5 h-7 rounded-lg text-[11px] font-bold text-white cursor-pointer whitespace-nowrap">
                 <span>📋</span>
                 <span>ก๊อป</span>
               </button>
-              <button type="button" onclick="openModal('${escapeHtml(item.id)}')" title="แก้ไข" class="w-7 h-7 rounded-lg flex items-center justify-center text-[11px] text-slate-400 hover:text-sky-500 bg-slate-100/80 dark:bg-white/[0.05] hover:bg-slate-200/80 dark:hover:bg-white/[0.1] border border-slate-200/70 dark:border-white/[0.08] transition cursor-pointer">✏️</button>
-              <button type="button" onclick="confirmDelete('${escapeHtml(item.id)}')" title="ลบ" class="w-7 h-7 rounded-lg flex items-center justify-center text-[11px] text-slate-400 hover:text-rose-500 bg-slate-100/80 dark:bg-white/[0.05] hover:bg-rose-50 dark:hover:bg-rose-500/15 border border-slate-200/70 dark:border-white/[0.08] transition cursor-pointer">🗑️</button>
+              <button type="button" onclick="openModal('${escapeHtml(item.id)}')" title="แก้ไข" class="hidden sm:flex w-7 h-7 rounded-lg items-center justify-center text-[11px] text-slate-400 hover:text-sky-500 bg-slate-100/80 dark:bg-white/[0.05] hover:bg-slate-200/80 dark:hover:bg-white/[0.1] border border-slate-200/70 dark:border-white/[0.08] transition cursor-pointer">✏️</button>
+              <button type="button" onclick="confirmDelete('${escapeHtml(item.id)}')" title="ลบ" class="hidden sm:flex w-7 h-7 rounded-lg items-center justify-center text-[11px] text-slate-400 hover:text-rose-500 bg-slate-100/80 dark:bg-white/[0.05] hover:bg-rose-50 dark:hover:bg-rose-500/15 border border-slate-200/70 dark:border-white/[0.08] transition cursor-pointer">🗑️</button>
             </div>
           </div>
         </article>
@@ -1502,6 +1614,7 @@
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closeMobileFilterSheet();
         closeCopyModal();
         closeLinkPreview();
         closeModal();
