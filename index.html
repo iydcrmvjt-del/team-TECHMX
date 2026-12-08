@@ -712,10 +712,136 @@
       }
     }
 
+    /* ================= MOBILE LANDSCAPE MODE (Phone rotated sideways: <= 1024px wide & <= 500px tall) ================= */
+    /* Keeps full Mobile UI on phones in landscape without affecting Desktop (>= 720px tall) or iPad (>= 768px tall) */
+    @media (orientation: landscape) and (max-height: 500px) and (max-width: 1024px) {
+      #desktopHeaderBar,
+      #desktopProfileBanner,
+      #viewSwitcherNav,
+      .desk-only-section,
+      .desk-only-cal,
+      body > footer {
+        display: none !important;
+      }
+      header > div {
+        max-width: 100% !important;
+        padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
+        padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
+      }
+      #mobileHeaderBar {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 0.5rem !important;
+        padding-top: 0.3rem !important;
+        padding-bottom: 0.3rem !important;
+      }
+      #mobileHeaderRow1 {
+        display: contents !important;
+      }
+      #mobileHeaderBrand {
+        order: 1 !important;
+      }
+      #mobileHeaderRow2 {
+        order: 2 !important;
+        flex: 1 1 auto !important;
+        justify-content: center !important;
+        max-width: 410px !important;
+      }
+      #mobileHeaderRow2.hidden {
+        display: none !important;
+      }
+      #mobileHeaderUtils {
+        order: 3 !important;
+      }
+      main#appMain {
+        max-width: 100% !important;
+        padding-top: 0 !important;
+        padding-bottom: 54px !important;
+        padding-left: env(safe-area-inset-left) !important;
+        padding-right: env(safe-area-inset-right) !important;
+      }
+      #appRoot {
+        margin-top: 0 !important;
+      }
+      .mob-card-reset {
+        border-radius: 0 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      .mob-card-reset-daily {
+        border-radius: 0 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        padding: 0.5rem 0.75rem !important;
+      }
+      .mob-only-cal {
+        display: block !important;
+      }
+      .mob-only-chevron {
+        display: inline !important;
+      }
+      .mob-collapse-hidden {
+        display: none !important;
+      }
+      #processBarEmbedHost,
+      #linksEmbedHost {
+        border-radius: 0 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+      #processBarEmbedFrame,
+      #linksEmbedFrame {
+        min-height: 0 !important;
+        height: calc(100dvh - 44px) !important;
+      }
+      #mobileBottomNav {
+        display: block !important;
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        width: min(440px, calc(100vw - 24px)) !important;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 6px) !important;
+        border-radius: 15px !important;
+      }
+      #mobileBottomNav > div {
+        max-width: 100% !important;
+        height: 38px !important;
+        padding: 3px 5px !important;
+      }
+      #mobileBottomNav button {
+        flex-direction: row !important;
+        gap: 5px !important;
+        padding: 4px 6px !important;
+        border-radius: 10px !important;
+      }
+      #mobileBottomNav button > span:first-child,
+      #mobileBottomNav button > div:first-child {
+        margin-bottom: 0 !important;
+      }
+      #mobileBottomNav .dock-ico {
+        font-size: 13px !important;
+      }
+      #mobileBottomNav .dock-lbl {
+        font-size: 10.5px !important;
+      }
+      #mobileBottomNav .dock-badge-dot {
+        position: static !important;
+        margin-left: 2px !important;
+        box-shadow: none !important;
+      }
+      #mobileToolsModal:not(.hidden),
+      #mobileCalFilterModal:not(.hidden) {
+        display: flex !important;
+      }
+    }
+
     /* ================= DESKTOP UI ENLARGEMENT ================= */
-    /* Scale up UI, typography and layout on desktop screens (>=1024px) */
-    /* Mobile displays (<1024px) remain strictly untouched at standard 16px */
-    @media (min-width: 1024px) {
+    /* Scale up UI, typography and layout on desktop screens (>=1024px & >=501px tall) */
+    /* Mobile displays (<1024px or phone landscape) remain strictly untouched at standard 16px */
+    @media (min-width: 1024px) and (min-height: 501px) {
       html {
         font-size: 17.5px; /* ~9.4% boost for all rem-based typography and layout */
       }
@@ -746,11 +872,11 @@
   <!-- Header Navigation -->
   <header class="bg-white dark:bg-[#0d0e15] border-b border-slate-200 dark:border-white/[0.08] sticky top-0 z-30 shadow-xs transition-colors duration-200">
     <div class="max-w-7xl mx-auto px-2.5 md:px-6 lg:px-8">
-      <!-- Modern 2026 Mobile Header H1 (< 768px): Row 1 TECHMX Brand + Utility Icons | Row 2 Context Controls (Hidden on Process bar & Links) -->
-      <div class="flex flex-col md:hidden py-1.5 gap-1.5">
+      <!-- Modern 2026 Mobile Header H1 (< 768px & Phone Landscape): Row 1 TECHMX Brand + Utility Icons | Row 2 Context Controls (Hidden on Process bar & Links) -->
+      <div id="mobileHeaderBar" class="flex flex-col md:hidden py-1.5 gap-1.5">
         <!-- Row 1: Always visible -->
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
+        <div id="mobileHeaderRow1" class="flex items-center justify-between gap-2">
+          <div id="mobileHeaderBrand" class="flex items-center gap-2 min-w-0 shrink-0">
             <div class="relative w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-600 text-white flex items-center justify-center font-bold text-base shadow-[0_3px_12px_rgba(147,51,234,0.45)] ring-1 ring-purple-300/35 shrink-0">
               <span class="absolute inset-0 rounded-xl bg-gradient-to-b from-white/30 to-transparent pointer-events-none"></span>
               <span class="relative z-10">📋</span>
@@ -761,7 +887,7 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-1 shrink-0">
+          <div id="mobileHeaderUtils" class="flex items-center gap-1 shrink-0">
             <!-- Cloud D1 Sync Status -->
             <button type="button" onclick="document.getElementById('btnCloudSync').click()" title="สถานะ Cloudflare D1 Sync" class="relative w-[30px] h-[30px] rounded-[9px] bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 inline-flex items-center justify-center text-[13px] cursor-pointer active:scale-95 transition">
               <span>☁️</span>
@@ -818,7 +944,7 @@
       </div>
 
       <!-- Desktop Header (>= 768px) -->
-      <div class="hidden md:flex items-center justify-between h-14 sm:h-16 gap-1.5 sm:gap-2">
+      <div id="desktopHeaderBar" class="hidden md:flex items-center justify-between h-14 sm:h-16 gap-1.5 sm:gap-2">
         <!-- Logo -->
         <div class="flex items-center space-x-1.5 sm:space-x-3 min-w-0 shrink">
           <div class="relative group w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-600 text-white flex items-center justify-center font-bold text-base sm:text-xl shadow-[0_4px_16px_rgba(147,51,234,0.45)] ring-2 ring-purple-300/40 shrink-0">
@@ -936,7 +1062,7 @@
   <div class="fixed bottom-12 left-[-12rem] w-[34rem] h-[34rem] bg-gradient-to-tr from-indigo-500/10 via-purple-500/5 to-transparent rounded-full blur-3xl pointer-events-none -z-10"></div>
 
   <!-- Main Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-0 md:px-6 lg:px-8 pt-0 md:pt-6 pb-24 md:pb-6 space-y-0 md:space-y-6 overflow-x-hidden">
+  <main id="appMain" class="flex-1 max-w-7xl w-full mx-auto px-0 md:px-6 lg:px-8 pt-0 md:pt-6 pb-24 md:pb-6 space-y-0 md:space-y-6 overflow-x-hidden">
     <!-- Dynamic Content will be rendered here -->
     <div id="appRoot" class="space-y-0 md:space-y-6 w-full"></div>
   </main>
@@ -2153,7 +2279,7 @@
       <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-white/[0.08]">
         <div>
           <h3 class="text-sm font-extrabold text-slate-800 dark:text-white">⚙️ เครื่องมือ & การตั้งค่า</h3>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">Team TaskFlow Mobile</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">TECHMX Mobile</p>
         </div>
         <button type="button" onclick="window.appActions.closeMobileToolsModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#171822] text-slate-500 dark:text-slate-300 flex items-center justify-center text-sm font-bold cursor-pointer">✕</button>
       </div>
@@ -4245,6 +4371,9 @@
         `;
       };
 
+      // Helper: True on Portrait Mobile (< 768px) OR Phone Landscape (<= 1024px wide & <= 500px tall)
+      window.isMobileUiViewport = () => window.innerWidth < 768 || (window.innerWidth <= 1024 && window.innerHeight <= 500 && window.innerWidth > window.innerHeight);
+
       // Modern 2026 Floating Mobile Bottom Dock
       const renderMobileBottomNav = (activeTab, tasksCount, todayDueCount, overdueCount, archivedCount) => {
         return `
@@ -4252,31 +4381,31 @@
             <div class="max-w-md mx-auto grid grid-cols-4 items-stretch h-[54px] px-1.5 py-1 gap-1">
               <!-- 1. ปฏิทิน -->
               <button type="button" onclick="window.appActions.setActiveViewTab('calendar')" class="flex flex-col items-center justify-center py-1 px-1 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'calendar' ? 'text-indigo-700 dark:text-white font-bold bg-indigo-500/12 dark:bg-indigo-500/22 border border-indigo-400/35' : 'text-slate-500 dark:text-slate-400'}">
-                <span class="text-[16px] leading-none mb-0.5">📅</span>
-                <span class="text-[9.5px] leading-tight font-bold">ปฏิทิน</span>
+                <span class="dock-ico text-[16px] leading-none mb-0.5">📅</span>
+                <span class="dock-lbl text-[9.5px] leading-tight font-bold">ปฏิทิน</span>
               </button>
 
               <!-- 2. สรุปรายวัน -->
               <button type="button" onclick="window.appActions.setActiveViewTab('daily')" class="flex flex-col items-center justify-center py-1 px-1 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'daily' ? 'text-indigo-700 dark:text-white font-bold bg-indigo-500/12 dark:bg-indigo-500/22 border border-indigo-400/35' : 'text-slate-500 dark:text-slate-400'}">
                 <div class="relative inline-flex items-center justify-center leading-none mb-0.5">
-                  <span class="text-[16px]">☀️</span>
+                  <span class="dock-ico text-[16px]">☀️</span>
                   ${todayDueCount > 0 ? `
-                    <span class="absolute -top-1 -right-2.5 px-1 min-w-[14px] h-[14px] flex items-center justify-center text-[9px] font-black bg-rose-500 text-white rounded-full ring-2 ring-white dark:ring-[#12131c]">${todayDueCount}</span>
+                    <span class="dock-badge-dot absolute -top-1 -right-2.5 px-1 min-w-[14px] h-[14px] flex items-center justify-center text-[9px] font-black bg-rose-500 text-white rounded-full ring-2 ring-white dark:ring-[#12131c]">${todayDueCount}</span>
                   ` : ''}
                 </div>
-                <span class="text-[9.5px] leading-tight font-bold">รายวัน</span>
+                <span class="dock-lbl text-[9.5px] leading-tight font-bold">รายวัน</span>
               </button>
 
               <!-- 3. Process bar -->
               <button type="button" onclick="window.appActions.setActiveViewTab('sheet')" class="flex flex-col items-center justify-center py-1 px-1 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'sheet' ? 'text-emerald-700 dark:text-emerald-200 font-bold bg-emerald-500/14 dark:bg-emerald-500/22 border border-emerald-400/40' : 'text-slate-500 dark:text-slate-400'}">
-                <span class="text-[16px] leading-none mb-0.5">📊</span>
-                <span class="text-[9.5px] leading-tight font-bold whitespace-nowrap">Process bar</span>
+                <span class="dock-ico text-[16px] leading-none mb-0.5">📊</span>
+                <span class="dock-lbl text-[9.5px] leading-tight font-bold whitespace-nowrap">Process bar</span>
               </button>
 
               <!-- 4. รวมลิงค์งาน -->
               <button type="button" onclick="window.appActions.setActiveViewTab('links')" class="flex flex-col items-center justify-center py-1 px-1 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'links' ? 'text-sky-700 dark:text-sky-200 font-bold bg-sky-500/14 dark:bg-sky-500/22 border border-sky-400/40' : 'text-slate-500 dark:text-slate-400'}">
-                <span class="text-[16px] leading-none mb-0.5">🔗</span>
-                <span class="text-[9.5px] leading-tight font-bold whitespace-nowrap">รวมลิงค์</span>
+                <span class="dock-ico text-[16px] leading-none mb-0.5">🔗</span>
+                <span class="dock-lbl text-[9.5px] leading-tight font-bold whitespace-nowrap">รวมลิงค์</span>
               </button>
             </div>
           </nav>
@@ -4389,8 +4518,8 @@
         } else if (isManager) {
           /* ================= MANAGER VIEW SECTIONS ================= */
           const calendarSectionHtml = () => `
-            <div class="bg-white/95 dark:bg-slate-900/90 rounded-none md:rounded-2xl border-0 md:border border-slate-200/80 dark:border-slate-800/80 p-0 md:p-5 shadow-none md:shadow-[0_8px_30px_-6px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(147,51,234,0.05)] hover:border-purple-300/50 dark:hover:border-purple-800/50 transition-all md:space-y-4 max-w-full overflow-hidden">
-              <div class="hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="mob-card-reset bg-white/95 dark:bg-slate-900/90 rounded-none md:rounded-2xl border-0 md:border border-slate-200/80 dark:border-slate-800/80 p-0 md:p-5 shadow-none md:shadow-[0_8px_30px_-6px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(147,51,234,0.05)] hover:border-purple-300/50 dark:hover:border-purple-800/50 transition-all md:space-y-4 max-w-full overflow-hidden">
+              <div class="desk-only-section hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center space-x-2.5">
                   <span class="p-2 bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-600 text-white rounded-xl text-lg shadow-[0_4px_14px_rgba(147,51,234,0.4)] ring-1 ring-white/20">📅</span>
                   <div>
@@ -4404,8 +4533,8 @@
           `;
 
           const dailySectionHtml = () => `
-            <div class="bg-white/95 dark:bg-slate-900/90 rounded-none md:rounded-2xl border-0 md:border border-slate-200/80 dark:border-slate-800/80 p-2 md:p-5 shadow-none md:shadow-[0_8px_30px_-6px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(147,51,234,0.05)] transition-all md:space-y-4">
-              <div class="hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="mob-card-reset-daily bg-white/95 dark:bg-slate-900/90 rounded-none md:rounded-2xl border-0 md:border border-slate-200/80 dark:border-slate-800/80 p-2 md:p-5 shadow-none md:shadow-[0_8px_30px_-6px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(147,51,234,0.05)] transition-all md:space-y-4">
+              <div class="desk-only-section hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center space-x-2.5">
                   <span class="p-2 bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-xl text-lg shadow-[0_4px_14px_rgba(245,158,11,0.4)] ring-1 ring-white/20">☀️</span>
                   <div>
@@ -4429,7 +4558,7 @@
           }).length;
 
           const memberHeaderStatsHtml = `
-            <div class="${activeViewTab === 'calendar' ? 'hidden md:block' : 'mx-2 md:mx-0 mt-2 md:mt-0'} space-y-4">
+            <div class="${activeViewTab === 'calendar' ? 'desk-only-section hidden md:block' : 'mx-2 md:mx-0 mt-2 md:mt-0'} space-y-4">
               <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center space-x-2.5 sm:space-x-3">
                   <span class="text-2xl sm:text-3xl">${currentUser.avatar}</span>
@@ -4454,8 +4583,8 @@
           `;
 
           const memberCalendarHtml = () => `
-            <div class="bg-white dark:bg-slate-900 rounded-none md:rounded-2xl border-0 md:border border-slate-200 dark:border-slate-800 p-0 md:p-5 shadow-none md:shadow-xs md:space-y-4 max-w-full overflow-hidden">
-              <div class="hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="mob-card-reset bg-white dark:bg-slate-900 rounded-none md:rounded-2xl border-0 md:border border-slate-200 dark:border-slate-800 p-0 md:p-5 shadow-none md:shadow-xs md:space-y-4 max-w-full overflow-hidden">
+              <div class="desk-only-section hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center space-x-2.5">
                   <span class="p-2 bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 rounded-xl text-lg">📅</span>
                   <div>
@@ -4469,8 +4598,8 @@
           `;
 
           const memberDailyHtml = () => `
-            <div class="bg-white dark:bg-slate-900 rounded-none md:rounded-2xl border-0 md:border border-slate-200 dark:border-slate-800 p-2 md:p-5 shadow-none md:shadow-xs md:space-y-4">
-              <div class="hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="mob-card-reset-daily bg-white dark:bg-slate-900 rounded-none md:rounded-2xl border-0 md:border border-slate-200 dark:border-slate-800 p-2 md:p-5 shadow-none md:shadow-xs md:space-y-4">
+              <div class="desk-only-section hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center space-x-2.5">
                   <span class="p-2 bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 rounded-xl text-lg">☀️</span>
                   <div>
@@ -4966,8 +5095,8 @@
 
         return `
           <div class="space-y-0 md:space-y-3.5">
-            <!-- ==================== MODERN 2026 MOBILE 7-DAY WEIGHTED CALENDAR (< 768px) ==================== -->
-            <div class="md:hidden w-full max-w-full bg-slate-50 dark:bg-[#09090d]">
+            <!-- ==================== MODERN 2026 MOBILE 7-DAY WEIGHTED CALENDAR (< 768px & Phone Landscape) ==================== -->
+            <div class="mob-only-cal md:hidden w-full max-w-full bg-slate-50 dark:bg-[#09090d]">
               <!-- Compact Mobile Month Bar (Normal flow — never overlaps header or week 1) -->
               <div class="relative z-20 bg-white dark:bg-[#0b0c12] border-b border-slate-200 dark:border-white/[0.08] px-2.5 py-2 flex items-center justify-between gap-1.5">
                 <div class="flex items-center gap-1 min-w-0">
@@ -5082,7 +5211,7 @@
             </div>
 
             <!-- ==================== DESKTOP CALENDAR TOOLBAR & GRID (>= 768px, UNTOUCHED) ==================== -->
-            <div class="hidden md:block space-y-3.5">
+            <div class="desk-only-cal hidden md:block space-y-3.5">
             <!-- Modern 2026 Unified Pill Toolbar (Option 1) -->
             <div class="space-y-2.5 pb-3 border-b border-slate-100 dark:border-white/[0.08]">
               <!-- Row 1: Month Nav | Work Format Segmented Pill | Density Toggle -->
@@ -5635,7 +5764,7 @@
                   <div class="cal-bento-cell p-3 sm:p-3.5 flex flex-col justify-between space-y-2.5">
                     <div>
                       <!-- Airy, Uncrowded Member Header (Tap on Mobile to collapse/expand) -->
-                      <div onclick="if (window.innerWidth < 768) window.appActions.toggleDailyMemberCollapse('${member.id}')" class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-white/[0.08] cursor-pointer md:cursor-default select-none">
+                      <div onclick="if (window.isMobileUiViewport()) window.appActions.toggleDailyMemberCollapse('${member.id}')" class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-white/[0.08] cursor-pointer md:cursor-default select-none">
                         <div class="flex items-center gap-2.5 min-w-0">
                           <span class="cal-white-icon-tile w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0">${member.avatar}</span>
                           <div class="min-w-0">
@@ -5645,7 +5774,7 @@
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                           ${rightStatusPill}
-                          <span class="md:hidden text-slate-400 text-xs pl-0.5">${isCollapsedMob ? '▸' : '▾'}</span>
+                          <span class="mob-only-chevron md:hidden text-slate-400 text-xs pl-0.5">${isCollapsedMob ? '▸' : '▾'}</span>
                         </div>
                       </div>
 
@@ -5663,7 +5792,7 @@
                       ` : ''}
                     </div>
 
-                    <div class="${isCollapsedMob ? 'hidden md:block' : 'block'} space-y-3 flex-1">
+                    <div class="${isCollapsedMob ? 'hidden md:block mob-collapse-hidden' : 'block'} space-y-3 flex-1">
                       ${dueToday.length > 0 ? `
                         <div class="space-y-1.5">
                           <div class="flex items-center justify-between gap-1">
@@ -5733,7 +5862,7 @@
                       ` : ''}
                     </div>
 
-                    <div class="${isCollapsedMob ? 'hidden md:flex' : 'flex'} pt-2 border-t border-slate-100 dark:border-white/[0.07] items-center justify-between text-[11px]">
+                    <div class="${isCollapsedMob ? 'hidden md:flex mob-collapse-hidden' : 'flex'} pt-2 border-t border-slate-100 dark:border-white/[0.07] items-center justify-between text-[11px]">
                       <span class="text-slate-400 dark:text-slate-500">${formatDailyShortThaiDate(dailySelectedDate)}</span>
                       <button type="button" onclick="window.appActions.openCreateModalForDate('${dailySelectedDate}')" class="text-xs text-indigo-600 dark:text-indigo-400 font-bold hover:underline cursor-pointer">+ เพิ่มงานวันนี้</button>
                     </div>
