@@ -81,7 +81,7 @@
 
     @media (max-width: 767px) {
       .sticky-sow, .sticky-fmt, .sticky-post { position: static; box-shadow: none !important; }
-      .sticky-prod { left: 0; width: 98px; min-width: 98px; max-width: 98px; box-shadow: 4px 0 10px -4px rgba(0, 0, 0, 0.5); }
+      .sticky-prod { left: 0; width: 138px; min-width: 138px; max-width: 138px; box-shadow: 4px 0 10px -4px rgba(0, 0, 0, 0.5); }
     }
 
     /* Active Cell Ring */
@@ -348,7 +348,12 @@
     </div>
   </div>
 
-  <!-- 6. Mobile Filter Bottom Sheet (< 768px) -->
+  <!-- 6. Row Preview Sheet (Tap Product -> Preview First -> Edit Button) -->
+  <div id="rowPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeRowPreview()">
+    <div id="rowPreviewBody" class="bg-white dark:bg-[#111218] border-t sm:border border-slate-200 dark:border-white/12 rounded-t-2xl sm:rounded-2xl w-full max-w-md max-h-[86vh] overflow-y-auto custom-scroll p-4 sm:p-5 space-y-3.5 shadow-2xl pop-in"></div>
+  </div>
+
+  <!-- 7. Mobile Filter Bottom Sheet (< 768px) -->
   <div id="mobileFilterModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs items-end justify-center" onclick="if(event.target===this) closeMobileFilterModal()">
     <div class="bg-white dark:bg-[#111218] border-t border-slate-200 dark:border-white/12 rounded-t-2xl w-full max-w-md p-4 pb-6 space-y-3.5 shadow-2xl pop-in">
       <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-white/[0.08]">
@@ -837,10 +842,10 @@
 
             html += `
               <tr data-row-key="${rowKey}" class="${rowTrCls}">
-                <td onclick="openRowModal('${rowKey}')" class="sticky-prod ${stickyBgCls} ${sowLeftCls} py-1.5 px-1.5 text-left cursor-pointer">
+                <td onclick="openRowPreview('${rowKey}')" class="sticky-prod ${stickyBgCls} ${sowLeftCls} py-1.5 px-2 text-left cursor-pointer">
                   <div class="flex items-center gap-1 min-w-0">
                     <span class="shrink-0 text-[10.5px] leading-none">${fmtIco}</span>
-                    <span class="font-bold truncate text-[10.5px] leading-tight ${isAllDone ? 'text-emerald-950 dark:text-emerald-100' : 'text-slate-900 dark:text-white'}">${escapeHtml(row.product || '(ไม่มีชื่อ)')}</span>
+                    <span class="font-bold truncate text-[11px] leading-tight ${isAllDone ? 'text-emerald-950 dark:text-emerald-100' : 'text-slate-900 dark:text-white'}">${escapeHtml(row.product || '(ไม่มีชื่อ)')}</span>
                   </div>
                 </td>
                 ${activeCols.map(c => {
@@ -1767,6 +1772,121 @@
       if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
     }
 
+    // Row Preview Sheet (Preview first -> Edit button)
+    let previewingRowKey = null;
+
+    function openRowPreview(rowKey) {
+      closePopover();
+      const row = allRows.find(r => String(r.rowIndex) === String(rowKey));
+      if (!row) return;
+      previewingRowKey = String(row.rowIndex);
+      renderRowPreviewContent(row);
+      const m = document.getElementById('rowPreviewModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function closeRowPreview() {
+      previewingRowKey = null;
+      const m = document.getElementById('rowPreviewModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function editFromRowPreview() {
+      const target = previewingRowKey;
+      closeRowPreview();
+      if (target !== null) openRowModal(target);
+    }
+
+    async function toggleFinishFromPreview() {
+      if (previewingRowKey === null) return;
+      const target = previewingRowKey;
+      await quickToggleFinish(target);
+      const row = allRows.find(r => String(r.rowIndex) === String(target));
+      if (row) renderRowPreviewContent(row);
+    }
+
+    function renderRowPreviewContent(row) {
+      const box = document.getElementById('rowPreviewBody');
+      if (!box) return;
+      const pct = computeRowProgress(row);
+      const isAllDone = pct === 100;
+      const fmt = resolveRowFormat(row);
+      const fmtMap = {
+        long:    { icon: '🎬', label: 'Long',    cls: 'bg-sky-50 dark:bg-sky-500/15 border-sky-200 dark:border-sky-400/40 text-sky-700 dark:text-sky-300' },
+        short:   { icon: '📱', label: 'Short',   cls: 'bg-rose-50 dark:bg-rose-500/15 border-rose-200 dark:border-rose-400/40 text-rose-700 dark:text-rose-300' },
+        graphic: { icon: '🎨', label: 'Graphic', cls: 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/40 text-emerald-700 dark:text-emerald-300' }
+      };
+      const fCfg = fmtMap[fmt] || fmtMap.long;
+      const monthLabel = row.monthGroup === 'Waiting' ? '⏳ Waiting' : `📅 ${formatThaiMonthText(row.monthGroup || '')}`;
+
+      const stagesList = [];
+      PHASES.forEach(ph => {
+        ph.cols.forEach(c => {
+          const cell = (row.cells && row.cells[c.col]) || { value: '', done: false };
+          const val = formatThaiMonthText(cell.value);
+          const done = Boolean(cell.done) || (isAllDone && Boolean(val));
+          if (val || done) {
+            stagesList.push({ label: c.label, val: val || 'เสร็จ', done });
+          }
+        });
+      });
+
+      box.innerHTML = `
+        <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-white/[0.08]">
+          <div class="min-w-0 space-y-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${renderSowBadge(row.sow)}
+              <span class="inline-flex items-center gap-1 pl-0.5 pr-2 py-0.5 rounded-[7px] border text-[10px] font-bold ${fCfg.cls}">
+                <span class="white-icon-tile w-[17px] h-[17px] rounded-[5px] inline-flex items-center justify-center text-[10px] leading-none">${fCfg.icon}</span>
+                <span>${fCfg.label}</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-white/[0.08] text-slate-600 dark:text-slate-300">${escapeHtml(monthLabel)}</span>
+              ${(row.projectId || row.fromCalendar) ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-400/30">🔗 ปฏิทิน</span>' : ''}
+            </div>
+            <h3 class="text-sm font-extrabold ${isAllDone ? 'text-emerald-700 dark:text-emerald-200' : 'text-slate-900 dark:text-white'} leading-snug break-words">${escapeHtml(row.product || '(ไม่มีชื่อ)')}</h3>
+          </div>
+          <button type="button" onclick="closeRowPreview()" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-[#171822] text-slate-500 dark:text-slate-300 text-xs font-bold shrink-0 cursor-pointer">✕</button>
+        </div>
+
+        <!-- Progress & Post Date -->
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#0b0c12] border border-slate-200/80 dark:border-white/[0.08]">
+            <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">🏁 วันปล่อยงาน</div>
+            <div class="font-extrabold text-slate-900 dark:text-white mt-0.5">${row.postDate ? escapeHtml(formatThaiMonthText(row.postDate)) : 'รอระบุ'}${row.postTime ? ` · <span class="text-indigo-600 dark:text-indigo-300">${escapeHtml(row.postTime)}</span>` : ''}</div>
+          </div>
+          <div class="p-2.5 rounded-xl ${isAllDone ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/35' : 'bg-slate-50 dark:bg-[#0b0c12] border-slate-200/80 dark:border-white/[0.08]'} border">
+            <div class="text-[10px] font-semibold ${isAllDone ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}">📊 ความคืบหน้า</div>
+            <div class="font-extrabold ${isAllDone ? 'text-emerald-700 dark:text-emerald-200' : 'text-slate-900 dark:text-white'} mt-0.5">${row.monthGroup === 'Waiting' ? 'รอลงคิว' : (isAllDone ? 'เสร็จสมบูรณ์ 100%' : `${pct}%`)}</div>
+          </div>
+        </div>
+
+        <!-- Stages Summary -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">ขั้นตอนที่มีกำหนดการ (${stagesList.length})</div>
+          ${stagesList.length > 0 ? `
+            <div class="grid grid-cols-2 gap-1.5">
+              ${stagesList.map(st => `
+                <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] ${st.done
+                  ? 'bg-emerald-500/18 border-emerald-400/50 text-emerald-900 dark:text-emerald-200 font-bold'
+                  : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200/80 dark:border-white/[0.09] text-slate-700 dark:text-slate-200'}">
+                  <span class="opacity-75 truncate">${escapeHtml(st.label)}</span>
+                  <span class="font-bold shrink-0">${escapeHtml(st.val)}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : '<div class="text-xs text-slate-400 py-2 text-center rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-dashed border-slate-200 dark:border-white/10">ยังไม่มีกำหนดการขั้นตอน</div>'}
+        </div>
+
+        <!-- Actions: Toggle Finish + Edit Button -->
+        <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-white/[0.08]">
+          <button type="button" onclick="toggleFinishFromPreview()" class="flex-1 h-9 rounded-xl border text-xs font-extrabold cursor-pointer transition ${isAllDone
+            ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-400/40 text-emerald-700 dark:text-emerald-300'
+            : 'bg-emerald-500 hover:bg-emerald-600 border-emerald-500 text-white'}">${isAllDone ? '↩ เอาสถานะเสร็จออก' : 'ปิดเสร็จ 100%'}</button>
+          <button type="button" onclick="editFromRowPreview()" class="flex-1 h-9 rounded-xl btn-satin-primary text-white text-xs font-extrabold cursor-pointer">✏️ แก้ไขข้อมูล</button>
+        </div>
+      `;
+    }
+
     let lastIsMobileBp = isMobileViewport();
     window.addEventListener('resize', () => {
       const nowMob = isMobileViewport();
@@ -1792,6 +1912,7 @@
       if (e.key === 'Escape') {
         closePopover();
         closeRowModal();
+        closeRowPreview();
         closeMobileFilterModal();
       } else if (e.key === 'Enter' && activePopover && document.activeElement === document.getElementById('popValueInput')) {
         savePopoverCell();
