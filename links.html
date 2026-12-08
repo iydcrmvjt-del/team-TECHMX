@@ -342,6 +342,59 @@
     </div>
   </div>
 
+  <!-- Social Link Preview Popover (Desktop Floating near button / Mobile Bottom Sheet) -->
+  <div id="linkPreviewOverlay" onclick="if (event.target.id === 'linkPreviewOverlay') closeLinkPreview()" class="fixed inset-0 z-[60] hidden bg-slate-950/45 sm:bg-transparent backdrop-blur-[1px] sm:backdrop-blur-none">
+    <div id="linkPreviewCard" class="mobile-sheet-anim pop-in fixed inset-x-0 bottom-0 sm:inset-auto w-full sm:w-[360px] max-w-full sm:max-w-[calc(100vw-24px)] bg-white dark:bg-[#171923] rounded-t-3xl sm:rounded-2xl border-t border-x sm:border border-slate-200 dark:border-white/14 shadow-[0_22px_50px_-10px_rgba(0,0,0,0.55)] overflow-hidden">
+      <!-- Mobile grab bar -->
+      <div class="sm:hidden w-full pt-2.5 pb-1 flex justify-center">
+        <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></div>
+      </div>
+
+      <!-- Optional YouTube Thumbnail Banner -->
+      <div id="lpThumbWrap" class="hidden relative h-32 bg-slate-900 overflow-hidden">
+        <img id="lpThumbImg" src="" alt="" class="w-full h-full object-cover opacity-80" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"></div>
+        <button type="button" onclick="closeLinkPreview()" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/55 hover:bg-black/75 text-white text-xs flex items-center justify-center cursor-pointer">✕</button>
+        <div class="absolute bottom-2 left-3 right-3 flex items-center justify-between gap-2">
+          <span id="lpThumbTitle" class="text-xs font-bold text-white truncate"></span>
+          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-red-600 text-white shrink-0">▶ Preview</span>
+        </div>
+      </div>
+
+      <div class="p-3.5 sm:p-3.5 space-y-2.5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-3.5">
+        <!-- Top Header -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="lpBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11.5px] font-bold shrink-0"></span>
+            <span id="lpHost" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate"></span>
+          </div>
+          <button type="button" id="lpCloseTop" onclick="closeLinkPreview()" class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 flex items-center justify-center text-xs transition cursor-pointer shrink-0">✕</button>
+        </div>
+
+        <!-- Work Title -->
+        <div id="lpWorkMeta" class="text-xs font-bold text-slate-800 dark:text-slate-100 leading-snug line-clamp-2"></div>
+
+        <!-- Quick Switcher (when multiple platforms exist on this work) -->
+        <div id="lpSwitcherWrap" class="hidden flex items-center gap-1 flex-wrap pt-0.5"></div>
+
+        <!-- URL Box -->
+        <div id="lpUrlBox" class="text-[11px] font-mono px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-[#101219] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 break-all max-h-20 overflow-y-auto custom-scroll select-all"></div>
+
+        <!-- Primary 2-Button Actions -->
+        <div class="grid grid-cols-2 gap-2 pt-0.5">
+          <button type="button" id="lpBtnCopy" onclick="copyPreviewLink()" class="btn-satin-emerald py-2 px-3 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>📋</span>
+            <span>คัดลอกลิงค์</span>
+          </button>
+          <a id="lpBtnOpen" href="#" target="_blank" rel="noopener noreferrer" onclick="closeLinkPreview()" class="btn-satin-sky py-2 px-3 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5 no-underline cursor-pointer">
+            <span>↗️</span>
+            <span>ไปที่หน้าเว็บ</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 rounded-full text-xs font-bold text-white bg-slate-900 dark:bg-emerald-600 shadow-xl opacity-0 pointer-events-none transition-all duration-200 translate-y-3"></div>
 
@@ -711,13 +764,13 @@
         : (item.format === 'long' ? '#0ea5e9' : (item.format === 'graphic' ? '#10b981' : '#f43f5e'));
 
       const links = Array.isArray(item.links) ? item.links : [];
-      const pillsHtml = links.map(l => {
+      const pillsHtml = links.map((l, idx) => {
         const pm = getPlatformMeta(l.platform);
         return `
-          <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(l.url)}" class="plat-pill ${pm.cls} inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] sm:text-[11.5px] font-bold no-underline">
+          <button type="button" onclick="openLinkPreview(event, '${escapeHtml(item.id)}', ${idx})" title="คลิกเพื่อพรีวิวลิงค์ / คัดลอก / เปิดเว็บ" class="plat-pill ${pm.cls} inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] sm:text-[11.5px] font-bold cursor-pointer">
             <span>${pm.icon}</span>
             <span>${escapeHtml(pm.label)}</span>
-          </a>
+          </button>
         `;
       }).join('');
 
@@ -1096,12 +1149,140 @@
       }
     }
 
-    // Close modal on backdrop click or ESC
+    /* ================= SOCIAL LINK PREVIEW POPOVER ================= */
+    let previewItemId = null;
+    let previewLinkIdx = 0;
+
+    function extractYoutubeId(url) {
+      const s = String(url || '');
+      let m = s.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
+      if (m) return m[1];
+      m = s.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]{6,})/);
+      if (m) return m[1];
+      m = s.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
+      if (m) return m[1];
+      return '';
+    }
+
+    function extractHost(url) {
+      try { return new URL(url).hostname.replace(/^www\./, ''); }
+      catch (e) { return String(url || '').slice(0, 32); }
+    }
+
+    function openLinkPreview(ev, itemId, linkIdx) {
+      if (ev) ev.stopPropagation();
+      const item = allItems.find(x => x.id === itemId);
+      if (!item || !Array.isArray(item.links) || !item.links[linkIdx]) return;
+      previewItemId = itemId;
+      previewLinkIdx = linkIdx;
+
+      renderLinkPreviewContent();
+
+      const overlay = document.getElementById('linkPreviewOverlay');
+      const card = document.getElementById('linkPreviewCard');
+      overlay.classList.remove('hidden');
+
+      // Desktop: anchor floating popover neatly next to the clicked button; Mobile (<640px): bottom sheet
+      if (window.innerWidth >= 640 && ev && ev.currentTarget) {
+        const rect = ev.currentTarget.getBoundingClientRect();
+        card.style.left = '0px';
+        card.style.top = '0px';
+        card.style.bottom = 'auto';
+        card.style.right = 'auto';
+        const cw = Math.min(360, window.innerWidth - 24);
+        const ch = card.offsetHeight || 240;
+        let left = rect.left;
+        if (left + cw > window.innerWidth - 12) left = window.innerWidth - cw - 12;
+        if (left < 12) left = 12;
+
+        let top = rect.bottom + 8;
+        if (top + ch > window.innerHeight - 12) {
+          top = Math.max(12, rect.top - ch - 8);
+        }
+        card.style.left = left + 'px';
+        card.style.top = top + 'px';
+      } else {
+        card.style.left = '';
+        card.style.top = '';
+        card.style.bottom = '';
+        card.style.right = '';
+      }
+    }
+
+    function renderLinkPreviewContent() {
+      const item = allItems.find(x => x.id === previewItemId);
+      if (!item || !item.links || !item.links[previewLinkIdx]) return;
+      const link = item.links[previewLinkIdx];
+      const pm = getPlatformMeta(link.platform);
+
+      // YouTube thumbnail preview if applicable
+      const ytId = extractYoutubeId(link.url);
+      const thumbWrap = document.getElementById('lpThumbWrap');
+      const closeTop = document.getElementById('lpCloseTop');
+      if (ytId) {
+        document.getElementById('lpThumbImg').src = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+        document.getElementById('lpThumbTitle').textContent = `${item.brand ? '[' + item.brand + '] ' : ''}${item.title}`;
+        thumbWrap.classList.remove('hidden');
+        closeTop.classList.add('hidden');
+      } else {
+        thumbWrap.classList.add('hidden');
+        closeTop.classList.remove('hidden');
+      }
+
+      const badge = document.getElementById('lpBadge');
+      badge.className = `inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11.5px] font-bold shrink-0 ${pm.cls}`;
+      badge.textContent = `${pm.icon} ${pm.label}`;
+      document.getElementById('lpHost').textContent = extractHost(link.url);
+      document.getElementById('lpWorkMeta').textContent = `${item.brand ? '[' + item.brand + '] ' : ''}${item.title}`;
+      document.getElementById('lpUrlBox').textContent = link.url;
+      document.getElementById('lpBtnOpen').href = link.url;
+      document.getElementById('lpBtnCopy').innerHTML = '<span>📋</span><span>คัดลอกลิงค์</span>';
+
+      // Quick platform switcher when work has > 1 link
+      const sw = document.getElementById('lpSwitcherWrap');
+      if (item.links.length > 1) {
+        sw.classList.remove('hidden');
+        sw.innerHTML = item.links.map((l, idx) => {
+          const m = getPlatformMeta(l.platform);
+          const active = idx === previewLinkIdx ? 'ring-2 ring-sky-400' : 'opacity-65 hover:opacity-100';
+          return `<button type="button" onclick="switchPreviewLink(${idx})" class="${m.cls} ${active} px-2 py-0.5 rounded-md text-[10.5px] font-bold transition cursor-pointer">${m.icon} ${escapeHtml(m.label)}</button>`;
+        }).join('');
+      } else {
+        sw.classList.add('hidden');
+        sw.innerHTML = '';
+      }
+    }
+
+    function switchPreviewLink(idx) {
+      previewLinkIdx = idx;
+      renderLinkPreviewContent();
+    }
+
+    async function copyPreviewLink() {
+      const item = allItems.find(x => x.id === previewItemId);
+      if (!item || !item.links || !item.links[previewLinkIdx]) return;
+      const link = item.links[previewLinkIdx];
+      await copyText(link.url);
+      const btn = document.getElementById('lpBtnCopy');
+      if (btn) btn.innerHTML = '<span>✅</span><span>คัดลอกแล้ว!</span>';
+      showToast(`📋 คัดลอกลิงค์ ${link.platform} แล้ว!`);
+      setTimeout(() => closeLinkPreview(), 750);
+    }
+
+    function closeLinkPreview() {
+      document.getElementById('linkPreviewOverlay').classList.add('hidden');
+      previewItemId = null;
+    }
+
+    // Close modal/preview on backdrop click or ESC
     document.getElementById('linkModal').addEventListener('click', (e) => {
       if (e.target.id === 'linkModal') closeModal();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Escape') {
+        closeLinkPreview();
+        closeModal();
+      }
     });
 
     // Boot
