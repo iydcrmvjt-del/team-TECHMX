@@ -75,11 +75,12 @@
     }
     .sticky-prod { position: sticky; left: 0; z-index: 20; }
     .sticky-sow  { position: sticky; left: 230px; z-index: 20; }
-    .sticky-post { position: sticky; left: 320px; z-index: 20; box-shadow: 4px 0 12px -4px rgba(0, 0, 0, 0.14); }
+    .sticky-fmt  { position: sticky; left: 320px; z-index: 20; }
+    .sticky-post { position: sticky; left: 416px; z-index: 20; box-shadow: 4px 0 12px -4px rgba(0, 0, 0, 0.14); }
     html.dark .sticky-post { box-shadow: 6px 0 14px -4px rgba(0, 0, 0, 0.65); }
 
     @media (max-width: 767px) {
-      .sticky-sow, .sticky-post { position: static; box-shadow: none !important; }
+      .sticky-sow, .sticky-fmt, .sticky-post { position: static; box-shadow: none !important; }
       .sticky-prod { left: 0; max-width: 175px; box-shadow: 4px 0 10px -4px rgba(0, 0, 0, 0.45); }
     }
 
@@ -273,12 +274,6 @@
         <div>
           <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">รูปแบบงาน</label>
           <div id="rmFormatWrap" class="grid grid-cols-3 gap-1.5"></div>
-        </div>
-
-        <!-- Task Types (ประเภทงาน) -->
-        <div>
-          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">ประเภทงาน</label>
-          <div id="rmTypesWrap" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <!-- Unified Post Date + Auto Month Group -->
@@ -494,6 +489,28 @@
       return Math.min(90, Math.round((filled / coreCols.length) * 100));
     }
 
+    function resolveRowFormat(row) {
+      if (row && row.workFormat) return row.workFormat;
+      const p = String((row && row.product) || '').toLowerCase();
+      if (p.includes('short')) return 'short';
+      if (p.includes('graphic') || p.includes('photo album')) return 'graphic';
+      return 'long';
+    }
+
+    function renderFormatBadge(row, rowKey) {
+      const fmt = resolveRowFormat(row);
+      const map = {
+        long:    { icon: '🎬', label: 'Long',    cls: 'bg-sky-50 dark:bg-sky-500/15 border-sky-200 dark:border-sky-400/40 text-sky-700 dark:text-sky-300' },
+        short:   { icon: '📱', label: 'Short',   cls: 'bg-rose-50 dark:bg-rose-500/15 border-rose-200 dark:border-rose-400/40 text-rose-700 dark:text-rose-300' },
+        graphic: { icon: '🎨', label: 'Graphic', cls: 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/40 text-emerald-700 dark:text-emerald-300' }
+      };
+      const cfg = map[fmt] || map.long;
+      return `<button type="button" onclick="quickCycleFormat('${rowKey}', event)" title="รูปแบบงาน: ${cfg.label} (คลิกเพื่อสลับ Long / Short / Graphic)" class="inline-flex items-center gap-1.5 pl-0.5 pr-2 py-0.5 rounded-[8px] border text-[10.5px] font-bold transition cursor-pointer hover:brightness-105 active:scale-95 ${cfg.cls}">
+        <span class="white-icon-tile w-[19px] h-[19px] rounded-[6px] inline-flex items-center justify-center text-[11px] leading-none shrink-0">${cfg.icon}</span>
+        <span>${cfg.label}</span>
+      </button>`;
+    }
+
     function renderSowBadge(sow) {
       const s = String(sow || '').trim();
       if (!s) return '<span class="text-slate-400 dark:text-slate-600">—</span>';
@@ -624,7 +641,7 @@
       // Render 2-Tier Grouped Header
       thead.innerHTML = `
         <tr>
-          <th colspan="3" class="sticky-prod bg-slate-100 dark:bg-[#161722] text-slate-700 dark:text-slate-200 text-[10.5px] font-extrabold py-2 px-3 text-left">📌 ข้อมูลหลัก (ล็อกซ้าย)</th>
+          <th colspan="4" class="sticky-prod bg-slate-100 dark:bg-[#161722] text-slate-700 dark:text-slate-200 text-[10.5px] font-extrabold py-2 px-3 text-left">📌 ข้อมูลหลัก (ล็อกซ้าย)</th>
           ${activePhases.map(ph => `
             <th colspan="${ph.cols.length}" class="${ph.headerCls} text-[10.5px] font-extrabold py-2 px-2 text-center">
               <div class="inline-flex items-center gap-1.5">
@@ -635,15 +652,16 @@
           `).join('')}
         </tr>
         <tr class="bg-slate-50 dark:bg-[#14151e] text-slate-500 dark:text-slate-400 text-[10px] font-bold">
-          <th class="sticky-prod bg-slate-50 dark:bg-[#14151e] py-2 px-3 text-left min-w-[230px]">Product</th>
-          <th class="sticky-sow bg-slate-50 dark:bg-[#14151e] py-2 px-2 text-center min-w-[90px]">SOW</th>
-          <th class="sticky-post bg-slate-50 dark:bg-[#14151e] py-2 px-2.5 text-center min-w-[110px]">Post Date</th>
+          <th class="sticky-prod bg-slate-50 dark:bg-[#14151e] py-2 px-3 text-left min-w-[230px] max-w-[230px]">Product</th>
+          <th class="sticky-sow bg-slate-50 dark:bg-[#14151e] py-2 px-2 text-center min-w-[90px] max-w-[90px]">SOW</th>
+          <th class="sticky-fmt bg-slate-50 dark:bg-[#14151e] py-2 px-2 text-center min-w-[96px] max-w-[96px]">รูปแบบ</th>
+          <th class="sticky-post bg-slate-50 dark:bg-[#14151e] py-2 px-2.5 text-center min-w-[106px]">Post Date</th>
           ${activeCols.map(c => `<th class="py-2 px-2 text-center ${c.col === 19 ? 'min-w-[136px]' : 'min-w-[94px]'}">${c.label}</th>`).join('')}
         </tr>
       `;
 
       const filtered = getFilteredRows();
-      const totalSpan = 3 + activeCols.length;
+      const totalSpan = 4 + activeCols.length;
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="${totalSpan}" class="py-14 text-center text-slate-400 text-xs">ไม่พบรายการที่ตรงกับตัวกรอง</td></tr>`;
         return;
@@ -667,7 +685,7 @@
         const groupLabel = isWaiting ? '⏳ Waiting — รอลงคิว' : `📅 ${escapeHtml(formatThaiMonthText(group))}`;
         html += `
           <tr data-group-header="${safeGroup}" ondragover="onGroupDragOver(event, '${safeGroup}')" ondragleave="onGroupDragLeave(event)" ondrop="onGroupDrop(event, '${safeGroup}')" class="${isWaiting ? 'bg-amber-50/80 dark:bg-[#1a160c]' : 'bg-slate-200/80 dark:bg-[#161824]'} transition-colors">
-            <td colspan="3" class="sticky-prod ${isWaiting ? 'bg-amber-50 dark:bg-[#1a160c]' : 'bg-slate-200 dark:bg-[#161824]'} px-3 py-2 text-left">
+            <td colspan="4" class="sticky-prod ${isWaiting ? 'bg-amber-50 dark:bg-[#1a160c]' : 'bg-slate-200 dark:bg-[#161824]'} px-3 py-2 text-left">
               <div class="inline-flex items-center gap-2">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${isWaiting ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-400/40' : 'bg-indigo-600 text-white shadow-xs'}">
                   <span>${groupLabel}</span>
@@ -703,7 +721,6 @@
                       <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor"><circle cx="5.5" cy="3.5" r="1.3"/><circle cx="10.5" cy="3.5" r="1.3"/><circle cx="5.5" cy="8" r="1.3"/><circle cx="10.5" cy="8" r="1.3"/><circle cx="5.5" cy="12.5" r="1.3"/><circle cx="10.5" cy="12.5" r="1.3"/></svg>
                     </span>
                     <span class="font-bold cursor-grab active:cursor-grabbing ${isAllDone ? 'text-emerald-950 dark:text-emerald-100' : 'text-slate-900 dark:text-white'} truncate text-[11.5px]" title="${escapeHtml(row.product)} (ลากเพื่อสลับลำดับได้)">${escapeHtml(row.product || '(ไม่มีชื่อ)')}</span>
-                    ${row.workFormat ? `<span title="รูปแบบงาน: ${row.workFormat === 'short' ? 'Short' : (row.workFormat === 'graphic' ? 'Graphic' : 'Long')}" class="shrink-0 text-[10px] opacity-85">${row.workFormat === 'short' ? '📱' : (row.workFormat === 'graphic' ? '🎨' : '🎬')}</span>` : ''}
                     ${(row.projectId || row.fromCalendar) ? '<span title="ซิงค์เชื่อมกับปฏิทินอัตโนมัติ" class="shrink-0 px-1.5 py-[1px] rounded-full text-[9px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-400/30">🔗</span>' : ''}
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
@@ -720,6 +737,10 @@
 
               <td class="sticky-sow ${stickyBgCls} py-2 px-2 text-center cursor-pointer" onclick="openRowModal('${rowKey}')">
                 ${renderSowBadge(row.sow)}
+              </td>
+
+              <td class="sticky-fmt ${stickyBgCls} py-1.5 px-2 text-center">
+                ${renderFormatBadge(row, rowKey)}
               </td>
 
               <td class="sticky-post ${stickyBgCls} py-2 px-2.5 text-center cursor-pointer" onclick="openRowModal('${rowKey}')">
@@ -1233,20 +1254,48 @@
       }
     }
 
-    // Add / Edit Row Modal (Work Format, Task Types & Unified Date -> Auto Month Group)
+    // 1-Click Cycle Work Format (Long -> Short -> Graphic) right on the table
+    async function quickCycleFormat(rowIndex, e) {
+      if (e) e.stopPropagation();
+      const row = allRows.find(r => String(r.rowIndex) === String(rowIndex));
+      if (!row) return;
+      const order = ['long', 'short', 'graphic'];
+      const cur = resolveRowFormat(row);
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      row.workFormat = next;
+      closePopover();
+      renderAll();
+
+      const labelMap = { long: '🎬 Long', short: '📱 Short', graphic: '🎨 Graphic' };
+      try {
+        const res = await fetch('/api/sheet-ui', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'update_row_meta',
+            rowIndex: row.rowIndex,
+            workFormat: next,
+            syncToCalendar: Boolean(row.projectId || row.fromCalendar)
+          })
+        });
+        const data = await res.json();
+        if (data && data.success) {
+          if (data.calendarSynced) notifyParentCalendarRefresh();
+          showToast(`เปลี่ยนรูปแบบ «${row.product}» เป็น ${labelMap[next]} แล้ว`, 'success');
+        }
+      } catch (err) {
+        showToast('บันทึกไม่สำเร็จ: ' + err.message, 'error');
+      }
+    }
+
+    // Add / Edit Row Modal (Work Format & Unified Date -> Auto Month Group)
     const THAI_FULL_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
     const RM_WORK_FORMATS = [
-      { id: 'long', label: '🎬 Long' },
-      { id: 'short', label: '📱 Short' },
-      { id: 'graphic', label: '🎨 Graphic' }
+      { id: 'long',    icon: '🎬', label: 'Long',    onCls: 'bg-sky-50 dark:bg-sky-500/20 border-sky-400 text-sky-700 dark:text-sky-200 ring-1 ring-sky-400/35' },
+      { id: 'short',   icon: '📱', label: 'Short',   onCls: 'bg-rose-50 dark:bg-rose-500/20 border-rose-400 text-rose-700 dark:text-rose-200 ring-1 ring-rose-400/35' },
+      { id: 'graphic', icon: '🎨', label: 'Graphic', onCls: 'bg-emerald-50 dark:bg-emerald-500/20 border-emerald-400 text-emerald-700 dark:text-emerald-200 ring-1 ring-emerald-400/35' }
     ];
-    const RM_TASK_TYPES_BY_FORMAT = {
-      long: ['Script', 'Roll A', 'ins', 'Edit', 'ปกคลิป', 'ปล่อยงาน', 'แก้งาน'],
-      short: ['Script', 'Roll A', 'ins', 'Edit', 'ปกคลิป', 'ปล่อยงาน', 'แก้งาน'],
-      graphic: ['ปกคลิป', 'Photo Album']
-    };
     let rmSelectedFormat = 'long';
-    let rmSelectedTypes = ['ปล่อยงาน'];
     let rmDerivedMonthGroup = 'ธันวาคม 2026';
 
     function isoToMonthGroup(iso) {
@@ -1305,46 +1354,23 @@
       return `${h}:${(mStr || '00').padStart(2, '0')} ${ap}`;
     }
 
-    function renderRmFormatAndTypes() {
+    function renderRmFormat() {
       const fWrap = document.getElementById('rmFormatWrap');
-      if (fWrap) {
-        fWrap.innerHTML = RM_WORK_FORMATS.map(f => {
-          const on = rmSelectedFormat === f.id;
-          return `<button type="button" onclick="selectRmFormat('${f.id}')" class="h-9 rounded-xl border text-xs font-bold transition cursor-pointer ${on
-            ? 'bg-indigo-600 text-white border-indigo-500 shadow-xs'
-            : 'bg-slate-50 dark:bg-[#0b0c12] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-indigo-400/50'}">${f.label}</button>`;
-        }).join('');
-      }
-      const allowed = RM_TASK_TYPES_BY_FORMAT[rmSelectedFormat] || RM_TASK_TYPES_BY_FORMAT.long;
-      rmSelectedTypes = rmSelectedTypes.filter(t => allowed.includes(t));
-      const tWrap = document.getElementById('rmTypesWrap');
-      if (tWrap) {
-        tWrap.innerHTML = allowed.map(t => {
-          const on = rmSelectedTypes.includes(t);
-          return `<button type="button" onclick="toggleRmType('${escapeHtml(t)}')" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition cursor-pointer ${on
-            ? 'bg-emerald-500/18 border-emerald-500/60 text-emerald-700 dark:text-emerald-200'
-            : 'bg-slate-50 dark:bg-[#0b0c12] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-white/25'}">${escapeHtml(t)}</button>`;
-        }).join('');
-      }
+      if (!fWrap) return;
+      fWrap.innerHTML = RM_WORK_FORMATS.map(f => {
+        const on = rmSelectedFormat === f.id;
+        return `<button type="button" onclick="selectRmFormat('${f.id}')" class="h-10 px-2 rounded-xl border-2 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer ${on
+          ? f.onCls
+          : 'bg-slate-50 dark:bg-[#0b0c12] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-white/25'}">
+          <span class="white-icon-tile w-[22px] h-[22px] rounded-[6px] inline-flex items-center justify-center text-xs leading-none shrink-0">${f.icon}</span>
+          <span>${f.label}</span>
+        </button>`;
+      }).join('');
     }
 
     function selectRmFormat(fmt) {
       rmSelectedFormat = fmt;
-      const allowed = RM_TASK_TYPES_BY_FORMAT[fmt] || [];
-      rmSelectedTypes = rmSelectedTypes.filter(t => allowed.includes(t));
-      if (rmSelectedTypes.length === 0) {
-        rmSelectedTypes = fmt === 'graphic' ? ['ปกคลิป'] : ['ปล่อยงาน'];
-      }
-      renderRmFormatAndTypes();
-    }
-
-    function toggleRmType(t) {
-      if (rmSelectedTypes.includes(t)) {
-        rmSelectedTypes = rmSelectedTypes.filter(x => x !== t);
-      } else {
-        rmSelectedTypes.push(t);
-      }
-      renderRmFormatAndTypes();
+      renderRmFormat();
     }
 
     function updateRmMonthBadge() {
@@ -1387,11 +1413,8 @@
       document.getElementById('rmSow').value = row && row.sow ? row.sow : 'Buy';
       document.getElementById('rmPostTime').value = row && row.postTime ? time12hTo24h(row.postTime) : '19:00';
 
-      rmSelectedFormat = (row && row.workFormat) ? row.workFormat : 'long';
-      rmSelectedTypes = (row && Array.isArray(row.taskTypes) && row.taskTypes.length > 0)
-        ? [...row.taskTypes]
-        : (rmSelectedFormat === 'graphic' ? ['ปกคลิป'] : ['ปล่อยงาน']);
-      renderRmFormatAndTypes();
+      rmSelectedFormat = row ? resolveRowFormat(row) : 'long';
+      renderRmFormat();
 
       const picker = document.getElementById('rmPostDatePicker');
       if (row) {
@@ -1430,7 +1453,6 @@
       const rawTime = document.getElementById('rmPostTime').value;
       const postTime = rawTime ? time24hTo12h(rawTime) : '';
       const workFormat = rmSelectedFormat;
-      const taskTypes = [...rmSelectedTypes];
 
       if (editingRowIndex !== null) {
         const row = allRows.find(r => String(r.rowIndex) === String(editingRowIndex));
@@ -1441,7 +1463,6 @@
           row.postDate = postDate;
           row.postTime = postTime;
           row.workFormat = workFormat;
-          row.taskTypes = taskTypes;
         }
         const syncToCalendar = document.getElementById('rmSyncCalendar') ? document.getElementById('rmSyncCalendar').checked : true;
         const targetIdx = editingRowIndex;
@@ -1451,7 +1472,7 @@
           const res = await fetch('/api/sheet-ui', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'update_row_meta', rowIndex: targetIdx, product, sow, monthGroup, postDate, postTime, workFormat, taskTypes, syncToCalendar })
+            body: JSON.stringify({ action: 'update_row_meta', rowIndex: targetIdx, product, sow, monthGroup, postDate, postTime, workFormat, syncToCalendar })
           });
           const data = await res.json();
           if (data && data.row) mergeReturnedRow(data.row);
@@ -1467,7 +1488,7 @@
           const res = await fetch('/api/sheet-ui', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'add_row', product, sow, monthGroup, postDate, postTime, workFormat, taskTypes, syncToCalendar })
+            body: JSON.stringify({ action: 'add_row', product, sow, monthGroup, postDate, postTime, workFormat, syncToCalendar })
           });
           const data = await res.json();
           if (data && data.success) {
