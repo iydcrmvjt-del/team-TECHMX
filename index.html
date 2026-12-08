@@ -3279,6 +3279,7 @@
 
       // Modal state
       let modalSelectedAssignees = ['non'];
+      let modalPrimaryAssigneeId = null;
       let modalSelectedColor = 'blue';
       let modalSelectedOptions = ['Roll A'];
       let currentModalFormat = 'long';
@@ -5864,7 +5865,7 @@
 
                     <div class="${isCollapsedMob ? 'hidden md:flex mob-collapse-hidden' : 'flex'} pt-2 border-t border-slate-100 dark:border-white/[0.07] items-center justify-between text-[11px]">
                       <span class="text-slate-400 dark:text-slate-500">${formatDailyShortThaiDate(dailySelectedDate)}</span>
-                      <button type="button" onclick="window.appActions.openCreateModalForDate('${dailySelectedDate}')" class="text-xs text-indigo-600 dark:text-indigo-400 font-bold hover:underline cursor-pointer">+ เพิ่มงานวันนี้</button>
+                      <button type="button" onclick="window.appActions.openCreateModalForDate('${dailySelectedDate}', '${member.id}')" class="text-xs text-indigo-600 dark:text-indigo-400 font-bold hover:underline cursor-pointer">+ เพิ่มงานวันนี้</button>
                     </div>
                   </div>
                 `;
@@ -5989,7 +5990,13 @@
       const renderModalAssignees = () => {
         const grid = document.getElementById('assigneesPillGrid');
         if (!grid) return;
-        grid.innerHTML = TEAM_MEMBERS.map(m => {
+        const orderedMembers = modalPrimaryAssigneeId
+          ? [
+              ...TEAM_MEMBERS.filter(m => m.id === modalPrimaryAssigneeId),
+              ...TEAM_MEMBERS.filter(m => m.id !== modalPrimaryAssigneeId)
+            ]
+          : TEAM_MEMBERS;
+        grid.innerHTML = orderedMembers.map(m => {
           const isSelected = modalSelectedAssignees.includes(m.id);
           return `
             <button type="button" onclick="window.appActions.toggleModalAssignee('${m.id}')" class="flex items-center space-x-2 p-2 sm:p-2.5 rounded-xl border text-xs font-semibold transition cursor-pointer select-none ${isSelected ? 'bg-indigo-50 dark:bg-indigo-950/70 border-indigo-500 dark:border-indigo-400 text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500/20 shadow-xs' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'}">
@@ -6346,7 +6353,7 @@
         }
       };
 
-      const openModal = (task = null, defaultDate = null, defaultDeadline = null) => {
+      const openModal = (task = null, defaultDate = null, defaultDeadline = null, defaultAssigneeId = null) => {
         const isManager = currentUserId === 'manager';
         document.getElementById('modalTitle').textContent = task ? 'แก้ไขข้อมูลงาน' : (isManager ? 'มอบหมายงานใหม่ให้ทีม' : 'เพิ่มงานใหม่');
         document.getElementById('formTaskId').value = task ? task.id : '';
@@ -6432,16 +6439,27 @@
           modalSelectedOptions = [validOptions[0]];
         }
 
+        const validMemberId = (id) => id && TEAM_MEMBERS.some(m => m.id === id) ? id : null;
+        const contextAssigneeId =
+          validMemberId(defaultAssigneeId) ||
+          (!isManager ? validMemberId(currentUserId) : null) ||
+          (activeViewTab === 'daily' && dailyMemberFilter !== 'all' ? validMemberId(dailyMemberFilter) : null) ||
+          (filterAssignee !== 'all' ? validMemberId(filterAssignee) : null);
+
         if (task && task.assigneeIds && task.assigneeIds.length > 0) {
           modalSelectedAssignees = [...task.assigneeIds];
+          modalPrimaryAssigneeId = contextAssigneeId || validMemberId(task.assigneeIds[0]);
         } else {
-          modalSelectedAssignees = [isManager ? 'non' : currentUserId];
+          const initialAssignee = contextAssigneeId || 'non';
+          modalSelectedAssignees = [initialAssignee];
+          modalPrimaryAssigneeId = contextAssigneeId;
         }
 
         modalSelectedColor = (task && task.color && TASK_COLORS[task.color]) ? task.color : 'blue';
 
         renderModalOptions();
         renderModalAssignees();
+        updateModalLeaveConflicts();
         renderColorPicker();
         if (typeof window.appActions.updateProjectModeUI === 'function') {
           window.appActions.updateProjectModeUI(false);
@@ -8740,8 +8758,8 @@ switchUser: (newUserId) => {
           const t = tasks.find(item => item.id === taskId);
           if (t) openModal(t);
         },
-        openCreateModalForDate: (dateStr) => {
-          openModal(null, dateStr, dateStr);
+        openCreateModalForDate: (dateStr, defaultAssigneeId = null) => {
+          openModal(null, dateStr, dateStr, defaultAssigneeId);
         },
         deleteTask: (taskId) => {
           if (confirm('คุณแน่ใจหรือไม่ว่าต้องการลบงานนี้?')) {
@@ -9944,7 +9962,7 @@ switchUser: (newUserId) => {
         updateModalLeaveConflicts();
       };
       document.getElementById('btnSelectOnlyMe').onclick = () => {
-        modalSelectedAssignees = [currentUserId === 'manager' ? 'non' : currentUserId];
+        modalSelectedAssignees = [modalPrimaryAssigneeId || (currentUserId === 'manager' ? 'non' : currentUserId)];
         renderModalAssignees();
         updateModalLeaveConflicts();
       };
