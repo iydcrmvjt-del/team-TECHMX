@@ -2,12 +2,12 @@
 <html lang="th" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>VDO Process Bar — Team TaskFlow Smart Sheet</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>TECHMX — VDO Process Bar (Smart Spreadsheet Pro)</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -20,8 +20,8 @@
     };
     (function () {
       try {
-        var savedTheme = localStorage.getItem('team_taskflow_theme') || 'dark';
-        if (savedTheme === 'dark') document.documentElement.classList.add('dark');
+        var t = localStorage.getItem('team_taskflow_theme') || 'dark';
+        if (t === 'dark') document.documentElement.classList.add('dark');
         else document.documentElement.classList.remove('dark');
       } catch (e) {}
     })();
@@ -29,1055 +29,958 @@
   <style>
     body {
       font-family: 'Prompt', 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
     }
     html.dark body {
       background-color: #07070b !important;
       color: #f1f5f9 !important;
     }
-    html.dark header {
-      background-color: rgba(11, 11, 16, 0.88) !important;
-      border-color: rgba(255, 255, 255, 0.08) !important;
+
+    /* Satin Solid Buttons (Matching Team TaskFlow Modern 2026) */
+    .btn-satin-primary {
+      background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 5px 14px -4px rgba(79, 70, 229, 0.52);
+      transition: transform 0.14s ease, filter 0.14s ease;
     }
-    html.dark .dark\:bg-\[\#0b1120\],
-    html.dark .dark\:bg-\[\#0b1120\]\/70 {
-      background-color: #09090d !important;
+    .btn-satin-primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .btn-satin-primary:active { transform: scale(0.97); }
+
+    .white-icon-tile {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 1.5px 3.5px rgba(0, 0, 0, 0.24);
     }
-    html.dark .dark\:bg-\[\#0d1424\] {
-      background-color: #0c0d12 !important;
-    }
-    html.dark .dark\:bg-\[\#0f172a\],
-    html.dark .dark\:bg-\[\#0f172a\]\/95,
-    html.dark .dark\:bg-\[\#0f172a\]\/70,
-    html.dark .dark\:bg-\[\#111827\] {
-      background-color: #111218 !important;
-    }
-    html.dark .dark\:bg-\[\#131b2e\],
-    html.dark .dark\:bg-slate-800,
-    html.dark .dark\:bg-slate-800\/90,
-    html.dark .dark\:bg-slate-800\/80 {
-      background-color: #171822 !important;
-    }
-    html.dark .dark\:bg-slate-700 {
-      background-color: #212332 !important;
-    }
-    html.dark .dark\:border-slate-800,
-    html.dark .dark\:border-slate-800\/90,
-    html.dark .dark\:border-slate-800\/80 {
-      border-color: rgba(255, 255, 255, 0.08) !important;
-    }
-    html.dark .dark\:border-slate-700,
-    html.dark .dark\:border-slate-700\/90,
-    html.dark .dark\:border-slate-700\/80 {
-      border-color: rgba(255, 255, 255, 0.12) !important;
-    }
-    html.dark .dark\:hover\:bg-slate-700:hover,
-    html.dark .dark\:hover\:bg-slate-800:hover {
-      background-color: #222434 !important;
-    }
+
+    /* Custom Scrollbars */
     .custom-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
     .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+    html.dark .custom-scroll::-webkit-scrollbar-thumb { background: #2a2c3c; }
+    html.dark .custom-scroll::-webkit-scrollbar-thumb:hover { background: #3f425a; }
 
-    /* Frozen Sticky Left Columns */
-    .sticky-col-idx { position: sticky; left: 0; z-index: 25; }
-    .sticky-col-prod { position: sticky; left: 42px; z-index: 25; }
-    .sticky-col-sow { position: sticky; left: 262px; z-index: 25; }
+    /* Spreadsheet Table Sticky Left Columns */
+    .sp-table { border-collapse: separate; border-spacing: 0; width: 100%; }
+    .sp-table th, .sp-table td {
+      border-right: 1px solid rgba(226, 232, 240, 0.85);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+      white-space: nowrap;
+    }
+    html.dark .sp-table th, html.dark .sp-table td {
+      border-right-color: rgba(255, 255, 255, 0.065);
+      border-bottom-color: rgba(255, 255, 255, 0.065);
+    }
+    .sticky-prod { position: sticky; left: 0; z-index: 20; }
+    .sticky-sow  { position: sticky; left: 230px; z-index: 20; }
+    .sticky-post { position: sticky; left: 320px; z-index: 20; box-shadow: 4px 0 12px -4px rgba(0, 0, 0, 0.14); }
+    html.dark .sticky-post { box-shadow: 6px 0 14px -4px rgba(0, 0, 0, 0.65); }
 
-    /* Popover animation */
+    @media (max-width: 767px) {
+      .sticky-sow, .sticky-post { position: static; box-shadow: none !important; }
+      .sticky-prod { left: 0; max-width: 175px; box-shadow: 4px 0 10px -4px rgba(0, 0, 0, 0.45); }
+    }
+
+    /* Active Cell Ring */
+    .cell-editing {
+      box-shadow: inset 0 0 0 2px #818cf8 !important;
+      background-color: rgba(99, 102, 241, 0.2) !important;
+    }
+
     @keyframes popIn {
-      from { opacity: 0; transform: translateY(6px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0; transform: translateY(5px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .popover-animate {
-      animation: popIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
+    .pop-in { animation: popIn 0.14s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-    html.dark input[type="date"]::-webkit-calendar-picker-indicator,
-    html.dark input[type="time"]::-webkit-calendar-picker-indicator {
+    html.dark input[type="date"]::-webkit-calendar-picker-indicator {
       filter: invert(0.85);
       cursor: pointer;
     }
-
-    /* Toggle Switch */
-    .toggle-track {
-      transition: background-color 0.2s ease;
-    }
-    .toggle-thumb {
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 dark:bg-[#07070b] text-slate-800 dark:text-slate-100 antialiased">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/90">
-    <div class="max-w-[1680px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Brand & Back -->
-      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-        <a href="/" title="กลับหน้าหลัก Team TaskFlow"
-           class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700/90 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition shrink-0">
+  <!-- 1. Top Header Bar (Modern 2026 Graphite Matte) -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#0e0f15]/95 backdrop-blur-md border-b border-slate-200 dark:border-white/[0.08]">
+    <div class="max-w-[1720px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="/" title="กลับหน้าปฏิทิน Team TaskFlow" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[10px] bg-slate-100 dark:bg-[#171822] hover:bg-slate-200 dark:hover:bg-[#1f2130] border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 transition shrink-0">
           <span>←</span>
-          <span class="hidden sm:inline">TaskFlow</span>
+          <span class="hidden sm:inline">ปฏิทิน</span>
         </a>
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 via-indigo-600 to-purple-600 text-white flex items-center justify-center shadow-[0_4px_14px_rgba(99,102,241,0.45)] shrink-0 text-base">
-          📊
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">Team TaskFlow • VDO Process Bar</h1>
-            <button id="syncStatusPill" onclick="openSettingsModal()"
-                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition cursor-pointer bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400">
-              <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-              <span id="syncStatusText">กำลังเชื่อมต่อชีท...</span>
-            </button>
+
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-[10px] bg-gradient-to-b from-emerald-500 to-emerald-600 text-white flex items-center justify-center text-base shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_4px_12px_-2px_rgba(16,185,129,0.45)] shrink-0">📊</div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-[15.5px] font-extrabold text-slate-900 dark:text-white leading-tight truncate">TECHMX — VDO Process Bar</h1>
+            <p class="text-[10.5px] text-slate-500 dark:text-slate-400 hidden sm:block truncate">Smart Spreadsheet Pro • สายพานผลิตวิดีโอ 19 ขั้นตอน</p>
           </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">
-            คลิกที่ช่องเพื่อแก้ไขวันที่หรือติ๊กเสร็จสีเขียว 🟢 • อัปเดตตรงเข้า Google Sheet Process Bar
-          </p>
         </div>
+
+        <span id="syncStatusPill" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-[11px] font-bold text-slate-600 dark:text-slate-300 shrink-0">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="syncLabel">กำลังโหลดชีท...</span>
+        </span>
       </div>
 
-      <!-- Right Controls: Search + Actions -->
-      <div class="flex items-center gap-2 flex-wrap">
-        <div class="relative w-44 sm:w-60">
-          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">🔍</span>
-          <input id="searchInput" type="text" oninput="renderTable()"
-                 placeholder="ค้นหาชื่อ Product..."
-                 class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-[#111827] border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
-        </div>
-
-        <button onclick="loadSheetData(true)" id="btnRefresh" title="ดึงข้อมูลล่าสุดจาก Google Sheet"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/90 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold transition cursor-pointer">
-          <span id="refreshIcon">🔄</span>
-          <span class="hidden md:inline">ซิงค์ชีท</span>
+      <!-- Header Action Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" onclick="openRowModal(null)" class="btn-satin-primary inline-flex items-center gap-1.5 text-white text-xs font-extrabold pl-1.5 pr-3 sm:pl-2 sm:pr-3.5 h-[34px] rounded-[10px] cursor-pointer">
+          <span class="white-icon-tile w-[20px] h-[20px] rounded-[6px] inline-flex items-center justify-center shrink-0">
+            <svg class="w-3.5 h-3.5 stroke-[3]" fill="none" stroke="#4f46e5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
+          </span>
+          <span>เพิ่มคลิปใหม่</span>
         </button>
 
-        <button onclick="openSettingsModal()" title="ตั้งค่า Webhook & คัดลอกโค้ด Apps Script"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/90 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold transition cursor-pointer">
-          <span>⚙️</span>
-          <span class="hidden md:inline">ตั้งค่าชีท</span>
+        <button type="button" id="btnRefresh" onclick="loadSheetData(true)" title="รีเฟรชข้อมูลล่าสุดจาก Google Sheet" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-[34px] rounded-[10px] bg-slate-100 dark:bg-[#171822] hover:bg-slate-200 dark:hover:bg-[#1f2130] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">
+          <span id="refreshIco">🔄</span>
+          <span class="hidden sm:inline">รีเฟรชชีท</span>
         </button>
 
-        <a href="https://docs.google.com/spreadsheets/d/18RAsnMjtDT4wrRRQP-RqOGljbC26C8ratxDCmPyygl8/edit?usp=sharing"
-           target="_blank" rel="noopener noreferrer"
-           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800/80 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition">
-          <span>📗</span>
-          <span class="hidden lg:inline">เปิดชีทจริง</span>
-          <span class="text-[10px]">↗</span>
+        <a id="btnOpenSheetLink" href="https://docs.google.com/spreadsheets/d/1w2R76GkgdIcX-j4Du11WGPeB3tvABLxfFuYkWWOFj7I/edit?usp=sharing" target="_blank" rel="noopener noreferrer" title="เปิด Google Sheet ต้นฉบับ" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-[34px] rounded-[10px] bg-emerald-50 dark:bg-emerald-500/12 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 border border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition">
+          <span>↗</span>
+          <span class="hidden md:inline">เปิดชีทต้นฉบับ</span>
         </a>
 
-        <button onclick="toggleTheme()" id="btnTheme" title="สลับโหมดมืด/สว่าง"
-                class="p-1.5 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/90 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs cursor-pointer transition">
-          🌙
-        </button>
+        <button type="button" id="btnTheme" onclick="toggleTheme()" title="สลับโหมดมืด / สว่าง" class="w-[34px] h-[34px] rounded-[10px] bg-slate-100 dark:bg-[#171822] hover:bg-slate-200 dark:hover:bg-[#1f2130] border border-slate-200 dark:border-white/10 text-sm inline-flex items-center justify-center transition cursor-pointer">🌙</button>
+
+        <button type="button" onclick="openSettingsModal()" title="ตั้งค่าการซิงค์ Google Apps Script" class="w-[34px] h-[34px] rounded-[10px] bg-slate-100 dark:bg-[#171822] hover:bg-slate-200 dark:hover:bg-[#1f2130] border border-slate-200 dark:border-white/10 text-sm inline-flex items-center justify-center transition cursor-pointer">⚙️</button>
       </div>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-[1680px] w-full mx-auto px-3 sm:px-6 py-4 space-y-3.5">
+  <!-- 2. Smart Control & Filter Dock (2 Compact Rows) -->
+  <section class="bg-slate-50/90 dark:bg-[#0b0c12] border-b border-slate-200 dark:border-white/[0.08]">
+    <div class="max-w-[1720px] mx-auto px-3 sm:px-5 py-2.5 space-y-2">
+      <!-- Row 1: Month Tabs | SOW Chips | Search -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="monthTabsWrap" class="inline-flex items-center gap-1 p-1 rounded-[11px] bg-slate-200/70 dark:bg-[#07070b] border border-slate-200 dark:border-white/[0.08] overflow-x-auto max-w-full custom-scroll"></div>
 
-    <!-- Warning Banner if Apps Script needs update -->
-    <div id="appsScriptBanner" class="hidden rounded-2xl border border-amber-300 dark:border-amber-700/80 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-      <div class="flex items-start gap-2.5">
-        <span class="text-base shrink-0">⚠️</span>
-        <div>
-          <div class="font-bold text-amber-800 dark:text-amber-300">กำลังแสดงข้อมูลจาก Google Sheet (โหมดอ่านสำรอง) — ต้องอัปเดตโค้ด Apps Script เพื่อเปิดซิงค์เขียน/สีเขียว 2 ทาง</div>
-          <div id="appsScriptBannerMsg" class="text-amber-700/90 dark:text-amber-200/80 mt-0.5"></div>
+        <div class="flex flex-wrap items-center gap-1.5 flex-1 sm:flex-initial justify-end">
+          <div id="sowChipsWrap" class="flex items-center gap-1 overflow-x-auto custom-scroll"></div>
+          <div class="relative w-full sm:w-56">
+            <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs opacity-60">🔍</span>
+            <input id="searchInput" type="text" oninput="onSearchChange(this.value)" placeholder="ค้นหาชื่อสินค้า / แบรนด์..." class="w-full h-[32px] pl-8 pr-7 rounded-[9px] bg-white dark:bg-[#14151f] border border-slate-200 dark:border-white/10 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="btnClearSearch" type="button" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-200 cursor-pointer">✕</button>
+          </div>
         </div>
       </div>
-      <button onclick="openSettingsModal()"
-              class="self-start sm:self-auto px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs shrink-0 transition cursor-pointer shadow-xs">
-        📋 คัดลอกโค้ด Apps Script ใหม่
-      </button>
-    </div>
 
-    <!-- Filter Chips & Add Project Row -->
-    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-      <!-- Left: SOW Filters + Phase Filters -->
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- SOW Pills -->
-        <div id="sowFilterBar" class="flex items-center gap-1.5 flex-wrap"></div>
-
-        <span class="hidden sm:inline-block h-5 w-px bg-slate-200 dark:bg-slate-800 mx-1"></span>
-
-        <!-- Phase Filter Pills -->
-        <div id="phaseFilterBar" class="flex items-center gap-1.5 flex-wrap"></div>
-      </div>
-
-      <!-- Right: Stats + New Project Button -->
-      <div class="flex items-center justify-between lg:justify-end gap-3 shrink-0">
-        <div id="miniStats" class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-3"></div>
-        <button onclick="openAddProjectModal()"
-                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-[0_6px_18px_-3px_rgba(99,102,241,0.55)] active:scale-95 transition cursor-pointer">
-          <span class="text-sm leading-none">＋</span>
-          <span>เพิ่มโปรเจกต์ใหม่</span>
-        </button>
+      <!-- Row 2: 4-Phase Collapse Toggles + Focus Preset + Live KPIs -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-white/[0.06]">
+        <div id="phaseTogglesWrap" class="flex items-center gap-1.5 overflow-x-auto max-w-full custom-scroll pb-0.5"></div>
+        <div id="kpiSummaryWrap" class="flex items-center gap-2.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium shrink-0"></div>
       </div>
     </div>
+  </section>
 
-    <!-- Smart Sheet Table Container -->
-    <section class="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#111827] shadow-xl overflow-hidden">
-      <div id="tableWrapper" class="overflow-x-auto custom-scroll relative min-h-[360px]">
-        <!-- Loading State -->
-        <div id="loadingState" class="py-20 text-center space-y-2 text-slate-400 text-xs">
-          <div class="text-2xl animate-spin inline-block">⏳</div>
-          <div>กำลังโหลดข้อมูลจาก Google Sheet Process Bar...</div>
-        </div>
-        <!-- Table renders here -->
-        <table id="sheetTable" class="hidden w-full border-collapse text-xs"></table>
+  <!-- 3. Smart Spreadsheet Pro Table Area -->
+  <main class="flex-1 max-w-[1720px] w-full mx-auto px-2 sm:px-5 py-3 sm:py-4">
+    <div class="bg-white dark:bg-[#111218] rounded-2xl border border-slate-200 dark:border-white/[0.09] shadow-sm dark:shadow-[0_14px_36px_-14px_rgba(0,0,0,0.8)] overflow-hidden">
+      <div id="tableScrollWrap" class="overflow-x-auto custom-scroll max-h-[calc(100vh-225px)] overflow-y-auto">
+        <table class="sp-table text-[11px]">
+          <thead id="sheetThead" class="sticky top-0 z-25"></thead>
+          <tbody id="sheetTbody">
+            <tr>
+              <td colspan="19" class="py-16 text-center text-slate-400 text-sm">⏳ กำลังดึงข้อมูลจาก Google Sheet «VDO Process bar»...</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-
-      <!-- Table Footer Tip -->
-      <div class="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800/90 bg-slate-50/80 dark:bg-[#0d1424] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-        <div class="flex flex-wrap items-center gap-4">
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-3.5 h-3.5 rounded bg-emerald-500/25 border border-emerald-500/60 inline-flex items-center justify-center text-[9px] text-emerald-400 font-bold">✓</span>
-            <span>สีเขียว = เสร็จแล้ว (ซิงค์สีจริงกับ Google Sheet)</span>
-          </span>
-          <span>💡 <strong>คลิกที่ช่อง</strong> = เปิดกล่องแก้วันที่ &amp; ติ๊กเสร็จ</span>
-          <span>⚡ <strong>ดับเบิลคลิกที่ช่อง</strong> = สลับสีเขียวทันที</span>
-        </div>
-        <span id="lastSyncedLabel" class="font-mono text-[10.5px]"></span>
-      </div>
-    </section>
-
+    </div>
   </main>
 
-  <!-- Floating Quick-Edit Popover (matches Design #2) -->
-  <div id="cellPopover" class="fixed z-50 hidden w-72 sm:w-80 rounded-2xl border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-[#131b2e] shadow-[0_20px_50px_-10px_rgba(0,0,0,0.65)] popover-animate overflow-hidden">
-    <!-- Popover Header -->
-    <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50/70 dark:bg-[#0f172a]/70">
+  <!-- 4. Floating Quick-Edit Cell Popover -->
+  <div id="cellPopover" class="hidden fixed z-50 w-[320px] max-w-[calc(100vw-24px)] bg-white dark:bg-[#14151f] border border-indigo-300 dark:border-indigo-400/50 rounded-2xl p-3.5 shadow-[0_24px_50px_-10px_rgba(0,0,0,0.45)] dark:shadow-[0_24px_54px_-10px_rgba(0,0,0,0.92)] pop-in space-y-2.5">
+    <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-100 dark:border-white/[0.08]">
       <div class="min-w-0">
-        <div id="popTitle" class="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 truncate"></div>
-        <div id="popSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5"></div>
+        <div id="popProduct" class="text-xs font-extrabold text-slate-900 dark:text-white truncate"></div>
+        <div id="popColLabel" class="text-[10.5px] font-bold text-indigo-600 dark:text-indigo-300"></div>
       </div>
-      <button type="button" onclick="closePopover()" class="w-7 h-7 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center justify-center text-xs cursor-pointer transition">✕</button>
+      <button type="button" onclick="closePopover()" class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-slate-300 text-xs font-bold flex items-center justify-center cursor-pointer">✕</button>
     </div>
 
-    <!-- Popover Body -->
-    <div class="p-4 space-y-3.5 text-xs">
-      <!-- Mark Done Toggle Switch -->
-      <div onclick="togglePopDone()"
-           class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#0b1120]/70 cursor-pointer select-none hover:border-emerald-500/50 transition">
-        <div class="flex items-center gap-2.5">
-          <!-- Switch Track -->
-          <div id="popToggleTrack" class="toggle-track w-10 h-5 rounded-full bg-slate-300 dark:bg-slate-700 p-0.5 flex items-center">
-            <div id="popToggleThumb" class="toggle-thumb w-4 h-4 rounded-full bg-white shadow-xs"></div>
-          </div>
-          <div>
-            <div class="font-bold text-slate-800 dark:text-slate-100">เสร็จแล้ว (Mark Done)</div>
-            <div class="text-[10px] text-slate-500 dark:text-slate-400">เปลี่ยนสีช่องในชีทเป็นสีเขียว 🟢</div>
-          </div>
-        </div>
-        <span id="popDoneBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full"></span>
-      </div>
+    <!-- Value Input + Native Date Picker -->
+    <div class="flex items-center gap-1.5">
+      <input id="popValueInput" type="text" placeholder="เช่น 11 ธ.ค. หรือ 8-11 Dec" class="flex-1 h-9 px-2.5 rounded-[10px] bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-indigo-400/40 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <label title="เลือกจากปฏิทิน" class="relative w-9 h-9 rounded-[10px] bg-slate-100 dark:bg-[#1c1d2a] border border-slate-200 dark:border-white/10 flex items-center justify-center cursor-pointer shrink-0 hover:bg-slate-200 dark:hover:bg-[#252738]">
+        <span class="text-sm">📅</span>
+        <input id="popDatePicker" type="date" onchange="onPopDatePicked(this.value)" class="absolute inset-0 opacity-0 cursor-pointer" />
+      </label>
+    </div>
 
-      <!-- Start / End Date Picker -->
-      <div class="space-y-1.5">
-        <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">เลือกวันเริ่ม / วันจบ (Start / End Date)</label>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <input id="popStartDate" type="date" oninput="onPopDateInput()"
-                   class="w-full px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#0b1120] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-[11px] focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-          <div>
-            <input id="popEndDate" type="date" oninput="onPopDateInput()"
-                   class="w-full px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#0b1120] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-[11px] focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-        </div>
+    <!-- Optional Range Helper (Hidden until toggled) -->
+    <div id="popRangeBox" class="hidden p-2 rounded-xl bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-white/10 space-y-1.5">
+      <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400">เลือกช่วงวัน (เริ่ม → จบ)</div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <input id="popRangeStart" type="date" class="h-8 px-2 rounded-lg bg-white dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-[11px] text-slate-800 dark:text-white" />
+        <input id="popRangeEnd" type="date" class="h-8 px-2 rounded-lg bg-white dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-[11px] text-slate-800 dark:text-white" />
       </div>
+      <button type="button" onclick="applyPopRange()" class="w-full py-1 rounded-lg bg-indigo-600 text-white text-[10.5px] font-bold cursor-pointer">ใส่ช่วงวันนี้</button>
+    </div>
 
-      <!-- Text Value Preview / Manual Edit -->
-      <div class="space-y-1">
-        <div class="flex items-center justify-between">
-          <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">ข้อความในช่อง (พิมพ์แก้ตรงนี้ได้)</label>
-          <button type="button" onclick="clearPopInputs()" class="text-[10.5px] text-rose-500 hover:underline cursor-pointer">ล้างช่อง</button>
-        </div>
-        <input id="popTextValue" type="text" placeholder="เช่น 23 Dec หรือ 24-29 Dec"
-               onkeydown="if(event.key==='Enter'){event.preventDefault();savePopover();}"
-               class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#0b1120] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-      </div>
+    <!-- 4 Quick Preset Buttons -->
+    <div class="grid grid-cols-4 gap-1.5">
+      <button type="button" onclick="setPopPreset('today')" class="py-1.5 px-1 rounded-[8px] bg-slate-100 dark:bg-[#1c1d2a] hover:bg-slate-200 dark:hover:bg-[#26283a] border border-slate-200 dark:border-white/10 text-[10px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer">📅 วันนี้</button>
+      <button type="button" onclick="togglePopRange()" class="py-1.5 px-1 rounded-[8px] bg-slate-100 dark:bg-[#1c1d2a] hover:bg-slate-200 dark:hover:bg-[#26283a] border border-slate-200 dark:border-white/10 text-[10px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer">📆 ช่วงวัน</button>
+      <button type="button" onclick="setPopPreset('barter')" class="py-1.5 px-1 rounded-[8px] bg-amber-50 dark:bg-amber-500/12 hover:bg-amber-100 dark:hover:bg-amber-500/20 border border-amber-200 dark:border-amber-400/35 text-[10px] font-bold text-amber-700 dark:text-amber-300 cursor-pointer">🎁 barter</button>
+      <button type="button" onclick="setPopPreset('clear')" class="py-1.5 px-1 rounded-[8px] bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 border border-rose-200 dark:border-rose-400/30 text-[10px] font-bold text-rose-600 dark:text-rose-300 cursor-pointer">🧹 ล้างค่า</button>
+    </div>
 
-      <!-- Save & Sync Button -->
-      <button id="btnPopSave" type="button" onclick="savePopover()"
-              class="w-full py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-[0_6px_16px_-2px_rgba(99,102,241,0.5)] active:scale-[0.98] transition cursor-pointer flex items-center justify-center gap-1.5">
-        <span>💾</span>
-        <span>Save &amp; Sync ลง Google Sheet</span>
-      </button>
+    <!-- Done Toggle Switch -->
+    <label class="flex items-center justify-between px-3 py-2 rounded-[10px] bg-emerald-50 dark:bg-emerald-500/12 border border-emerald-200 dark:border-emerald-400/35 cursor-pointer select-none">
+      <span class="text-[11px] font-bold text-emerald-800 dark:text-emerald-300">✅ เสร็จแล้ว (ไฮไลต์สีเขียว)</span>
+      <input id="popDoneToggle" type="checkbox" class="sr-only peer" />
+      <div class="w-9 h-5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4"></div>
+    </label>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-2 pt-0.5">
+      <button type="button" onclick="closePopover()" class="flex-1 h-8 rounded-[9px] bg-slate-100 dark:bg-[#1c1d2a] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 text-xs font-bold cursor-pointer">ยกเลิก</button>
+      <button type="button" onclick="savePopoverCell()" class="flex-[2] h-8 rounded-[9px] btn-satin-primary text-white text-xs font-extrabold cursor-pointer">💾 บันทึก</button>
     </div>
   </div>
 
-  <!-- Add / Edit Row Metadata Modal -->
-  <div id="rowModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
-    <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden popover-animate">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 id="rowModalTitle" class="text-sm sm:text-base font-bold">＋ เพิ่มโปรเจกต์ใหม่เข้า Google Sheet</h3>
-        <button type="button" onclick="closeRowModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 cursor-pointer">✕</button>
+  <!-- 5. Add / Edit Clip Row Modal -->
+  <div id="rowModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs items-center justify-center p-4" onclick="if(event.target===this) closeRowModal()">
+    <div class="bg-white dark:bg-[#111218] border border-slate-200 dark:border-white/12 rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-4 pop-in">
+      <div class="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-white/[0.08]">
+        <h3 id="rowModalTitle" class="text-sm font-extrabold text-slate-900 dark:text-white">➕ เพิ่มคลิปใหม่ลง Process Bar</h3>
+        <button type="button" onclick="closeRowModal()" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-[#171822] text-slate-500 dark:text-slate-300 text-xs font-bold cursor-pointer">✕</button>
       </div>
 
-      <form onsubmit="submitRowModal(event)" class="p-5 space-y-4 text-xs">
-        <input type="hidden" id="rowModalIndex" value="" />
+      <div class="space-y-3 text-xs">
         <div>
-          <label class="block font-semibold text-slate-700 dark:text-slate-200 mb-1.5">ชื่อ Product / โปรเจกต์ <span class="text-rose-500">*</span></label>
-          <input id="rowProduct" type="text" required placeholder="เช่น Game Space REDMAGIC"
-                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0b1120] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">ชื่อสินค้า / คลิป (Product) *</label>
+          <input id="rmProduct" type="text" placeholder="เช่น iPhone 18 Pro Max (Review)" class="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
 
-        <div>
-          <label class="block font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Scope of Work (SOW)</label>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="rowSowPicker">
-            <button type="button" data-sow="Buy" onclick="selectRowSow('Buy')" class="sow-opt px-2.5 py-2 rounded-xl border font-bold cursor-pointer transition">💼 Buy</button>
-            <button type="button" data-sow="Barter" onclick="selectRowSow('Barter')" class="sow-opt px-2.5 py-2 rounded-xl border font-bold cursor-pointer transition">🤝 Barter</button>
-            <button type="button" data-sow="Barter+Buy" onclick="selectRowSow('Barter+Buy')" class="sow-opt px-2.5 py-2 rounded-xl border font-bold cursor-pointer transition">⚡ Barter+Buy</button>
-            <button type="button" data-sow="Organic" onclick="selectRowSow('Organic')" class="sow-opt px-2.5 py-2 rounded-xl border font-bold cursor-pointer transition">🌿 Organic</button>
-          </div>
-          <input type="hidden" id="rowSow" value="Buy" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block font-semibold text-slate-700 dark:text-slate-200 mb-1.5">วันโพสต์ (Post Date)</label>
-            <input id="rowPostDatePicker" type="date" onchange="if(this.value) document.getElementById('rowPostDate').value = formatEngDate(this.value);"
-                   class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1120] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 mb-1.5" />
-            <input id="rowPostDate" type="text" placeholder="เช่น 30 Dec"
-                   class="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0b1120] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-[11px]" />
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Type of SOW</label>
+            <select id="rmSow" class="w-full h-9 px-2.5 rounded-xl bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Buy">💼 Buy</option>
+              <option value="Barter+Buy">🤝 Barter+Buy</option>
+              <option value="Barter">🎁 Barter</option>
+              <option value="Organic">🌱 Organic</option>
+            </select>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 dark:text-slate-200 mb-1.5">เวลาโพสต์ (Post Time)</label>
-            <input id="rowPostTimePicker" type="time" value="19:00" onchange="if(this.value) document.getElementById('rowPostTime').value = formatTime12(this.value);"
-                   class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1120] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 mb-1.5" />
-            <input id="rowPostTime" type="text" placeholder="เช่น 7:00 PM" value="7:00 PM"
-                   class="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0b1120] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-[11px]" />
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">กลุ่มเดือน / คิว</label>
+            <select id="rmMonth" class="w-full h-9 px-2.5 rounded-xl bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
           </div>
         </div>
 
-        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-          <button id="btnDeleteRow" type="button" onclick="confirmDeleteRow()"
-                  class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 cursor-pointer transition">
-            🗑️ ลบแถวนี้
-          </button>
-          <div class="flex items-center gap-2 ml-auto">
-            <button type="button" onclick="closeRowModal()"
-                    class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer">ยกเลิก</button>
-            <button id="btnRowSubmit" type="submit"
-                    class="px-4 py-2 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-500 cursor-pointer transition shadow-sm">
-              บันทึกเข้าชีท
-            </button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Post Date (วันออนแอร์)</label>
+            <input id="rmPostDate" type="text" placeholder="เช่น 20 ธ.ค." class="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Settings & Apps Script Modal -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
-    <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden popover-animate">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <div>
-          <h3 class="text-sm sm:text-base font-bold">⚙️ ตั้งค่าการเชื่อมต่อ Google Sheet (2-Way Sync)</h3>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">เชื่อมตารางเว็บนี้กับ Google Sheet Process Bar โดยตรง</p>
-        </div>
-        <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 cursor-pointer">✕</button>
-      </div>
-
-      <div class="p-5 space-y-4 text-xs max-h-[75vh] overflow-y-auto custom-scroll">
-        <div>
-          <label class="block font-semibold mb-1.5">Google Apps Script Webhook URL</label>
-          <div class="flex gap-2">
-            <input id="settingsWebhookUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-                   class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0b1120] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-mono text-[11px]" />
-            <button type="button" onclick="saveWebhookUrl()"
-                    class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold cursor-pointer shrink-0">บันทึก</button>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Post Time</label>
+            <input id="rmPostTime" type="text" placeholder="เช่น 7:00 PM" class="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
-          <div class="flex items-center gap-2 mt-2">
-            <button type="button" onclick="testWebhookConnection()"
-                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold cursor-pointer">
-              🧪 ทดสอบเชื่อมต่อ Webhook
-            </button>
-            <span id="testWebhookResult" class="text-[11px]"></span>
-          </div>
-        </div>
-
-        <div class="p-4 rounded-xl border border-indigo-200 dark:border-indigo-900/70 bg-indigo-50/50 dark:bg-indigo-950/30 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="font-bold text-indigo-900 dark:text-indigo-200">📋 โค้ด Google Apps Script ฉบับสมบูรณ์ (2-Way Sync + สีเขียว)</div>
-            <button type="button" onclick="copyAppsScript()"
-                    class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold cursor-pointer shadow-xs shrink-0">
-              📋 คัดลอกโค้ดทั้งหมด
-            </button>
-          </div>
-          <ol class="list-decimal list-inside space-y-1 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-            <li>เปิด Google Sheet ➔ เมนู <strong>ส่วนขยาย (Extensions)</strong> ➔ <strong>Apps Script</strong></li>
-            <li>กด <strong>Cmd+A / Ctrl+A</strong> ลบโค้ดเก่าทั้งหมด แล้ววางโค้ดที่คัดลอกลงไปแทน ➔ กด <strong>Save (💾)</strong></li>
-            <li>กดปุ่ม <strong>ทำให้ใช้งานได้ (Deploy)</strong> ➔ <strong>จัดการการทำให้ใช้งานได้</strong> ➔ กดดินสอ ✏️ ➔ เปลี่ยนเวอร์ชันเป็น <strong>เวอร์ชันใหม่</strong> ➔ กด <strong>ทำให้ใช้งานได้</strong></li>
-          </ol>
         </div>
       </div>
 
-      <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-end">
-        <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold text-xs cursor-pointer">ปิด</button>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-white/[0.08]">
+        <button id="btnDeleteRowModal" type="button" onclick="deleteEditingRow()" class="hidden px-3 h-9 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/35 text-rose-600 dark:text-rose-300 text-xs font-bold cursor-pointer">🗑️ ลบแถว</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="closeRowModal()" class="px-4 h-9 rounded-xl bg-slate-100 dark:bg-[#171822] text-slate-600 dark:text-slate-300 text-xs font-bold cursor-pointer">ยกเลิก</button>
+          <button type="button" onclick="saveRowModal()" class="px-5 h-9 rounded-xl btn-satin-primary text-white text-xs font-extrabold cursor-pointer">💾 บันทึก</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl border shadow-2xl text-xs font-semibold transition-all"></div>
+  <!-- 6. Settings Modal (Optional Apps Script 2-Way Write Back to Google Sheet) -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs items-center justify-center p-4" onclick="if(event.target===this) closeSettingsModal()">
+    <div class="bg-white dark:bg-[#111218] border border-slate-200 dark:border-white/12 rounded-2xl w-full max-w-lg p-5 shadow-2xl space-y-4 pop-in">
+      <div class="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-white/[0.08]">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">⚙️ ตั้งค่าการเชื่อมต่อ Google Sheet</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">ชีทปัจจุบัน: TECHMX - VDO Process Bar (แยกอิสระจากปฏิทิน)</p>
+        </div>
+        <button type="button" onclick="closeSettingsModal()" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-[#171822] text-slate-500 dark:text-slate-300 text-xs font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-400/30 text-[11.5px] text-emerald-800 dark:text-emerald-200 leading-relaxed">
+        ✅ <strong>พร้อมใช้งานทันที:</strong> หน้าเว็บดึงข้อมูลจากชีทและบันทึกการแก้ไขลง <strong>Cloudflare D1</strong> ให้ทุกเครื่องอัตโนมัติ (หากต้องการให้เขียนทับกลับลงไฟล์ Google Sheet ด้วย สามารถวาง Apps Script Webhook URL ด้านล่างได้ครับ)
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <label class="block font-bold text-slate-700 dark:text-slate-300">Apps Script Webhook URL (สำหรับเขียนกลับลงชีท — ไม่บังคับ)</label>
+        <input id="settingsWebhookUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full h-9 px-3 rounded-xl bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <div id="testWebhookResult" class="text-[11px] min-h-[16px]"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-white/[0.08]">
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="copyAppsScript()" class="px-3 h-8 rounded-lg bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-[11px] font-bold cursor-pointer">📋 คัดลอก Apps Script</button>
+          <button type="button" onclick="testWebhookConnection()" class="px-3 h-8 rounded-lg bg-sky-50 dark:bg-sky-500/12 border border-sky-200 dark:border-sky-400/30 text-sky-700 dark:text-sky-300 text-[11px] font-bold cursor-pointer">⚡ ทดสอบ</button>
+        </div>
+        <button type="button" onclick="saveWebhookUrl()" class="px-4 h-8 rounded-lg btn-satin-primary text-white text-xs font-extrabold cursor-pointer">💾 บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastWrap" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none max-w-sm"></div>
 
   <script>
-    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const THAI_SHORT_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    const ENG_SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-    // 4 Phase groups mapping exactly to columns E..S (colIndex 5..19 in 1-based Google Sheet)
     const PHASES = [
       {
         id: 'deal',
-        name: '1. ดีล & รับของ',
-        short: 'ดีล & รับของ',
-        headerBg: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-b-2 border-sky-500/60',
+        label: '🤝 ดีล & ของถึง',
+        shortLabel: 'ดีล & ของถึง',
+        headerCls: 'bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300',
+        pillOnCls: 'bg-sky-50 dark:bg-sky-500/15 border-sky-300 dark:border-sky-400/40 text-sky-700 dark:text-sky-300',
         cols: [
-          { col: 5, label: 'ลูกค้าสอบถาม', short: 'สอบถาม' },
-          { col: 6, label: 'ลูกค้าซื้องาน', short: 'ซื้องาน' },
-          { col: 7, label: 'แบรนด์ส่ง Brief', short: 'ส่ง Brief' },
-          { col: 8, label: 'ของถึง CNX', short: 'ถึง CNX' },
-          { col: 9, label: 'ของถึง BKK', short: 'ถึง BKK' }
+          { col: 5, label: 'สอบถาม' },
+          { col: 6, label: 'ซื้องาน' },
+          { col: 7, label: 'ส่ง Brief' },
+          { col: 8, label: 'ถึง CNX' },
+          { col: 9, label: 'ถึง BKK' }
         ]
       },
       {
         id: 'script',
-        name: '2. บท & สคริปต์',
-        short: 'บท & สคริปต์',
-        headerBg: 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-b-2 border-violet-500/60',
+        label: '📝 สคริปต์',
+        shortLabel: 'สคริปต์',
+        headerCls: 'bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300',
+        pillOnCls: 'bg-purple-50 dark:bg-purple-500/15 border-purple-300 dark:border-purple-400/40 text-purple-700 dark:text-purple-300',
         cols: [
-          { col: 10, label: 'Storyline ส่ง', short: 'Storyline' },
-          { col: 11, label: 'Final Storyline', short: 'Final' },
-          { col: 12, label: 'Script Review', short: 'Review' }
+          { col: 10, label: 'Storyline' },
+          { col: 11, label: 'Final Story' },
+          { col: 12, label: 'Review' }
         ]
       },
       {
-        id: 'shoot',
-        name: '3. ถ่ายทำ',
-        short: 'ถ่ายทำ',
-        headerBg: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-b-2 border-amber-500/60',
+        id: 'prod',
+        label: '🎥 ถ่ายทำ',
+        shortLabel: 'ถ่ายทำ',
+        headerCls: 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300',
+        pillOnCls: 'bg-amber-50 dark:bg-amber-500/15 border-amber-300 dark:border-amber-400/40 text-amber-800 dark:text-amber-300',
         cols: [
-          { col: 13, label: 'ถ่าย Roll A', short: 'Roll A' },
-          { col: 14, label: 'ถ่าย Roll B', short: 'Roll B' },
-          { col: 15, label: 'ออกกอง', short: 'ออกกอง' }
+          { col: 13, label: 'Roll A' },
+          { col: 14, label: 'Roll B' },
+          { col: 15, label: 'ออกกอง' }
         ]
       },
       {
         id: 'post',
-        name: '4. ตัดต่อ & ปล่อยงาน',
-        short: 'ตัดต่อ & ปล่อย',
-        headerBg: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-b-2 border-emerald-500/60',
+        label: '🎬 ตัดต่อ & ส่งมอบ',
+        shortLabel: 'ตัดต่อ & ส่ง',
+        headerCls: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300',
+        pillOnCls: 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-400/40 text-emerald-800 dark:text-emerald-300',
         cols: [
-          { col: 16, label: 'ตัดต่อ', short: 'ตัดต่อ' },
-          { col: 17, label: 'ส่ง Draft+caption', short: 'Draft+Cap' },
-          { col: 18, label: 'ปกงาน', short: 'ปกงาน' },
-          { col: 19, label: 'All Process Finish', short: 'Finish' }
+          { col: 16, label: 'ตัดต่อ' },
+          { col: 17, label: 'Draft+Cap' },
+          { col: 18, label: 'ปกงาน' },
+          { col: 19, label: 'Finish' }
         ]
       }
     ];
 
-    const ALL_PROCESS_COLS = PHASES.flatMap(p => p.cols);
-
-    // State
-    let sheetRows = []; // [{ rowIndex, product, sow, postDate, postTime, cells: { [col]: { value, done, bg } } }]
+    let allRows = [];
     let webhookUrl = '';
-    let sowFilter = 'ALL';
-    let phaseFilter = 'ALL';
-    let activePop = null; // { rowIndex, colIndex, cellEl, done }
-    let toastTimer = null;
+    let spreadsheetUrl = 'https://docs.google.com/spreadsheets/d/1w2R76GkgdIcX-j4Du11WGPeB3tvABLxfFuYkWWOFj7I/edit?usp=sharing';
+    let selectedMonth = 'ALL';
+    let selectedSow = 'ALL';
+    let searchQuery = '';
+    let visiblePhases = { deal: true, script: true, prod: true, post: true };
+    let activePopover = null; // { rowIndex, colIndex, cellEl }
+    let editingRowIndex = null;
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    try {
+      const savedPhases = JSON.parse(localStorage.getItem('techmx_pb_phases') || 'null');
+      if (savedPhases && typeof savedPhases === 'object') {
+        visiblePhases = { ...visiblePhases, ...savedPhases };
+      }
+    } catch (e) {}
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
     }
 
-    function formatEngDate(isoStr) {
-      if (!isoStr) return '';
-      const p = isoStr.split('-');
-      if (p.length !== 3) return isoStr;
-      const d = parseInt(p[2], 10);
-      const m = parseInt(p[1], 10);
-      if (m >= 1 && m <= 12) return `${d} ${MONTHS[m - 1]}`;
-      return isoStr;
-    }
-
-    function formatTime12(tStr) {
-      if (!tStr) return '';
-      const p = tStr.split(':');
-      if (p.length < 2) return tStr;
-      let h = parseInt(p[0], 10);
-      const ampm = h >= 12 ? 'PM' : 'AM';
-      h = h % 12;
-      if (h === 0) h = 12;
-      return `${h}:${p[1]} ${ampm}`;
-    }
-
-    function showToast(msg, type = 'success') {
-      const el = document.getElementById('toast');
-      const styles = {
-        success: 'bg-white dark:bg-[#0f1f1a] border-emerald-400 dark:border-emerald-600 text-emerald-800 dark:text-emerald-200',
-        error: 'bg-white dark:bg-[#231218] border-rose-400 dark:border-rose-600 text-rose-800 dark:text-rose-200',
-        info: 'bg-white dark:bg-[#131b2e] border-indigo-400 dark:border-indigo-600 text-slate-800 dark:text-slate-100'
-      };
-      el.className = `fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-2.5 rounded-xl border shadow-2xl text-xs font-semibold ${styles[type] || styles.info}`;
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toastWrap');
+      if (!wrap) return;
+      const el = document.createElement('div');
+      const cls = type === 'success'
+        ? 'bg-emerald-600 text-white border-emerald-400/40'
+        : (type === 'error' ? 'bg-rose-600 text-white border-rose-400/40' : 'bg-slate-900 dark:bg-[#171822] text-white border-white/15');
+      el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border text-xs font-bold shadow-xl pop-in ${cls}`;
       el.textContent = msg;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.classList.add('hidden'); }, 3200);
+      wrap.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2800);
     }
 
+    function formatTodayThai() {
+      const d = new Date();
+      return `${d.getDate()} ${THAI_SHORT_MONTHS[d.getMonth()]}`;
+    }
+
+    function formatIsoToThai(iso) {
+      if (!iso) return '';
+      const parts = iso.split('-').map(Number);
+      if (parts.length !== 3) return iso;
+      return `${parts[2]} ${THAI_SHORT_MONTHS[parts[1] - 1]}`;
+    }
+
+    function computeRowProgress(row) {
+      const cells = row.cells || {};
+      const finishCell = cells[19];
+      if (finishCell && (finishCell.done || (finishCell.value && finishCell.value.trim() !== ''))) {
+        return 100;
+      }
+      // Track core pipeline steps that have value or done
+      const coreCols = [7, 8, 10, 11, 12, 13, 14, 16, 17, 18, 19];
+      let filled = 0;
+      let done = 0;
+      coreCols.forEach(c => {
+        const cell = cells[c];
+        if (!cell) return;
+        const v = String(cell.value || '').trim();
+        if (v !== '' || cell.done) filled++;
+        if (cell.done) done++;
+      });
+      if (done > 0) return Math.min(95, Math.round((done / Math.max(filled, 6)) * 100));
+      if (filled === 0) return 0;
+      return Math.min(90, Math.round((filled / coreCols.length) * 100));
+    }
+
+    function renderSowBadge(sow) {
+      const s = String(sow || '').trim();
+      if (!s) return '<span class="text-slate-400 dark:text-slate-600">—</span>';
+      const low = s.toLowerCase();
+      if (low === 'buy') return '<span class="inline-flex px-2 py-0.5 rounded-[6px] text-[10px] font-extrabold bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-xs">Buy</span>';
+      if (low.includes('barter') && low.includes('buy')) return '<span class="inline-flex px-2 py-0.5 rounded-[6px] text-[10px] font-extrabold bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-xs">Barter+Buy</span>';
+      if (low === 'barter') return '<span class="inline-flex px-2 py-0.5 rounded-[6px] text-[10px] font-extrabold bg-gradient-to-b from-amber-400 to-amber-500 text-slate-950 shadow-xs">Barter</span>';
+      if (low === 'organic') return '<span class="inline-flex px-2 py-0.5 rounded-[6px] text-[10px] font-bold bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-white/15 text-slate-700 dark:text-slate-300">Organic</span>';
+      return `<span class="inline-flex px-2 py-0.5 rounded-[6px] text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(s)}</span>`;
+    }
+
+    function getMonthGroupsOrdered() {
+      const seen = [];
+      allRows.forEach(r => {
+        const g = r.monthGroup || 'อื่นๆ';
+        if (!seen.includes(g)) seen.push(g);
+      });
+      return seen;
+    }
+
+    function shortMonthLabel(g) {
+      if (g === 'Waiting') return '⏳ Waiting';
+      const map = {
+        'มกราคม': 'ม.ค.', 'กุมภาพันธ์': 'ก.พ.', 'มีนาคม': 'มี.ค.', 'เมษายน': 'เม.ย.',
+        'พฤษภาคม': 'พ.ค.', 'มิถุนายน': 'มิ.ย.', 'กรกฎาคม': 'ก.ค.', 'สิงหาคม': 'ส.ค.',
+        'กันยายน': 'ก.ย.', 'ตุลาคม': 'ต.ค.', 'พฤศจิกายน': 'พ.ย.', 'ธันวาคม': 'ธ.ค.'
+      };
+      const m = g.match(/^(\S+)\s+(\d{4})$/);
+      if (m && map[m[1]]) {
+        const beShort = String((parseInt(m[2], 10) + 543) % 100);
+        return `${map[m[1]]} ${beShort}`;
+      }
+      return g;
+    }
+
+    function getFilteredRows() {
+      return allRows.filter(r => {
+        if (selectedMonth !== 'ALL' && (r.monthGroup || '') !== selectedMonth) return false;
+        if (selectedSow !== 'ALL') {
+          const s = String(r.sow || '').trim().toLowerCase();
+          if (selectedSow === 'Buy' && s !== 'buy') return false;
+          if (selectedSow === 'Barter+Buy' && !(s.includes('barter') && s.includes('buy'))) return false;
+          if (selectedSow === 'Barter' && s !== 'barter') return false;
+          if (selectedSow === 'Organic' && s !== 'organic') return false;
+        }
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          const hay = `${r.product || ''} ${r.sow || ''} ${r.postDate || ''} ${r.monthGroup || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderControls() {
+      // 1. Month Tabs
+      const groups = getMonthGroupsOrdered();
+      const mWrap = document.getElementById('monthTabsWrap');
+      const tabBtn = (val, label, count, extraCls = '') => {
+        const isOn = selectedMonth === val;
+        return `<button type="button" onclick="setMonthFilter('${escapeHtml(val)}')" class="shrink-0 px-2.5 py-1 rounded-[8px] text-[11px] font-bold inline-flex items-center gap-1 transition cursor-pointer ${isOn ? 'btn-satin-primary text-white' : `text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white ${extraCls}`}"><span>${label}</span><span class="text-[10px] opacity-75">${count}</span></button>`;
+      };
+      let mHtml = tabBtn('ALL', 'ทั้งหมด', allRows.length);
+      groups.forEach(g => {
+        const cnt = allRows.filter(r => (r.monthGroup || '') === g).length;
+        mHtml += tabBtn(g, shortMonthLabel(g), cnt, g === 'Waiting' ? '!text-amber-600 dark:!text-amber-300' : '');
+      });
+      mWrap.innerHTML = mHtml;
+
+      // 2. SOW Chips
+      const sowOpts = [
+        { val: 'ALL', label: 'ทุก SOW' },
+        { val: 'Buy', label: '💼 Buy' },
+        { val: 'Barter+Buy', label: '🤝 Barter+Buy' },
+        { val: 'Barter', label: '🎁 Barter' },
+        { val: 'Organic', label: '🌱 Organic' }
+      ];
+      document.getElementById('sowChipsWrap').innerHTML = sowOpts.map(o => {
+        const isOn = selectedSow === o.val;
+        return `<button type="button" onclick="setSowFilter('${o.val}')" class="shrink-0 px-2.5 py-1 rounded-[8px] border text-[11px] font-bold transition cursor-pointer ${isOn ? 'bg-indigo-500/18 dark:bg-indigo-500/22 border-indigo-400/60 text-indigo-700 dark:text-white' : 'bg-white dark:bg-[#171822] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-white/20'}">${o.label}</button>`;
+      }).join('');
+
+      // 3. Phase Toggles + Focus Button
+      const isFocusProdPost = !visiblePhases.deal && !visiblePhases.script && visiblePhases.prod && visiblePhases.post;
+      let pHtml = '<span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0 mr-0.5">กลุ่มคอลัมน์:</span>';
+      PHASES.forEach(ph => {
+        const on = visiblePhases[ph.id];
+        pHtml += `<button type="button" onclick="togglePhase('${ph.id}')" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-[8px] border text-[11px] font-bold transition cursor-pointer ${on ? ph.pillOnCls : 'bg-slate-100 dark:bg-[#14151e] border-slate-200 dark:border-white/10 text-slate-400 dark:text-slate-500 line-through opacity-70'}"><span>${on ? '✓' : '+'}</span><span>${ph.label}</span><span class="text-[10px] opacity-75">(${ph.cols.length})</span></button>`;
+      });
+      pHtml += `<button type="button" onclick="toggleFocusProdPost()" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-[8px] border text-[11px] font-bold transition cursor-pointer ${isFocusProdPost ? 'bg-indigo-600 text-white border-indigo-400' : 'bg-white dark:bg-[#171822] border-dashed border-indigo-400/50 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/15'}"><span>⚡</span><span>${isFocusProdPost ? 'แสดงครบ 4 เฟส' : 'โฟกัสถ่ายทำ + ตัดต่อ'}</span></button>`;
+      document.getElementById('phaseTogglesWrap').innerHTML = pHtml;
+
+      // 4. KPI Summary
+      const filtered = getFilteredRows();
+      const finishedCnt = filtered.filter(r => computeRowProgress(r) === 100).length;
+      const buyCnt = filtered.filter(r => String(r.sow || '').toLowerCase().includes('buy')).length;
+      document.getElementById('kpiSummaryWrap').innerHTML = `
+        <span>แสดง <strong class="text-slate-800 dark:text-white">${filtered.length}</strong> คลิป</span>
+        <span class="opacity-40">•</span>
+        <span class="text-emerald-600 dark:text-emerald-400">ปิด Finish <strong>${finishedCnt}</strong></span>
+        <span class="opacity-40">•</span>
+        <span class="text-indigo-600 dark:text-indigo-300">Buy/B+B <strong>${buyCnt}</strong></span>
+      `;
+    }
+
+    function renderTable() {
+      const thead = document.getElementById('sheetThead');
+      const tbody = document.getElementById('sheetTbody');
+      const activePhases = PHASES.filter(ph => visiblePhases[ph.id]);
+      const activeCols = activePhases.flatMap(ph => ph.cols.map(c => ({ ...c, phase: ph })));
+
+      // Render 2-Tier Grouped Header
+      thead.innerHTML = `
+        <tr>
+          <th colspan="3" class="sticky-prod bg-slate-100 dark:bg-[#161722] text-slate-700 dark:text-slate-200 text-[10.5px] font-extrabold py-2 px-3 text-left">📌 ข้อมูลหลัก (ล็อกซ้าย)</th>
+          ${activePhases.map(ph => `
+            <th colspan="${ph.cols.length}" class="${ph.headerCls} text-[10.5px] font-extrabold py-2 px-2 text-center">
+              <div class="inline-flex items-center gap-1.5">
+                <span>${ph.label}</span>
+                <button type="button" onclick="togglePhase('${ph.id}')" title="ย่อกลุ่ม ${ph.shortLabel}" class="text-[9px] px-1.5 py-0.5 rounded bg-black/10 dark:bg-black/30 hover:bg-black/20 dark:hover:bg-black/50 cursor-pointer">ย่อ ◂</button>
+              </div>
+            </th>
+          `).join('')}
+        </tr>
+        <tr class="bg-slate-50 dark:bg-[#14151e] text-slate-500 dark:text-slate-400 text-[10px] font-bold">
+          <th class="sticky-prod bg-slate-50 dark:bg-[#14151e] py-2 px-3 text-left min-w-[230px]">Product</th>
+          <th class="sticky-sow bg-slate-50 dark:bg-[#14151e] py-2 px-2 text-center min-w-[90px]">SOW</th>
+          <th class="sticky-post bg-slate-50 dark:bg-[#14151e] py-2 px-2.5 text-center min-w-[110px]">Post Date</th>
+          ${activeCols.map(c => `<th class="py-2 px-2 text-center min-w-[82px]">${c.label}</th>`).join('')}
+        </tr>
+      `;
+
+      const filtered = getFilteredRows();
+      const totalSpan = 3 + activeCols.length;
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${totalSpan}" class="py-14 text-center text-slate-400 text-xs">ไม่พบรายการที่ตรงกับตัวกรอง</td></tr>`;
+        return;
+      }
+
+      // Group filtered rows by monthGroup while preserving sheet order
+      const byGroup = [];
+      const groupMap = {};
+      filtered.forEach(r => {
+        const g = r.monthGroup || 'อื่นๆ';
+        if (!groupMap[g]) {
+          groupMap[g] = [];
+          byGroup.push({ group: g, items: groupMap[g] });
+        }
+        groupMap[g].push(r);
+      });
+
+      let html = '';
+      byGroup.forEach(({ group, items }) => {
+        const isWaiting = group === 'Waiting';
+        html += `
+          <tr>
+            <td colspan="${totalSpan}" class="bg-slate-100/90 dark:bg-[#0d0e15] px-3 py-1.5 text-left text-[11px] font-extrabold ${isWaiting ? 'text-amber-600 dark:text-amber-300' : 'text-indigo-600 dark:text-indigo-300'}">
+              ${isWaiting ? '⏳ Waiting — รอลงคิว' : `📅 ${escapeHtml(group)}`} <span class="opacity-70 font-semibold">(${items.length} รายการ)</span>
+            </td>
+          </tr>
+        `;
+
+        items.forEach(row => {
+          const pct = computeRowProgress(row);
+          const isAllDone = pct === 100;
+          const rowKey = escapeHtml(String(row.rowIndex));
+
+          html += `
+            <tr class="group hover:bg-indigo-50/40 dark:hover:bg-indigo-500/[0.06] transition-colors">
+              <td class="sticky-prod bg-white dark:bg-[#111218] group-hover:bg-indigo-50/70 dark:group-hover:bg-[#161724] py-2 px-3 text-left max-w-[230px]">
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="font-bold text-slate-900 dark:text-white truncate text-[11.5px]" title="${escapeHtml(row.product)}">${escapeHtml(row.product || '(ไม่มีชื่อ)')}</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="group-hover:hidden text-[9.5px] font-extrabold ${isAllDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}">${row.monthGroup === 'Waiting' ? 'รอคิว' : `${pct}%`}</span>
+                    <div class="hidden group-hover:inline-flex items-center gap-0.5">
+                      <button type="button" onclick="openRowModal('${rowKey}')" title="แก้ไขทั้งแถว" class="w-5 h-5 rounded bg-slate-200/80 dark:bg-[#222434] hover:bg-indigo-500 hover:text-white text-[10px] inline-flex items-center justify-center cursor-pointer">✏️</button>
+                      <button type="button" onclick="quickMarkFinish('${rowKey}')" title="ปิด All Process Finish วันนี้" class="w-5 h-5 rounded bg-emerald-100 dark:bg-emerald-500/20 hover:bg-emerald-500 hover:text-white text-emerald-700 dark:text-emerald-300 text-[10px] font-bold inline-flex items-center justify-center cursor-pointer">✓</button>
+                      <button type="button" onclick="confirmDeleteRow('${rowKey}')" title="ลบแถวนี้" class="w-5 h-5 rounded bg-rose-100 dark:bg-rose-500/20 hover:bg-rose-500 hover:text-white text-rose-600 dark:text-rose-300 text-[10px] inline-flex items-center justify-center cursor-pointer">🗑️</button>
+                    </div>
+                  </div>
+                </div>
+                ${row.monthGroup !== 'Waiting' ? `<div class="w-full h-[3px] bg-slate-200 dark:bg-white/[0.08] rounded-full mt-1 overflow-hidden"><div class="h-full rounded-full ${isAllDone ? 'bg-emerald-500' : 'bg-gradient-to-r from-indigo-500 to-emerald-400'}" style="width:${pct}%"></div></div>` : ''}
+              </td>
+
+              <td class="sticky-sow bg-white dark:bg-[#111218] group-hover:bg-indigo-50/70 dark:group-hover:bg-[#161724] py-2 px-2 text-center cursor-pointer" onclick="openRowModal('${rowKey}')">
+                ${renderSowBadge(row.sow)}
+              </td>
+
+              <td class="sticky-post bg-white dark:bg-[#111218] group-hover:bg-indigo-50/70 dark:group-hover:bg-[#161724] py-2 px-2.5 text-center cursor-pointer" onclick="openRowModal('${rowKey}')">
+                ${row.postDate ? `<div class="font-bold text-[11px] ${isAllDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(row.postDate)}</div>` : '<span class="text-slate-400 dark:text-slate-600 text-[10px]">รอระบุ</span>'}
+                ${row.postTime ? `<div class="text-[9.5px] text-slate-400 dark:text-slate-500 font-medium">${escapeHtml(row.postTime)}</div>` : ''}
+              </td>
+
+              ${activeCols.map(c => {
+                const cell = (row.cells && row.cells[c.col]) || { value: '', done: false };
+                const val = String(cell.value || '').trim();
+                const isDone = Boolean(cell.done);
+                const isBarter = val.toLowerCase() === 'barter';
+                const isEditing = activePopover && String(activePopover.rowIndex) === String(row.rowIndex) && activePopover.colIndex === c.col;
+
+                let cellCls = 'text-slate-300 dark:text-slate-700 hover:bg-slate-100 dark:hover:bg-white/[0.05]';
+                let display = '—';
+                if (isDone) {
+                  cellCls = 'bg-emerald-50 dark:bg-emerald-500/14 text-emerald-700 dark:text-emerald-300 font-bold hover:bg-emerald-100 dark:hover:bg-emerald-500/22';
+                  display = `✓ ${escapeHtml(val || 'เสร็จ')}`;
+                } else if (isBarter) {
+                  cellCls = 'bg-amber-50 dark:bg-amber-500/14 text-amber-700 dark:text-amber-300 font-extrabold text-[10px] hover:bg-amber-100 dark:hover:bg-amber-500/22';
+                  display = 'barter';
+                } else if (val) {
+                  cellCls = 'text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-100 dark:hover:bg-white/[0.06]';
+                  display = escapeHtml(val);
+                }
+
+                return `<td onclick="openCellPopover(event, '${rowKey}', ${c.col})" class="py-2 px-2 text-center cursor-pointer transition select-none ${cellCls} ${isEditing ? 'cell-editing' : ''}">${display}</td>`;
+              }).join('')}
+            </tr>
+          `;
+        });
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    function renderAll() {
+      renderControls();
+      renderTable();
+    }
+
+    // Filter Handlers
+    function setMonthFilter(val) { selectedMonth = val; closePopover(); renderAll(); }
+    function setSowFilter(val) { selectedSow = val; closePopover(); renderAll(); }
+    function onSearchChange(val) {
+      searchQuery = val.trim();
+      document.getElementById('btnClearSearch').classList.toggle('hidden', !searchQuery);
+      closePopover();
+      renderTable();
+      renderControls();
+    }
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      onSearchChange('');
+    }
+    function togglePhase(id) {
+      const activeCount = Object.values(visiblePhases).filter(Boolean).length;
+      if (visiblePhases[id] && activeCount <= 1) {
+        showToast('ต้องเปิดแสดงอย่างน้อย 1 กลุ่มคอลัมน์ครับ', 'info');
+        return;
+      }
+      visiblePhases[id] = !visiblePhases[id];
+      try { localStorage.setItem('techmx_pb_phases', JSON.stringify(visiblePhases)); } catch (e) {}
+      closePopover();
+      renderAll();
+    }
+    function toggleFocusProdPost() {
+      const isFocus = !visiblePhases.deal && !visiblePhases.script && visiblePhases.prod && visiblePhases.post;
+      if (isFocus) {
+        visiblePhases = { deal: true, script: true, prod: true, post: true };
+      } else {
+        visiblePhases = { deal: false, script: false, prod: true, post: true };
+      }
+      try { localStorage.setItem('techmx_pb_phases', JSON.stringify(visiblePhases)); } catch (e) {}
+      closePopover();
+      renderAll();
+    }
+
+    // Cell Quick-Editor Popover
+    function findColMeta(colIndex) {
+      for (const ph of PHASES) {
+        for (const c of ph.cols) {
+          if (c.col === colIndex) return { phase: ph, col: c };
+        }
+      }
+      return null;
+    }
+
+    function openCellPopover(e, rowIndex, colIndex) {
+      e.stopPropagation();
+      const row = allRows.find(r => String(r.rowIndex) === String(rowIndex));
+      if (!row) return;
+      const meta = findColMeta(colIndex);
+      const cell = (row.cells && row.cells[colIndex]) || { value: '', done: false };
+
+      activePopover = { rowIndex: row.rowIndex, colIndex };
+      document.getElementById('popProduct').textContent = row.product || '(ไม่มีชื่อ)';
+      document.getElementById('popColLabel').textContent = meta ? `${meta.phase.label} • ${meta.col.label}` : `คอลัมน์ ${colIndex}`;
+      document.getElementById('popValueInput').value = cell.value || '';
+      document.getElementById('popDoneToggle').checked = Boolean(cell.done);
+      document.getElementById('popRangeBox').classList.add('hidden');
+
+      const pop = document.getElementById('cellPopover');
+      pop.classList.remove('hidden');
+
+      // Smart Viewport Positioning
+      const rect = e.currentTarget.getBoundingClientRect();
+      const pw = pop.offsetWidth || 320;
+      const ph = pop.offsetHeight || 245;
+      let left = rect.left + rect.width / 2 - pw / 2;
+      left = Math.max(12, Math.min(window.innerWidth - pw - 12, left));
+      let top = rect.bottom + 8;
+      if (top + ph > window.innerHeight - 12) {
+        top = Math.max(12, rect.top - ph - 8);
+      }
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+
+      renderTable();
+      setTimeout(() => document.getElementById('popValueInput').focus(), 20);
+    }
+
+    function closePopover() {
+      const pop = document.getElementById('cellPopover');
+      if (pop) pop.classList.add('hidden');
+      if (activePopover) {
+        activePopover = null;
+        renderTable();
+      }
+    }
+
+    function onPopDatePicked(iso) {
+      if (!iso) return;
+      document.getElementById('popValueInput').value = formatIsoToThai(iso);
+    }
+
+    function togglePopRange() {
+      document.getElementById('popRangeBox').classList.toggle('hidden');
+    }
+
+    function applyPopRange() {
+      const s = document.getElementById('popRangeStart').value;
+      const e = document.getElementById('popRangeEnd').value;
+      if (!s || !e) return showToast('กรุณาเลือกวันเริ่มและวันจบครับ', 'info');
+      const [sy, sm, sd] = s.split('-').map(Number);
+      const [ey, em, ed] = e.split('-').map(Number);
+      const text = (sm === em && sy === ey)
+        ? `${sd}-${ed} ${ENG_SHORT_MONTHS[sm - 1]}`
+        : `${sd} ${ENG_SHORT_MONTHS[sm - 1]}-${ed} ${ENG_SHORT_MONTHS[em - 1]}`;
+      document.getElementById('popValueInput').value = text;
+      document.getElementById('popRangeBox').classList.add('hidden');
+    }
+
+    function setPopPreset(kind) {
+      const inp = document.getElementById('popValueInput');
+      const tog = document.getElementById('popDoneToggle');
+      if (kind === 'today') {
+        inp.value = formatTodayThai();
+        tog.checked = true;
+      } else if (kind === 'barter') {
+        inp.value = 'barter';
+        tog.checked = false;
+      } else if (kind === 'clear') {
+        inp.value = '';
+        tog.checked = false;
+      }
+    }
+
+    async function savePopoverCell() {
+      if (!activePopover) return;
+      const { rowIndex, colIndex } = activePopover;
+      const val = document.getElementById('popValueInput').value.trim();
+      const done = document.getElementById('popDoneToggle').checked;
+
+      const row = allRows.find(r => String(r.rowIndex) === String(rowIndex));
+      if (row) {
+        if (!row.cells) row.cells = {};
+        row.cells[colIndex] = { value: val, done };
+      }
+      closePopover();
+      renderControls();
+
+      try {
+        const res = await fetch('/api/sheet-ui', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'update_cell', rowIndex, colIndex, value: val, done })
+        });
+        const data = await res.json();
+        if (data && data.success) {
+          showToast(data.syncedToSheet ? 'บันทึกและซิงค์ลง Google Sheet แล้ว ✅' : 'บันทึกข้อมูลเรียบร้อยแล้ว (Cloudflare D1) ✅', 'success');
+        } else {
+          showToast('บันทึกไม่สำเร็จ: ' + ((data && data.error) || 'unknown'), 'error');
+        }
+      } catch (err) {
+        showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+      }
+    }
+
+    // 1-Click Finish Action
+    async function quickMarkFinish(rowIndex) {
+      const row = allRows.find(r => String(r.rowIndex) === String(rowIndex));
+      if (!row) return;
+      const todayTxt = formatTodayThai();
+      if (!row.cells) row.cells = {};
+      row.cells[19] = { value: todayTxt, done: true };
+      renderAll();
+
+      try {
+        const res = await fetch('/api/sheet-ui', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'update_cell', rowIndex: row.rowIndex, colIndex: 19, value: todayTxt, done: true })
+        });
+        const data = await res.json();
+        if (data && data.success) {
+          showToast(`ปิด All Process Finish «${row.product}» (${todayTxt}) แล้ว ✅`, 'success');
+        }
+      } catch (err) {
+        showToast('บันทึกไม่สำเร็จ: ' + err.message, 'error');
+      }
+    }
+
+    // Add / Edit Row Modal
+    function openRowModal(rowIndex) {
+      closePopover();
+      editingRowIndex = rowIndex;
+      const isEdit = rowIndex !== null && rowIndex !== undefined;
+      const row = isEdit ? allRows.find(r => String(r.rowIndex) === String(rowIndex)) : null;
+
+      document.getElementById('rowModalTitle').textContent = isEdit ? '✏️ แก้ไขข้อมูลคลิป' : '➕ เพิ่มคลิปใหม่ลง Process Bar';
+      document.getElementById('rmProduct').value = row ? (row.product || '') : '';
+      document.getElementById('rmSow').value = row && row.sow ? row.sow : 'Buy';
+      document.getElementById('rmPostDate').value = row ? (row.postDate || '') : '';
+      document.getElementById('rmPostTime').value = row ? (row.postTime || '') : '';
+
+      // Populate Month Group options
+      const baseGroups = ['ตุลาคม 2026', 'พฤศจิกายน 2026', 'ธันวาคม 2026', 'มกราคม 2027', 'กุมภาพันธ์ 2027', 'Waiting'];
+      getMonthGroupsOrdered().forEach(g => { if (!baseGroups.includes(g)) baseGroups.push(g); });
+      const sel = document.getElementById('rmMonth');
+      sel.innerHTML = baseGroups.map(g => `<option value="${escapeHtml(g)}">${g === 'Waiting' ? '⏳ Waiting' : g}</option>`).join('');
+      sel.value = row ? (row.monthGroup || 'ธันวาคม 2026') : (selectedMonth !== 'ALL' ? selectedMonth : 'ธันวาคม 2026');
+
+      document.getElementById('btnDeleteRowModal').classList.toggle('hidden', !isEdit);
+      const modal = document.getElementById('rowModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('rmProduct').focus(), 30);
+    }
+
+    function closeRowModal() {
+      const modal = document.getElementById('rowModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      editingRowIndex = null;
+    }
+
+    async function saveRowModal() {
+      const product = document.getElementById('rmProduct').value.trim();
+      if (!product) return showToast('กรุณาระบุชื่อสินค้า / คลิปครับ', 'error');
+      const sow = document.getElementById('rmSow').value;
+      const monthGroup = document.getElementById('rmMonth').value;
+      const postDate = document.getElementById('rmPostDate').value.trim();
+      const postTime = document.getElementById('rmPostTime').value.trim();
+
+      if (editingRowIndex !== null) {
+        const row = allRows.find(r => String(r.rowIndex) === String(editingRowIndex));
+        if (row) {
+          row.product = product;
+          row.sow = sow;
+          row.monthGroup = monthGroup;
+          row.postDate = postDate;
+          row.postTime = postTime;
+        }
+        const targetIdx = editingRowIndex;
+        closeRowModal();
+        renderAll();
+        try {
+          await fetch('/api/sheet-ui', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'update_row_meta', rowIndex: targetIdx, product, sow, monthGroup, postDate, postTime })
+          });
+          showToast(`อัปเดต «${product}» เรียบร้อยแล้ว ✅`, 'success');
+        } catch (err) {
+          showToast('บันทึกไม่สำเร็จ: ' + err.message, 'error');
+        }
+      } else {
+        closeRowModal();
+        try {
+          const res = await fetch('/api/sheet-ui', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'add_row', product, sow, monthGroup, postDate, postTime })
+          });
+          const data = await res.json();
+          if (data && data.success) {
+            showToast(`เพิ่ม «${product}» เรียบร้อยแล้ว ✅`, 'success');
+            await loadSheetData(false);
+          }
+        } catch (err) {
+          showToast('เพิ่มไม่สำเร็จ: ' + err.message, 'error');
+        }
+      }
+    }
+
+    function deleteEditingRow() {
+      if (editingRowIndex === null) return;
+      const target = editingRowIndex;
+      closeRowModal();
+      confirmDeleteRow(target);
+    }
+
+    async function confirmDeleteRow(rowIndex) {
+      const row = allRows.find(r => String(r.rowIndex) === String(rowIndex));
+      if (!row) return;
+      if (!confirm(`ต้องการลบ «${row.product}» ออกจาก Process Bar ใช่หรือไม่?`)) return;
+      allRows = allRows.filter(r => String(r.rowIndex) !== String(rowIndex));
+      renderAll();
+      try {
+        await fetch('/api/sheet-ui', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'delete_row', rowIndex: row.rowIndex })
+        });
+        showToast(`ลบ «${row.product}» เรียบร้อยแล้ว 🗑️`, 'info');
+      } catch (err) {
+        showToast('ลบไม่สำเร็จ: ' + err.message, 'error');
+      }
+    }
+
+    // Settings & Theme
     function toggleTheme() {
       const isDark = document.documentElement.classList.toggle('dark');
       try { localStorage.setItem('team_taskflow_theme', isDark ? 'dark' : 'light'); } catch (e) {}
       document.getElementById('btnTheme').textContent = isDark ? '🌙' : '☀️';
     }
 
-    function sowBadgeHtml(sow) {
-      const s = (sow || '').trim();
-      if (!s) return `<span class="text-[10px] text-slate-400">—</span>`;
-      const sl = s.toLowerCase();
-      if (sl === 'buy') {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40">Buy</span>`;
-      }
-      if (sl === 'barter') {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40">Barter</span>`;
-      }
-      if (sl.includes('barter') && sl.includes('buy')) {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/40">Barter+Buy</span>`;
-      }
-      if (sl === 'organic') {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/40">Organic</span>`;
-      }
-      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-slate-500/15 text-slate-700 dark:text-slate-300 border border-slate-500/40">${escapeHtml(s)}</span>`;
-    }
-
-    function setSyncPill(mode, text) {
-      const pill = document.getElementById('syncStatusPill');
-      const dot = document.getElementById('syncDot');
-      const label = document.getElementById('syncStatusText');
-      label.textContent = text;
-      if (mode === 'live') {
-        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition cursor-pointer bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
-      } else if (mode === 'warn') {
-        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition cursor-pointer bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
-      } else {
-        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition cursor-pointer bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse';
-      }
-    }
-
-    async function loadSheetData(manual = false) {
-      const icon = document.getElementById('refreshIcon');
-      if (icon) icon.classList.add('animate-spin');
-      setSyncPill('loading', 'กำลังซิงค์...');
-
-      try {
-        const res = await fetch('/api/sheet-ui?t=' + Date.now());
-        const data = await res.json();
-        if (!data || !data.success) {
-          throw new Error((data && data.error) || 'โหลดข้อมูลไม่สำเร็จ');
-        }
-
-        sheetRows = Array.isArray(data.rows) ? data.rows : [];
-        if (data.webhookUrl) {
-          webhookUrl = data.webhookUrl;
-          const inp = document.getElementById('settingsWebhookUrl');
-          if (inp) inp.value = webhookUrl;
-        }
-
-        const banner = document.getElementById('appsScriptBanner');
-        const bannerMsg = document.getElementById('appsScriptBannerMsg');
-        if (data.source === 'apps_script') {
-          setSyncPill('live', 'ซิงค์ 2 ทางกับ Google Sheet แล้ว');
-          banner.classList.add('hidden');
-        } else {
-          setSyncPill('warn', 'โหมดอ่านสำรอง (คลิกอัปเดต Apps Script)');
-          banner.classList.remove('hidden');
-          bannerMsg.textContent = data.appsScriptError
-            ? `รายละเอียด: ${data.appsScriptError}`
-            : 'กรุณาคัดลอกโค้ด Apps Script เวอร์ชันใหม่ไปวางทับและกด Deploy เวอร์ชันใหม่ เพื่อเปิดซิงค์สีเขียวและแก้ไขลงชีท 2 ทาง';
-        }
-
-        const now = new Date();
-        document.getElementById('lastSyncedLabel').textContent = `อัปเดตล่าสุด ${now.toLocaleTimeString('th-TH')}`;
-        renderFilters();
-        renderTable();
-        if (manual) {
-          const extra = data.updatedTasksCount > 0 ? ` • อัปเดตเข้าปฏิทิน/Kanban ${data.updatedTasksCount} งาน 🟢` : '';
-          showToast(`ซิงค์ข้อมูลจาก Google Sheet แล้ว (${sheetRows.length} โปรเจกต์)${extra}`, 'success');
-        }
-      } catch (err) {
-        setSyncPill('warn', 'เชื่อมต่อชีทไม่สำเร็จ');
-        showToast('โหลดข้อมูลจาก Google Sheet ไม่สำเร็จ: ' + err.message, 'error');
-      } finally {
-        if (icon) icon.classList.remove('animate-spin');
-        document.getElementById('loadingState').classList.add('hidden');
-        document.getElementById('sheetTable').classList.remove('hidden');
-      }
-    }
-
-    function renderFilters() {
-      const sows = ['ALL', 'Buy', 'Barter', 'Barter+Buy', 'Organic'];
-      document.getElementById('sowFilterBar').innerHTML = sows.map(s => {
-        const active = sowFilter === s;
-        return `<button type="button" onclick="sowFilter='${s}'; renderFilters(); renderTable();"
-                        class="px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
-                          active
-                            ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm'
-                            : 'bg-white dark:bg-[#111827] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700/80 hover:border-indigo-400'
-                        }">${s === 'ALL' ? 'ทั้งหมด' : s}</button>`;
-      }).join('');
-
-      const phaseOpts = [{ id: 'ALL', label: 'ทุกเฟส (15 ขั้น)' }, ...PHASES.map(p => ({ id: p.id, label: p.name }))];
-      document.getElementById('phaseFilterBar').innerHTML = phaseOpts.map(p => {
-        const active = phaseFilter === p.id;
-        return `<button type="button" onclick="phaseFilter='${p.id}'; renderFilters(); renderTable();"
-                        class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition cursor-pointer ${
-                          active
-                            ? 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/50'
-                            : 'bg-white dark:bg-[#111827] text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:text-slate-800 dark:hover:text-slate-200'
-                        }">${p.label}</button>`;
-      }).join('');
-    }
-
-    function calcRowProgress(row) {
-      let relevant = 0;
-      let done = 0;
-      ALL_PROCESS_COLS.forEach(c => {
-        const cell = row.cells && row.cells[c.col];
-        if (cell && (cell.done || (cell.value && cell.value.trim() !== ''))) {
-          relevant++;
-          if (cell.done) done++;
-        }
-      });
-      if (relevant === 0) return { done: 0, total: 0, pct: 0 };
-      return { done, total: relevant, pct: Math.round((done / relevant) * 100) };
-    }
-
-    function renderTable() {
-      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-      const filtered = sheetRows.filter(r => {
-        if (sowFilter !== 'ALL' && (r.sow || '').toLowerCase() !== sowFilter.toLowerCase()) return false;
-        if (q && !(r.product || '').toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      const doneCellsCount = filtered.reduce((acc, r) => {
-        return acc + ALL_PROCESS_COLS.filter(c => r.cells && r.cells[c.col] && r.cells[c.col].done).length;
-      }, 0);
-
-      document.getElementById('miniStats').innerHTML = `
-        <span>โปรเจกต์: <strong class="text-slate-800 dark:text-slate-100">${filtered.length}</strong></span>
-        <span>ช่องเสร็จสีเขียว: <strong class="text-emerald-600 dark:text-emerald-400">${doneCellsCount} 🟢</strong></span>
-      `;
-
-      const visiblePhases = phaseFilter === 'ALL' ? PHASES : PHASES.filter(p => p.id === phaseFilter);
-      const visibleCols = visiblePhases.flatMap(p => p.cols);
-
-      const table = document.getElementById('sheetTable');
-      table.innerHTML = `
-        <thead>
-          <!-- Phase Group Row -->
-          <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-100/90 dark:bg-[#0d1424]">
-            <th rowspan="2" class="sticky-col-idx w-[42px] min-w-[42px] bg-slate-100 dark:bg-[#0f172a] border-r border-slate-200 dark:border-slate-800 px-2 py-2.5 text-center font-bold text-slate-400">#</th>
-            <th rowspan="2" class="sticky-col-prod w-[220px] min-w-[220px] bg-slate-100 dark:bg-[#0f172a] border-r border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-left font-bold text-slate-700 dark:text-slate-200">Product (ชื่องาน)</th>
-            <th rowspan="2" class="sticky-col-sow w-[124px] min-w-[124px] bg-slate-100 dark:bg-[#0f172a] border-r border-slate-200 dark:border-slate-800 px-3 py-2.5 text-center font-bold text-slate-700 dark:text-slate-200 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.3)]">SOW / Post</th>
-            ${visiblePhases.map(p => `
-              <th colspan="${p.cols.length}" class="px-3 py-2 text-center font-bold text-xs border-r border-slate-200 dark:border-slate-800 ${p.headerBg}">
-                ${p.name}
-              </th>
-            `).join('')}
-          </tr>
-          <!-- Column Names Row -->
-          <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0f172a] text-[11px] text-slate-500 dark:text-slate-400">
-            ${visibleCols.map(c => `
-              <th class="px-2 py-2 text-center font-semibold border-r border-slate-200 dark:border-slate-800/80 whitespace-nowrap min-w-[96px]" title="${escapeHtml(c.label)}">
-                ${escapeHtml(c.short)}
-              </th>
-            `).join('')}
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-200 dark:divide-slate-800/80">
-          ${filtered.length === 0 ? `
-            <tr>
-              <td colspan="${3 + visibleCols.length}" class="py-16 text-center text-slate-400">
-                <div class="text-2xl mb-1.5">📭</div>
-                <div class="font-semibold text-slate-600 dark:text-slate-300">ยังไม่มีรายการที่ตรงกับตัวกรอง</div>
-                <div class="text-[11px] mt-0.5">กดปุ่ม "＋ เพิ่มโปรเจกต์ใหม่" เพื่อสร้างแถวแรกเข้า Google Sheet</div>
-              </td>
-            </tr>
-          ` : filtered.map((row, i) => {
-            const prog = calcRowProgress(row);
-            return `
-              <tr class="group hover:bg-slate-50/70 dark:hover:bg-slate-800/25 transition">
-                <!-- Row Index -->
-                <td class="sticky-col-idx bg-white dark:bg-[#111827] group-hover:bg-slate-50 dark:group-hover:bg-[#151e32] border-r border-slate-200 dark:border-slate-800/80 px-2 py-3 text-center font-mono text-[11px] text-slate-400">
-                  ${row.rowIndex}
-                </td>
-
-                <!-- Sticky Product -->
-                <td class="sticky-col-prod bg-white dark:bg-[#111827] group-hover:bg-slate-50 dark:group-hover:bg-[#151e32] border-r border-slate-200 dark:border-slate-800/80 px-3.5 py-2.5 align-middle">
-                  <div class="flex items-start justify-between gap-1.5">
-                    <button type="button" onclick="openEditRowModal(${row.rowIndex})"
-                            class="text-left font-bold text-xs text-slate-800 dark:text-slate-100 hover:text-indigo-600 dark:hover:text-indigo-400 leading-snug break-words cursor-pointer transition">
-                      ${escapeHtml(row.product || '(ไม่มีชื่อ)')}
-                    </button>
-                    <button type="button" onclick="openEditRowModal(${row.rowIndex})" title="แก้ไขข้อมูลโปรเจกต์"
-                            class="opacity-50 group-hover:opacity-100 p-1 rounded hover:bg-slate-200/70 dark:hover:bg-slate-700 text-[11px] cursor-pointer shrink-0 transition">✏️</button>
-                  </div>
-                  ${prog.total > 0 ? `
-                    <div class="mt-1.5 flex items-center gap-2">
-                      <div class="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                        <div class="h-full rounded-full transition-all duration-300 ${prog.pct === 100 ? 'bg-emerald-500' : 'bg-indigo-500'}" style="width:${prog.pct}%"></div>
-                      </div>
-                      <span class="text-[10px] font-mono font-bold ${prog.pct === 100 ? 'text-emerald-500' : 'text-slate-400'}">${prog.pct}%</span>
-                    </div>
-                  ` : ''}
-                </td>
-
-                <!-- Sticky SOW / Post Date -->
-                <td onclick="openEditRowModal(${row.rowIndex})"
-                    class="sticky-col-sow bg-white dark:bg-[#111827] group-hover:bg-slate-50 dark:group-hover:bg-[#151e32] border-r border-slate-200 dark:border-slate-800/80 px-2.5 py-2.5 text-center align-middle cursor-pointer shadow-[4px_0_12px_-4px_rgba(0,0,0,0.3)]">
-                  <div>${sowBadgeHtml(row.sow)}</div>
-                  <div class="mt-1 font-semibold text-[11px] text-slate-700 dark:text-slate-200 whitespace-nowrap">${escapeHtml(row.postDate || '—')}</div>
-                  ${row.postTime ? `<div class="text-[10px] text-slate-400 whitespace-nowrap">${escapeHtml(row.postTime)}</div>` : ''}
-                </td>
-
-                <!-- 15 Process Cells -->
-                ${visibleCols.map(c => {
-                  const cell = (row.cells && row.cells[c.col]) || { value: '', done: false };
-                  const isActive = activePop && activePop.rowIndex === row.rowIndex && activePop.colIndex === c.col;
-                  const valText = (cell.value || '').trim();
-                  const cellClasses = cell.done
-                    ? 'bg-emerald-500/20 dark:bg-emerald-500/20 border-emerald-500/60 text-emerald-900 dark:text-emerald-100 font-semibold'
-                    : 'bg-transparent border-transparent hover:border-indigo-400/60 hover:bg-indigo-500/5 text-slate-700 dark:text-slate-200';
-                  return `
-                    <td class="p-1 border-r border-slate-200/70 dark:border-slate-800/70 align-middle text-center">
-                      <div data-row="${row.rowIndex}" data-col="${c.col}"
-                           onclick="openCellPopover(${row.rowIndex}, ${c.col}, this, event)"
-                           ondblclick="quickToggleCellDone(${row.rowIndex}, ${c.col}, event)"
-                           title="${escapeHtml(c.label)} • คลิกเพื่อแก้ไข / ดับเบิลคลิกเพื่อติ๊กสีเขียว"
-                           class="relative min-h-[46px] px-2 py-1.5 rounded-xl border flex items-center justify-center cursor-pointer select-none transition ${cellClasses} ${isActive ? 'ring-2 ring-indigo-500 border-indigo-500 bg-indigo-500/15' : ''}">
-                        ${cell.done ? `<span class="absolute top-1 right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 text-white text-[9px] flex items-center justify-center font-bold shadow-xs">✓</span>` : ''}
-                        <span class="text-[11.5px] leading-tight whitespace-nowrap ${valText ? '' : 'text-slate-300 dark:text-slate-700'}">${valText ? escapeHtml(valText) : '·'}</span>
-                      </div>
-                    </td>
-                  `;
-                }).join('')}
-              </tr>
-            `;
-          }).join('')}
-        </tbody>
-      `;
-    }
-
-    // =========================================================================
-    // Floating Quick-Edit Popover Logic
-    // =========================================================================
-    function openCellPopover(rowIndex, colIndex, cellEl, event) {
-      if (event) event.stopPropagation();
-      const row = sheetRows.find(r => r.rowIndex === rowIndex);
-      const colObj = ALL_PROCESS_COLS.find(c => c.col === colIndex);
-      if (!row || !colObj) return;
-
-      const cell = (row.cells && row.cells[colIndex]) || { value: '', done: false };
-      activePop = { rowIndex, colIndex, done: Boolean(cell.done) };
-
-      document.getElementById('popTitle').textContent = `${colObj.label}${cell.value ? ': ' + cell.value : ''}`;
-      document.getElementById('popSubtitle').textContent = `แถวที่ ${rowIndex} • ${row.product}`;
-      document.getElementById('popStartDate').value = '';
-      document.getElementById('popEndDate').value = '';
-      document.getElementById('popTextValue').value = cell.value || '';
-      renderPopDoneToggle();
-
-      const pop = document.getElementById('cellPopover');
-      pop.classList.remove('hidden');
-
-      // Smart positioning near clicked cell without overflowing viewport
-      const rect = cellEl.getBoundingClientRect();
-      const popW = pop.offsetWidth || 300;
-      const popH = pop.offsetHeight || 280;
-      let left = rect.left + (rect.width / 2) - (popW / 2);
-      let top = rect.bottom + 8;
-
-      if (left < 12) left = 12;
-      if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
-      if (top + popH > window.innerHeight - 12) {
-        top = Math.max(12, rect.top - popH - 8);
-      }
-
-      pop.style.left = `${left}px`;
-      pop.style.top = `${top}px`;
-
-      renderTable();
-      setTimeout(() => document.getElementById('popTextValue').focus(), 40);
-    }
-
-    function renderPopDoneToggle() {
-      if (!activePop) return;
-      const track = document.getElementById('popToggleTrack');
-      const thumb = document.getElementById('popToggleThumb');
-      const badge = document.getElementById('popDoneBadge');
-      if (activePop.done) {
-        track.className = 'toggle-track w-10 h-5 rounded-full bg-emerald-500 p-0.5 flex items-center';
-        thumb.style.transform = 'translateX(20px)';
-        badge.textContent = '✓ สีเขียว';
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40';
-      } else {
-        track.className = 'toggle-track w-10 h-5 rounded-full bg-slate-300 dark:bg-slate-700 p-0.5 flex items-center';
-        thumb.style.transform = 'translateX(0px)';
-        badge.textContent = 'ยังไม่เสร็จ';
-        badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400';
-      }
-    }
-
-    function togglePopDone() {
-      if (!activePop) return;
-      activePop.done = !activePop.done;
-      renderPopDoneToggle();
-    }
-
-    function onPopDateInput() {
-      const s = document.getElementById('popStartDate').value;
-      const e = document.getElementById('popEndDate').value;
-      const out = document.getElementById('popTextValue');
-      if (s && e && s !== e) {
-        const ps = s.split('-');
-        const pe = e.split('-');
-        if (ps[0] === pe[0] && ps[1] === pe[1]) {
-          out.value = `${parseInt(ps[2], 10)}-${parseInt(pe[2], 10)} ${MONTHS[parseInt(ps[1], 10) - 1]}`;
-        } else {
-          out.value = `${formatEngDate(s)} - ${formatEngDate(e)}`;
-        }
-      } else if (s) {
-        out.value = formatEngDate(s);
-      } else if (e) {
-        out.value = formatEngDate(e);
-      }
-    }
-
-    function clearPopInputs() {
-      document.getElementById('popStartDate').value = '';
-      document.getElementById('popEndDate').value = '';
-      document.getElementById('popTextValue').value = '';
-      if (activePop) {
-        activePop.done = false;
-        renderPopDoneToggle();
-      }
-    }
-
-    function closePopover() {
-      document.getElementById('cellPopover').classList.add('hidden');
-      if (activePop) {
-        activePop = null;
-        renderTable();
-      }
-    }
-
-    async function savePopover() {
-      if (!activePop) return;
-      const { rowIndex, colIndex, done } = activePop;
-      const value = document.getElementById('popTextValue').value.trim();
-      const btn = document.getElementById('btnPopSave');
-      btn.disabled = true;
-      btn.textContent = '⏳ กำลังบันทึก...';
-
-      await commitCellUpdate(rowIndex, colIndex, value, done);
-
-      btn.disabled = false;
-      btn.innerHTML = '<span>💾</span><span>Save &amp; Sync ลง Google Sheet</span>';
-      closePopover();
-    }
-
-    async function quickToggleCellDone(rowIndex, colIndex, event) {
-      if (event) event.stopPropagation();
-      closePopover();
-      const row = sheetRows.find(r => r.rowIndex === rowIndex);
-      if (!row) return;
-      const cell = (row.cells && row.cells[colIndex]) || { value: '', done: false };
-      await commitCellUpdate(rowIndex, colIndex, cell.value || '', !cell.done);
-    }
-
-    async function commitCellUpdate(rowIndex, colIndex, value, done) {
-      const row = sheetRows.find(r => r.rowIndex === rowIndex);
-      const colObj = ALL_PROCESS_COLS.find(c => c.col === colIndex);
-      if (!row) return;
-
-      // Optimistic local update
-      if (!row.cells) row.cells = {};
-      row.cells[colIndex] = { value, done };
-      renderTable();
-
-      try {
-        const res = await fetch('/api/sheet-ui', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'update_cell',
-            rowIndex,
-            colIndex,
-            product: row.product || '',
-            value,
-            done
-          })
-        });
-        const data = await res.json();
-        if (data && data.success) {
-          const taskSyncNote = data.updatedTasksCount > 0 ? ` • อัปเดตปฏิทิน/Kanban แล้ว ${data.updatedTasksCount} งาน` : '';
-          if (data.syncedToSheet) {
-            showToast(`อัปเดต "${colObj ? colObj.label : ''}" แถว ${rowIndex} ลงชีทแล้ว ${done ? '🟢' : '✅'}${taskSyncNote}`, 'success');
-          } else {
-            showToast(`บันทึกบนเว็บแล้ว${taskSyncNote} แต่ซิงค์เข้าชีทไม่สำเร็จ: ${data.sheetError || 'กรุณาอัปเดต Apps Script'}`, 'error');
-          }
-        } else {
-          showToast('บันทึกไม่สำเร็จ: ' + ((data && data.error) || 'Unknown error'), 'error');
-        }
-      } catch (err) {
-        showToast('เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + err.message, 'error');
-      }
-    }
-
-    // =========================================================================
-    // Add / Edit / Delete Row Metadata Modal
-    // =========================================================================
-    function selectRowSow(val) {
-      document.getElementById('rowSow').value = val;
-      document.querySelectorAll('#rowSowPicker .sow-opt').forEach(btn => {
-        const active = btn.getAttribute('data-sow') === val;
-        btn.className = `sow-opt px-2.5 py-2 rounded-xl border font-bold cursor-pointer transition text-[11px] ${
-          active
-            ? 'bg-indigo-600 text-white border-indigo-500 shadow-xs'
-            : 'bg-slate-50 dark:bg-[#0b1120] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
-        }`;
-      });
-    }
-
-    function openAddProjectModal() {
-      closePopover();
-      document.getElementById('rowModalTitle').textContent = '＋ เพิ่มโปรเจกต์ใหม่เข้า Google Sheet';
-      document.getElementById('rowModalIndex').value = '';
-      document.getElementById('rowProduct').value = '';
-      document.getElementById('rowPostDatePicker').value = '';
-      document.getElementById('rowPostDate').value = '';
-      document.getElementById('rowPostTimePicker').value = '19:00';
-      document.getElementById('rowPostTime').value = '7:00 PM';
-      document.getElementById('btnDeleteRow').classList.add('hidden');
-      document.getElementById('btnRowSubmit').textContent = 'สร้างแถวใหม่เข้าชีท';
-      selectRowSow('Buy');
-
-      const m = document.getElementById('rowModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-      setTimeout(() => document.getElementById('rowProduct').focus(), 40);
-    }
-
-    function openEditRowModal(rowIndex) {
-      closePopover();
-      const row = sheetRows.find(r => r.rowIndex === rowIndex);
-      if (!row) return;
-      document.getElementById('rowModalTitle').textContent = `✏️ แก้ไขโปรเจกต์ (แถวที่ ${rowIndex})`;
-      document.getElementById('rowModalIndex').value = String(rowIndex);
-      document.getElementById('rowProduct').value = row.product || '';
-      document.getElementById('rowPostDatePicker').value = '';
-      document.getElementById('rowPostDate').value = row.postDate || '';
-      document.getElementById('rowPostTimePicker').value = '';
-      document.getElementById('rowPostTime').value = row.postTime || '';
-      document.getElementById('btnDeleteRow').classList.remove('hidden');
-      document.getElementById('btnRowSubmit').textContent = 'บันทึกการแก้ไข';
-      selectRowSow(row.sow || 'Buy');
-
-      const m = document.getElementById('rowModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeRowModal() {
-      const m = document.getElementById('rowModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    async function submitRowModal(e) {
-      e.preventDefault();
-      const idxStr = document.getElementById('rowModalIndex').value;
-      const product = document.getElementById('rowProduct').value.trim();
-      const sow = document.getElementById('rowSow').value || 'Buy';
-      const postDate = document.getElementById('rowPostDate').value.trim();
-      const postTime = document.getElementById('rowPostTime').value.trim();
-      if (!product) return;
-
-      const btn = document.getElementById('btnRowSubmit');
-      btn.disabled = true;
-      btn.textContent = '⏳ กำลังบันทึก...';
-
-      try {
-        const action = idxStr ? 'update_row_meta' : 'add_row';
-        const existingRow = idxStr ? sheetRows.find(r => r.rowIndex === parseInt(idxStr, 10)) : null;
-        const payload = { action, product, sow, postDate, postTime };
-        if (idxStr) {
-          payload.rowIndex = parseInt(idxStr, 10);
-          if (existingRow) payload.oldProduct = existingRow.product || '';
-        }
-
-        const res = await fetch('/api/sheet-ui', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (data && data.success && data.syncedToSheet) {
-          closeRowModal();
-          const taskSyncNote = data.updatedTasksCount > 0 ? ` • อัปเดตปฏิทิน/Kanban ${data.updatedTasksCount} งาน` : '';
-          showToast(idxStr ? `อัปเดตแถวที่ ${idxStr} ลง Google Sheet แล้ว ✅${taskSyncNote}` : `เพิ่ม "${product}" เข้า Google Sheet แล้ว 🚀`, 'success');
-          await loadSheetData(false);
-        } else {
-          showToast(`ไม่สำเร็จ: ${(data && (data.sheetError || data.error)) || 'กรุณาอัปเดตโค้ด Apps Script ก่อน'}`, 'error');
-        }
-      } catch (err) {
-        showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = idxStr ? 'บันทึกการแก้ไข' : 'สร้างแถวใหม่เข้าชีท';
-      }
-    }
-
-    async function confirmDeleteRow() {
-      const idxStr = document.getElementById('rowModalIndex').value;
-      if (!idxStr) return;
-      const rowIndex = parseInt(idxStr, 10);
-      const row = sheetRows.find(r => r.rowIndex === rowIndex);
-      if (!confirm(`ยืนยันการลบแถวที่ ${rowIndex} ("${row ? row.product : ''}") ออกจาก Google Sheet?`)) return;
-
-      try {
-        const res = await fetch('/api/sheet-ui', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'delete_row', rowIndex })
-        });
-        const data = await res.json();
-        if (data && data.success && data.syncedToSheet) {
-          closeRowModal();
-          showToast(`ลบแถวที่ ${rowIndex} ออกจาก Google Sheet เรียบร้อยแล้ว 🗑️`, 'info');
-          await loadSheetData(false);
-        } else {
-          showToast(`ลบไม่สำเร็จ: ${(data && (data.sheetError || data.error)) || 'กรุณาอัปเดตโค้ด Apps Script'}`, 'error');
-        }
-      } catch (err) {
-        showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
-      }
-    }
-
-    // =========================================================================
-    // Settings & Apps Script Code Modal
-    // =========================================================================
     function openSettingsModal() {
       closePopover();
       document.getElementById('settingsWebhookUrl').value = webhookUrl || '';
@@ -1086,7 +989,6 @@
       m.classList.remove('hidden');
       m.classList.add('flex');
     }
-
     function closeSettingsModal() {
       const m = document.getElementById('settingsModal');
       m.classList.add('hidden');
@@ -1096,17 +998,17 @@
     async function saveWebhookUrl() {
       const url = document.getElementById('settingsWebhookUrl').value.trim();
       try {
-        const res = await fetch('/api/sheets-sync', {
+        const res = await fetch('/api/sheet-ui', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'save_config', config: { webhookUrl: url } })
+          body: JSON.stringify({ action: 'save_config', webhookUrl: url })
         });
         const data = await res.json();
         if (data && data.success) {
           webhookUrl = url;
-          try { localStorage.setItem('team_taskflow_sheets_webhook', url); } catch (e) {}
           showToast('บันทึก Webhook URL เรียบร้อยแล้ว ✅', 'success');
-          loadSheetData(false);
+          closeSettingsModal();
+          await loadSheetData(false);
         }
       } catch (err) {
         showToast('บันทึกไม่สำเร็จ: ' + err.message, 'error');
@@ -1116,21 +1018,20 @@
     async function testWebhookConnection() {
       const url = document.getElementById('settingsWebhookUrl').value.trim() || webhookUrl;
       const out = document.getElementById('testWebhookResult');
-      out.textContent = '⏳ กำลังทดสอบ...';
+      out.textContent = '⏳ กำลังทดสอบการเชื่อมต่อ...';
       out.className = 'text-[11px] text-slate-400';
       try {
-        const res = await fetch('/api/sheets-sync', {
+        const res = await fetch('/api/sheet-ui', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'test', webhookUrl: url })
         });
         const data = await res.json();
         if (data && data.success) {
-          out.textContent = '✅ เชื่อมต่อสำเร็จ! ซิงค์ 2 ทางพร้อมใช้งาน';
+          out.textContent = `✅ เชื่อมต่อสำเร็จ! ${data.sheetTitle ? '(' + data.sheetTitle + ')' : ''}`;
           out.className = 'text-[11px] text-emerald-500 font-bold';
-          loadSheetData(false);
         } else {
-          out.textContent = '❌ ' + ((data && data.error) || 'เชื่อมต่อไม่ได้ กรุณาอัปเดตโค้ดและ Deploy เวอร์ชันใหม่');
+          out.textContent = '❌ ' + ((data && data.error) || 'เชื่อมต่อไม่ได้');
           out.className = 'text-[11px] text-rose-500 font-semibold';
         }
       } catch (err) {
@@ -1143,21 +1044,55 @@
       try {
         const res = await fetch('/api/sheet-ui?action=script');
         const code = await res.text();
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(code);
-          showToast('คัดลอกโค้ด Google Apps Script ฉบับสมบูรณ์แล้ว! นำไปวางทับทั้งหมดและกด Deploy เวอร์ชันใหม่ 📋✅', 'success');
-        } else {
-          prompt('คัดลอกโค้ด Google Apps Script:', code);
-        }
+        await navigator.clipboard.writeText(code);
+        showToast('คัดลอกโค้ด Apps Script แล้ว 📋 นำไปวางในชีทและ Deploy เป็น Web App ได้เลย', 'success');
       } catch (err) {
         showToast('คัดลอกไม่สำเร็จ: ' + err.message, 'error');
       }
     }
 
-    // Close popover when clicking outside
+    // Load Data from /api/sheet-ui
+    async function loadSheetData(showFeedback = false) {
+      const dot = document.getElementById('syncDot');
+      const lbl = document.getElementById('syncLabel');
+      const ico = document.getElementById('refreshIco');
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+      if (lbl) lbl.textContent = 'กำลังดึงข้อมูลชีท...';
+      if (ico) ico.classList.add('animate-spin', 'inline-block');
+
+      try {
+        const res = await fetch('/api/sheet-ui?t=' + Date.now());
+        const data = await res.json();
+        if (data && data.success && Array.isArray(data.rows)) {
+          allRows = data.rows;
+          webhookUrl = data.webhookUrl || '';
+          if (data.spreadsheetUrl) {
+            spreadsheetUrl = data.spreadsheetUrl;
+            document.getElementById('btnOpenSheetLink').href = spreadsheetUrl;
+          }
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+          if (lbl) lbl.textContent = `${data.source === 'apps_script' ? '2-Way Sheet' : 'ซิงค์ชีท + D1'} • ${allRows.length} รายการ`;
+
+          renderAll();
+          if (showFeedback) showToast(`ดึงข้อมูลล่าสุดจากชีทแล้ว (${allRows.length} รายการ) ✅`, 'success');
+        } else {
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+          if (lbl) lbl.textContent = 'โหลดไม่สำเร็จ';
+          document.getElementById('sheetTbody').innerHTML = `<tr><td colspan="19" class="py-12 text-center text-rose-400 text-xs">❌ โหลดข้อมูลจากชีทไม่สำเร็จ: ${escapeHtml((data && data.error) || 'ไม่ทราบสาเหตุ')}</td></tr>`;
+        }
+      } catch (err) {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        if (lbl) lbl.textContent = 'เชื่อมต่อไม่ได้';
+        document.getElementById('sheetTbody').innerHTML = `<tr><td colspan="19" class="py-12 text-center text-rose-400 text-xs">❌ เกิดข้อผิดพลาด: ${escapeHtml(err.message)}</td></tr>`;
+      } finally {
+        if (ico) ico.classList.remove('animate-spin');
+      }
+    }
+
+    // Global Keyboard & Click Outside
     document.addEventListener('click', (e) => {
       const pop = document.getElementById('cellPopover');
-      if (!pop.classList.contains('hidden') && !pop.contains(e.target)) {
+      if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target)) {
         closePopover();
       }
     });
@@ -1166,14 +1101,14 @@
         closePopover();
         closeRowModal();
         closeSettingsModal();
+      } else if (e.key === 'Enter' && activePopover && document.activeElement === document.getElementById('popValueInput')) {
+        savePopoverCell();
       }
     });
 
-    // Init
     (function init() {
       const isDark = document.documentElement.classList.contains('dark');
       document.getElementById('btnTheme').textContent = isDark ? '🌙' : '☀️';
-      renderFilters();
       loadSheetData(false);
     })();
   </script>
