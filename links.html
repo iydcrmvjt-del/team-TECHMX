@@ -190,9 +190,9 @@
 
         <select id="formatFilter" onchange="renderList()" class="py-1.5 pl-2.5 pr-7 text-xs font-semibold rounded-xl bg-slate-100/90 dark:bg-[#151620] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
           <option value="all">🏷️ ทุกรูปแบบ</option>
-          <option value="short">📱 คลิปสั้น</option>
-          <option value="long">🎬 คลิปใหญ่</option>
-          <option value="graphic">🖼️ อัลบั้ม / เว็บ</option>
+          <option value="long">🎬 Long</option>
+          <option value="short">📱 Short</option>
+          <option value="graphic">🎨 Graphic</option>
         </select>
 
         <!-- Mobile Copy Filtered -->
@@ -273,9 +273,9 @@
             <div class="sm:col-span-4">
               <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">รูปแบบงาน</label>
               <div class="grid grid-cols-3 gap-1">
-                <button type="button" data-fmt="short" onclick="setFormFormat('short')" class="fmt-btn px-2 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer">📱 สั้น</button>
-                <button type="button" data-fmt="long" onclick="setFormFormat('long')" class="fmt-btn px-2 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer">🎬 ใหญ่</button>
-                <button type="button" data-fmt="graphic" onclick="setFormFormat('graphic')" class="fmt-btn px-2 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer">🖼️ ภาพ</button>
+                <button type="button" data-fmt="long" onclick="setFormFormat('long')" class="fmt-btn px-1.5 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer whitespace-nowrap">🎬 Long</button>
+                <button type="button" data-fmt="short" onclick="setFormFormat('short')" class="fmt-btn px-1.5 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer whitespace-nowrap">📱 Short</button>
+                <button type="button" data-fmt="graphic" onclick="setFormFormat('graphic')" class="fmt-btn px-1.5 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer whitespace-nowrap">🎨 Graphic</button>
               </div>
               <input type="hidden" id="fFormat" value="short" />
             </div>
@@ -411,9 +411,9 @@
     }
 
     function getFormatMeta(fmt) {
-      if (fmt === 'long') return { icon: '🎬', label: 'Long', cls: 'bg-blue-500/12 text-blue-600 dark:text-blue-300 border-blue-500/25' };
-      if (fmt === 'graphic') return { icon: '🖼️', label: 'Album', cls: 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25' };
-      return { icon: '📱', label: 'Short', cls: 'bg-rose-500/12 text-rose-600 dark:text-rose-300 border-rose-500/25' };
+      if (fmt === 'long') return { icon: '🎬', label: 'Long', cls: 'bg-sky-50 dark:bg-sky-500/15 border-sky-200 dark:border-sky-400/40 text-sky-700 dark:text-sky-300' };
+      if (fmt === 'graphic') return { icon: '🎨', label: 'Graphic', cls: 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/40 text-emerald-700 dark:text-emerald-300' };
+      return { icon: '📱', label: 'Short', cls: 'bg-rose-50 dark:bg-rose-500/15 border-rose-200 dark:border-rose-400/40 text-rose-700 dark:text-rose-300' };
     }
 
     function formatThaiDateShort(iso) {
@@ -708,7 +708,7 @@
 
       const accentColor = isAis
         ? '#84cc16'
-        : (item.format === 'long' ? '#3b82f6' : (item.format === 'graphic' ? '#f59e0b' : '#f43f5e'));
+        : (item.format === 'long' ? '#0ea5e9' : (item.format === 'graphic' ? '#10b981' : '#f43f5e'));
 
       const links = Array.isArray(item.links) ? item.links : [];
       const pillsHtml = links.map(l => {
@@ -804,11 +804,17 @@
     /* ================= MODAL LOGIC ================= */
     function setFormFormat(fmt) {
       document.getElementById('fFormat').value = fmt;
+      const activeMap = {
+        long: 'bg-sky-50 dark:bg-sky-500/20 border-sky-400 text-sky-700 dark:text-sky-200 ring-1 ring-sky-400/35',
+        short: 'bg-rose-50 dark:bg-rose-500/20 border-rose-400 text-rose-700 dark:text-rose-200 ring-1 ring-rose-400/35',
+        graphic: 'bg-emerald-50 dark:bg-emerald-500/20 border-emerald-400 text-emerald-700 dark:text-emerald-200 ring-1 ring-emerald-400/35'
+      };
       document.querySelectorAll('.fmt-btn').forEach(btn => {
-        const active = btn.getAttribute('data-fmt') === fmt;
-        btn.className = 'fmt-btn px-2 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ' +
+        const key = btn.getAttribute('data-fmt');
+        const active = key === fmt;
+        btn.className = 'fmt-btn px-1.5 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer whitespace-nowrap ' +
           (active
-            ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500'
+            ? (activeMap[key] || activeMap.short)
             : 'bg-slate-50 dark:bg-[#151620] text-slate-500 dark:text-slate-400 border-slate-200 dark:border-white/10');
       });
     }
