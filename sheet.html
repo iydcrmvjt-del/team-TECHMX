@@ -38,15 +38,108 @@
       color: #f1f5f9 !important;
     }
 
-    /* Satin Solid Buttons (Matching Team TaskFlow Modern 2026) */
+    /* Satin Solid Buttons & Badges (Matching TECHMX Links 3A & Calendar) */
     .btn-satin-primary {
       background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 5px 14px -4px rgba(79, 70, 229, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 4px 12px -3px rgba(79, 70, 229, 0.54);
       transition: transform 0.14s ease, filter 0.14s ease;
     }
     .btn-satin-primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
     .btn-satin-primary:active { transform: scale(0.97); }
+
+    .btn-satin-slate {
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      transition: filter 0.14s ease, transform 0.12s ease;
+    }
+    html.dark .btn-satin-slate {
+      background: linear-gradient(180deg, #272a3d 0%, #1d1f2e 100%);
+    }
+    .btn-satin-slate:hover { filter: brightness(1.1); }
+    .btn-satin-slate:active { transform: scale(0.97); }
+
+    .solid-month-bar td {
+      background: linear-gradient(90deg, #4f46e5 0%, #6366f1 55%, #4338ca 100%) !important;
+      color: #ffffff !important;
+    }
+    .solid-month-bar td.sticky-prod {
+      background: #4f46e5 !important;
+    }
+    html.dark .solid-month-bar td {
+      background: linear-gradient(90deg, #312e81 0%, #1e1b4b 48%, #161826 100%) !important;
+      color: #ffffff !important;
+    }
+    html.dark .solid-month-bar td.sticky-prod {
+      background: #312e81 !important;
+    }
+
+    .solid-waiting-bar td {
+      background: linear-gradient(90deg, #d97706 0%, #b45309 55%, #92400e 100%) !important;
+      color: #ffffff !important;
+    }
+    .solid-waiting-bar td.sticky-prod {
+      background: #d97706 !important;
+    }
+    html.dark .solid-waiting-bar td {
+      background: linear-gradient(90deg, #78350f 0%, #451a03 55%, #1c150c 100%) !important;
+      color: #fef3c7 !important;
+    }
+    html.dark .solid-waiting-bar td.sticky-prod {
+      background: #78350f !important;
+    }
+
+    .solid-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3.5px;
+      padding: 2.5px 8px;
+      border-radius: 7px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 5px rgba(0, 0, 0, 0.26);
+    }
+    .solid-fmt-long    { background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%); }
+    .solid-fmt-short   { background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%); }
+    .solid-fmt-graphic { background: linear-gradient(180deg, #10b981 0%, #059669 100%); }
+
+    .solid-date-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: #1e293b;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    html.dark .solid-date-pill {
+      background: #232638;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #f1f5f9;
+    }
+    .solid-date-pill.done {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    .solid-stage-done {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%) !important;
+      border-color: rgba(255, 255, 255, 0.22) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 2px 6px -2px rgba(16, 185, 129, 0.5);
+    }
+    .solid-stage-barter {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%) !important;
+      border-color: rgba(255, 255, 255, 0.22) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 2px 6px -2px rgba(217, 119, 6, 0.45);
+    }
 
     .white-icon-tile {
       background: rgba(255, 255, 255, 0.96) !important;
@@ -207,75 +300,65 @@
     </div>
   </div>
 
-  <!-- 1B. Top Header Bar (Desktop >= 768px) -->
-  <header id="sheetDesktopHeader" class="hidden md:block shrink-0 sticky top-0 z-30 bg-white/95 dark:bg-[#0e0f15]/95 backdrop-blur-md border-b border-slate-200 dark:border-white/[0.08]">
-    <div class="max-w-[1720px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <a id="btnBackCalendar" href="/" title="กลับหน้าปฏิทิน Team TaskFlow" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[10px] bg-slate-100 dark:bg-[#171822] hover:bg-slate-200 dark:hover:bg-[#1f2130] border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 transition shrink-0">
+  <!-- 1B. Slim Solid Top Header Bar (Desktop >= 768px — Matches Links Hub 3A) -->
+  <header id="sheetDesktopHeader" class="hidden md:block shrink-0 sticky top-0 z-30 bg-white/95 dark:bg-[#11131e]/95 backdrop-blur-md border-b border-slate-200 dark:border-white/[0.09]">
+    <div class="max-w-[1720px] mx-auto px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 flex-1 min-w-0">
+        <a id="btnBackCalendar" href="/" title="กลับหน้าปฏิทิน TECHMX" class="inline-flex items-center gap-1 px-2.5 h-[30px] rounded-[9px] btn-satin-slate text-[11px] font-extrabold shrink-0">
           <span>←</span>
           <span class="hidden sm:inline">ปฏิทิน</span>
         </a>
 
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-[10px] bg-gradient-to-b from-emerald-500 to-emerald-600 text-white flex items-center justify-center text-base shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_4px_12px_-2px_rgba(16,185,129,0.45)] shrink-0">📊</div>
-          <div class="min-w-0">
-            <h1 class="text-sm sm:text-[15.5px] font-extrabold text-slate-900 dark:text-white leading-tight truncate">TECHMX — VDO Process Bar</h1>
-            <p class="text-[10.5px] text-slate-500 dark:text-slate-400 hidden sm:block truncate">Smart Spreadsheet Pro • สายพานผลิตวิดีโอ 19 ขั้นตอน</p>
-          </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="w-7 h-7 rounded-[9px] bg-gradient-to-b from-emerald-500 to-emerald-600 text-white flex items-center justify-center text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_3px_10px_-2px_rgba(16,185,129,0.5)] shrink-0">📊</div>
+          <h1 class="text-[13px] font-extrabold text-slate-900 dark:text-white leading-tight whitespace-nowrap">Process bar</h1>
         </div>
 
-        <span id="syncStatusPill" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-[11px] font-bold text-slate-600 dark:text-slate-300 shrink-0">
-          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="syncLabel">กำลังโหลด...</span>
-        </span>
+        <div class="relative flex-1 min-w-[140px] max-w-[230px]">
+          <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] opacity-60">🔍</span>
+          <input id="searchInput" type="text" oninput="onSearchChange(this.value)" placeholder="ค้นหาชื่อสินค้า / แบรนด์..." class="w-full h-[30px] pl-7 pr-6 rounded-[9px] bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/[0.12] text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button id="btnClearSearch" type="button" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-200 cursor-pointer">✕</button>
+        </div>
+
+        <div id="monthTabsWrap" class="inline-flex items-center gap-0.5 p-[3px] rounded-[10px] bg-slate-200/80 dark:bg-[#07070b] border border-slate-200 dark:border-white/[0.09] overflow-x-auto max-w-full custom-scroll"></div>
       </div>
 
       <!-- Header Action Buttons -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button type="button" onclick="openRowModal(null)" class="btn-satin-primary inline-flex items-center gap-1.5 text-white text-xs font-extrabold pl-1.5 pr-3 sm:pl-2 sm:pr-3.5 h-[34px] rounded-[10px] cursor-pointer">
-          <span class="white-icon-tile w-[20px] h-[20px] rounded-[6px] inline-flex items-center justify-center shrink-0">
-            <svg class="w-3.5 h-3.5 stroke-[3]" fill="none" stroke="#4f46e5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="btnRefresh" onclick="loadSheetData(true)" title="รีเฟรชข้อมูลล่าสุด" class="inline-flex items-center justify-center w-[30px] h-[30px] rounded-[9px] btn-satin-slate text-xs cursor-pointer">
+          <span id="refreshIco">🔄</span>
+        </button>
+
+        <button type="button" id="btnTheme" onclick="toggleTheme()" title="สลับโหมดมืด / สว่าง" class="w-[30px] h-[30px] rounded-[9px] btn-satin-slate text-xs inline-flex items-center justify-center cursor-pointer">🌙</button>
+
+        <button type="button" onclick="openRowModal(null)" class="btn-satin-primary inline-flex items-center gap-1.5 text-white text-[11.5px] font-extrabold pl-1.5 pr-3 h-[30px] rounded-[9px] cursor-pointer whitespace-nowrap">
+          <span class="white-icon-tile w-[18px] h-[18px] rounded-[5px] inline-flex items-center justify-center shrink-0">
+            <svg class="w-3 h-3 stroke-[3.2]" fill="none" stroke="#4f46e5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
           </span>
           <span>เพิ่มงานใหม่</span>
         </button>
-
-        <button type="button" id="btnRefresh" onclick="loadSheetData(true)" title="รีเฟรชข้อมูลล่าสุด" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-[34px] rounded-[10px] bg-slate-100 dark:bg-[#171822] hover:bg-slate-200 dark:hover:bg-[#1f2130] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">
-          <span id="refreshIco">🔄</span>
-          <span class="hidden sm:inline">รีเฟรช</span>
-        </button>
-
-        <button type="button" id="btnTheme" onclick="toggleTheme()" title="สลับโหมดมืด / สว่าง" class="w-[34px] h-[34px] rounded-[10px] bg-slate-100 dark:bg-[#171822] hover:bg-slate-200 dark:hover:bg-[#1f2130] border border-slate-200 dark:border-white/10 text-sm inline-flex items-center justify-center transition cursor-pointer">🌙</button>
       </div>
     </div>
   </header>
 
-  <!-- 2. Smart Control & Filter Dock (Desktop >= 768px) -->
-  <section id="sheetDesktopFilters" class="hidden md:block shrink-0 bg-slate-50/90 dark:bg-[#0b0c12] border-b border-slate-200 dark:border-white/[0.08]">
-    <div class="max-w-[1720px] mx-auto px-3 sm:px-5 py-2.5 space-y-2">
-      <!-- Row 1: Month Tabs | SOW Chips | Search -->
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div id="monthTabsWrap" class="inline-flex items-center gap-1 p-1 rounded-[11px] bg-slate-200/70 dark:bg-[#07070b] border border-slate-200 dark:border-white/[0.08] overflow-x-auto max-w-full custom-scroll"></div>
+  <!-- 2. Solid SOW & Phase Filter Strip (Desktop >= 768px — Row 2 Matches Links Hub 3A) -->
+  <section id="sheetDesktopFilters" class="hidden md:block shrink-0 bg-slate-100/90 dark:bg-[#0c0d14] border-b border-slate-200 dark:border-white/[0.08]">
+    <div class="max-w-[1720px] mx-auto px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <div id="sowChipsWrap" class="flex items-center gap-1.5 overflow-x-auto custom-scroll"></div>
 
-        <div class="flex flex-wrap items-center gap-1.5 flex-1 sm:flex-initial justify-end">
-          <div id="sowChipsWrap" class="flex items-center gap-1 overflow-x-auto custom-scroll"></div>
-          <div class="relative w-full sm:w-56">
-            <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs opacity-60">🔍</span>
-            <input id="searchInput" type="text" oninput="onSearchChange(this.value)" placeholder="ค้นหาชื่อสินค้า / แบรนด์..." class="w-full h-[32px] pl-8 pr-7 rounded-[9px] bg-white dark:bg-[#14151f] border border-slate-200 dark:border-white/10 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button id="btnClearSearch" type="button" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-200 cursor-pointer">✕</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Row 2: 4-Phase Collapse Toggles + Focus Preset + Live KPIs -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-white/[0.06]">
-        <div id="phaseTogglesWrap" class="flex items-center gap-1.5 overflow-x-auto max-w-full custom-scroll pb-0.5"></div>
-        <div id="kpiSummaryWrap" class="flex items-center gap-2.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium shrink-0"></div>
+      <div class="flex items-center gap-2 flex-wrap justify-end">
+        <div id="phaseTogglesWrap" class="flex items-center gap-1.5 overflow-x-auto max-w-full custom-scroll"></div>
+        <span id="syncStatusPill" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-[#171822] border border-slate-300/70 dark:border-white/10 text-[10.5px] font-extrabold text-slate-600 dark:text-slate-300 shrink-0">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="syncLabel">กำลังโหลด...</span>
+        </span>
+        <div id="kpiSummaryWrap" class="hidden lg:flex items-center gap-2 text-[10.5px] text-slate-500 dark:text-slate-400 font-bold shrink-0"></div>
       </div>
     </div>
   </section>
 
   <!-- 3. Smart Spreadsheet Pro Table Area -->
-  <main id="sheetMain" class="flex-1 md:min-h-0 md:flex md:flex-col max-w-[1720px] w-full mx-auto px-1.5 sm:px-5 py-1.5 sm:py-4">
+  <main id="sheetMain" class="flex-1 md:min-h-0 md:flex md:flex-col max-w-[1720px] w-full mx-auto px-1.5 sm:px-4 py-1.5 sm:py-2.5">
     <div class="bg-white dark:bg-[#111218] rounded-xl md:rounded-2xl border border-slate-200 dark:border-white/[0.09] shadow-sm dark:shadow-[0_14px_36px_-14px_rgba(0,0,0,0.8)] overflow-hidden md:max-h-full md:flex md:flex-col">
       <div id="tableScrollWrap" class="overflow-x-auto custom-scroll max-h-[calc(100vh-58px)] md:max-h-none md:min-h-0 overflow-y-auto">
         <table class="sp-table text-[11px]">
@@ -477,8 +560,8 @@
         id: 'deal',
         label: '🤝 ดีล & ของถึง',
         shortLabel: 'ดีล & ของถึง',
-        headerCls: 'bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300',
-        pillOnCls: 'bg-sky-50 dark:bg-sky-500/15 border-sky-300 dark:border-sky-400/40 text-sky-700 dark:text-sky-300',
+        headerCls: 'bg-gradient-to-b from-sky-600 to-sky-700 text-white',
+        pillOnCls: 'bg-gradient-to-b from-sky-500 to-sky-600 border-white/20 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]',
         cols: [
           { col: 5, label: 'สอบถาม' },
           { col: 6, label: 'ซื้องาน' },
@@ -491,8 +574,8 @@
         id: 'script',
         label: '📝 สคริปต์',
         shortLabel: 'สคริปต์',
-        headerCls: 'bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300',
-        pillOnCls: 'bg-purple-50 dark:bg-purple-500/15 border-purple-300 dark:border-purple-400/40 text-purple-700 dark:text-purple-300',
+        headerCls: 'bg-gradient-to-b from-violet-600 to-violet-700 text-white',
+        pillOnCls: 'bg-gradient-to-b from-violet-500 to-violet-600 border-white/20 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]',
         cols: [
           { col: 10, label: 'Storyline' },
           { col: 11, label: 'Final Story' },
@@ -503,8 +586,8 @@
         id: 'prod',
         label: '🎥 ถ่ายทำ',
         shortLabel: 'ถ่ายทำ',
-        headerCls: 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300',
-        pillOnCls: 'bg-amber-50 dark:bg-amber-500/15 border-amber-300 dark:border-amber-400/40 text-amber-800 dark:text-amber-300',
+        headerCls: 'bg-gradient-to-b from-amber-600 to-amber-700 text-white',
+        pillOnCls: 'bg-gradient-to-b from-amber-500 to-amber-600 border-white/20 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]',
         cols: [
           { col: 13, label: 'Roll A' },
           { col: 14, label: 'Roll B' },
@@ -515,8 +598,8 @@
         id: 'post',
         label: '🎬 ตัดต่อ & ส่งมอบ',
         shortLabel: 'ตัดต่อ & ส่ง',
-        headerCls: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300',
-        pillOnCls: 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-400/40 text-emerald-800 dark:text-emerald-300',
+        headerCls: 'bg-gradient-to-b from-emerald-600 to-emerald-700 text-white',
+        pillOnCls: 'bg-gradient-to-b from-emerald-500 to-emerald-600 border-white/20 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]',
         cols: [
           { col: 16, label: 'ตัดต่อ' },
           { col: 17, label: 'Draft+Cap' },
@@ -609,13 +692,13 @@
     function renderFormatBadge(row, rowKey) {
       const fmt = resolveRowFormat(row);
       const map = {
-        long:    { icon: '🎬', label: 'Long',    cls: 'bg-sky-50 dark:bg-sky-500/15 border-sky-200 dark:border-sky-400/40 text-sky-700 dark:text-sky-300' },
-        short:   { icon: '📱', label: 'Short',   cls: 'bg-rose-50 dark:bg-rose-500/15 border-rose-200 dark:border-rose-400/40 text-rose-700 dark:text-rose-300' },
-        graphic: { icon: '🎨', label: 'Graphic', cls: 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/40 text-emerald-700 dark:text-emerald-300' }
+        long:    { icon: '🎬', label: 'Long',    cls: 'solid-fmt-long' },
+        short:   { icon: '📱', label: 'Short',   cls: 'solid-fmt-short' },
+        graphic: { icon: '🎨', label: 'Graphic', cls: 'solid-fmt-graphic' }
       };
       const cfg = map[fmt] || map.long;
-      return `<button type="button" onclick="quickCycleFormat('${rowKey}', event)" title="รูปแบบงาน: ${cfg.label} (คลิกเพื่อสลับ Long / Short / Graphic)" class="inline-flex items-center gap-1.5 pl-0.5 pr-2 py-0.5 rounded-[8px] border text-[10.5px] font-bold transition cursor-pointer hover:brightness-105 active:scale-95 ${cfg.cls}">
-        <span class="white-icon-tile w-[19px] h-[19px] rounded-[6px] inline-flex items-center justify-center text-[11px] leading-none shrink-0">${cfg.icon}</span>
+      return `<button type="button" onclick="quickCycleFormat('${rowKey}', event)" title="รูปแบบงาน: ${cfg.label} (คลิกเพื่อสลับ Long / Short / Graphic)" class="solid-pill ${cfg.cls} cursor-pointer hover:brightness-110 active:scale-95 transition">
+        <span>${cfg.icon}</span>
         <span>${cfg.label}</span>
       </button>`;
     }
@@ -624,11 +707,11 @@
       const s = String(sow || '').trim();
       if (!s) return '<span class="text-slate-400 dark:text-slate-600">—</span>';
       const low = s.toLowerCase();
-      if (low === 'buy') return '<span class="inline-flex px-2 py-0.5 rounded-[6px] text-[10px] font-extrabold bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-xs">Buy</span>';
-      if (low.includes('barter') && low.includes('buy')) return '<span class="inline-flex px-2 py-0.5 rounded-[6px] text-[10px] font-extrabold bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-xs">Barter+Buy</span>';
-      if (low === 'barter') return '<span class="inline-flex px-2 py-0.5 rounded-[6px] text-[10px] font-extrabold bg-gradient-to-b from-amber-400 to-amber-500 text-slate-950 shadow-xs">Barter</span>';
-      if (low === 'organic') return '<span class="inline-flex px-2 py-0.5 rounded-[6px] text-[10px] font-bold bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-white/15 text-slate-700 dark:text-slate-300">Organic</span>';
-      return `<span class="inline-flex px-2 py-0.5 rounded-[6px] text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(s)}</span>`;
+      if (low === 'buy') return '<span class="solid-pill bg-gradient-to-b from-emerald-500 to-emerald-600">💼 Buy</span>';
+      if (low.includes('barter') && low.includes('buy')) return '<span class="solid-pill bg-gradient-to-b from-indigo-500 to-indigo-600">🤝 B+Buy</span>';
+      if (low === 'barter') return '<span class="solid-pill bg-gradient-to-b from-amber-500 to-amber-600">🎁 Barter</span>';
+      if (low === 'organic') return '<span class="solid-pill bg-gradient-to-b from-slate-600 to-slate-700">🌱 Organic</span>';
+      return `<span class="solid-pill bg-gradient-to-b from-slate-600 to-slate-700">${escapeHtml(s)}</span>`;
     }
 
     const THAI_FULL_MONTH_IDX = {
@@ -717,33 +800,33 @@
         mSel.value = selectedMonth;
       }
 
-      // 2. SOW Chips
+      // 2. SOW Chips (Satin Solid)
       const sowOpts = [
-        { val: 'ALL', label: 'ทุก SOW' },
-        { val: 'Buy', label: '💼 Buy' },
-        { val: 'Barter+Buy', label: '🤝 Barter+Buy' },
-        { val: 'Barter', label: '🎁 Barter' },
-        { val: 'Organic', label: '🌱 Organic' }
+        { val: 'ALL', label: 'ทุก SOW', onCls: 'bg-gradient-to-b from-indigo-500 to-indigo-600 border-white/20 text-white shadow-xs' },
+        { val: 'Buy', label: '💼 Buy', onCls: 'bg-gradient-to-b from-emerald-500 to-emerald-600 border-white/20 text-white shadow-xs' },
+        { val: 'Barter+Buy', label: '🤝 Barter+Buy', onCls: 'bg-gradient-to-b from-indigo-500 to-indigo-600 border-white/20 text-white shadow-xs' },
+        { val: 'Barter', label: '🎁 Barter', onCls: 'bg-gradient-to-b from-amber-500 to-amber-600 border-white/20 text-white shadow-xs' },
+        { val: 'Organic', label: '🌱 Organic', onCls: 'bg-gradient-to-b from-slate-600 to-slate-700 border-white/20 text-white shadow-xs' }
       ];
       const sowHtml = sowOpts.map(o => {
         const isOn = selectedSow === o.val;
-        return `<button type="button" onclick="setSowFilter('${o.val}')" class="shrink-0 px-2.5 py-1 rounded-[8px] border text-[11px] font-bold transition cursor-pointer ${isOn ? 'bg-indigo-500/18 dark:bg-indigo-500/22 border-indigo-400/60 text-indigo-700 dark:text-white' : 'bg-white dark:bg-[#171822] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-white/20'}">${o.label}</button>`;
+        return `<button type="button" onclick="setSowFilter('${o.val}')" class="shrink-0 px-2.5 py-1 rounded-[8px] border text-[10.5px] font-extrabold transition cursor-pointer ${isOn ? o.onCls : 'bg-white dark:bg-[#1b1d2b] border-slate-300/80 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-indigo-400/60'}">${o.label}</button>`;
       }).join('');
       document.getElementById('sowChipsWrap').innerHTML = sowHtml;
       const mSowWrap = document.getElementById('mobileSowWrap');
       if (mSowWrap) mSowWrap.innerHTML = sowHtml;
 
-      // 3. Phase Toggles + Focus Button
+      // 3. Phase Toggles + Focus Button (Satin Solid)
       const isFocusProdPost = !visiblePhases.deal && !visiblePhases.script && visiblePhases.prod && visiblePhases.post;
-      let pHtml = '<span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0 mr-0.5">กลุ่มคอลัมน์:</span>';
+      let pHtml = '';
       let mPhaseHtml = '';
       PHASES.forEach(ph => {
         const on = visiblePhases[ph.id];
-        const btnStr = `<button type="button" onclick="togglePhase('${ph.id}')" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-[8px] border text-[11px] font-bold transition cursor-pointer ${on ? ph.pillOnCls : 'bg-slate-100 dark:bg-[#14151e] border-slate-200 dark:border-white/10 text-slate-400 dark:text-slate-500 line-through opacity-70'}"><span>${on ? '✓' : '+'}</span><span>${ph.label}</span><span class="text-[10px] opacity-75">(${ph.cols.length})</span></button>`;
+        const btnStr = `<button type="button" onclick="togglePhase('${ph.id}')" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-[8px] border text-[10.5px] font-extrabold transition cursor-pointer ${on ? ph.pillOnCls : 'bg-slate-200/70 dark:bg-[#14151e] border-slate-300 dark:border-white/10 text-slate-400 dark:text-slate-500 line-through opacity-75'}"><span>${on ? '✓' : '+'}</span><span>${ph.shortLabel}</span></button>`;
         pHtml += btnStr;
         mPhaseHtml += btnStr;
       });
-      const focusBtnStr = `<button type="button" onclick="toggleFocusProdPost()" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-[8px] border text-[11px] font-bold transition cursor-pointer ${isFocusProdPost ? 'bg-indigo-600 text-white border-indigo-400' : 'bg-white dark:bg-[#171822] border-dashed border-indigo-400/50 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/15'}"><span>⚡</span><span>${isFocusProdPost ? 'แสดงครบ 4 เฟส' : 'โฟกัสถ่ายทำ + ตัดต่อ'}</span></button>`;
+      const focusBtnStr = `<button type="button" onclick="toggleFocusProdPost()" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-[8px] border text-[10.5px] font-extrabold transition cursor-pointer ${isFocusProdPost ? 'bg-gradient-to-b from-indigo-500 to-indigo-600 text-white border-white/20' : 'bg-white dark:bg-[#1b1d2b] border-dashed border-indigo-400/60 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/15'}"><span>⚡</span><span>${isFocusProdPost ? 'ครบ 4 เฟส' : 'โฟกัสถ่าย/ตัด'}</span></button>`;
       pHtml += focusBtnStr;
       mPhaseHtml += focusBtnStr;
       document.getElementById('phaseTogglesWrap').innerHTML = pHtml;
@@ -820,26 +903,26 @@
           </tr>
         `;
       } else {
-        // Desktop: Full 2-Tier Grouped Header (Option 2 Sticky: Phase row scrolls away; Column row stays sticky top; Only Product stays sticky left)
+        // Desktop: Full 2-Tier Grouped Header (Option 2 Sticky + Satin Solid Phase & Column Headers matching Links 3A)
         thead.innerHTML = `
           <tr class="sp-phase-row">
-            <th class="sticky-prod bg-slate-100 dark:bg-[#161722] text-slate-700 dark:text-slate-200 text-[10.5px] font-extrabold py-2 px-3 text-left">📌 ข้อมูลหลัก (ล็อกซ้าย)</th>
-            <th colspan="3" class="bg-slate-100 dark:bg-[#161722] py-2 px-2 text-left"></th>
+            <th class="sticky-prod bg-slate-300 dark:bg-[#161826] text-slate-800 dark:text-slate-100 text-[10.5px] font-extrabold py-2 px-3 text-left">📌 ข้อมูลหลัก (ล็อกซ้าย)</th>
+            <th colspan="3" class="bg-slate-300 dark:bg-[#161826] py-2 px-2 text-left"></th>
             ${activePhases.map(ph => `
               <th colspan="${ph.cols.length}" class="${ph.headerCls} text-[10.5px] font-extrabold py-2 px-2 text-center">
                 <div class="inline-flex items-center gap-1.5">
                   <span>${ph.label}</span>
-                  <button type="button" onclick="togglePhase('${ph.id}')" title="ย่อกลุ่ม ${ph.shortLabel}" class="text-[9px] px-1.5 py-0.5 rounded bg-black/10 dark:bg-black/30 hover:bg-black/20 dark:hover:bg-black/50 cursor-pointer">ย่อ ◂</button>
+                  <button type="button" onclick="togglePhase('${ph.id}')" title="ย่อกลุ่ม ${ph.shortLabel}" class="text-[9px] px-1.5 py-0.5 rounded bg-black/20 hover:bg-black/35 text-white cursor-pointer">ย่อ ◂</button>
                 </div>
               </th>
             `).join('')}
           </tr>
-          <tr class="sp-col-row bg-slate-50 dark:bg-[#14151e] text-slate-500 dark:text-slate-400 text-[10px] font-bold">
-            <th class="sticky-prod bg-slate-50 dark:bg-[#14151e] py-2 px-3 text-left min-w-[230px] max-w-[230px]">Product</th>
-            <th class="sticky-sow bg-slate-50 dark:bg-[#14151e] py-2 px-2 text-center min-w-[90px] max-w-[90px]">SOW</th>
-            <th class="sticky-fmt bg-slate-50 dark:bg-[#14151e] py-2 px-2 text-center min-w-[96px] max-w-[96px]">รูปแบบ</th>
-            <th class="sticky-post bg-slate-50 dark:bg-[#14151e] py-2 px-2.5 text-center min-w-[106px]">Post Date</th>
-            ${activeCols.map(c => `<th class="bg-slate-50 dark:bg-[#14151e] py-2 px-2 text-center ${c.col === 19 ? 'min-w-[136px]' : 'min-w-[94px]'}">${c.label}</th>`).join('')}
+          <tr class="sp-col-row bg-slate-200 dark:bg-[#1a1c2a] text-slate-800 dark:text-slate-200 text-[10.5px] font-extrabold">
+            <th class="sticky-prod bg-slate-200 dark:bg-[#1a1c2a] py-2 px-3 text-left min-w-[230px] max-w-[230px]">Product</th>
+            <th class="sticky-sow bg-slate-200 dark:bg-[#1a1c2a] py-2 px-2 text-center min-w-[92px] max-w-[92px]">SOW</th>
+            <th class="sticky-fmt bg-slate-200 dark:bg-[#1a1c2a] py-2 px-2 text-center min-w-[96px] max-w-[96px]">รูปแบบ</th>
+            <th class="sticky-post bg-slate-200 dark:bg-[#1a1c2a] py-2 px-2.5 text-center min-w-[106px]">Post Date</th>
+            ${activeCols.map(c => `<th class="bg-slate-200 dark:bg-[#1a1c2a] py-2 px-2 text-center ${c.col === 19 ? 'min-w-[136px]' : 'min-w-[94px]'}">${c.label}</th>`).join('')}
           </tr>
         `;
       }
@@ -868,17 +951,15 @@
         const safeGroup = escapeHtml(group);
         const groupLabel = isWaiting ? (isMob ? '⏳ Waiting' : '⏳ Waiting — รอลงคิว') : `📅 ${escapeHtml(formatThaiMonthText(group))}`;
         html += `
-          <tr data-group-header="${safeGroup}" ondragover="onGroupDragOver(event, '${safeGroup}')" ondragleave="onGroupDragLeave(event)" ondrop="onGroupDrop(event, '${safeGroup}')" class="${isWaiting ? 'bg-amber-50/80 dark:bg-[#1a160c]' : 'bg-slate-200/80 dark:bg-[#161824]'} transition-colors">
-            <td class="sticky-prod ${isWaiting ? 'bg-amber-50 dark:bg-[#1a160c]' : 'bg-slate-200 dark:bg-[#161824]'} ${isMob ? 'px-1.5 py-1.5' : 'px-3 py-2 max-w-[230px] overflow-hidden'} text-left">
+          <tr data-group-header="${safeGroup}" ondragover="onGroupDragOver(event, '${safeGroup}')" ondragleave="onGroupDragLeave(event)" ondrop="onGroupDrop(event, '${safeGroup}')" class="${isWaiting ? 'solid-waiting-bar' : 'solid-month-bar'} transition-colors">
+            <td class="sticky-prod ${isMob ? 'px-2 py-1.5' : 'px-3 py-2 max-w-[230px] overflow-hidden'} text-left">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span class="inline-flex items-center gap-1 truncate ${isMob ? 'px-1.5 py-0.5 text-[9.5px]' : 'px-2.5 py-0.5 text-[11px]'} rounded-full font-extrabold ${isWaiting ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-400/40' : 'bg-indigo-600 text-white shadow-xs'}">
-                  <span class="truncate">${groupLabel}</span>
-                </span>
-                ${isMob ? '' : `<span class="text-[10.5px] font-bold text-slate-500 dark:text-slate-400 shrink-0">(${items.length})</span>`}
+                <span class="truncate ${isMob ? 'text-[10px]' : 'text-[11.5px]'} font-black text-white">${groupLabel}</span>
+                <span class="px-1.5 py-0.5 rounded-full bg-white/20 text-white text-[9.5px] font-extrabold shrink-0">${items.length}</span>
               </div>
             </td>
-            <td colspan="${isMob ? activeCols.length : (3 + activeCols.length)}" class="${isWaiting ? 'bg-amber-50/80 dark:bg-[#1a160c]' : 'bg-slate-200/80 dark:bg-[#161824]'} ${isMob ? 'px-2 py-1.5' : 'px-4 py-2'} text-left">
-              <span class="${isMob ? 'text-[9.5px]' : 'text-[10.5px]'} font-bold ${isWaiting ? 'text-amber-700/70 dark:text-amber-300/60' : 'text-slate-500/80 dark:text-slate-400/70'}">${isMob ? `${items.length} งาน` : `${groupLabel} • ${items.length} รายการ`}</span>
+            <td colspan="${isMob ? activeCols.length : (3 + activeCols.length)}" class="${isMob ? 'px-2 py-1.5' : 'px-4 py-2'} text-left">
+              <span class="${isMob ? 'text-[9.5px]' : 'text-[10.5px]'} font-bold text-white/80">${isMob ? `${items.length} งาน` : `${groupLabel} • ${items.length} รายการ`}</span>
             </td>
           </tr>
         `;
@@ -930,15 +1011,15 @@
                   let btnCls = 'bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.09] text-slate-400 dark:text-slate-600';
                   let txt = '—';
                   if (visualGreen) {
-                    btnCls = 'bg-emerald-500/22 dark:bg-emerald-500/24 border border-emerald-400/60 dark:border-emerald-400/55 text-emerald-900 dark:text-emerald-200 font-bold';
+                    btnCls = 'solid-stage-done border text-white font-extrabold';
                     txt = val ? escapeHtml(val) : 'เสร็จ';
                   } else if (isAllDone) {
                     btnCls = 'bg-emerald-50/70 dark:bg-emerald-500/[0.1] border border-emerald-300/40 dark:border-emerald-400/20 text-emerald-600/55 dark:text-emerald-300/40';
                   } else if (isBarter) {
-                    btnCls = 'bg-amber-50 dark:bg-amber-500/16 border border-amber-300/80 dark:border-amber-400/40 text-amber-700 dark:text-amber-300 font-extrabold text-[9.5px]';
+                    btnCls = 'solid-stage-barter border text-white font-extrabold text-[9.5px]';
                     txt = 'barter';
                   } else if (val) {
-                    btnCls = 'bg-slate-100 dark:bg-white/[0.06] border border-slate-200/90 dark:border-white/[0.12] text-slate-800 dark:text-slate-100 font-semibold';
+                    btnCls = 'bg-slate-200/80 dark:bg-[#1e2030] border border-slate-300/90 dark:border-white/[0.14] text-slate-800 dark:text-slate-100 font-bold';
                     txt = escapeHtml(val);
                   }
 
@@ -951,27 +1032,29 @@
             return;
           }
 
+          const deskSowBorderCls = getMobileSowBorderCls(row.sow, isAllDone).replace('border-l-[3px]', 'border-l-[4px]');
+
           html += `
             <tr data-row-key="${rowKey}" draggable="true" ondragstart="onRowDragStart(event, '${rowKey}')" ondragover="onRowDragOver(event, '${rowKey}')" ondragleave="onRowDragLeave(event)" ondrop="onRowDrop(event, '${rowKey}')" ondragend="onRowDragEnd(event)" class="${rowTrCls}">
-              <td onmousedown="armRowDrag(event, '${rowKey}')" class="sticky-prod ${stickyBgCls} ${isAllDone ? 'border-l-[3px] border-l-emerald-500' : ''} py-2 pl-2 pr-3 text-left max-w-[230px]">
+              <td onmousedown="armRowDrag(event, '${rowKey}')" class="sticky-prod ${stickyBgCls} ${deskSowBorderCls} py-2 pl-2 pr-3 text-left max-w-[230px]">
                 <div class="flex items-center justify-between gap-1.5">
                   <div class="flex items-center gap-1.5 min-w-0">
                     <span class="drag-handle inline-flex items-center justify-center w-4 h-5 rounded text-slate-400/70 dark:text-slate-500 hover:text-indigo-500 dark:hover:text-indigo-300 hover:bg-indigo-500/10 shrink-0 transition" title="ลากเพื่อสลับลำดับ Product (ลากข้ามเดือนได้)">
                       <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor"><circle cx="5.5" cy="3.5" r="1.3"/><circle cx="10.5" cy="3.5" r="1.3"/><circle cx="5.5" cy="8" r="1.3"/><circle cx="10.5" cy="8" r="1.3"/><circle cx="5.5" cy="12.5" r="1.3"/><circle cx="10.5" cy="12.5" r="1.3"/></svg>
                     </span>
-                    <span class="font-bold cursor-grab active:cursor-grabbing ${isAllDone ? 'text-emerald-950 dark:text-emerald-100' : 'text-slate-900 dark:text-white'} truncate text-[11.5px]" title="${escapeHtml(row.product)} (ลากเพื่อสลับลำดับได้)">${escapeHtml(row.product || '(ไม่มีชื่อ)')}</span>
-                    ${(row.projectId || row.fromCalendar) ? '<span title="ซิงค์เชื่อมกับปฏิทินอัตโนมัติ" class="shrink-0 px-1.5 py-[1px] rounded-full text-[9px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-400/30">🔗</span>' : ''}
+                    <span class="font-extrabold cursor-grab active:cursor-grabbing ${isAllDone ? 'text-emerald-950 dark:text-emerald-100' : 'text-slate-900 dark:text-white'} truncate text-[11.5px]" title="${escapeHtml(row.product)} (ลากเพื่อสลับลำดับได้)">${escapeHtml(row.product || '(ไม่มีชื่อ)')}</span>
+                    ${(row.projectId || row.fromCalendar) ? '<span title="ซิงค์เชื่อมกับปฏิทินอัตโนมัติ" class="shrink-0 px-1.5 py-[1px] rounded-full text-[9px] font-bold bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border border-indigo-400/35">🔗</span>' : ''}
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
-                    <span class="group-hover:hidden text-[9.5px] font-extrabold ${isAllDone ? 'px-1.5 py-[1px] rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35' : 'text-slate-400'}">${row.monthGroup === 'Waiting' ? 'รอคิว' : (isAllDone ? '✓ 100%' : `${pct}%`)}</span>
+                    <span class="group-hover:hidden text-[9.5px] font-extrabold ${isAllDone ? 'px-1.5 py-[1px] rounded-full bg-emerald-600 text-white' : 'text-slate-400'}">${row.monthGroup === 'Waiting' ? 'รอคิว' : (isAllDone ? '✓ 100%' : `${pct}%`)}</span>
                     <div class="hidden group-hover:inline-flex items-center gap-0.5">
-                      <button type="button" onclick="openRowModal('${rowKey}')" title="แก้ไขทั้งแถว" class="w-5 h-5 rounded bg-slate-200/80 dark:bg-[#222434] hover:bg-indigo-500 hover:text-white text-[10px] inline-flex items-center justify-center cursor-pointer">✏️</button>
-                      <button type="button" onclick="quickToggleFinish('${rowKey}', event)" title="${isAllDone ? 'เอาสถานะเสร็จ 100% ออก' : 'ปิด All Process Finish วันนี้'}" class="w-5 h-5 rounded ${isAllDone ? 'bg-emerald-500 text-white hover:bg-emerald-600' : 'bg-emerald-100 dark:bg-emerald-500/20 hover:bg-emerald-500 hover:text-white text-emerald-700 dark:text-emerald-300'} text-[10px] font-bold inline-flex items-center justify-center cursor-pointer">✓</button>
-                      <button type="button" onclick="confirmDeleteRow('${rowKey}')" title="ลบแถวนี้" class="w-5 h-5 rounded bg-rose-100 dark:bg-rose-500/20 hover:bg-rose-500 hover:text-white text-rose-600 dark:text-rose-300 text-[10px] inline-flex items-center justify-center cursor-pointer">🗑️</button>
+                      <button type="button" onclick="openRowModal('${rowKey}')" title="แก้ไขทั้งแถว" class="w-5 h-5 rounded bg-slate-200 dark:bg-[#232638] hover:bg-indigo-600 hover:text-white text-[10px] inline-flex items-center justify-center cursor-pointer">✏️</button>
+                      <button type="button" onclick="quickToggleFinish('${rowKey}', event)" title="${isAllDone ? 'เอาสถานะเสร็จ 100% ออก' : 'ปิด All Process Finish วันนี้'}" class="w-5 h-5 rounded ${isAllDone ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-emerald-500/20 hover:bg-emerald-600 hover:text-white text-emerald-700 dark:text-emerald-300'} text-[10px] font-bold inline-flex items-center justify-center cursor-pointer">✓</button>
+                      <button type="button" onclick="confirmDeleteRow('${rowKey}')" title="ลบแถวนี้" class="w-5 h-5 rounded bg-rose-500/20 hover:bg-rose-600 hover:text-white text-rose-600 dark:text-rose-300 text-[10px] inline-flex items-center justify-center cursor-pointer">🗑️</button>
                     </div>
                   </div>
                 </div>
-                ${row.monthGroup !== 'Waiting' ? `<div class="w-full h-[3px] ${isAllDone ? 'bg-emerald-200 dark:bg-emerald-900/60' : 'bg-slate-200 dark:bg-white/[0.08]'} rounded-full mt-1 overflow-hidden"><div class="h-full rounded-full ${isAllDone ? 'bg-emerald-500' : 'bg-gradient-to-r from-indigo-500 to-emerald-400'}" style="width:${pct}%"></div></div>` : ''}
+                ${row.monthGroup !== 'Waiting' ? `<div class="w-full h-[3.5px] ${isAllDone ? 'bg-emerald-200 dark:bg-emerald-900/60' : 'bg-slate-200 dark:bg-white/[0.08]'} rounded-full mt-1 overflow-hidden"><div class="h-full rounded-full ${isAllDone ? 'bg-emerald-500' : 'bg-gradient-to-r from-indigo-500 to-emerald-400'}" style="width:${pct}%"></div></div>` : ''}
               </td>
 
               <td class="sticky-sow ${stickyBgCls} py-2 px-2 text-center cursor-pointer" onclick="openRowModal('${rowKey}')">
@@ -983,8 +1066,8 @@
               </td>
 
               <td class="sticky-post ${stickyBgCls} py-2 px-2.5 text-center cursor-pointer" onclick="openRowModal('${rowKey}')">
-                ${row.postDate ? `<div class="font-bold text-[11px] ${isAllDone ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(formatThaiMonthText(row.postDate))}</div>` : '<span class="text-slate-400 dark:text-slate-600 text-[10px]">รอระบุ</span>'}
-                ${row.postTime ? `<div class="text-[9.5px] ${isAllDone ? 'text-emerald-600/80 dark:text-emerald-400/80' : 'text-slate-400 dark:text-slate-500'} font-medium">${escapeHtml(row.postTime)}</div>` : ''}
+                ${row.postDate ? `<span class="solid-date-pill ${isAllDone ? 'done' : ''}">${escapeHtml(formatThaiMonthText(row.postDate))}</span>` : '<span class="text-slate-400 dark:text-slate-600 text-[10px]">รอระบุ</span>'}
+                ${row.postTime ? `<div class="text-[9.5px] ${isAllDone ? 'text-emerald-600/85 dark:text-emerald-400/85' : 'text-slate-400 dark:text-slate-500'} font-semibold mt-0.5">${escapeHtml(row.postTime)}</div>` : ''}
               </td>
 
               ${activeCols.map(c => {
@@ -995,63 +1078,68 @@
                 const isFinishCol = c.col === 19;
                 const isEditing = activePopover && String(activePopover.rowIndex) === String(row.rowIndex) && activePopover.colIndex === c.col;
 
-                // Option 3: Dedicated Finish Split Pill (Date Editor + 1-Click Toggle 100% Done/Undone)
+                // Dedicated Finish Split Pill (Satin Solid)
                 if (isFinishCol) {
                   const tdBg = isDone
-                    ? 'bg-emerald-100/80 dark:bg-emerald-500/20'
+                    ? 'bg-emerald-100/75 dark:bg-emerald-500/18'
                     : 'hover:bg-slate-100/70 dark:hover:bg-white/[0.04]';
                   const pillWrap = isDone
-                    ? 'border-emerald-500 dark:border-emerald-400/70 bg-emerald-50 dark:bg-emerald-950/60 shadow-[0_1px_5px_-1px_rgba(16,185,129,0.35)]'
-                    : 'border-emerald-400/45 dark:border-emerald-400/35 bg-white dark:bg-[#171822] hover:border-emerald-500/70';
+                    ? 'solid-stage-done text-white'
+                    : 'border-emerald-500/55 dark:border-emerald-400/45 bg-white dark:bg-[#171824] hover:border-emerald-500';
                   const leftCls = isDone
-                    ? 'text-emerald-900 dark:text-emerald-100 font-bold hover:bg-emerald-200/60 dark:hover:bg-emerald-500/25'
-                    : (val ? 'text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-100 dark:hover:bg-white/[0.06]' : 'text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]');
+                    ? 'text-white font-extrabold hover:bg-black/10'
+                    : (val ? 'text-slate-800 dark:text-slate-100 font-bold hover:bg-slate-100 dark:hover:bg-white/[0.06]' : 'text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]');
                   const rightCls = isDone
-                    ? 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-500 font-extrabold'
-                    : 'border-emerald-400/35 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500 hover:text-white hover:border-emerald-500 font-bold';
+                    ? 'bg-black/20 hover:bg-black/30 text-white border-white/20 font-extrabold'
+                    : 'border-emerald-400/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500 hover:text-white font-extrabold';
 
                   return `<td onclick="openCellPopover(event, '${rowKey}', 19)" class="py-1.5 px-1.5 text-center cursor-pointer transition select-none ${tdBg} ${isEditing ? 'cell-editing' : ''}">
-                    <div class="inline-flex items-stretch rounded-[7px] overflow-hidden border transition-all ${pillWrap}">
+                    <div class="inline-flex items-stretch rounded-[8px] overflow-hidden border transition-all ${pillWrap}">
                       <button type="button" onclick="openCellPopover(event, '${rowKey}', 19)" title="คลิกเพื่อแก้ไขวันที่ Finish" class="px-2 py-1 text-[10.5px] leading-none cursor-pointer transition ${leftCls}">${val ? escapeHtml(val) : '—'}</button>
                       <button type="button" onclick="quickToggleFinish('${rowKey}', event)" title="${isDone ? 'เสร็จ 100% แล้ว — คลิกอีกครั้งเพื่อเอาสถานะเสร็จออก' : 'คลิกเพื่อปิดจบ 100% (ทั้งแถวสีเขียว)'}" class="px-2 py-1 border-l text-[10px] leading-none cursor-pointer transition ${rightCls}">${isDone ? '✓ เสร็จ' : 'ปิด 100%'}</button>
                     </div>
                   </td>`;
                 }
 
-                // Option 3: Stage Split Pill (Left = Original Popover Editor, Right = 1-Click Toggle Done/Undone)
+                // Stage Split Pill (Satin Solid Done & Barter)
                 const visualGreen = isDone || (isAllDone && Boolean(val));
                 let tdBg = 'hover:bg-slate-100/60 dark:hover:bg-white/[0.03]';
-                let pillWrap = 'border-slate-200/90 dark:border-white/[0.11] bg-slate-50/70 dark:bg-white/[0.02] hover:border-slate-300 dark:hover:border-white/22';
+                let pillWrap = 'border-slate-300/90 dark:border-white/[0.12] bg-slate-100 dark:bg-[#1e2030] hover:border-indigo-400/60';
                 let leftCls = val
-                  ? (isBarter ? 'text-amber-700 dark:text-amber-300 font-extrabold text-[10px] hover:bg-amber-500/15' : 'text-slate-700 dark:text-slate-200 font-semibold hover:bg-indigo-500/10')
+                  ? 'text-slate-800 dark:text-slate-100 font-bold hover:bg-indigo-500/10'
                   : 'text-slate-400 dark:text-slate-600 hover:bg-indigo-500/10';
-                let rightCls = 'border-slate-200/90 dark:border-white/[0.1] text-slate-400 dark:text-slate-500 hover:bg-emerald-500 hover:text-white hover:border-emerald-500';
+                let rightCls = 'border-slate-300/80 dark:border-white/[0.12] text-slate-400 dark:text-slate-400 hover:bg-emerald-500 hover:text-white hover:border-emerald-500';
                 let displayLeft = val ? escapeHtml(val) : '—';
 
+                if (!val && !isDone && !isAllDone) {
+                  pillWrap = 'border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-white/[0.03] hover:border-slate-300 dark:hover:border-white/20';
+                }
+
                 if (isDone) {
-                  tdBg = isAllDone ? 'bg-emerald-100/75 dark:bg-emerald-500/20' : 'bg-emerald-50/85 dark:bg-emerald-500/14';
-                  pillWrap = 'border-emerald-400/75 dark:border-emerald-400/55 bg-emerald-100/75 dark:bg-emerald-500/20 shadow-[0_1px_4px_-1px_rgba(16,185,129,0.22)]';
-                  leftCls = 'text-emerald-900 dark:text-emerald-100 font-bold hover:bg-emerald-200/60 dark:hover:bg-emerald-500/30';
-                  rightCls = 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-500';
+                  tdBg = isAllDone ? 'bg-emerald-100/70 dark:bg-emerald-500/18' : 'bg-emerald-50/70 dark:bg-emerald-500/10';
+                  pillWrap = 'solid-stage-done text-white';
+                  leftCls = 'text-white font-extrabold hover:bg-black/10';
+                  rightCls = 'bg-black/20 hover:bg-black/30 text-white border-white/20';
                   displayLeft = val ? escapeHtml(val) : 'เสร็จ';
                 } else if (visualGreen) {
-                  tdBg = 'bg-emerald-100/70 dark:bg-emerald-500/18';
-                  pillWrap = 'border-emerald-400/55 dark:border-emerald-400/40 bg-emerald-100/60 dark:bg-emerald-500/16';
-                  leftCls = 'text-emerald-900 dark:text-emerald-100 font-bold hover:bg-emerald-200/60 dark:hover:bg-emerald-500/25';
-                  rightCls = 'border-emerald-400/45 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500 hover:text-white hover:border-emerald-500';
+                  tdBg = 'bg-emerald-100/65 dark:bg-emerald-500/15';
+                  pillWrap = 'solid-stage-done text-white opacity-90';
+                  leftCls = 'text-white font-extrabold hover:bg-black/10';
+                  rightCls = 'bg-black/15 hover:bg-black/30 text-white border-white/20';
                 } else if (isAllDone) {
-                  tdBg = 'bg-emerald-50/70 dark:bg-emerald-500/[0.11]';
-                  pillWrap = 'border-emerald-300/45 dark:border-emerald-400/20 bg-emerald-50/60 dark:bg-emerald-500/[0.08]';
+                  tdBg = 'bg-emerald-50/60 dark:bg-emerald-500/[0.09]';
+                  pillWrap = 'border-emerald-300/50 dark:border-emerald-400/20 bg-emerald-50/60 dark:bg-emerald-500/[0.08]';
                   leftCls = 'text-emerald-600/60 dark:text-emerald-300/45 hover:bg-emerald-500/15';
-                  rightCls = 'border-emerald-300/45 dark:border-emerald-400/20 text-emerald-500/60 dark:text-emerald-400/45 hover:bg-emerald-500 hover:text-white';
+                  rightCls = 'border-emerald-300/50 dark:border-emerald-400/20 text-emerald-500/60 dark:text-emerald-400/45 hover:bg-emerald-500 hover:text-white';
                 } else if (isBarter) {
-                  tdBg = 'bg-amber-50/70 dark:bg-amber-500/10';
-                  pillWrap = 'border-amber-300/80 dark:border-amber-400/40 bg-amber-50 dark:bg-amber-500/15';
-                  rightCls = 'border-amber-300/70 dark:border-amber-400/35 text-amber-600/75 dark:text-amber-300/75 hover:bg-emerald-500 hover:text-white hover:border-emerald-500';
+                  tdBg = 'bg-amber-50/60 dark:bg-amber-500/10';
+                  pillWrap = 'solid-stage-barter text-white';
+                  leftCls = 'text-white font-extrabold text-[10px] hover:bg-black/10';
+                  rightCls = 'bg-black/15 hover:bg-emerald-500 text-white border-white/20';
                 }
 
                 return `<td onclick="openCellPopover(event, '${rowKey}', ${c.col})" class="py-1.5 px-1.5 text-center cursor-pointer transition select-none ${tdBg} ${isEditing ? 'cell-editing' : ''}">
-                  <div class="inline-flex items-stretch rounded-[7px] overflow-hidden border transition-all ${pillWrap}">
+                  <div class="inline-flex items-stretch rounded-[8px] overflow-hidden border transition-all ${pillWrap}">
                     <button type="button" onclick="openCellPopover(event, '${rowKey}', ${c.col})" title="คลิกเพื่อแก้ไขวันที่ / ข้อมูล" class="px-2 py-1 text-[10.5px] leading-none cursor-pointer transition ${leftCls}">${displayLeft}</button>
                     <button type="button" onclick="quickToggleCellDone(event, '${rowKey}', ${c.col})" title="${isDone ? 'เสร็จแล้ว — คลิกอีกครั้งเพื่อเอาสถานะเสร็จออก' : 'คลิกเพื่อติ๊กเสร็จ (สีเขียว)'}" class="px-1.5 py-1 border-l text-[10.5px] leading-none font-bold cursor-pointer transition ${rightCls}">✓</button>
                   </div>
