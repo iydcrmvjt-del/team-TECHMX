@@ -1072,6 +1072,36 @@
           </div>
         </div>
 
+        <!-- Direct D1 Sync Selector: Sync to Process bar (Yes / No) -->
+        <div class="p-3 sm:p-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/45 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+              <span>📊</span>
+              <span>ซิงค์เข้า Process bar</span>
+            </label>
+            <span id="pbSyncStatusBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300">📅 ไม่ซิงค์</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="pbSyncCardOn" onclick="window.appActions.setSyncToProcessBar(true)" class="flex items-center gap-2.5 p-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-left transition cursor-pointer select-none">
+              <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm shrink-0">📊</div>
+              <div class="min-w-0">
+                <div class="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 truncate">ซิงค์เข้า Process bar</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">ลงวันทุกขั้นตอน + ติ๊กเสร็จ 2 ทาง</div>
+              </div>
+            </button>
+            <button type="button" id="pbSyncCardOff" onclick="window.appActions.setSyncToProcessBar(false)" class="flex items-center gap-2.5 p-2.5 rounded-xl border-2 border-slate-400 bg-slate-100/80 dark:bg-slate-800 text-left transition cursor-pointer select-none">
+              <div class="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center text-sm shrink-0">📅</div>
+              <div class="min-w-0">
+                <div class="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 truncate">ไม่ซิงค์ (เฉพาะปฏิทิน)</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">ไม่สร้างแถวใน Process bar</div>
+              </div>
+            </button>
+          </div>
+          <input type="checkbox" id="formSyncToProcessBar" class="hidden">
+          <input type="checkbox" id="formSyncToSheet" class="hidden">
+          <input type="hidden" id="formSheetRow" value="">
+        </div>
+
         <!-- PROJECT PIPELINE SECTION (Visible when isProjectMode is true) -->
         <div id="projectPipelineSection" class="hidden space-y-4">
           <!-- Launch Date & Automation Helper Banner -->
@@ -1258,25 +1288,6 @@
             📝 รายละเอียดเนื้อหางาน / บรีฟงาน / ลิงก์ส่งงาน (เช่น Google Drive, YouTube, Frame.io, Figma):
           </label>
           <textarea id="formNote" rows="3" placeholder="ระบุรายละเอียดบรีฟงานเพิ่มเติม โน้ตกำกับ หรือแปะลิงก์ Google Drive / Frame.io / Figma สำหรับส่งงาน (พิมพ์ได้หลายบรรทัด แสดงผลครบถ้วนไม่ถูกตัดคำ)..." class="w-full px-4 py-3 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition leading-relaxed min-h-[90px]"></textarea>
-        </div>
-
-        <!-- Direct D1 Sync Toggle: Calendar -> Process bar -->
-        <div class="p-3 rounded-2xl bg-emerald-50/75 dark:bg-emerald-500/[0.08] border border-emerald-200/80 dark:border-emerald-400/30">
-          <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
-            <div class="flex items-start gap-2.5 min-w-0">
-              <span class="w-7 h-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center text-sm shrink-0 shadow-xs mt-0.5">📊</span>
-              <div class="min-w-0">
-                <div class="text-xs sm:text-sm font-bold text-emerald-900 dark:text-emerald-200">ซิงค์เข้า Process bar อัตโนมัติ</div>
-                <div class="text-[10.5px] text-emerald-700/80 dark:text-emerald-300/75 leading-snug">สร้างแถวและลงวันที่ทุกขั้นตอนใน Process bar ทันที และเมื่อติ๊กงานเสร็จ (Done) ในปฏิทิน จะติ๊กสีเขียว ✓ ให้อัตโนมัติ</div>
-              </div>
-            </div>
-            <div class="relative shrink-0">
-              <input type="checkbox" id="formSyncToProcessBar" class="sr-only peer">
-              <div class="w-10 h-5.5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4.5 after:h-4.5 after:rounded-full after:bg-white after:shadow-xs after:transition-transform peer-checked:after:translate-x-[18px]"></div>
-            </div>
-          </label>
-          <input type="checkbox" id="formSyncToSheet" class="hidden">
-          <input type="hidden" id="formSheetRow" value="">
         </div>
 
         <!-- Task Color for Calendar (15 Distinct Colors) -->
@@ -6137,9 +6148,9 @@
         if (formSyncToSheet) {
           formSyncToSheet.checked = false;
         }
-        const formSyncToPb = document.getElementById('formSyncToProcessBar');
-        if (formSyncToPb) {
-          formSyncToPb.checked = Boolean(task && (task.sheetId === 'd1_process_bar' || (task.projectId && task.sheetId !== 'no_pb_sync')));
+        const shouldSyncPb = Boolean(task && (task.sheetId === 'd1_process_bar' || (task.projectId && task.sheetId !== 'no_pb_sync')));
+        if (typeof window.appActions.setSyncToProcessBar === 'function') {
+          window.appActions.setSyncToProcessBar(shouldSyncPb);
         }
         document.getElementById('formStatus').value = task ? task.status : 'todo';
         document.getElementById('formPriority').value = task ? task.priority : 'normal';
@@ -7228,8 +7239,9 @@
             if (launchInput && !launchInput.value) {
               launchInput.value = (document.getElementById('formDeadline') && document.getElementById('formDeadline').value) || getTodayStr(7);
             }
-            const pbToggle = document.getElementById('formSyncToProcessBar');
-            if (pbToggle) pbToggle.checked = true;
+            if (typeof window.appActions.setSyncToProcessBar === 'function') {
+              window.appActions.setSyncToProcessBar(true);
+            }
             window.appActions.initProjectStagesForCurrentFormat();
           } else {
             if (btn) {
@@ -7252,8 +7264,9 @@
             if (submitIcon) submitIcon.textContent = "💾";
             if (submitLabel) submitLabel.textContent = "บันทึกข้อมูลงาน";
             const editingId = document.getElementById('formTaskId') ? document.getElementById('formTaskId').value : '';
-            const pbToggle = document.getElementById('formSyncToProcessBar');
-            if (pbToggle && !editingId) pbToggle.checked = false;
+            if (!editingId && typeof window.appActions.setSyncToProcessBar === 'function') {
+              window.appActions.setSyncToProcessBar(false);
+            }
           }
         },
 
@@ -7442,6 +7455,31 @@
 
         // ==============================================================================
         // Direct Cloudflare D1 Sync: Calendar <-> Process bar
+        setSyncToProcessBar: (enabled) => {
+          const on = Boolean(enabled);
+          const chk = document.getElementById('formSyncToProcessBar');
+          if (chk) chk.checked = on;
+          const cardOn = document.getElementById('pbSyncCardOn');
+          const cardOff = document.getElementById('pbSyncCardOff');
+          const badge = document.getElementById('pbSyncStatusBadge');
+          if (cardOn) {
+            cardOn.className = on
+              ? 'flex items-center gap-2.5 p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/90 dark:bg-emerald-950/60 text-left transition cursor-pointer select-none shadow-xs ring-1 ring-emerald-400/35'
+              : 'flex items-center gap-2.5 p-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600 text-left transition cursor-pointer select-none opacity-75 hover:opacity-100';
+          }
+          if (cardOff) {
+            cardOff.className = !on
+              ? 'flex items-center gap-2.5 p-2.5 rounded-xl border-2 border-indigo-400 dark:border-indigo-400/80 bg-indigo-50/75 dark:bg-indigo-950/45 text-left transition cursor-pointer select-none shadow-xs ring-1 ring-indigo-400/25'
+              : 'flex items-center gap-2.5 p-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600 text-left transition cursor-pointer select-none opacity-75 hover:opacity-100';
+          }
+          if (badge) {
+            badge.textContent = on ? '📊 ซิงค์เข้า Process bar ✓' : '📅 เฉพาะปฏิทิน (ไม่ซิงค์)';
+            badge.className = on
+              ? 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700'
+              : 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200';
+          }
+        },
+
         notifyProcessBarEmbed: () => {
           try {
             const frame = document.getElementById('processBarEmbedFrame');
@@ -8849,8 +8887,8 @@ switchUser: (newUserId) => {
           lastMovedTaskInfo = null;
           saveTasks(revertedTask, 'save');
           renderApp();
-          if (googleSheetsConfig && googleSheetsConfig.autoSync && !revertedTask.noSheetSync && (revertedTask.sheetRow || revertedTask.sheetId)) {
-            window.appActions.pushSingleTaskToGoogleSheets(revertedTask, false);
+          if (revertedTask && revertedTask.sheetId !== 'no_pb_sync' && (revertedTask.sheetId === 'd1_process_bar' || revertedTask.projectId)) {
+            window.appActions.syncTaskStatusToProcessBar(revertedTask, false, true);
           }
 
           const origText = (oldStartDate === oldDeadline)
