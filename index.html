@@ -629,11 +629,14 @@
     /* ================= MODERN 2026 MOBILE APP UI (< 768px) ================= */
     .cal-m-weighted-7 {
       display: grid;
-      grid-template-columns: 0.52fr 1.192fr 1.192fr 1.192fr 1.192fr 1.192fr 0.52fr;
+      grid-template-columns: minmax(0, 0.52fr) repeat(5, minmax(0, 1.192fr)) minmax(0, 0.52fr);
+      width: 100%;
+      max-width: 100%;
     }
     .cal-m-cell {
       background: #ffffff;
       border-right: 1px solid rgba(226, 232, 240, 0.9);
+      min-width: 0;
     }
     .cal-m-cell:last-child { border-right: none; }
     html.dark .cal-m-cell {
@@ -667,7 +670,7 @@
       padding: 2.5px 4px;
       font-size: 9.5px;
       font-weight: 700;
-      line-height: 1.2;
+      line-height: 1.22;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 3px rgba(0, 0, 0, 0.35);
       overflow: hidden;
       min-width: 0;
@@ -676,12 +679,14 @@
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
+      overflow: hidden;
       word-break: break-word;
     }
     .cal-m-bar-one {
-      white-space: nowrap;
-      text-overflow: ellipsis;
       display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .cal-m-floating-dock {
       background: rgba(255, 255, 255, 0.94);
@@ -904,9 +909,9 @@
   <div class="fixed bottom-12 left-[-12rem] w-[34rem] h-[34rem] bg-gradient-to-tr from-indigo-500/10 via-purple-500/5 to-transparent rounded-full blur-3xl pointer-events-none -z-10"></div>
 
   <!-- Main Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-0 md:px-6 lg:px-8 pt-0 md:pt-6 pb-24 md:pb-6 space-y-3 md:space-y-6 overflow-x-hidden">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-0 md:px-6 lg:px-8 pt-0 md:pt-6 pb-24 md:pb-6 space-y-0 md:space-y-6 overflow-x-hidden">
     <!-- Dynamic Content will be rendered here -->
-    <div id="appRoot" class="space-y-4 sm:space-y-6 w-full"></div>
+    <div id="appRoot" class="space-y-0 md:space-y-6 w-full"></div>
   </main>
 
   <!-- Task Modal (Create / Edit) - Mobile Bottom Sheet & Desktop Centered Dialog -->
@@ -4856,9 +4861,9 @@
         return `
           <div class="space-y-0 md:space-y-3.5">
             <!-- ==================== MODERN 2026 MOBILE 7-DAY WEIGHTED CALENDAR (< 768px) ==================== -->
-            <div class="md:hidden bg-slate-50 dark:bg-[#09090d]">
-              <!-- Compact Mobile Month Bar -->
-              <div class="sticky top-[52px] z-20 bg-white/95 dark:bg-[#0b0c12]/95 backdrop-blur-md border-b border-slate-200 dark:border-white/[0.08] px-2.5 py-2 flex items-center justify-between gap-1.5">
+            <div class="md:hidden w-full max-w-full bg-slate-50 dark:bg-[#09090d]">
+              <!-- Compact Mobile Month Bar (Normal flow — never overlaps header or week 1) -->
+              <div class="relative z-20 bg-white dark:bg-[#0b0c12] border-b border-slate-200 dark:border-white/[0.08] px-2.5 py-2 flex items-center justify-between gap-1.5">
                 <div class="flex items-center gap-1 min-w-0">
                   <button type="button" onclick="window.appActions.calendarPrevMonth()" class="w-6 h-6 rounded-[7px] bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 text-[10px] inline-flex items-center justify-center active:scale-90 transition cursor-pointer shrink-0" title="เดือนก่อนหน้า">◀</button>
                   <span class="text-[13px] font-extrabold text-slate-800 dark:text-white truncate px-1">${THAI_MONTHS[month]} ${year + 543}</span>
@@ -4958,8 +4963,8 @@
                           return `
                             <div style="grid-column: ${startIdx + 1} / span ${spanCols}; grid-row: ${slotIdx + taskStartRow};"
                                  onclick="event.stopPropagation(); window.appActions.openTaskDetails('${task.id}')"
-                                 class="pointer-events-auto cursor-pointer cal-m-bar ${barTextMode} ${colConf.card} ${leftCap} ${rightCap} ${overdueCls} ${doneCls} active:scale-[0.98] transition">
-                              ${continuesFromPrevWeek ? '◂' : ''}${isOverdue ? '⚠️' : ''}${escapeHtml(task.title)}
+                                 class="pointer-events-auto cursor-pointer cal-m-bar ${colConf.card} ${leftCap} ${rightCap} ${overdueCls} ${doneCls} active:scale-[0.98] transition">
+                              <span class="${barTextMode}">${continuesFromPrevWeek ? '◂' : ''}${isOverdue ? '⚠️' : ''}${escapeHtml(task.title)}</span>
                             </div>
                           `;
                         }).join('')}
