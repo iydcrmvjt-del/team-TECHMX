@@ -1,5 +1,5 @@
 // Team TaskFlow Service Worker (PWA Offline & App Shell Support)
-const CACHE_NAME = 'team-taskflow-v70';
+const CACHE_NAME = 'team-taskflow-v71';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
