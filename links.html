@@ -395,6 +395,82 @@
     </div>
   </div>
 
+  <!-- Copy-for-Client Preview Modal (Select channels + Tone Presets + Editable Message) -->
+  <div id="copyClientModal" onclick="if (event.target.id === 'copyClientModal') closeCopyModal()" class="fixed inset-0 z-[65] hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="mobile-sheet-anim pop-in bg-white dark:bg-[#111218] rounded-t-3xl sm:rounded-2xl max-w-xl w-full max-h-[92vh] flex flex-col border-t border-x sm:border border-slate-200 dark:border-white/12 shadow-2xl overflow-hidden">
+      <!-- Mobile grab bar -->
+      <div class="sm:hidden w-full pt-2.5 pb-1 flex justify-center shrink-0">
+        <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></div>
+      </div>
+
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between gap-2 px-4 sm:px-5 pt-2.5 pb-3 border-b border-slate-100 dark:border-white/[0.08] shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center text-base shrink-0">📋</span>
+          <div class="min-w-0">
+            <h2 class="text-sm sm:text-base font-bold text-slate-800 dark:text-white leading-tight truncate">พรีวิวข้อความส่งลูกค้า</h2>
+            <p id="ccSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="ccSelBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"></span>
+          <button type="button" onclick="closeCopyModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="flex-1 overflow-y-auto custom-scroll px-4 sm:px-5 py-3.5 space-y-3.5">
+        <!-- 1. Select Platforms / Works -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="ccPickerHeading" class="text-[11px] font-bold text-slate-600 dark:text-slate-300">1. เลือกลิงค์ช่องทางที่จะส่ง</span>
+            <div class="flex items-center gap-2 text-[11px] font-semibold">
+              <button type="button" onclick="toggleAllCopyTargets(true)" class="text-sky-600 dark:text-sky-400 hover:underline cursor-pointer">เลือกทั้งหมด</button>
+              <span class="text-slate-300 dark:text-white/15">|</span>
+              <button type="button" onclick="toggleAllCopyTargets(false)" class="text-slate-400 hover:underline cursor-pointer">ล้างทั้งหมด</button>
+            </div>
+          </div>
+          <div id="ccPickerList" class="flex items-center gap-1.5 flex-wrap max-h-36 overflow-y-auto custom-scroll p-0.5"></div>
+        </div>
+
+        <!-- 2. Message Tone Presets -->
+        <div class="space-y-1.5">
+          <span class="block text-[11px] font-bold text-slate-600 dark:text-slate-300">2. รูปแบบข้อความตั้งต้น (กดสลับได้)</span>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" id="ccPreset-formal" onclick="setCopyPreset('formal')" class="cc-preset-btn px-2.5 py-1 rounded-full text-[11px] font-bold border transition cursor-pointer">🙏 สุภาพ (ส่งลูกค้า)</button>
+            <button type="button" id="ccPreset-short" onclick="setCopyPreset('short')" class="cc-preset-btn px-2.5 py-1 rounded-full text-[11px] font-bold border transition cursor-pointer">⚡ สั้นกระชับ</button>
+            <button type="button" id="ccPreset-links" onclick="setCopyPreset('links')" class="cc-preset-btn px-2.5 py-1 rounded-full text-[11px] font-bold border transition cursor-pointer">🔗 เฉพาะลิงค์ล้วน</button>
+          </div>
+        </div>
+
+        <!-- 3. Editable Preview Box -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">3. พรีวิวข้อความ (พิมพ์แก้ไขตรงนี้ได้อิสระ)</span>
+            <button type="button" onclick="rebuildCopyMessage()" class="text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer">↻ รีเซ็ตข้อความ</button>
+          </div>
+          <textarea id="ccMsgEditor" rows="8" class="w-full p-3 text-xs leading-relaxed rounded-xl bg-slate-50 dark:bg-[#151620] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y"></textarea>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="flex items-center justify-between gap-2 px-4 sm:px-5 py-3 border-t border-slate-100 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#0e0f15] shrink-0 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:pb-3">
+        <span class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:inline">💡 กดคัดลอกแล้ววางส่งใน LINE / อีเมล ได้เลย</span>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="closeCopyModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-200/80 dark:bg-[#171822] hover:bg-slate-300/80 dark:hover:bg-[#1f2130] transition cursor-pointer">
+            ยกเลิก
+          </button>
+          <button type="button" id="ccConfirmCopyBtn" onclick="confirmCopyModalText()" class="btn-satin-emerald px-4 py-2 rounded-xl text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer">
+            <span>📋</span>
+            <span>คัดลอกส่งลูกค้า</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 rounded-full text-xs font-bold text-white bg-slate-900 dark:bg-emerald-600 shadow-xl opacity-0 pointer-events-none transition-all duration-200 translate-y-3"></div>
 
@@ -448,18 +524,29 @@
       return 'Web';
     }
 
+    const PLATFORM_SVGS = {
+      TikTok:  '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>',
+      IG:      '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>',
+      FB:      '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>',
+      X:       '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+      Shorts:  '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M17.77 10.32l-1.2-.5L18 9.06a3.74 3.74 0 0 0-3.5-6.62l-8.5 3.5a3.74 3.74 0 0 0 .23 6.94l1.2.5L6 14.14a3.74 3.74 0 0 0 3.5 6.62l8.5-3.5a3.74 3.74 0 0 0-.23-6.94zM10 15V9l5 3-5 3z"/></svg>',
+      YouTube: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>',
+      Album:   '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
+      Web:     '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'
+    };
+
     function getPlatformMeta(plat) {
       const p = String(plat || 'Web');
       switch (p) {
-        case 'TikTok':  return { icon: '🎵', label: 'TikTok',  cls: 'plat-tiktok' };
-        case 'IG':      return { icon: '📸', label: 'IG',      cls: 'plat-ig' };
-        case 'FB':      return { icon: '📘', label: 'FB',      cls: 'plat-fb' };
-        case 'X':       return { icon: '𝕏',  label: 'X',       cls: 'plat-x' };
-        case 'Shorts':  return { icon: '⚡', label: 'Shorts',  cls: 'plat-yt' };
-        case 'YouTube': return { icon: '▶️', label: 'YouTube', cls: 'plat-yt' };
-        case 'YT Post': return { icon: '📝', label: 'YT Post', cls: 'plat-yt' };
-        case 'Album':   return { icon: '🖼️', label: 'Album',   cls: 'plat-album' };
-        default:        return { icon: '🌐', label: p || 'Web', cls: 'plat-web' };
+        case 'TikTok':  return { icon: PLATFORM_SVGS.TikTok,  label: 'TikTok',  cls: 'plat-tiktok' };
+        case 'IG':      return { icon: PLATFORM_SVGS.IG,      label: 'IG',      cls: 'plat-ig' };
+        case 'FB':      return { icon: PLATFORM_SVGS.FB,      label: 'FB',      cls: 'plat-fb' };
+        case 'X':       return { icon: PLATFORM_SVGS.X,       label: 'X',       cls: 'plat-x' };
+        case 'Shorts':  return { icon: PLATFORM_SVGS.Shorts,  label: 'Shorts',  cls: 'plat-yt' };
+        case 'YouTube': return { icon: PLATFORM_SVGS.YouTube, label: 'YouTube', cls: 'plat-yt' };
+        case 'YT Post': return { icon: PLATFORM_SVGS.YouTube, label: 'YT Post', cls: 'plat-yt' };
+        case 'Album':   return { icon: PLATFORM_SVGS.Album,   label: 'Album',   cls: 'plat-album' };
+        default:        return { icon: PLATFORM_SVGS.Web,     label: p || 'Web', cls: 'plat-web' };
       }
     }
 
@@ -767,8 +854,8 @@
       const pillsHtml = links.map((l, idx) => {
         const pm = getPlatformMeta(l.platform);
         return `
-          <button type="button" onclick="openLinkPreview(event, '${escapeHtml(item.id)}', ${idx})" title="คลิกเพื่อพรีวิวลิงค์ / คัดลอก / เปิดเว็บ" class="plat-pill ${pm.cls} inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] sm:text-[11.5px] font-bold cursor-pointer">
-            <span>${pm.icon}</span>
+          <button type="button" onclick="openLinkPreview(event, '${escapeHtml(item.id)}', ${idx})" title="คลิกเพื่อพรีวิวลิงค์ / คัดลอก / เปิดเว็บ" class="plat-pill ${pm.cls} inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] sm:text-[11.5px] font-bold cursor-pointer">
+            ${pm.icon}
             <span>${escapeHtml(pm.label)}</span>
           </button>
         `;
@@ -831,27 +918,202 @@
       }
     }
 
-    async function copySingleItem(id) {
+    /* ================= COPY-FOR-CLIENT PREVIEW MODAL ================= */
+    let ccMode = 'single'; // 'single' | 'bulk'
+    let ccSingleItem = null;
+    let ccLinkStates = []; // [{ platform, url, checked }]
+    let ccBulkStates = []; // [{ item, checked }]
+    let ccPreset = (function() {
+      try { return localStorage.getItem('taskflow_copy_preset') || 'formal'; } catch (e) { return 'formal'; }
+    })();
+
+    function copySingleItem(id) {
       const item = allItems.find(x => x.id === id);
       if (!item) return;
-      const text = formatItemForClient(item);
-      await copyText(text);
-      const btn = document.getElementById('copyBtn-' + id);
-      if (btn) {
-        const old = btn.innerHTML;
-        btn.innerHTML = '<span>✅</span><span>ก๊อปแล้ว!</span>';
-        setTimeout(() => { btn.innerHTML = old; }, 1600);
-      }
-      showToast(`📋 ก๊อปลิงค์ "${item.title}" (${(item.links || []).length} ช่องทาง) แล้ว!`);
+      ccMode = 'single';
+      ccSingleItem = item;
+      ccLinkStates = (item.links || []).map(l => ({ platform: l.platform || 'Web', url: l.url, checked: true }));
+      openCopyModalUI(`${item.brand || 'งาน'} · ${item.title}`);
     }
 
-    async function copyFilteredWorks() {
+    function copyFilteredWorks() {
       const list = getFilteredItems();
       if (!list.length) return showToast('ไม่มีรายการให้ก๊อป', true);
-      const text = list.map(formatItemForClient).join('\n\n');
-      await copyText(text);
-      const totalL = list.reduce((s, it) => s + (it.links || []).length, 0);
-      showToast(`📋 ก๊อปส่งลูกค้าครบ ${list.length} งาน (${totalL} ลิงค์) แล้ว!`);
+      if (list.length === 1) {
+        copySingleItem(list[0].id);
+        return;
+      }
+      ccMode = 'bulk';
+      ccSingleItem = null;
+      ccBulkStates = list.map(item => ({ item, checked: true }));
+      const label = selectedBrand !== 'all' ? `แบรนด์ ${selectedBrand} (${list.length} งาน)` : `ชุดงานที่กรองไว้ (${list.length} งาน)`;
+      openCopyModalUI(label);
+    }
+
+    function openCopyModalUI(subtitle) {
+      document.getElementById('ccSubtitle').textContent = subtitle;
+      document.getElementById('ccPickerHeading').textContent = ccMode === 'single'
+        ? '1. เลือกลิงค์ช่องทางที่จะส่ง'
+        : '1. เลือกงานที่ต้องการรวมส่ง';
+      const modal = document.getElementById('copyClientModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderCopyPresetButtons();
+      renderCopyPicker();
+      rebuildCopyMessage();
+    }
+
+    function closeCopyModal() {
+      const modal = document.getElementById('copyClientModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderCopyPresetButtons() {
+      ['formal', 'short', 'links'].forEach(k => {
+        const btn = document.getElementById('ccPreset-' + k);
+        if (!btn) return;
+        const active = ccPreset === k;
+        btn.className = 'cc-preset-btn px-2.5 py-1 rounded-full text-[11px] font-bold border transition cursor-pointer ' +
+          (active
+            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500'
+            : 'bg-slate-100 dark:bg-[#171822] text-slate-500 dark:text-slate-400 border-slate-200 dark:border-white/10 hover:border-emerald-400/50');
+      });
+    }
+
+    function setCopyPreset(p) {
+      ccPreset = p;
+      try { localStorage.setItem('taskflow_copy_preset', p); } catch (e) {}
+      renderCopyPresetButtons();
+      rebuildCopyMessage();
+    }
+
+    function renderCopyPicker() {
+      const listEl = document.getElementById('ccPickerList');
+      const badgeEl = document.getElementById('ccSelBadge');
+
+      if (ccMode === 'single') {
+        const selCount = ccLinkStates.filter(x => x.checked).length;
+        badgeEl.textContent = `เลือก ${selCount}/${ccLinkStates.length} ช่องทาง`;
+        if (!ccLinkStates.length) {
+          listEl.innerHTML = '<span class="text-xs text-slate-400 italic">งานนี้ยังไม่มีลิงค์</span>';
+          return;
+        }
+        listEl.innerHTML = ccLinkStates.map((l, idx) => {
+          const pm = getPlatformMeta(l.platform);
+          const cls = l.checked
+            ? `${pm.cls} shadow-2xs`
+            : 'bg-slate-100 dark:bg-[#171822] text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-white/10 opacity-55';
+          const tick = l.checked
+            ? '<span class="w-4 h-4 rounded bg-emerald-500 text-white text-[10px] font-black inline-flex items-center justify-center shrink-0">✓</span>'
+            : '<span class="w-4 h-4 rounded border border-slate-400/60 inline-flex items-center justify-center shrink-0"></span>';
+          return `
+            <button type="button" onclick="toggleCopyTarget(${idx})" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11.5px] font-bold transition cursor-pointer ${cls}">
+              ${tick}
+              ${pm.icon}
+              <span>${escapeHtml(pm.label)}</span>
+            </button>
+          `;
+        }).join('');
+      } else {
+        const selCount = ccBulkStates.filter(x => x.checked).length;
+        badgeEl.textContent = `เลือก ${selCount}/${ccBulkStates.length} งาน`;
+        listEl.innerHTML = ccBulkStates.map((entry, idx) => {
+          const it = entry.item;
+          const cls = entry.checked
+            ? 'bg-sky-500/12 text-slate-800 dark:text-slate-100 border-sky-400/50'
+            : 'bg-slate-100 dark:bg-[#171822] text-slate-400 border-slate-200 dark:border-white/10 opacity-55';
+          const tick = entry.checked
+            ? '<span class="w-4 h-4 rounded bg-emerald-500 text-white text-[10px] font-black inline-flex items-center justify-center shrink-0">✓</span>'
+            : '<span class="w-4 h-4 rounded border border-slate-400/60 inline-flex items-center justify-center shrink-0"></span>';
+          return `
+            <button type="button" onclick="toggleCopyTarget(${idx})" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition cursor-pointer max-w-full ${cls}">
+              ${tick}
+              <span class="truncate max-w-[210px]">[${escapeHtml(it.brand)}] ${escapeHtml(it.title)}</span>
+              <span class="text-[10px] opacity-70 shrink-0">(${(it.links || []).length})</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function toggleCopyTarget(idx) {
+      if (ccMode === 'single') {
+        if (ccLinkStates[idx]) ccLinkStates[idx].checked = !ccLinkStates[idx].checked;
+      } else {
+        if (ccBulkStates[idx]) ccBulkStates[idx].checked = !ccBulkStates[idx].checked;
+      }
+      renderCopyPicker();
+      rebuildCopyMessage();
+    }
+
+    function toggleAllCopyTargets(state) {
+      if (ccMode === 'single') ccLinkStates.forEach(x => { x.checked = state; });
+      else ccBulkStates.forEach(x => { x.checked = state; });
+      renderCopyPicker();
+      rebuildCopyMessage();
+    }
+
+    function rebuildCopyMessage() {
+      const editor = document.getElementById('ccMsgEditor');
+      if (ccMode === 'single' && ccSingleItem) {
+        const item = ccSingleItem;
+        const activeLinks = ccLinkStates.filter(l => l.checked);
+        const linkLines = activeLinks.map(l => `${l.platform}: ${l.url}`);
+        const datePart = item.postDate ? ` (${formatThaiDateShort(item.postDate)})` : '';
+        let out = [];
+        if (ccPreset === 'formal') {
+          out = [
+            `สวัสดีครับ ขออนุญาตส่งลิงค์งาน ${item.brand || ''} ครับ 🙏`.replace(/\s+/g, ' '),
+            `📌 ${item.title}${datePart}`,
+            '',
+            ...linkLines,
+            '',
+            'ขอบคุณมากครับ 🙏'
+          ];
+        } else if (ccPreset === 'short') {
+          out = [
+            `[${item.brand || 'งาน'}] ${item.title}${datePart}`,
+            ...linkLines
+          ];
+        } else {
+          out = linkLines;
+        }
+        editor.value = out.join('\n');
+      } else {
+        const activeItems = ccBulkStates.filter(x => x.checked).map(x => x.item);
+        const blocks = activeItems.map(item => {
+          const lines = (item.links || []).map(l => `${l.platform}: ${l.url}`);
+          if (ccPreset === 'links') return lines.join('\n');
+          const datePart = item.postDate ? ` (${formatThaiDateShort(item.postDate)})` : '';
+          return [`📌 [${item.brand || 'งาน'}] ${item.title}${datePart}`, ...lines].join('\n');
+        });
+        if (ccPreset === 'formal') {
+          const brandTxt = selectedBrand !== 'all' ? ` ${selectedBrand}` : '';
+          editor.value = [
+            `สวัสดีครับ ขออนุญาตส่งสรุปลิงค์งาน${brandTxt} ทั้งหมด ${activeItems.length} ชิ้นครับ 🙏`,
+            '',
+            blocks.join('\n\n'),
+            '',
+            'ขอบคุณมากครับ 🙏'
+          ].join('\n');
+        } else {
+          editor.value = blocks.join('\n\n');
+        }
+      }
+    }
+
+    async function confirmCopyModalText() {
+      const txt = (document.getElementById('ccMsgEditor').value || '').trim();
+      if (!txt) return showToast('กรุณาเลือกอย่างน้อย 1 ช่องทางหรือพิมพ์ข้อความ', true);
+      await copyText(txt);
+      const btn = document.getElementById('ccConfirmCopyBtn');
+      if (btn) btn.innerHTML = '<span>✅</span><span>คัดลอกแล้ว!</span>';
+      showToast('📋 คัดลอกข้อความส่งลูกค้าเรียบร้อยแล้ว!');
+      setTimeout(() => {
+        if (btn) btn.innerHTML = '<span>📋</span><span>คัดลอกส่งลูกค้า</span>';
+        closeCopyModal();
+      }, 650);
     }
 
     /* ================= MODAL LOGIC ================= */
@@ -1230,8 +1492,8 @@
       }
 
       const badge = document.getElementById('lpBadge');
-      badge.className = `inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11.5px] font-bold shrink-0 ${pm.cls}`;
-      badge.textContent = `${pm.icon} ${pm.label}`;
+      badge.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[11.5px] font-bold shrink-0 ${pm.cls}`;
+      badge.innerHTML = `${pm.icon}<span>${escapeHtml(pm.label)}</span>`;
       document.getElementById('lpHost').textContent = extractHost(link.url);
       document.getElementById('lpWorkMeta').textContent = `${item.brand ? '[' + item.brand + '] ' : ''}${item.title}`;
       document.getElementById('lpUrlBox').textContent = link.url;
@@ -1245,7 +1507,7 @@
         sw.innerHTML = item.links.map((l, idx) => {
           const m = getPlatformMeta(l.platform);
           const active = idx === previewLinkIdx ? 'ring-2 ring-sky-400' : 'opacity-65 hover:opacity-100';
-          return `<button type="button" onclick="switchPreviewLink(${idx})" class="${m.cls} ${active} px-2 py-0.5 rounded-md text-[10.5px] font-bold transition cursor-pointer">${m.icon} ${escapeHtml(m.label)}</button>`;
+          return `<button type="button" onclick="switchPreviewLink(${idx})" class="${m.cls} ${active} inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-bold transition cursor-pointer">${m.icon}<span>${escapeHtml(m.label)}</span></button>`;
         }).join('');
       } else {
         sw.classList.add('hidden');
@@ -1280,6 +1542,7 @@
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closeCopyModal();
         closeLinkPreview();
         closeModal();
       }
