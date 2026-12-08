@@ -73,11 +73,39 @@
       border-right-color: rgba(255, 255, 255, 0.065);
       border-bottom-color: rgba(255, 255, 255, 0.065);
     }
-    .sticky-prod { position: sticky; left: 0; z-index: 20; }
-    .sticky-sow  { position: sticky; left: 230px; z-index: 20; }
-    .sticky-fmt  { position: sticky; left: 320px; z-index: 20; }
-    .sticky-post { position: sticky; left: 416px; z-index: 20; box-shadow: 4px 0 12px -4px rgba(0, 0, 0, 0.14); }
-    html.dark .sticky-post { box-shadow: 6px 0 14px -4px rgba(0, 0, 0, 0.65); }
+    .sticky-prod { position: sticky; left: 0; z-index: 20; box-shadow: 4px 0 12px -4px rgba(0, 0, 0, 0.14); }
+    html.dark .sticky-prod { box-shadow: 6px 0 14px -4px rgba(0, 0, 0, 0.65); }
+    .sticky-sow, .sticky-fmt, .sticky-post { position: static; left: auto; box-shadow: none; }
+
+    @media (min-width: 768px) {
+      /* Desktop Option 2: Lock ONLY the column-name row (Product | SOW | รูปแบบ | Post Date | Stages) vertically */
+      #sheetThead { position: static; }
+      .sp-table thead tr.sp-phase-row th.sticky-prod {
+        position: sticky;
+        left: 0;
+        z-index: 25;
+      }
+      .sp-table thead tr.sp-col-row th {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        box-shadow: inset 0 -1px 0 rgba(203, 213, 225, 0.9), 0 3px 8px -3px rgba(15, 23, 42, 0.12);
+      }
+      html.dark .sp-table thead tr.sp-col-row th {
+        box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.12), 0 4px 10px -3px rgba(0, 0, 0, 0.65);
+      }
+      /* Top-left corner: Product header sticks BOTH vertically (top:0) and horizontally (left:0) */
+      .sp-table thead tr.sp-col-row th.sticky-prod {
+        position: sticky;
+        top: 0;
+        left: 0;
+        z-index: 45;
+        box-shadow: inset 0 -1px 0 rgba(203, 213, 225, 0.9), 4px 0 12px -4px rgba(0, 0, 0, 0.14), 0 3px 8px -3px rgba(15, 23, 42, 0.12);
+      }
+      html.dark .sp-table thead tr.sp-col-row th.sticky-prod {
+        box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.12), 6px 0 14px -4px rgba(0, 0, 0, 0.65), 0 4px 10px -3px rgba(0, 0, 0, 0.65);
+      }
+    }
 
     @media (max-width: 767px) {
       .sticky-sow, .sticky-fmt, .sticky-post { position: static; box-shadow: none !important; }
@@ -120,7 +148,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen md:h-screen md:overflow-hidden flex flex-col">
 
   <!-- 1A. Ultra-Compact Single-Row Mobile Bar (< 768px) -->
   <div class="md:hidden sticky top-0 z-30 bg-white/95 dark:bg-[#0e0f15]/95 backdrop-blur-md border-b border-slate-200 dark:border-white/[0.08] px-2.5 py-1.5 space-y-1.5">
@@ -149,7 +177,7 @@
   </div>
 
   <!-- 1B. Top Header Bar (Desktop >= 768px) -->
-  <header class="hidden md:block sticky top-0 z-30 bg-white/95 dark:bg-[#0e0f15]/95 backdrop-blur-md border-b border-slate-200 dark:border-white/[0.08]">
+  <header class="hidden md:block shrink-0 sticky top-0 z-30 bg-white/95 dark:bg-[#0e0f15]/95 backdrop-blur-md border-b border-slate-200 dark:border-white/[0.08]">
     <div class="max-w-[1720px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2.5 min-w-0">
         <a id="btnBackCalendar" href="/" title="กลับหน้าปฏิทิน Team TaskFlow" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[10px] bg-slate-100 dark:bg-[#171822] hover:bg-slate-200 dark:hover:bg-[#1f2130] border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 transition shrink-0">
@@ -191,7 +219,7 @@
   </header>
 
   <!-- 2. Smart Control & Filter Dock (Desktop >= 768px) -->
-  <section class="hidden md:block bg-slate-50/90 dark:bg-[#0b0c12] border-b border-slate-200 dark:border-white/[0.08]">
+  <section class="hidden md:block shrink-0 bg-slate-50/90 dark:bg-[#0b0c12] border-b border-slate-200 dark:border-white/[0.08]">
     <div class="max-w-[1720px] mx-auto px-3 sm:px-5 py-2.5 space-y-2">
       <!-- Row 1: Month Tabs | SOW Chips | Search -->
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -216,11 +244,11 @@
   </section>
 
   <!-- 3. Smart Spreadsheet Pro Table Area -->
-  <main class="flex-1 max-w-[1720px] w-full mx-auto px-1.5 sm:px-5 py-1.5 sm:py-4">
-    <div class="bg-white dark:bg-[#111218] rounded-xl md:rounded-2xl border border-slate-200 dark:border-white/[0.09] shadow-sm dark:shadow-[0_14px_36px_-14px_rgba(0,0,0,0.8)] overflow-hidden">
-      <div id="tableScrollWrap" class="overflow-x-auto custom-scroll max-h-[calc(100vh-58px)] md:max-h-[calc(100vh-225px)] overflow-y-auto">
+  <main class="flex-1 md:min-h-0 md:flex md:flex-col max-w-[1720px] w-full mx-auto px-1.5 sm:px-5 py-1.5 sm:py-4">
+    <div class="bg-white dark:bg-[#111218] rounded-xl md:rounded-2xl border border-slate-200 dark:border-white/[0.09] shadow-sm dark:shadow-[0_14px_36px_-14px_rgba(0,0,0,0.8)] overflow-hidden md:max-h-full md:flex md:flex-col">
+      <div id="tableScrollWrap" class="overflow-x-auto custom-scroll max-h-[calc(100vh-58px)] md:max-h-none md:min-h-0 overflow-y-auto">
         <table class="sp-table text-[11px]">
-          <thead id="sheetThead" class="sticky top-0 z-25"></thead>
+          <thead id="sheetThead" class="sticky top-0 z-30 md:static"></thead>
           <tbody id="sheetTbody">
             <tr>
               <td colspan="19" class="py-16 text-center text-slate-400 text-sm">⏳ กำลังโหลดข้อมูล Process bar...</td>
@@ -759,10 +787,11 @@
           </tr>
         `;
       } else {
-        // Desktop: Full 2-Tier Grouped Header (Unchanged)
+        // Desktop: Full 2-Tier Grouped Header (Option 2 Sticky: Phase row scrolls away; Column row stays sticky top; Only Product stays sticky left)
         thead.innerHTML = `
-          <tr>
-            <th colspan="4" class="sticky-prod bg-slate-100 dark:bg-[#161722] text-slate-700 dark:text-slate-200 text-[10.5px] font-extrabold py-2 px-3 text-left">📌 ข้อมูลหลัก (ล็อกซ้าย)</th>
+          <tr class="sp-phase-row">
+            <th class="sticky-prod bg-slate-100 dark:bg-[#161722] text-slate-700 dark:text-slate-200 text-[10.5px] font-extrabold py-2 px-3 text-left">📌 ข้อมูลหลัก (ล็อกซ้าย)</th>
+            <th colspan="3" class="bg-slate-100 dark:bg-[#161722] py-2 px-2 text-left"></th>
             ${activePhases.map(ph => `
               <th colspan="${ph.cols.length}" class="${ph.headerCls} text-[10.5px] font-extrabold py-2 px-2 text-center">
                 <div class="inline-flex items-center gap-1.5">
@@ -772,12 +801,12 @@
               </th>
             `).join('')}
           </tr>
-          <tr class="bg-slate-50 dark:bg-[#14151e] text-slate-500 dark:text-slate-400 text-[10px] font-bold">
+          <tr class="sp-col-row bg-slate-50 dark:bg-[#14151e] text-slate-500 dark:text-slate-400 text-[10px] font-bold">
             <th class="sticky-prod bg-slate-50 dark:bg-[#14151e] py-2 px-3 text-left min-w-[230px] max-w-[230px]">Product</th>
             <th class="sticky-sow bg-slate-50 dark:bg-[#14151e] py-2 px-2 text-center min-w-[90px] max-w-[90px]">SOW</th>
             <th class="sticky-fmt bg-slate-50 dark:bg-[#14151e] py-2 px-2 text-center min-w-[96px] max-w-[96px]">รูปแบบ</th>
             <th class="sticky-post bg-slate-50 dark:bg-[#14151e] py-2 px-2.5 text-center min-w-[106px]">Post Date</th>
-            ${activeCols.map(c => `<th class="py-2 px-2 text-center ${c.col === 19 ? 'min-w-[136px]' : 'min-w-[94px]'}">${c.label}</th>`).join('')}
+            ${activeCols.map(c => `<th class="bg-slate-50 dark:bg-[#14151e] py-2 px-2 text-center ${c.col === 19 ? 'min-w-[136px]' : 'min-w-[94px]'}">${c.label}</th>`).join('')}
           </tr>
         `;
       }
@@ -807,16 +836,16 @@
         const groupLabel = isWaiting ? (isMob ? '⏳ Waiting' : '⏳ Waiting — รอลงคิว') : `📅 ${escapeHtml(formatThaiMonthText(group))}`;
         html += `
           <tr data-group-header="${safeGroup}" ondragover="onGroupDragOver(event, '${safeGroup}')" ondragleave="onGroupDragLeave(event)" ondrop="onGroupDrop(event, '${safeGroup}')" class="${isWaiting ? 'bg-amber-50/80 dark:bg-[#1a160c]' : 'bg-slate-200/80 dark:bg-[#161824]'} transition-colors">
-            <td colspan="${leftSpan}" class="sticky-prod ${isWaiting ? 'bg-amber-50 dark:bg-[#1a160c]' : 'bg-slate-200 dark:bg-[#161824]'} ${isMob ? 'px-1.5 py-1.5' : 'px-3 py-2'} text-left">
-              <div class="inline-flex items-center gap-1.5">
-                <span class="inline-flex items-center gap-1 ${isMob ? 'px-1.5 py-0.5 text-[9.5px]' : 'px-2.5 py-0.5 text-[11px]'} rounded-full font-extrabold ${isWaiting ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-400/40' : 'bg-indigo-600 text-white shadow-xs'}">
-                  <span>${groupLabel}</span>
+            <td class="sticky-prod ${isWaiting ? 'bg-amber-50 dark:bg-[#1a160c]' : 'bg-slate-200 dark:bg-[#161824]'} ${isMob ? 'px-1.5 py-1.5' : 'px-3 py-2 max-w-[230px] overflow-hidden'} text-left">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="inline-flex items-center gap-1 truncate ${isMob ? 'px-1.5 py-0.5 text-[9.5px]' : 'px-2.5 py-0.5 text-[11px]'} rounded-full font-extrabold ${isWaiting ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-400/40' : 'bg-indigo-600 text-white shadow-xs'}">
+                  <span class="truncate">${groupLabel}</span>
                 </span>
-                ${isMob ? '' : `<span class="text-[10.5px] font-bold text-slate-500 dark:text-slate-400">(${items.length} รายการ)</span>`}
+                ${isMob ? '' : `<span class="text-[10.5px] font-bold text-slate-500 dark:text-slate-400 shrink-0">(${items.length})</span>`}
               </div>
             </td>
-            <td colspan="${activeCols.length}" class="${isWaiting ? 'bg-amber-50/80 dark:bg-[#1a160c]' : 'bg-slate-200/80 dark:bg-[#161824]'} ${isMob ? 'px-2 py-1.5' : 'px-4 py-2'} text-left">
-              <span class="${isMob ? 'text-[9.5px]' : 'text-[10.5px]'} font-bold ${isWaiting ? 'text-amber-700/70 dark:text-amber-300/60' : 'text-slate-500/80 dark:text-slate-400/70'}">${isMob ? `${items.length} งาน` : groupLabel}</span>
+            <td colspan="${isMob ? activeCols.length : (3 + activeCols.length)}" class="${isWaiting ? 'bg-amber-50/80 dark:bg-[#1a160c]' : 'bg-slate-200/80 dark:bg-[#161824]'} ${isMob ? 'px-2 py-1.5' : 'px-4 py-2'} text-left">
+              <span class="${isMob ? 'text-[9.5px]' : 'text-[10.5px]'} font-bold ${isWaiting ? 'text-amber-700/70 dark:text-amber-300/60' : 'text-slate-500/80 dark:text-slate-400/70'}">${isMob ? `${items.length} งาน` : `${groupLabel} • ${items.length} รายการ`}</span>
             </td>
           </tr>
         `;
@@ -1895,7 +1924,7 @@
         const scrollWrap = document.getElementById('tableScrollWrap');
         const isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
         if (scrollWrap && isEmbed) {
-          scrollWrap.style.maxHeight = nowMob ? 'calc(100vh - 58px)' : 'calc(100vh - 185px)';
+          scrollWrap.style.maxHeight = nowMob ? 'calc(100vh - 58px)' : '';
         }
         renderAll();
       }
@@ -1947,7 +1976,7 @@
         const themeBtn = document.getElementById('btnTheme');
         if (themeBtn) themeBtn.classList.add('hidden');
         const scrollWrap = document.getElementById('tableScrollWrap');
-        if (scrollWrap) scrollWrap.style.maxHeight = isMobileViewport() ? 'calc(100vh - 58px)' : 'calc(100vh - 185px)';
+        if (scrollWrap) scrollWrap.style.maxHeight = isMobileViewport() ? 'calc(100vh - 58px)' : '';
       }
       const isDark = document.documentElement.classList.contains('dark');
       document.getElementById('btnTheme').textContent = isDark ? '🌙' : '☀️';
