@@ -91,6 +91,66 @@
       background: #78350f !important;
     }
 
+    .solid-hidden-bar td {
+      background: linear-gradient(90deg, #475569 0%, #64748b 55%, #334155 100%) !important;
+      color: #ffffff !important;
+    }
+    .solid-hidden-bar td.sticky-prod {
+      background: #475569 !important;
+    }
+    html.dark .solid-hidden-bar td {
+      background: linear-gradient(90deg, #1e2235 0%, #262a40 55%, #171926 100%) !important;
+      color: #e2e8f0 !important;
+    }
+    html.dark .solid-hidden-bar td.sticky-prod {
+      background: #1e2235 !important;
+    }
+    .btn-month-hide {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2.5px 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(0, 0, 0, 0.28);
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .btn-month-hide:hover { background: rgba(0, 0, 0, 0.48); border-color: #ffffff; }
+    .btn-month-show {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2.5px 9px;
+      border-radius: 7px;
+      border: 1px solid #ffffff;
+      background: #ffffff;
+      color: #3730a3;
+      font-size: 9.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px -2px rgba(0, 0, 0, 0.35);
+      transition: all 0.14s ease;
+    }
+    .btn-month-show:hover { background: #eef2ff; transform: translateY(-0.5px); }
+    .btn-hide-bulk {
+      background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+      color: #ffffff;
+    }
+    .btn-show-bulk {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+      color: #ffffff;
+    }
+
     .solid-pill {
       display: inline-flex;
       align-items: center;
@@ -326,6 +386,10 @@
 
       <!-- Header Action Buttons -->
       <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="btnBulkHideMonths" onclick="handleBulkHideMonths()" title="ซ่อนเดือนที่เสร็จ 100% แล้ว หรือแสดงทุกเดือน" class="inline-flex items-center gap-1 px-2.5 h-[30px] rounded-[9px] btn-hide-bulk text-[10.5px] font-extrabold cursor-pointer whitespace-nowrap">
+          <span>🙈 ซ่อนเดือนที่เสร็จแล้ว</span>
+        </button>
+
         <button type="button" id="btnSortOrder" onclick="toggleSortOrder()" title="สลับลำดับ ใหม่ → เก่า / เก่า → ใหม่" class="inline-flex items-center gap-1 px-2.5 h-[30px] rounded-[9px] btn-satin-slate text-[10.5px] font-extrabold cursor-pointer whitespace-nowrap">
           <span>⬇ ใหม่ → เก่า</span>
         </button>
@@ -515,6 +579,9 @@
         <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">กลุ่มคอลัมน์ (เฟส)</div>
         <div id="mobilePhaseWrap" class="flex flex-wrap gap-1.5"></div>
       </div>
+      <button type="button" id="btnMobileBulkHideMonths" onclick="handleBulkHideMonths(); closeMobileFilterModal()" class="w-full py-2 px-3 rounded-xl text-xs font-extrabold btn-hide-bulk cursor-pointer">
+        🙈 ซ่อนเดือนที่เสร็จแล้ว
+      </button>
       <div id="mobileKpiWrap" class="pt-2 border-t border-slate-100 dark:border-white/[0.08] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400"></div>
     </div>
   </div>
@@ -637,9 +704,13 @@
       }
       const savedSort = localStorage.getItem('techmx_pb_sort_order');
       if (savedSort === 'asc' || savedSort === 'desc') sortOrder = savedSort;
-      const savedCol = JSON.parse(sessionStorage.getItem('techmx_pb_collapsed_groups') || 'null');
+      const savedCol = JSON.parse(localStorage.getItem('techmx_pb_hidden_months') || sessionStorage.getItem('techmx_pb_collapsed_groups') || 'null');
       if (savedCol && typeof savedCol === 'object') collapsedGroups = savedCol;
     } catch (e) {}
+
+    function persistCollapsedGroups() {
+      try { localStorage.setItem('techmx_pb_hidden_months', JSON.stringify(collapsedGroups)); } catch (e) {}
+    }
 
     function toggleSortOrder() {
       sortOrder = sortOrder === 'desc' ? 'asc' : 'desc';
@@ -648,10 +719,44 @@
       showToast(sortOrder === 'desc' ? '⬇ เรียงงานใหม่ขึ้นบน — งานเก่าลงล่าง' : '⬆ เรียงงานเก่าขึ้นบน — งานใหม่ลงล่าง');
     }
 
-    function toggleGroupCollapse(groupName) {
+    function toggleGroupCollapse(groupName, evt) {
+      if (evt) evt.stopPropagation();
       collapsedGroups[groupName] = !collapsedGroups[groupName];
-      try { sessionStorage.setItem('techmx_pb_collapsed_groups', JSON.stringify(collapsedGroups)); } catch (e) {}
+      persistCollapsedGroups();
+      renderControls();
       renderTable();
+    }
+
+    function handleBulkHideMonths() {
+      const groups = getMonthGroupsOrdered();
+      const hiddenCount = groups.filter(g => collapsedGroups[g]).length;
+      if (hiddenCount > 0) {
+        collapsedGroups = {};
+        persistCollapsedGroups();
+        renderControls();
+        renderTable();
+        showToast('👁️ แสดงงานครบทุกเดือนแล้ว');
+        return;
+      }
+      let newlyHidden = 0;
+      groups.forEach(g => {
+        if (g === 'Waiting') return;
+        const gRows = allRows.filter(r => (r.monthGroup || 'อื่นๆ') === g);
+        if (gRows.length > 0 && gRows.every(r => computeRowProgress(r) === 100)) {
+          collapsedGroups[g] = true;
+          newlyHidden++;
+        }
+      });
+      if (newlyHidden === 0) {
+        // Fallback: hide older months except the latest 2 dated months + Waiting
+        const dated = groups.filter(g => g !== 'Waiting');
+        const older = sortOrder === 'desc' ? dated.slice(2) : dated.slice(0, Math.max(0, dated.length - 2));
+        older.forEach(g => { collapsedGroups[g] = true; newlyHidden++; });
+      }
+      persistCollapsedGroups();
+      renderControls();
+      renderTable();
+      showToast(newlyHidden > 0 ? `🙈 ซ่อนเดือนที่เสร็จแล้ว ${newlyHidden} เดือน` : 'ยังไม่มีเดือนเก่าให้ซ่อน');
     }
 
     function escapeHtml(s) {
@@ -800,7 +905,7 @@
     }
 
     function renderControls() {
-      // 0. Update Sort Order Toggle labels
+      // 0. Update Sort Order & Bulk Hide Months buttons
       const deskSortBtn = document.getElementById('btnSortOrder');
       if (deskSortBtn) {
         deskSortBtn.innerHTML = sortOrder === 'desc' ? '<span>⬇ ใหม่ → เก่า</span>' : '<span>⬆ เก่า → ใหม่</span>';
@@ -808,6 +913,28 @@
       const mobSortBtn = document.getElementById('btnMobileSortOrder');
       if (mobSortBtn) {
         mobSortBtn.textContent = sortOrder === 'desc' ? '⬇ ใหม่' : '⬆ เก่า';
+      }
+      const allGroups = getMonthGroupsOrdered();
+      const hiddenMonthCnt = allGroups.filter(g => collapsedGroups[g]).length;
+      const bulkHideBtn = document.getElementById('btnBulkHideMonths');
+      if (bulkHideBtn) {
+        if (hiddenMonthCnt > 0) {
+          bulkHideBtn.className = 'inline-flex items-center gap-1 px-2.5 h-[30px] rounded-[9px] btn-show-bulk text-[10.5px] font-extrabold cursor-pointer whitespace-nowrap';
+          bulkHideBtn.innerHTML = `<span>👁️ แสดงทุกเดือน (ซ่อนอยู่ ${hiddenMonthCnt})</span>`;
+        } else {
+          bulkHideBtn.className = 'inline-flex items-center gap-1 px-2.5 h-[30px] rounded-[9px] btn-hide-bulk text-[10.5px] font-extrabold cursor-pointer whitespace-nowrap';
+          bulkHideBtn.innerHTML = '<span>🙈 ซ่อนเดือนที่เสร็จแล้ว</span>';
+        }
+      }
+      const mobBulkHideBtn = document.getElementById('btnMobileBulkHideMonths');
+      if (mobBulkHideBtn) {
+        if (hiddenMonthCnt > 0) {
+          mobBulkHideBtn.className = 'w-full py-2 px-3 rounded-xl text-xs font-extrabold btn-show-bulk cursor-pointer';
+          mobBulkHideBtn.textContent = `👁️ แสดงทุกเดือน (ซ่อนอยู่ ${hiddenMonthCnt})`;
+        } else {
+          mobBulkHideBtn.className = 'w-full py-2 px-3 rounded-xl text-xs font-extrabold btn-hide-bulk cursor-pointer';
+          mobBulkHideBtn.textContent = '🙈 ซ่อนเดือนที่เสร็จแล้ว';
+        }
       }
 
       // 1. Month Tabs
@@ -992,21 +1119,27 @@
         const safeGroup = escapeHtml(group);
         const isCollapsed = Boolean(collapsedGroups[group]) && !searchQuery && selectedMonth === 'ALL';
         const doneInGroup = items.filter(r => computeRowProgress(r) === 100).length;
-        const groupLabel = isWaiting ? (isMob ? '⏳ Waiting' : '⏳ Waiting — รอลงคิว') : `📅 ${escapeHtml(formatThaiMonthText(group))}`;
+        const groupLabel = isWaiting ? (isMob ? '⏳ Waiting' : '⏳ Waiting — รอลงคิว') : `📅 ${escapeHtml(isMob ? shortMonthLabel(group) : formatThaiMonthText(group))}`;
+        const bandCls = isCollapsed ? 'solid-hidden-bar' : (isWaiting ? 'solid-waiting-bar' : 'solid-month-bar');
+        const toggleBtnHtml = (!searchQuery && selectedMonth === 'ALL')
+          ? `<button type="button" onclick="toggleGroupCollapse('${safeGroup}', event)" title="${isCollapsed ? 'แสดงงานในเดือนนี้' : 'ซ่อนงานในเดือนนี้'}" class="${isCollapsed ? 'btn-month-show' : 'btn-month-hide'} shrink-0">${isCollapsed ? '<span>👁️</span><span>แสดง ▾</span>' : '<span>🙈</span><span>ซ่อน ▴</span>'}</button>`
+          : '';
         html += `
-          <tr data-group-header="${safeGroup}" onclick="toggleGroupCollapse('${safeGroup}')" ondragover="onGroupDragOver(event, '${safeGroup}')" ondragleave="onGroupDragLeave(event)" ondrop="onGroupDrop(event, '${safeGroup}')" class="${isWaiting ? 'solid-waiting-bar' : 'solid-month-bar'} transition-colors cursor-pointer select-none">
-            <td class="sticky-prod ${isMob ? 'px-2 py-1.5' : 'px-3 py-2 max-w-[230px] overflow-hidden'} text-left">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-[10px] text-white/90 shrink-0">${isCollapsed ? '▸' : '▾'}</span>
-                <span class="truncate ${isMob ? 'text-[10px]' : 'text-[11.5px]'} font-black text-white">${groupLabel}</span>
-                <span class="px-1.5 py-0.5 rounded-full bg-white/20 text-white text-[9.5px] font-extrabold shrink-0">${items.length}</span>
+          <tr data-group-header="${safeGroup}" onclick="toggleGroupCollapse('${safeGroup}')" ondragover="onGroupDragOver(event, '${safeGroup}')" ondragleave="onGroupDragLeave(event)" ondrop="onGroupDrop(event, '${safeGroup}')" class="${bandCls} transition-colors cursor-pointer select-none">
+            <td class="sticky-prod ${isMob ? 'px-1.5 py-1.5' : 'px-3 py-2 max-w-[230px] overflow-hidden'} text-left">
+              <div class="flex items-center justify-between gap-1.5 min-w-0">
+                <div class="flex items-center gap-1 min-w-0">
+                  <span class="truncate ${isMob ? 'text-[10px]' : 'text-[11.5px]'} font-black text-white">${groupLabel}</span>
+                  <span class="px-1.5 py-0.5 rounded-full bg-white/20 text-white text-[9px] font-extrabold shrink-0">${items.length}</span>
+                </div>
+                ${toggleBtnHtml}
               </div>
             </td>
             <td colspan="${isMob ? activeCols.length : (3 + activeCols.length)}" class="${isMob ? 'px-2 py-1.5' : 'px-4 py-2'} text-left">
-              <div class="flex items-center justify-between gap-2">
-                <span class="${isMob ? 'text-[9.5px]' : 'text-[10.5px]'} font-bold text-white/85">${isMob ? `${items.length} งาน${doneInGroup ? ` · เสร็จ ${doneInGroup}` : ''}` : `${groupLabel} • ${items.length} รายการ${doneInGroup ? ` (เสร็จแล้ว ${doneInGroup}/${items.length})` : ''}`}</span>
-                <span class="hidden sm:inline text-[10px] font-bold text-white/75">${isCollapsed ? 'คลิกเพื่อขยาย ▾' : 'คลิกเพื่อย่อ ▴'}</span>
-              </div>
+              ${isCollapsed
+                ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-extrabold text-white"><span>🔒 ซ่อนอยู่ ${items.length} งาน</span>${doneInGroup ? `<span>· ✓ เสร็จแล้ว ${doneInGroup}/${items.length}</span>` : ''}</span>`
+                : `<span class="${isMob ? 'text-[9.5px]' : 'text-[10.5px]'} font-bold text-white/85">${isMob ? `${items.length} งาน${doneInGroup ? ` · เสร็จ ${doneInGroup}` : ''}` : `${groupLabel} • ${items.length} รายการ${doneInGroup ? ` (เสร็จแล้ว ${doneInGroup}/${items.length})` : ''}`}</span>`
+              }
             </td>
           </tr>
         `;
