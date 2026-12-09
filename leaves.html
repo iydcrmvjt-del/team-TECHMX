@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>TECHMX — ตารางวันลาทีม</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Prompt', 'Sarabun', 'sans-serif'] }
+        }
+      }
+    };
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('team_taskflow_theme');
+        if ((savedTheme || 'dark') === 'dark') document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    html, body {
+      font-family: 'Prompt', 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    html.dark, html.dark body {
+      background-color: #07070b !important;
+      color: #f1f5f9 !important;
+    }
+
+    /* Satin Solid Controls */
+    .btn-satin-rose {
+      background: linear-gradient(180deg, #f43f5e 0%, #be123c 100%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 12px -3px rgba(225, 29, 72, 0.55);
+      color: #ffffff;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-satin-rose:hover { filter: brightness(1.07); }
+    .btn-satin-rose:active { transform: scale(0.97); }
+
+    .btn-satin-indigo {
+      background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+    }
+
+    .btn-satin-slate {
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      transition: filter 0.14s ease, transform 0.12s ease;
+    }
+    html.dark .btn-satin-slate {
+      background: linear-gradient(180deg, #272a3d 0%, #1d1f2e 100%);
+      border-color: rgba(255, 255, 255, 0.11);
+      color: #f1f5f9;
+    }
+    .btn-satin-slate:hover { filter: brightness(1.08); }
+
+    .white-icon-tile {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 1.5px 3.5px rgba(0, 0, 0, 0.24);
+    }
+
+    /* Full Satin Solid KPI Cards */
+    .lv-kpi {
+      border-radius: 14px;
+      padding: 10px 13px;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 20px -10px rgba(0, 0, 0, 0.45);
+    }
+    .lv-kpi-biz  { background: linear-gradient(135deg, #f59e0b 0%, #d97706 60%, #b45309 100%); }
+    .lv-kpi-sick { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 60%, #be123c 100%); }
+    .lv-kpi-vac  { background: linear-gradient(135deg, #10b981 0%, #059669 60%, #047857 100%); }
+
+    /* Satin Solid Header Band */
+    .solid-indigo-band {
+      background: linear-gradient(90deg, #4f46e5 0%, #6366f1 55%, #4338ca 100%);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    html.dark .solid-indigo-band {
+      background: linear-gradient(90deg, #312e81 0%, #4338ca 52%, #1e1b4b 100%);
+    }
+
+    /* Matrix Table */
+    .mat-tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 11px; }
+    .mat-tbl th {
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 7px 5px;
+      text-align: center;
+      border-bottom: 1px solid #cbd5e1;
+      border-right: 1px solid rgba(203, 213, 225, 0.75);
+      white-space: nowrap;
+    }
+    html.dark .mat-tbl th {
+      background: #1a1c2a;
+      color: #cbd5e1;
+      border-bottom-color: rgba(255, 255, 255, 0.1);
+      border-right-color: rgba(255, 255, 255, 0.06);
+    }
+    .mat-tbl td {
+      padding: 6px 4px;
+      text-align: center;
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid rgba(226, 232, 240, 0.65);
+      vertical-align: middle;
+    }
+    html.dark .mat-tbl td {
+      border-bottom-color: rgba(255, 255, 255, 0.065);
+      border-right-color: rgba(255, 255, 255, 0.045);
+    }
+    .mat-tbl th:last-child, .mat-tbl td:last-child { border-right: 0; }
+    .mat-tbl tbody tr:last-child td { border-bottom: 0; }
+    .mat-tbl tbody tr:hover td { background: rgba(99, 102, 241, 0.055); }
+    html.dark .mat-tbl tbody tr:hover td { background: rgba(99, 102, 241, 0.08); }
+
+    /* Sticky Left Member Column */
+    .st-name {
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      background: #ffffff;
+      text-align: left !important;
+      padding: 6px 10px !important;
+      min-width: 112px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 3px 0 8px -4px rgba(15, 23, 42, 0.14);
+    }
+    html.dark .st-name {
+      background: #141622;
+      box-shadow: 3px 0 8px -3px rgba(0, 0, 0, 0.5);
+    }
+    .mat-tbl thead th.st-name { background: #e2e8f0; z-index: 8; }
+    html.dark .mat-tbl thead th.st-name { background: #1a1c2a; }
+
+    /* Footer Total Row */
+    .tot-row td {
+      background: #eef2ff !important;
+      color: #312e81;
+      font-weight: 900;
+      font-size: 10.5px;
+      border-top: 2px solid #818cf8;
+    }
+    html.dark .tot-row td {
+      background: #171926 !important;
+      color: #e0e7ff;
+      border-top-color: rgba(99, 102, 241, 0.5);
+    }
+    .tot-row td.st-name { background: #e0e7ff !important; }
+    html.dark .tot-row td.st-name { background: #1e2033 !important; }
+
+    /* Solid Chips & SVG Icons */
+    .chip-m {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      width: 100%;
+      padding: 2px 5px;
+      border-radius: 6px;
+      font-size: 9.8px;
+      font-weight: 900;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 2px 4px rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+    }
+    .chip-m svg { width: 10.5px; height: 10.5px; flex-shrink: 0; }
+    .s-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3.5px;
+      padding: 2px 7.5px;
+      border-radius: 7px;
+      font-size: 9.8px;
+      font-weight: 900;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      white-space: nowrap;
+    }
+    .s-pill svg { width: 10.5px; height: 10.5px; flex-shrink: 0; }
+
+    .c-biz  { background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%); }
+    .c-sick { background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%); }
+    .c-vac  { background: linear-gradient(180deg, #10b981 0%, #059669 100%); }
+    .c-warn { background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%); }
+
+    .m-cell-btn {
+      width: 100%;
+      min-width: 48px;
+      min-height: 28px;
+      padding: 2px 3px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5px;
+      transition: all 0.12s ease;
+    }
+    .m-cell-btn:hover {
+      background: rgba(99, 102, 241, 0.14);
+      border-color: rgba(129, 140, 248, 0.45);
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    html.dark .custom-scroll::-webkit-scrollbar-thumb { background: #2a2c3c; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .pop-in { animation: popIn 0.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @media (orientation: landscape) and (max-height: 500px) and (max-width: 1024px) {
+      header > div, main {
+        padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
+        padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
+      }
+      main { padding-bottom: 64px !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Slim Satin Solid Toolbar -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#11131e]/95 backdrop-blur-md border-b border-slate-200 dark:border-white/[0.09]">
+    <div class="max-w-[1720px] mx-auto px-2.5 sm:px-4 py-2 space-y-2">
+      <!-- Row 1: Title, Year Switcher, View Mode, Actions -->
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="w-7 h-7 rounded-[9px] bg-gradient-to-b from-rose-500 to-rose-700 text-white inline-flex items-center justify-center text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_3px_10px_-2px_rgba(225,29,72,0.5)] shrink-0">🌴</span>
+            <span class="text-[13px] font-extrabold text-slate-900 dark:text-white whitespace-nowrap">ตารางวันลา</span>
+          </div>
+
+          <!-- Year Switcher -->
+          <div id="yearPillDock" class="inline-flex items-center gap-0.5 p-[3px] rounded-[10px] bg-slate-200/80 dark:bg-[#07070b] border border-slate-200 dark:border-white/[0.09]"></div>
+
+          <!-- View Mode Switcher -->
+          <div class="inline-flex items-center gap-0.5 p-[3px] rounded-[10px] bg-slate-200/80 dark:bg-[#07070b] border border-slate-200 dark:border-white/[0.09]">
+            <button type="button" id="vmBtn-matrix" onclick="setViewMode('matrix')" class="px-2.5 py-1 rounded-[7px] text-[10.5px] font-extrabold transition cursor-pointer whitespace-nowrap">📅 รวม 12 เดือน</button>
+            <button type="button" id="vmBtn-cards" onclick="setViewMode('cards')" class="px-2.5 py-1 rounded-[7px] text-[10.5px] font-extrabold transition cursor-pointer whitespace-nowrap">📊 แยกรายคน (3 แถว)</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="copyLeaveSummary()" title="คัดลอกสรุปวันลาประจำปี" class="hidden sm:inline-flex items-center gap-1 px-2.5 h-[30px] rounded-[9px] text-[11px] font-extrabold btn-satin-slate cursor-pointer whitespace-nowrap">
+            <span>📋</span><span>ก๊อปสรุป</span>
+          </button>
+          <button type="button" onclick="loadLeaveTable(true)" title="รีเฟรชข้อมูล" class="inline-flex items-center justify-center w-[30px] h-[30px] rounded-[9px] btn-satin-slate text-[11px] cursor-pointer">🔄</button>
+          <button type="button" onclick="openLeaveEditor(null, null)" class="btn-satin-rose inline-flex items-center gap-1.5 text-white text-xs sm:text-[11.5px] font-extrabold pl-1.5 pr-3 h-[30px] rounded-[9px] cursor-pointer whitespace-nowrap">
+            <span class="white-icon-tile w-[18px] h-[18px] rounded-[5px] inline-flex items-center justify-center shrink-0">
+              <svg class="w-3 h-3 stroke-[3.2]" fill="none" stroke="#be123c" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
+            </span>
+            <span>บันทึกวันลา</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Leave Type Filter / Member Filter + SVG Legend -->
+      <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/80 dark:border-white/[0.07] flex-wrap">
+        <div id="subFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 flex-1 min-w-0"></div>
+        <div id="legendBar" class="hidden md:flex items-center gap-3 text-[10.5px] font-extrabold text-slate-500 dark:text-slate-400 shrink-0"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-[1720px] w-full mx-auto px-2 sm:px-4 py-2.5 sm:py-3 pb-24 sm:pb-12 space-y-3">
+    <div id="loadingState" class="py-16 text-center text-slate-400 text-sm">
+      <div class="inline-block w-6 h-6 border-2 border-rose-500 border-t-transparent rounded-full animate-spin mb-2"></div>
+      <div>กำลังโหลดตารางวันลาทีมจาก Cloudflare D1...</div>
+    </div>
+
+    <div id="contentWrap" class="hidden space-y-3">
+      <!-- 3 Satin Solid KPI Cards -->
+      <div id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+
+      <!-- Table / Cards Area -->
+      <div id="tableArea" class="space-y-3"></div>
+
+      <!-- Policy Rules Card -->
+      <section class="rounded-2xl bg-white dark:bg-[#111218] border border-slate-200 dark:border-white/[0.1] overflow-hidden shadow-xs">
+        <div class="bg-gradient-to-r from-slate-700 to-slate-800 dark:from-[#1f2233] dark:to-[#151724] px-3.5 py-2 flex items-center justify-between text-white">
+          <span class="text-xs font-black">📜 เงื่อนไขการลาของทีม</span>
+          <span class="text-[10px] font-bold text-slate-300 hidden sm:inline">โควต้าพักร้อน 7 วัน/ปี · สแตนด์บายอย่างน้อย 2 คน</span>
+        </div>
+        <div class="p-3 space-y-2 text-xs text-slate-700 dark:text-slate-200">
+          <div class="flex items-start gap-2.5">
+            <span class="s-pill c-biz shrink-0 mt-0.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg><span>ลากิจ</span></span>
+            <span>แจ้งลาล่วงหน้าอย่างน้อย <b>2 วัน</b> และการลาจะมีผลต่อ Performance สำหรับประเมินผลงาน</span>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="s-pill c-sick shrink-0 mt-0.5"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a1 1 0 0 1 1 1v4h4a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-4v4a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-4H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h4V4a1 1 0 0 1 1-1z"/></svg><span>ลาป่วย</span></span>
+            <span>ถ้าลา <b>2 วันขึ้นไป</b> ต้องมีใบรับรองแพทย์</span>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="s-pill c-vac shrink-0 mt-0.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span>ลาพักร้อน</span></span>
+            <span>ให้โควต้า <b>7 วันต่อปี</b> จะต้องแจ้งล่วงหน้าอย่างน้อย <b>2 อาทิตย์</b> และห้ามลาพร้อมกัน อย่างน้อยจะต้องมี <b>2 คนสแตนด์บายทำงาน</b></span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Quick Cell / Leave Entry Modal -->
+  <div id="leaveCellModal" onclick="if (event.target.id === 'leaveCellModal') closeLeaveEditor()" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="pop-in bg-white dark:bg-[#111218] rounded-t-3xl sm:rounded-2xl max-w-md w-full border-t border-x sm:border border-rose-500/45 shadow-2xl overflow-hidden">
+      <div class="bg-gradient-to-r from-rose-600 to-rose-700 px-4 py-3 flex items-center justify-between text-white">
+        <div class="min-w-0">
+          <h3 id="edTitle" class="text-sm font-black truncate">บันทึกวันลา</h3>
+          <p id="edSub" class="text-[10.5px] text-rose-100/90">ปรับวันลาทีละ 0.5 วัน (ครึ่งวัน) หรือพิมพ์ตัวเลขได้เลย</p>
+        </div>
+        <button type="button" onclick="closeLeaveEditor()" class="w-7 h-7 rounded-lg bg-black/25 hover:bg-black/40 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <form onsubmit="saveLeaveCell(event)" class="p-4 space-y-3">
+        <!-- Member & Month Selector -->
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10.5px] font-bold text-slate-500 dark:text-slate-400 mb-1">👤 ชื่อทีมงาน</label>
+            <select id="edMember" onchange="syncEditorValues()" class="w-full px-2.5 py-2 text-xs font-extrabold rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"></select>
+          </div>
+          <div>
+            <label class="block text-[10.5px] font-bold text-slate-500 dark:text-slate-400 mb-1">📅 เดือน</label>
+            <select id="edMonth" onchange="syncEditorValues()" class="w-full px-2.5 py-2 text-xs font-extrabold rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"></select>
+          </div>
+        </div>
+
+        <!-- 3 Leave Types Stepper Rows -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/10">
+            <span class="s-pill c-biz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg><span>ลากิจ (วัน)</span></span>
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" onclick="stepEd('biz', -0.5)" class="w-7 h-7 rounded-lg bg-slate-200 dark:bg-[#232638] font-black text-sm cursor-pointer">−</button>
+              <input id="edBiz" type="number" step="0.5" min="0" max="31" value="0" class="w-14 text-center py-1 rounded-lg bg-white dark:bg-[#141622] border border-slate-200 dark:border-white/12 text-xs font-black" />
+              <button type="button" onclick="stepEd('biz', 0.5)" class="w-7 h-7 rounded-lg bg-slate-200 dark:bg-[#232638] font-black text-sm cursor-pointer">+</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/10">
+            <span class="s-pill c-sick"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a1 1 0 0 1 1 1v4h4a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-4v4a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-4H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h4V4a1 1 0 0 1 1-1z"/></svg><span>ลาป่วย (วัน)</span></span>
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" onclick="stepEd('sick', -0.5)" class="w-7 h-7 rounded-lg bg-slate-200 dark:bg-[#232638] font-black text-sm cursor-pointer">−</button>
+              <input id="edSick" type="number" step="0.5" min="0" max="31" value="0" class="w-14 text-center py-1 rounded-lg bg-white dark:bg-[#141622] border border-slate-200 dark:border-white/12 text-xs font-black" />
+              <button type="button" onclick="stepEd('sick', 0.5)" class="w-7 h-7 rounded-lg bg-slate-200 dark:bg-[#232638] font-black text-sm cursor-pointer">+</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/10">
+            <div>
+              <span class="s-pill c-vac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span>ลาพักร้อน (วัน)</span></span>
+              <div id="edVacHint" class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 mt-1"></div>
+            </div>
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" onclick="stepEd('vac', -0.5)" class="w-7 h-7 rounded-lg bg-slate-200 dark:bg-[#232638] font-black text-sm cursor-pointer">−</button>
+              <input id="edVac" type="number" step="0.5" min="0" max="31" value="0" oninput="updateEdVacHint()" class="w-14 text-center py-1 rounded-lg bg-white dark:bg-[#141622] border border-slate-200 dark:border-white/12 text-xs font-black" />
+              <button type="button" onclick="stepEd('vac', 0.5)" class="w-7 h-7 rounded-lg bg-slate-200 dark:bg-[#232638] font-black text-sm cursor-pointer">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional Note -->
+        <div>
+          <label class="block text-[10.5px] font-bold text-slate-500 dark:text-slate-400 mb-1">📝 หมายเหตุเดือนนี้ (ไม่บังคับ)</label>
+          <input id="edNote" type="text" placeholder="เช่น ลากิจช่วงบ่าย, มีใบรับรองแพทย์..." class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-white/[0.08] pb-[env(safe-area-inset-bottom,0px)]">
+          <button type="button" onclick="clearEdMonth()" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-rose-500 cursor-pointer">ล้างเดือนนี้</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeLeaveEditor()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200/80 dark:bg-[#171822] text-slate-700 dark:text-slate-300 cursor-pointer">ยกเลิก</button>
+            <button type="submit" id="btnSaveCell" class="btn-satin-rose px-4 py-2 rounded-xl text-xs font-black text-white cursor-pointer">💾 บันทึก</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 rounded-full text-xs font-bold text-white bg-emerald-600 shadow-xl opacity-0 pointer-events-none transition-all duration-200 translate-y-3"></div>
+
+  <script>
+    const THAI_MONTHS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+    const THAI_MONTHS_FULL = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+    const VAC_QUOTA = 7;
+
+    const ICONS_SVG = {
+      biz:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>',
+      sick: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a1 1 0 0 1 1 1v4h4a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-4v4a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-4H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h4V4a1 1 0 0 1 1-1z"/></svg>',
+      vac:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+    };
+
+    let leaveState = { years: {}, members: [] };
+    let selYear = '2026';
+    let viewMode = 'matrix'; // 'matrix' | 'cards'
+    let typeFilter = 'all';  // 'all' | 'biz' | 'sick' | 'vac'
+    let memberFilter = 'ALL';
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'taskflow_theme') {
+        if (e.data.theme === 'dark') document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+      }
+    });
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function fmtNum(n) {
+      const v = Number(n) || 0;
+      return Number.isInteger(v) ? String(v) : String(Number(v.toFixed(1)));
+    }
+
+    function showToast(msg, isErr) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 rounded-full text-xs font-bold text-white shadow-xl transition-all duration-200 ' + (isErr ? 'bg-rose-600' : 'bg-emerald-600');
+      t.style.opacity = '1';
+      t.style.transform = 'translate(-50%, 0)';
+      clearTimeout(window._lvToast);
+      window._lvToast = setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transform = 'translate(-50%, 12px)';
+      }, 2400);
+    }
+
+    function getYearData(yr) {
+      if (!leaveState.years) leaveState.years = {};
+      if (!leaveState.years[yr]) leaveState.years[yr] = {};
+      return leaveState.years[yr];
+    }
+
+    function getMemberMonthEntry(yr, memberId, mIdx) {
+      const yd = getYearData(yr);
+      const md = yd[memberId] || {};
+      const entry = md[String(mIdx)] || {};
+      return {
+        biz: Number(entry.biz || 0),
+        sick: Number(entry.sick || 0),
+        vac: Number(entry.vac || 0),
+        note: String(entry.note || '')
+      };
+    }
+
+    function getMemberTotals(yr, memberId) {
+      let biz = 0, sick = 0, vac = 0;
+      for (let i = 0; i < 12; i++) {
+        const e = getMemberMonthEntry(yr, memberId, i);
+        biz += e.biz;
+        sick += e.sick;
+        vac += e.vac;
+      }
+      return { biz, sick, vac, vacLeft: Math.max(0, VAC_QUOTA - vac), total: biz + sick + vac };
+    }
+
+    async function loadLeaveTable(showMsg) {
+      try {
+        const res = await fetch('/api/leave-table?t=' + Date.now(), { cache: 'no-store' });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'โหลดข้อมูลไม่สำเร็จ');
+        leaveState = {
+          members: Array.isArray(data.members) ? data.members : [],
+          years: (data.years && typeof data.years === 'object') ? data.years : {}
+        };
+        document.getElementById('loadingState').classList.add('hidden');
+        document.getElementById('contentWrap').classList.remove('hidden');
+        renderAll();
+        if (showMsg) showToast('🔄 อัปเดตตารางวันลาล่าสุดแล้ว');
+      } catch (err) {
+        document.getElementById('loadingState').innerHTML = `<div class="text-rose-500 font-bold">โหลดไม่สำเร็จ: ${escapeHtml(err.message)}</div><button type="button" onclick="loadLeaveTable(true)" class="mt-3 px-4 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold cursor-pointer">ลองใหม่</button>`;
+      }
+    }
+
+    function setYear(yr) { selYear = String(yr); renderAll(); }
+    function setViewMode(m) { viewMode = m; renderAll(); }
+    function setTypeFilter(t) { typeFilter = t; renderAll(); }
+    function setMemberFilter(id) { memberFilter = id; renderAll(); }
+
+    function renderAll() {
+      const members = leaveState.members || [];
+      const curY = new Date().getFullYear();
+      const yearSet = new Set(['2026', String(curY), String(curY + 1), ...Object.keys(leaveState.years || {})]);
+      const years = Array.from(yearSet).sort();
+
+      // Year buttons
+      document.getElementById('yearPillDock').innerHTML = years.map(y => `
+        <button type="button" onclick="setYear('${y}')" class="px-2.5 py-1 rounded-[7px] text-[10.5px] font-black transition cursor-pointer ${selYear === y ? 'btn-satin-indigo text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">${y}</button>
+      `).join('');
+
+      // View mode buttons
+      ['matrix', 'cards'].forEach(vm => {
+        const b = document.getElementById('vmBtn-' + vm);
+        if (!b) return;
+        b.className = 'px-2.5 py-1 rounded-[7px] text-[10.5px] font-extrabold transition cursor-pointer whitespace-nowrap ' +
+          (viewMode === vm ? 'btn-satin-indigo text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white');
+      });
+
+      // Row 2 Sub-Filter Bar
+      const subBar = document.getElementById('subFilterBar');
+      if (viewMode === 'matrix') {
+        const mkTypeBtn = (val, label, onCls) => `
+          <button type="button" onclick="setTypeFilter('${val}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[8px] text-[10.5px] font-extrabold border transition cursor-pointer whitespace-nowrap ${typeFilter === val ? onCls + ' text-white border-white/20 shadow-xs' : 'bg-slate-100 dark:bg-[#171926] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-indigo-400'}">${label}</button>
+        `;
+        subBar.innerHTML =
+          mkTypeBtn('all', 'ทั้งหมด', 'btn-satin-indigo') +
+          mkTypeBtn('biz', `<span class="w-3 h-3 inline-flex">${ICONS_SVG.biz}</span><span>ลากิจ</span>`, 'c-biz') +
+          mkTypeBtn('sick', `<span class="w-3 h-3 inline-flex">${ICONS_SVG.sick}</span><span>ลาป่วย</span>`, 'c-sick') +
+          mkTypeBtn('vac', `<span class="w-3 h-3 inline-flex">${ICONS_SVG.vac}</span><span>ลาพักร้อน</span>`, 'c-vac');
+      } else {
+        subBar.innerHTML = `
+          <button type="button" onclick="setMemberFilter('ALL')" class="px-2.5 py-1 rounded-[8px] text-[10.5px] font-extrabold border transition cursor-pointer whitespace-nowrap ${memberFilter === 'ALL' ? 'btn-satin-indigo text-white border-white/20' : 'bg-slate-100 dark:bg-[#171926] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'}">👥 ทุกคน (${members.length})</button>
+          ${members.map(m => `
+            <button type="button" onclick="setMemberFilter('${escapeHtml(m.id)}')" class="px-2.5 py-1 rounded-[8px] text-[10.5px] font-extrabold border transition cursor-pointer whitespace-nowrap ${memberFilter === m.id ? 'btn-satin-indigo text-white border-white/20' : 'bg-slate-100 dark:bg-[#171926] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'}">${m.avatar || '👤'} ${escapeHtml(m.name)}</button>
+          `).join('')}
+        `;
+      }
+
+      // Legend Bar
+      document.getElementById('legendBar').innerHTML = `
+        <span class="inline-flex items-center gap-1"><span class="w-4 h-4 rounded-[5px] c-biz text-white inline-flex items-center justify-center p-0.5">${ICONS_SVG.biz}</span>ลากิจ</span>
+        <span class="inline-flex items-center gap-1"><span class="w-4 h-4 rounded-[5px] c-sick text-white inline-flex items-center justify-center p-0.5">${ICONS_SVG.sick}</span>ลาป่วย</span>
+        <span class="inline-flex items-center gap-1"><span class="w-4 h-4 rounded-[5px] c-vac text-white inline-flex items-center justify-center p-0.5">${ICONS_SVG.vac}</span>ลาพักร้อน</span>
+      `;
+
+      // KPI Summary Cards
+      const activeMembers = (viewMode === 'cards' && memberFilter !== 'ALL')
+        ? members.filter(m => m.id === memberFilter)
+        : members;
+      let sumBiz = 0, sumSick = 0, sumVac = 0;
+      activeMembers.forEach(m => {
+        const t = getMemberTotals(selYear, m.id);
+        sumBiz += t.biz; sumSick += t.sick; sumVac += t.vac;
+      });
+      const totalVacQuota = activeMembers.length * VAC_QUOTA;
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="lv-kpi lv-kpi-biz flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-black inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 inline-flex">${ICONS_SVG.biz}</span><span>ลากิจรวม (${selYear})</span></div>
+            <div class="text-[10px] font-bold opacity-85 mt-0.5">แจ้งล่วงหน้าอย่างน้อย 2 วัน</div>
+          </div>
+          <div class="text-right"><div class="text-xl font-black leading-none">${fmtNum(sumBiz)}</div><div class="text-[10px] font-bold opacity-85">วัน</div></div>
+        </div>
+        <div class="lv-kpi lv-kpi-sick flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-black inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 inline-flex">${ICONS_SVG.sick}</span><span>ลาป่วยรวม (${selYear})</span></div>
+            <div class="text-[10px] font-bold opacity-85 mt-0.5">ลา 2 วันขึ้นไปมีใบรับรองแพทย์</div>
+          </div>
+          <div class="text-right"><div class="text-xl font-black leading-none">${fmtNum(sumSick)}</div><div class="text-[10px] font-bold opacity-85">วัน</div></div>
+        </div>
+        <div class="lv-kpi lv-kpi-vac flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-black inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 inline-flex">${ICONS_SVG.vac}</span><span>ลาพักร้อนคงเหลือ</span></div>
+            <div class="text-[10px] font-bold opacity-85 mt-0.5">ใช้ไปแล้ว ${fmtNum(sumVac)} จาก ${totalVacQuota} วัน</div>
+          </div>
+          <div class="text-right"><div class="text-xl font-black leading-none">${fmtNum(Math.max(0, totalVacQuota - sumVac))}</div><div class="text-[10px] font-bold opacity-85">วันคงเหลือ</div></div>
+        </div>
+      `;
+
+      // Render Table Area
+      const area = document.getElementById('tableArea');
+      if (viewMode === 'matrix') {
+        area.innerHTML = renderMatrixTable(members);
+      } else {
+        area.innerHTML = activeMembers.map(m => renderMemberCard(m)).join('');
+      }
+    }
+
+    function renderMatrixTable(members) {
+      const monthTotals = THAI_MONTHS.map((_, idx) => {
+        return members.reduce((acc, m) => {
+          const e = getMemberMonthEntry(selYear, m.id, idx);
+          if (typeFilter === 'all' || typeFilter === 'biz') acc += e.biz;
+          if (typeFilter === 'all' || typeFilter === 'sick') acc += e.sick;
+          if (typeFilter === 'all' || typeFilter === 'vac') acc += e.vac;
+          return acc;
+        }, 0);
+      });
+      const grandTotal = monthTotals.reduce((a, b) => a + b, 0);
+
+      return `
+        <section class="rounded-2xl bg-white dark:bg-[#111218] border border-slate-200 dark:border-white/[0.1] overflow-hidden shadow-xs">
+          <div class="solid-indigo-band px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs sm:text-[13px] font-black">📅 ตารางวันลาทีม ${escapeHtml(selYear)} — รายคน × 12 เดือน (คลิกช่องเดือนเพื่อลง/แก้ได้ทันที)</span>
+            <span class="hidden sm:inline text-[10px] font-bold opacity-85">คอลัมน์ชื่อล็อกซ้าย · เลื่อนดู 12 เดือนได้</span>
+          </div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="mat-tbl">
+              <thead>
+                <tr>
+                  <th class="st-name">👤 ทีมงาน (${members.length} คน)</th>
+                  <th style="min-width:74px;">🏖️ พักร้อนเหลือ</th>
+                  <th style="min-width:62px;">รวมปีนี้</th>
+                  ${THAI_MONTHS.map(mn => `<th style="min-width:54px;">${mn}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${members.map(m => {
+                  const t = getMemberTotals(selYear, m.id);
+                  const rowSum = typeFilter === 'biz' ? t.biz : typeFilter === 'sick' ? t.sick : typeFilter === 'vac' ? t.vac : t.total;
+                  return `
+                    <tr>
+                      <td class="st-name text-slate-900 dark:text-white">${m.avatar || '👤'} ${escapeHtml(m.name)}</td>
+                      <td><span class="s-pill ${t.vacLeft <= 2 ? 'c-warn' : 'c-vac'}">${fmtNum(t.vacLeft)}/${VAC_QUOTA}</span></td>
+                      <td class="font-black text-slate-800 dark:text-slate-100">${rowSum ? fmtNum(rowSum) : '<span class="text-slate-400 font-semibold">0</span>'}</td>
+                      ${THAI_MONTHS.map((_, idx) => {
+                        const e = getMemberMonthEntry(selYear, m.id, idx);
+                        const chips = [];
+                        if (e.biz && (typeFilter === 'all' || typeFilter === 'biz')) {
+                          chips.push(`<span class="chip-m c-biz" title="ลากิจ ${fmtNum(e.biz)} วัน${e.note ? ' (' + escapeHtml(e.note) + ')' : ''}">${ICONS_SVG.biz}<span>${fmtNum(e.biz)}${e.note ? '*' : ''}</span></span>`);
+                        }
+                        if (e.sick && (typeFilter === 'all' || typeFilter === 'sick')) {
+                          chips.push(`<span class="chip-m c-sick" title="ลาป่วย ${fmtNum(e.sick)} วัน${e.note ? ' (' + escapeHtml(e.note) + ')' : ''}">${ICONS_SVG.sick}<span>${fmtNum(e.sick)}</span></span>`);
+                        }
+                        if (e.vac && (typeFilter === 'all' || typeFilter === 'vac')) {
+                          chips.push(`<span class="chip-m c-vac" title="ลาพักร้อน ${fmtNum(e.vac)} วัน${e.note ? ' (' + escapeHtml(e.note) + ')' : ''}">${ICONS_SVG.vac}<span>${fmtNum(e.vac)}</span></span>`);
+                        }
+                        const tip = e.note ? `หมายเหตุ: ${e.note} (คลิกเพื่อแก้ไข)` : `คลิกเพื่อลง/แก้ไขวันลาของ ${m.name} เดือน ${THAI_MONTHS[idx]}`;
+                        return `
+                          <td>
+                            <button type="button" onclick="openLeaveEditor('${escapeHtml(m.id)}', ${idx})" title="${escapeHtml(tip)}" class="m-cell-btn">
+                              ${chips.length ? chips.join('') : '<span class="text-slate-300 dark:text-slate-700 font-bold">·</span>'}
+                            </button>
+                          </td>
+                        `;
+                      }).join('')}
+                    </tr>
+                  `;
+                }).join('')}
+                <tr class="tot-row">
+                  <td class="st-name">📊 รวมทั้งทีม/เดือน</td>
+                  <td>—</td>
+                  <td>${fmtNum(grandTotal)}</td>
+                  ${monthTotals.map(v => `<td>${v ? fmtNum(v) : '<span class="opacity-40">0</span>'}</td>`).join('')}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderMemberCard(m) {
+      const t = getMemberTotals(selYear, m.id);
+      const rows = [
+        { key: 'biz',  label: 'ลากิจ',    ico: ICONS_SVG.biz,  cls: 'c-biz',  sumHtml: t.biz ? `<span class="s-pill c-biz">${fmtNum(t.biz)} วัน</span>` : '<span class="text-slate-400">0</span>' },
+        { key: 'sick', label: 'ลาป่วย',   ico: ICONS_SVG.sick, cls: 'c-sick', sumHtml: t.sick ? `<span class="s-pill c-sick">${fmtNum(t.sick)} วัน</span>` : '<span class="text-slate-400">0</span>' },
+        { key: 'vac',  label: 'ลาพักร้อน', ico: ICONS_SVG.vac,  cls: 'c-vac',  sumHtml: `<span class="s-pill ${t.vacLeft <= 2 ? 'c-warn' : 'c-vac'}">เหลือ ${fmtNum(t.vacLeft)}/${VAC_QUOTA}</span>` }
+      ];
+      return `
+        <section class="rounded-2xl bg-white dark:bg-[#111218] border border-slate-200 dark:border-white/[0.1] overflow-hidden shadow-xs">
+          <div class="solid-indigo-band px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs sm:text-[13px] font-black">${m.avatar || '👤'} ${escapeHtml(m.name)}</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="s-pill c-biz">${ICONS_SVG.biz}<span>กิจ ${fmtNum(t.biz)}</span></span>
+              <span class="s-pill c-sick">${ICONS_SVG.sick}<span>ป่วย ${fmtNum(t.sick)}</span></span>
+              <span class="s-pill ${t.vacLeft <= 2 ? 'c-warn' : 'c-vac'}">${ICONS_SVG.vac}<span>พักร้อน เหลือ ${fmtNum(t.vacLeft)}/${VAC_QUOTA}</span></span>
+            </div>
+          </div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="mat-tbl">
+              <thead>
+                <tr>
+                  <th class="st-name">ประเภทการลา</th>
+                  <th style="min-width:88px;">คงเหลือ / รวม</th>
+                  ${THAI_MONTHS.map(mn => `<th style="min-width:50px;">${mn}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(r => `
+                  <tr>
+                    <td class="st-name text-slate-900 dark:text-white"><span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded-[5px] ${r.cls} text-white inline-flex items-center justify-center p-0.5">${r.ico}</span><span>${r.label}</span></span></td>
+                    <td>${r.sumHtml}</td>
+                    ${THAI_MONTHS.map((_, idx) => {
+                      const e = getMemberMonthEntry(selYear, m.id, idx);
+                      const v = e[r.key];
+                      const hasNote = v > 0 && e.note;
+                      return `
+                        <td>
+                          <button type="button" onclick="openLeaveEditor('${escapeHtml(m.id)}', ${idx})" title="${escapeHtml(hasNote ? e.note : 'คลิกเพื่อแก้ไข')}" class="m-cell-btn">
+                            ${v ? `<span class="chip-m ${r.cls}">${fmtNum(v)}${hasNote ? '*' : ''}</span>` : '<span class="text-slate-300 dark:text-slate-700 font-bold">·</span>'}
+                          </button>
+                        </td>
+                      `;
+                    }).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    // ==================== CELL EDITOR MODAL ====================
+    function openLeaveEditor(memberId, monthIdx) {
+      const members = leaveState.members || [];
+      if (!members.length) return;
+      const mSel = document.getElementById('edMember');
+      const moSel = document.getElementById('edMonth');
+      mSel.innerHTML = members.map(m => `<option value="${escapeHtml(m.id)}">${m.avatar || '👤'} ${escapeHtml(m.name)}</option>`).join('');
+      moSel.innerHTML = THAI_MONTHS_FULL.map((mn, i) => `<option value="${i}">${mn} ${selYear}</option>`).join('');
+
+      mSel.value = memberId || members[0].id;
+      moSel.value = (monthIdx !== null && monthIdx !== undefined) ? String(monthIdx) : String(new Date().getMonth());
+
+      syncEditorValues();
+      const modal = document.getElementById('leaveCellModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function syncEditorValues() {
+      const mid = document.getElementById('edMember').value;
+      const mIdx = Number(document.getElementById('edMonth').value);
+      const mem = (leaveState.members || []).find(m => m.id === mid);
+      const e = getMemberMonthEntry(selYear, mid, mIdx);
+      document.getElementById('edTitle').textContent = `${mem ? (mem.avatar || '👤') + ' ' + mem.name : ''} — ${THAI_MONTHS_FULL[mIdx]} ${selYear}`;
+      document.getElementById('edBiz').value = e.biz;
+      document.getElementById('edSick').value = e.sick;
+      document.getElementById('edVac').value = e.vac;
+      document.getElementById('edNote').value = e.note;
+      updateEdVacHint();
+    }
+
+    function updateEdVacHint() {
+      const mid = document.getElementById('edMember').value;
+      const mIdx = Number(document.getElementById('edMonth').value);
+      const t = getMemberTotals(selYear, mid);
+      const oldMonthVac = getMemberMonthEntry(selYear, mid, mIdx).vac;
+      const newMonthVac = Math.max(0, Number(document.getElementById('edVac').value) || 0);
+      const newTotalVac = t.vac - oldMonthVac + newMonthVac;
+      const left = Math.max(0, VAC_QUOTA - newTotalVac);
+      const el = document.getElementById('edVacHint');
+      el.textContent = `คงเหลือหลังบันทึก: ${fmtNum(left)} / ${VAC_QUOTA} วัน`;
+      el.className = 'text-[10px] font-bold mt-1 ' + (left <= 2 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400');
+    }
+
+    function stepEd(kind, delta) {
+      const idMap = { biz: 'edBiz', sick: 'edSick', vac: 'edVac' };
+      const inp = document.getElementById(idMap[kind]);
+      if (!inp) return;
+      const cur = Number(inp.value) || 0;
+      const next = Math.max(0, Math.min(31, Math.round((cur + delta) * 2) / 2));
+      inp.value = next;
+      if (kind === 'vac') updateEdVacHint();
+    }
+
+    function clearEdMonth() {
+      document.getElementById('edBiz').value = 0;
+      document.getElementById('edSick').value = 0;
+      document.getElementById('edVac').value = 0;
+      document.getElementById('edNote').value = '';
+      updateEdVacHint();
+    }
+
+    function closeLeaveEditor() {
+      const modal = document.getElementById('leaveCellModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveLeaveCell(e) {
+      e.preventDefault();
+      const memberId = document.getElementById('edMember').value;
+      const monthIdx = Number(document.getElementById('edMonth').value);
+      const biz = Math.max(0, Number(document.getElementById('edBiz').value) || 0);
+      const sick = Math.max(0, Number(document.getElementById('edSick').value) || 0);
+      const vac = Math.max(0, Number(document.getElementById('edVac').value) || 0);
+      const note = document.getElementById('edNote').value.trim();
+
+      const btn = document.getElementById('btnSaveCell');
+      const old = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ กำลังบันทึก...';
+
+      try {
+        const res = await fetch('/api/leave-table', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'save_cell', year: selYear, memberId, monthIdx, biz, sick, vac, note })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'บันทึกไม่สำเร็จ');
+        leaveState.years = data.years || leaveState.years;
+        closeLeaveEditor();
+        renderAll();
+        showToast('✅ บันทึกตารางวันลาลง D1 เรียบร้อย!');
+      } catch (err) {
+        showToast('บันทึกไม่สำเร็จ: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = old;
+      }
+    }
+
+    async function copyLeaveSummary() {
+      const members = leaveState.members || [];
+      const lines = [`🌴 สรุปตารางวันลาทีม ปี ${selYear}`];
+      members.forEach(m => {
+        const t = getMemberTotals(selYear, m.id);
+        lines.push(`• ${m.name}: ลากิจ ${fmtNum(t.biz)} | ลาป่วย ${fmtNum(t.sick)} | พักร้อนใช้ ${fmtNum(t.vac)} (เหลือ ${fmtNum(t.vacLeft)}/${VAC_QUOTA})`);
+      });
+      const txt = lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(txt);
+      } catch (err) {
+        const ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      }
+      showToast('📋 คัดลอกสรุปวันลาทีมเรียบร้อยแล้ว!');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLeaveEditor();
+    });
+
+    loadLeaveTable(false);
+  </script>
+</body>
+</html>

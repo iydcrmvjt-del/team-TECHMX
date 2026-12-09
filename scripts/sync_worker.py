@@ -19,6 +19,7 @@ INDEX_PATH = os.path.join(BASE_DIR, 'index.html')
 SW_PATH = os.path.join(BASE_DIR, 'sw.js')
 SHEET_PATH = os.path.join(BASE_DIR, 'sheet.html')
 LINKS_PATH = os.path.join(BASE_DIR, 'links.html')
+LEAVES_PATH = os.path.join(BASE_DIR, 'leaves.html')
 GAS_PATH = os.path.join(BASE_DIR, 'apps_script.gs')
 
 
@@ -348,6 +349,9 @@ def main():
     with open(LINKS_PATH, 'r', encoding='utf-8') as f:
         links_content = f.read()
 
+    with open(LEAVES_PATH, 'r', encoding='utf-8') as f:
+        leaves_content = f.read()
+
     with open(WORKER_PATH, 'r', encoding='utf-8') as f:
         worker_content = f.read()
 
@@ -355,12 +359,14 @@ def main():
     min_index = minify_html(index_content)
     min_sheet = minify_html(sheet_content)
     min_links = minify_html(links_content)
+    min_leaves = minify_html(leaves_content)
     min_sw = minify_js(sw_content)
 
     # 3. Validate JS syntax of every minified bundle BEFORE writing worker.js
     validate_html_scripts('minified index.html', min_index)
     validate_html_scripts('minified sheet.html', min_sheet)
     validate_html_scripts('minified links.html', min_links)
+    validate_html_scripts('minified leaves.html', min_leaves)
     validate_js_syntax('minified sw.js', min_sw)
 
     # 4. Embed into worker.js
@@ -376,6 +382,7 @@ def main():
         'const SW_JS = ' + js_dumps(min_sw) + ';\n'
         'const SHEET_HTML = ' + js_dumps(min_sheet) + ';\n'
         'const LINKS_HTML = ' + js_dumps(min_links) + ';\n'
+        'const LEAVES_HTML = ' + js_dumps(min_leaves) + ';\n'
         'const APPS_SCRIPT_CODE = ' + js_dumps(gas_content) + ';'
     )
 
@@ -396,6 +403,7 @@ def main():
     print(f'  index.html : {len(index_content.encode())/1024:6.1f} KB -> {len(min_index.encode())/1024:6.1f} KB (gzip {len(gzip.compress(min_index.encode()))/1024:.1f} KB)')
     print(f'  sheet.html : {len(sheet_content.encode())/1024:6.1f} KB -> {len(min_sheet.encode())/1024:6.1f} KB (gzip {len(gzip.compress(min_sheet.encode()))/1024:.1f} KB)')
     print(f'  links.html : {len(links_content.encode())/1024:6.1f} KB -> {len(min_links.encode())/1024:6.1f} KB (gzip {len(gzip.compress(min_links.encode()))/1024:.1f} KB)')
+    print(f'  leaves.html: {len(leaves_content.encode())/1024:6.1f} KB -> {len(min_leaves.encode())/1024:6.1f} KB (gzip {len(gzip.compress(min_leaves.encode()))/1024:.1f} KB)')
     print(f'  sw.js      : {len(sw_content.encode())/1024:6.1f} KB -> {len(min_sw.encode())/1024:6.1f} KB')
     print(f'  worker.js  : {old_worker_bytes/1024:6.1f} KB -> {new_worker_bytes/1024:6.1f} KB (gzip {old_worker_gz/1024:.1f} KB -> {new_worker_gz/1024:.1f} KB)')
 
