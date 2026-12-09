@@ -284,6 +284,7 @@
           <span>⚙️</span>
           <span id="mobileFilterDot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-indigo-500"></span>
         </button>
+        <button type="button" id="btnMobileSortOrder" onclick="toggleSortOrder()" title="สลับลำดับ ใหม่ไปเก่า / เก่าไปใหม่" class="h-[30px] px-2 rounded-[9px] bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-[10.5px] font-extrabold text-indigo-600 dark:text-indigo-300 inline-flex items-center justify-center shrink-0 cursor-pointer">⬇ ใหม่</button>
         <button type="button" onclick="loadSheetData(true)" title="รีเฟรชข้อมูล" class="w-[30px] h-[30px] rounded-[9px] bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-xs inline-flex items-center justify-center shrink-0 cursor-pointer"><span id="mobileRefreshIco">🔄</span></button>
       </div>
       <button type="button" onclick="openRowModal(null)" class="btn-satin-primary inline-flex items-center gap-1 text-white text-[11px] font-extrabold pl-1.5 pr-2.5 h-[30px] rounded-[9px] shrink-0 cursor-pointer">
@@ -325,6 +326,10 @@
 
       <!-- Header Action Buttons -->
       <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="btnSortOrder" onclick="toggleSortOrder()" title="สลับลำดับ ใหม่ → เก่า / เก่า → ใหม่" class="inline-flex items-center gap-1 px-2.5 h-[30px] rounded-[9px] btn-satin-slate text-[10.5px] font-extrabold cursor-pointer whitespace-nowrap">
+          <span>⬇ ใหม่ → เก่า</span>
+        </button>
+
         <button type="button" id="btnRefresh" onclick="loadSheetData(true)" title="รีเฟรชข้อมูลล่าสุด" class="inline-flex items-center justify-center w-[30px] h-[30px] rounded-[9px] btn-satin-slate text-xs cursor-pointer">
           <span id="refreshIco">🔄</span>
         </button>
@@ -613,6 +618,8 @@
     let selectedMonth = 'ALL';
     let selectedSow = 'ALL';
     let searchQuery = '';
+    let sortOrder = 'desc'; // 'desc' = Option A (ใหม่บน เก่าล่าง), 'asc' = เก่าบน ใหม่ล่าง
+    let collapsedGroups = {};
     let visiblePhases = { deal: true, script: true, prod: true, post: true };
     let activePopover = null; // { rowIndex, colIndex, cellEl }
     let editingRowIndex = null;
@@ -628,7 +635,24 @@
       if (savedPhases && typeof savedPhases === 'object') {
         visiblePhases = { ...visiblePhases, ...savedPhases };
       }
+      const savedSort = localStorage.getItem('techmx_pb_sort_order');
+      if (savedSort === 'asc' || savedSort === 'desc') sortOrder = savedSort;
+      const savedCol = JSON.parse(sessionStorage.getItem('techmx_pb_collapsed_groups') || 'null');
+      if (savedCol && typeof savedCol === 'object') collapsedGroups = savedCol;
     } catch (e) {}
+
+    function toggleSortOrder() {
+      sortOrder = sortOrder === 'desc' ? 'asc' : 'desc';
+      try { localStorage.setItem('techmx_pb_sort_order', sortOrder); } catch (e) {}
+      renderAll();
+      showToast(sortOrder === 'desc' ? '⬇ เรียงงานใหม่ขึ้นบน — งานเก่าลงล่าง' : '⬆ เรียงงานเก่าขึ้นบน — งานใหม่ลงล่าง');
+    }
+
+    function toggleGroupCollapse(groupName) {
+      collapsedGroups[groupName] = !collapsedGroups[groupName];
+      try { sessionStorage.setItem('techmx_pb_collapsed_groups', JSON.stringify(collapsedGroups)); } catch (e) {}
+      renderTable();
+    }
 
     function escapeHtml(s) {
       return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
@@ -735,7 +759,9 @@
         const g = r.monthGroup || 'อื่นๆ';
         if (!seen.includes(g)) seen.push(g);
       });
-      seen.sort((a, b) => monthGroupSortKey(a) - monthGroupSortKey(b));
+      seen.sort((a, b) => sortOrder === 'desc'
+        ? (monthGroupSortKey(b) - monthGroupSortKey(a))
+        : (monthGroupSortKey(a) - monthGroupSortKey(b)));
       return seen;
     }
 
@@ -774,6 +800,16 @@
     }
 
     function renderControls() {
+      // 0. Update Sort Order Toggle labels
+      const deskSortBtn = document.getElementById('btnSortOrder');
+      if (deskSortBtn) {
+        deskSortBtn.innerHTML = sortOrder === 'desc' ? '<span>⬇ ใหม่ → เก่า</span>' : '<span>⬆ เก่า → ใหม่</span>';
+      }
+      const mobSortBtn = document.getElementById('btnMobileSortOrder');
+      if (mobSortBtn) {
+        mobSortBtn.textContent = sortOrder === 'desc' ? '⬇ ใหม่' : '⬆ เก่า';
+      }
+
       // 1. Month Tabs
       const groups = getMonthGroupsOrdered();
       const mWrap = document.getElementById('monthTabsWrap');
@@ -934,7 +970,7 @@
         return;
       }
 
-      // Group filtered rows by monthGroup in stable chronological month order, preserving dragged item order inside each month
+      // Group filtered rows by monthGroup; Option A ('desc') puts newest months & newest rows at the top, oldest at the bottom
       const groupMap = {};
       filtered.forEach(r => {
         const g = r.monthGroup || 'อื่นๆ';
@@ -942,27 +978,39 @@
         groupMap[g].push(r);
       });
       const byGroup = Object.keys(groupMap)
-        .sort((a, b) => monthGroupSortKey(a) - monthGroupSortKey(b))
-        .map(g => ({ group: g, items: groupMap[g] }));
+        .sort((a, b) => sortOrder === 'desc'
+          ? (monthGroupSortKey(b) - monthGroupSortKey(a))
+          : (monthGroupSortKey(a) - monthGroupSortKey(b)))
+        .map(g => ({
+          group: g,
+          items: sortOrder === 'desc' ? groupMap[g].slice().reverse() : groupMap[g].slice()
+        }));
 
       let html = '';
       byGroup.forEach(({ group, items }) => {
         const isWaiting = group === 'Waiting';
         const safeGroup = escapeHtml(group);
+        const isCollapsed = Boolean(collapsedGroups[group]) && !searchQuery && selectedMonth === 'ALL';
+        const doneInGroup = items.filter(r => computeRowProgress(r) === 100).length;
         const groupLabel = isWaiting ? (isMob ? '⏳ Waiting' : '⏳ Waiting — รอลงคิว') : `📅 ${escapeHtml(formatThaiMonthText(group))}`;
         html += `
-          <tr data-group-header="${safeGroup}" ondragover="onGroupDragOver(event, '${safeGroup}')" ondragleave="onGroupDragLeave(event)" ondrop="onGroupDrop(event, '${safeGroup}')" class="${isWaiting ? 'solid-waiting-bar' : 'solid-month-bar'} transition-colors">
+          <tr data-group-header="${safeGroup}" onclick="toggleGroupCollapse('${safeGroup}')" ondragover="onGroupDragOver(event, '${safeGroup}')" ondragleave="onGroupDragLeave(event)" ondrop="onGroupDrop(event, '${safeGroup}')" class="${isWaiting ? 'solid-waiting-bar' : 'solid-month-bar'} transition-colors cursor-pointer select-none">
             <td class="sticky-prod ${isMob ? 'px-2 py-1.5' : 'px-3 py-2 max-w-[230px] overflow-hidden'} text-left">
               <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[10px] text-white/90 shrink-0">${isCollapsed ? '▸' : '▾'}</span>
                 <span class="truncate ${isMob ? 'text-[10px]' : 'text-[11.5px]'} font-black text-white">${groupLabel}</span>
                 <span class="px-1.5 py-0.5 rounded-full bg-white/20 text-white text-[9.5px] font-extrabold shrink-0">${items.length}</span>
               </div>
             </td>
             <td colspan="${isMob ? activeCols.length : (3 + activeCols.length)}" class="${isMob ? 'px-2 py-1.5' : 'px-4 py-2'} text-left">
-              <span class="${isMob ? 'text-[9.5px]' : 'text-[10.5px]'} font-bold text-white/80">${isMob ? `${items.length} งาน` : `${groupLabel} • ${items.length} รายการ`}</span>
+              <div class="flex items-center justify-between gap-2">
+                <span class="${isMob ? 'text-[9.5px]' : 'text-[10.5px]'} font-bold text-white/85">${isMob ? `${items.length} งาน${doneInGroup ? ` · เสร็จ ${doneInGroup}` : ''}` : `${groupLabel} • ${items.length} รายการ${doneInGroup ? ` (เสร็จแล้ว ${doneInGroup}/${items.length})` : ''}`}</span>
+                <span class="hidden sm:inline text-[10px] font-bold text-white/75">${isCollapsed ? 'คลิกเพื่อขยาย ▾' : 'คลิกเพื่อย่อ ▴'}</span>
+              </div>
             </td>
           </tr>
         `;
+        if (isCollapsed) return;
 
         items.forEach(row => {
           const pct = computeRowProgress(row);
@@ -1497,7 +1545,10 @@
       movedRow.monthGroup = nextGroup;
 
       const toIdx = allRows.findIndex(r => String(r.rowIndex) === toKey);
-      const insertAt = pos === 'after' ? (toIdx + 1) : toIdx;
+      // In 'desc' (Option A: reversed display), visual 'before' maps to after target in underlying array, and visual 'after' maps to before target
+      const insertAt = sortOrder === 'desc'
+        ? (pos === 'before' ? (toIdx + 1) : toIdx)
+        : (pos === 'after' ? (toIdx + 1) : toIdx);
       allRows.splice(insertAt, 0, movedRow);
 
       renderAll();
@@ -1536,12 +1587,24 @@
       const prevGroup = movedRow.monthGroup || '';
       movedRow.monthGroup = groupName;
 
-      // Insert as the first item of that monthGroup
-      const firstInGroupIdx = allRows.findIndex(r => (r.monthGroup || 'อื่นๆ') === groupName);
-      if (firstInGroupIdx >= 0) {
-        allRows.splice(firstInGroupIdx, 0, movedRow);
+      // Insert as the visually top item of that monthGroup
+      if (sortOrder === 'desc') {
+        let lastInGroupIdx = -1;
+        for (let i = 0; i < allRows.length; i++) {
+          if ((allRows[i].monthGroup || 'อื่นๆ') === groupName) lastInGroupIdx = i;
+        }
+        if (lastInGroupIdx >= 0) {
+          allRows.splice(lastInGroupIdx + 1, 0, movedRow);
+        } else {
+          allRows.push(movedRow);
+        }
       } else {
-        allRows.push(movedRow);
+        const firstInGroupIdx = allRows.findIndex(r => (r.monthGroup || 'อื่นๆ') === groupName);
+        if (firstInGroupIdx >= 0) {
+          allRows.splice(firstInGroupIdx, 0, movedRow);
+        } else {
+          allRows.push(movedRow);
+        }
       }
 
       renderAll();
