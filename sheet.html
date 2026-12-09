@@ -719,9 +719,30 @@
       showToast(sortOrder === 'desc' ? '⬇ เรียงงานใหม่ขึ้นบน — งานเก่าลงล่าง' : '⬆ เรียงงานเก่าขึ้นบน — งานใหม่ลงล่าง');
     }
 
+    function isAutoHiddenByAge(groupName) {
+      if (!groupName || groupName === 'Waiting') return false;
+      const m = String(groupName).trim().match(/^(\S+)\s+(\d{4})$/);
+      if (!m) return false;
+      const mo = THAI_FULL_MONTH_IDX[m[1]];
+      if (!mo) return false;
+      let yr = parseInt(m[2], 10);
+      if (yr > 2400) yr -= 543;
+      const now = new Date();
+      const nowTotal = now.getFullYear() * 12 + (now.getMonth() + 1);
+      const grpTotal = yr * 12 + mo;
+      return (nowTotal - grpTotal) >= 2;
+    }
+
+    function isGroupHidden(groupName) {
+      if (Object.prototype.hasOwnProperty.call(collapsedGroups, groupName)) {
+        return Boolean(collapsedGroups[groupName]);
+      }
+      return isAutoHiddenByAge(groupName);
+    }
+
     function toggleGroupCollapse(groupName, evt) {
       if (evt) evt.stopPropagation();
-      collapsedGroups[groupName] = !collapsedGroups[groupName];
+      collapsedGroups[groupName] = !isGroupHidden(groupName);
       persistCollapsedGroups();
       renderControls();
       renderTable();
@@ -729,9 +750,9 @@
 
     function handleBulkHideMonths() {
       const groups = getMonthGroupsOrdered();
-      const hiddenCount = groups.filter(g => collapsedGroups[g]).length;
+      const hiddenCount = groups.filter(g => isGroupHidden(g)).length;
       if (hiddenCount > 0) {
-        collapsedGroups = {};
+        groups.forEach(g => { collapsedGroups[g] = false; });
         persistCollapsedGroups();
         renderControls();
         renderTable();
@@ -742,13 +763,12 @@
       groups.forEach(g => {
         if (g === 'Waiting') return;
         const gRows = allRows.filter(r => (r.monthGroup || 'อื่นๆ') === g);
-        if (gRows.length > 0 && gRows.every(r => computeRowProgress(r) === 100)) {
+        if (isAutoHiddenByAge(g) || (gRows.length > 0 && gRows.every(r => computeRowProgress(r) === 100))) {
           collapsedGroups[g] = true;
           newlyHidden++;
         }
       });
       if (newlyHidden === 0) {
-        // Fallback: hide older months except the latest 2 dated months + Waiting
         const dated = groups.filter(g => g !== 'Waiting');
         const older = sortOrder === 'desc' ? dated.slice(2) : dated.slice(0, Math.max(0, dated.length - 2));
         older.forEach(g => { collapsedGroups[g] = true; newlyHidden++; });
@@ -756,7 +776,7 @@
       persistCollapsedGroups();
       renderControls();
       renderTable();
-      showToast(newlyHidden > 0 ? `🙈 ซ่อนเดือนที่เสร็จแล้ว ${newlyHidden} เดือน` : 'ยังไม่มีเดือนเก่าให้ซ่อน');
+      showToast(newlyHidden > 0 ? `🙈 ซ่อนเดือนเก่า/เสร็จแล้ว ${newlyHidden} เดือน` : 'ยังไม่มีเดือนเก่าให้ซ่อน');
     }
 
     function escapeHtml(s) {
@@ -915,7 +935,7 @@
         mobSortBtn.textContent = sortOrder === 'desc' ? '⬇ ใหม่' : '⬆ เก่า';
       }
       const allGroups = getMonthGroupsOrdered();
-      const hiddenMonthCnt = allGroups.filter(g => collapsedGroups[g]).length;
+      const hiddenMonthCnt = allGroups.filter(g => isGroupHidden(g)).length;
       const bulkHideBtn = document.getElementById('btnBulkHideMonths');
       if (bulkHideBtn) {
         if (hiddenMonthCnt > 0) {
@@ -1117,7 +1137,7 @@
       byGroup.forEach(({ group, items }) => {
         const isWaiting = group === 'Waiting';
         const safeGroup = escapeHtml(group);
-        const isCollapsed = Boolean(collapsedGroups[group]) && !searchQuery && selectedMonth === 'ALL';
+        const isCollapsed = isGroupHidden(group) && !searchQuery && selectedMonth === 'ALL';
         const doneInGroup = items.filter(r => computeRowProgress(r) === 100).length;
         const groupLabel = isWaiting ? (isMob ? '⏳ Waiting' : '⏳ Waiting — รอลงคิว') : `📅 ${escapeHtml(isMob ? shortMonthLabel(group) : formatThaiMonthText(group))}`;
         const bandCls = isCollapsed ? 'solid-hidden-bar' : (isWaiting ? 'solid-waiting-bar' : 'solid-month-bar');
