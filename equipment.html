@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>TECHMX — ตารางอุปกรณ์ &amp; สต๊อกทีม</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('is-embed');
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Prompt', 'Sarabun', 'sans-serif'] } } }
+    };
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('team_taskflow_theme');
+        if ((savedTheme || 'dark') === 'dark') document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    html, body {
+      font-family: 'Prompt', 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      margin: 0; padding: 0; overflow-x: hidden;
+    }
+    html.dark, html.dark body {
+      background-color: #07070b !important;
+      color: #f1f5f9 !important;
+    }
+    .btn-satin-indigo {
+      background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+      border: 1px solid rgba(255,255,255,0.2);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 4px 12px -3px rgba(79,70,229,0.5);
+      color: #fff;
+    }
+    .btn-satin-slate {
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #fff;
+    }
+    html.dark .btn-satin-slate {
+      background: linear-gradient(180deg, #272a3d 0%, #1d1f2e 100%);
+      color: #f1f5f9;
+    }
+    .st-card {
+      border-radius: 14px;
+      padding: 13px 15px;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.26), 0 6px 16px -6px rgba(0,0,0,0.35);
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .st-card:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .st-card.active { outline: 2.5px solid #ffffff; outline-offset: 2px; }
+    html:not(.dark) .st-card.active { outline-color: #312e81; }
+
+    .eq-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .eq-tbl th {
+      background: #f1f5f9; color: #475569; font-size: 12px; font-weight: 800;
+      padding: 10px 12px; text-align: left; border-bottom: 1px solid #cbd5e1; white-space: nowrap;
+    }
+    html.dark .eq-tbl th {
+      background: #181a28; color: #94a3b8; border-bottom-color: rgba(255,255,255,0.09);
+    }
+    .eq-tbl td {
+      padding: 10px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle;
+    }
+    html.dark .eq-tbl td { border-bottom-color: rgba(255,255,255,0.06); }
+    .eq-tbl tbody tr:hover td { background: rgba(99,102,241,0.06); }
+
+    html.modal-fs-active, html.modal-fs-active body {
+      background: transparent !important;
+      overflow: hidden !important;
+    }
+    html.modal-fs-active body > *:not(#eqModal) {
+      visibility: hidden !important;
+    }
+
+    @media (min-width: 768px) {
+      html { font-size: 18px; }
+      html.is-embed header button[onclick*="openEqModal"] { display: none !important; }
+    }
+    @media (max-width: 767px) {
+      html:not(.is-embed) header { padding-top: calc(env(safe-area-inset-top, 0px) + 12px); }
+      header button, header input { min-height: 36px; font-size: 12px; }
+      #eqModal {
+        padding: calc(env(safe-area-inset-top, 0px) + 12px) 10px calc(env(safe-area-inset-bottom, 0px) + 12px) !important;
+        align-items: center !important;
+      }
+      #eqModal > div {
+        border-radius: 20px !important;
+        max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px) !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Sticky Top Toolbar -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#11131e]/95 backdrop-blur-md border-b border-slate-200 dark:border-white/[0.09]">
+    <div class="max-w-[1720px] mx-auto px-3 sm:px-4 py-2 flex items-center justify-between gap-2 flex-wrap">
+      <div class="flex items-center gap-2 min-w-0 flex-1">
+        <span class="w-8 h-8 rounded-[10px] bg-gradient-to-b from-indigo-500 to-indigo-700 text-white inline-flex items-center justify-center text-base shrink-0">📦</span>
+        <span class="text-sm font-extrabold text-slate-900 dark:text-white whitespace-nowrap">ตารางอุปกรณ์</span>
+        <input id="eqSearch" type="text" oninput="onSearch(this.value)" placeholder="🔍 ค้นหายี่ห้อ, รุ่น, สี, ตำหนิ..." class="flex-1 min-w-[140px] max-w-[300px] h-9 px-3 rounded-[10px] bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="loadEquipment(true)" title="รีเฟรชข้อมูล" class="inline-flex items-center justify-center w-9 h-9 rounded-[10px] btn-satin-slate text-xs cursor-pointer">🔄</button>
+        <button type="button" onclick="openEqModal(null)" class="btn-satin-indigo inline-flex items-center gap-1.5 px-3.5 h-9 rounded-[10px] text-xs font-extrabold cursor-pointer whitespace-nowrap">
+          <span>+ เพิ่มอุปกรณ์</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1720px] w-full mx-auto px-2.5 sm:px-4 py-3 space-y-3 pb-20 sm:pb-6">
+    <!-- 4 Big Category Status Cards on Top -->
+    <section id="catCardsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></section>
+
+    <!-- Holder Device Counts + Unused + Brand Counts -->
+    <section class="rounded-2xl bg-white dark:bg-[#11131e] border border-slate-200 dark:border-white/[0.09] p-3 space-y-2.5 shadow-xs">
+      <div id="holderBar" class="flex items-center gap-1.5 flex-wrap"></div>
+      <div id="brandBar" class="flex items-center gap-1.5 flex-wrap pt-2 border-t border-slate-100 dark:border-white/[0.07]"></div>
+    </section>
+
+    <!-- Equipment Table (Desktop) + Cards (Mobile) -->
+    <section class="rounded-2xl bg-white dark:bg-[#111218] border border-slate-200 dark:border-white/[0.1] shadow-sm overflow-hidden">
+      <div class="bg-gradient-to-r from-indigo-600 to-indigo-700 dark:from-[#312e81] dark:to-[#1e1b4b] px-4 py-2.5 flex items-center justify-between text-white">
+        <span id="tableBarTitle" class="text-xs sm:text-sm font-black">🛒 รายการอุปกรณ์</span>
+        <span class="hidden sm:inline text-[11px] opacity-85 font-semibold">คลิกที่ช่อง "ผู้ถือครอง" เพื่อเปลี่ยนคนถือ / คืนเข้าสต๊อกได้ทันที</span>
+      </div>
+      <div id="tableBodyWrap" class="overflow-x-auto"></div>
+    </section>
+  </main>
+
+  <!-- Large max-w-4xl Add / Edit Modal -->
+  <div id="eqModal" onclick="if(event.target===this) closeEqModal()" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-5 bg-slate-950/75 backdrop-blur-xs">
+    <div class="bg-white dark:bg-[#111218] border border-slate-200 dark:border-white/12 rounded-t-3xl sm:rounded-2xl max-w-3xl sm:max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl overflow-hidden">
+      <div class="bg-gradient-to-r from-indigo-600 to-indigo-700 px-5 sm:px-7 py-3.5 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center text-base shrink-0">📦</span>
+          <h3 id="eqModalTitle" class="text-base sm:text-lg font-black truncate">เพิ่มอุปกรณ์ใหม่</h3>
+        </div>
+        <button type="button" onclick="closeEqModal()" class="w-8 h-8 rounded-xl bg-black/25 hover:bg-black/40 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <form onsubmit="saveEqItem(event)" class="p-5 sm:p-7 space-y-4">
+        <input type="hidden" id="eqEditId" value="" />
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">หมวดหมู่อุปกรณ์ *</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" data-cat="buy" onclick="setEqFormCat('buy')" class="eq-cat-opt py-2.5 px-3 rounded-xl border text-xs font-extrabold cursor-pointer text-left">🛒 ซื้อ / บราเตอร์</button>
+            <button type="button" data-cat="loan" onclick="setEqFormCat('loan')" class="eq-cat-opt py-2.5 px-3 rounded-xl border text-xs font-extrabold cursor-pointer text-left">🤝 ยืม (Loan)</button>
+            <button type="button" data-cat="sell" onclick="setEqFormCat('sell')" class="eq-cat-opt py-2.5 px-3 rounded-xl border text-xs font-extrabold cursor-pointer text-left">🏷️ พร้อมขาย</button>
+            <button type="button" data-cat="returned" onclick="setEqFormCat('returned')" class="eq-cat-opt py-2.5 px-3 rounded-xl border text-xs font-extrabold cursor-pointer text-left">📦 ส่งคืน / ขายแล้ว</button>
+          </div>
+          <input type="hidden" id="eqCat" value="buy" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">ยี่ห้อ (Brand) *</label>
+            <input id="eqBrand" type="text" required placeholder="เช่น Samsung, HUAWEI, Apple, vivo..." class="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">รุ่น (Model) *</label>
+            <input id="eqModel" type="text" required placeholder="เช่น Galaxy Z Fold7, Mate 50..." class="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">สี (Color)</label>
+            <input id="eqColor" type="text" placeholder="เช่น Black, Silver, White..." class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">ตำหนิ</label>
+            <input id="eqDefect" type="text" value="ไม่มี" placeholder="ไม่มี / ระบุตำหนิ..." class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">ผู้ถือครอง</label>
+            <select id="eqHolder" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="สต๊อก">📦 สต๊อก</option>
+              <option value="นนท์">👨‍💻 นนท์</option>
+              <option value="อายตา">👩‍💼 อายตา</option>
+              <option value="ฟรองค์">🧑‍🎨 ฟรองค์</option>
+              <option value="อั๋น">🧑‍💻 อั๋น</option>
+              <option value="ธัญญ่า">👩‍💻 ธัญญ่า</option>
+              <option value="ส่งคืน">📦 ส่งคืน</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 cursor-pointer">
+          <span class="text-xs font-bold text-amber-800 dark:text-amber-200">⚠️ ทำเครื่องหมายว่า "ไม่ได้ใช้" (รอปล่อยขาย/เก็บสต๊อก)</span>
+          <input id="eqUnused" type="checkbox" class="w-4 h-4 accent-amber-500" />
+        </label>
+
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-white/[0.08]">
+          <button type="button" id="btnEqDelete" onclick="deleteEditingEq()" class="hidden px-4 h-10 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/35 text-rose-600 dark:text-rose-300 text-xs sm:text-sm font-bold cursor-pointer">🗑️ ลบรายการ</button>
+          <div class="flex items-center gap-2.5 ml-auto">
+            <button type="button" onclick="closeEqModal()" class="px-4 h-10 rounded-xl bg-slate-100 dark:bg-[#171822] text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-bold cursor-pointer">ยกเลิก</button>
+            <button type="submit" id="btnEqSave" class="btn-satin-indigo px-6 h-10 rounded-xl text-xs sm:text-sm font-black cursor-pointer">💾 บันทึก</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="eqToast" class="fixed bottom-4 right-4 z-[95] hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-xl border border-white/15"></div>
+
+  <script>
+    const CATS = [
+      { id: 'buy', label: '🛒 ซื้อ / บราเตอร์', sub: 'อุปกรณ์ของทีม', grad: 'linear-gradient(135deg,#4f46e5,#3730a3)' },
+      { id: 'loan', label: '🤝 ยืม (Loan)', sub: 'เครื่องยืมรีวิว', grad: 'linear-gradient(135deg,#0284c7,#0369a1)' },
+      { id: 'sell', label: '🏷️ พร้อมขาย', sub: 'รอปล่อยขาย', grad: 'linear-gradient(135deg,#d97706,#b45309)' },
+      { id: 'returned', label: '📦 ส่งคืน / ขายแล้ว', sub: 'ปิดรายการแล้ว', grad: 'linear-gradient(135deg,#475569,#334155)' }
+    ];
+    const HOLDERS = ['สต๊อก', 'นนท์', 'อายตา', 'ฟรองค์', 'อั๋น', 'ธัญญ่า', 'ส่งคืน'];
+    const HOLDER_ICONS = { 'สต๊อก': '📦', 'นนท์': '👨‍💻', 'อายตา': '👩‍💼', 'ฟรองค์': '🧑‍🎨', 'อั๋น': '🧑‍💻', 'ธัญญ่า': '👩‍💻', 'ส่งคืน': '📦' };
+
+    let eqItems = [];
+    let selCat = 'buy';
+    let selHolder = 'all';
+    let selBrand = 'all';
+    let onlyUnused = false;
+    let searchQ = '';
+
+    function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function showToast(msg) {
+      const el = document.getElementById('eqToast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__eqT);
+      window.__eqT = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function notifyParentModal(open) {
+      document.documentElement.classList.toggle('modal-fs-active', !!open);
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'taskflow_iframe_modal', open: !!open }, '*');
+        }
+      } catch (e) {}
+    }
+
+    async function loadEquipment(toast) {
+      try {
+        const res = await fetch('/api/equipment?t=' + Date.now(), { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.success && Array.isArray(data.items)) {
+          eqItems = data.items;
+          renderAll();
+          if (toast) showToast('🔄 โหลดข้อมูลอุปกรณ์ล่าสุดแล้ว');
+        }
+      } catch (e) {
+        showToast('โหลดข้อมูลไม่สำเร็จ');
+      }
+    }
+
+    function onSearch(v) { searchQ = (v || '').trim().toLowerCase(); renderAll(); }
+    function setCat(c) { selCat = c; selHolder = 'all'; selBrand = 'all'; onlyUnused = false; renderAll(); }
+    function setHolder(h) { selHolder = h; onlyUnused = false; renderAll(); }
+    function setBrand(b) { selBrand = b; renderAll(); }
+    function toggleUnused() { onlyUnused = !onlyUnused; if (onlyUnused) selHolder = 'all'; renderAll(); }
+
+    function renderAll() {
+      // 1. 4 Category Cards
+      document.getElementById('catCardsGrid').innerHTML = CATS.map(c => {
+        const cnt = eqItems.filter(x => x.cat === c.id).length;
+        return `
+          <div onclick="setCat('${c.id}')" class="st-card ${selCat === c.id ? 'active' : ''}" style="background:${c.grad};">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-black truncate">${c.label}</div>
+                <div class="text-[10.5px] opacity-85 truncate">${c.sub}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xl sm:text-2xl font-black leading-none">${cnt}</div>
+                <div class="text-[10px] font-bold opacity-85">เครื่อง</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const catItems = eqItems.filter(x => x.cat === selCat);
+
+      // 2. Holder Counts Bar
+      const holderCounts = {};
+      HOLDERS.forEach(h => holderCounts[h] = 0);
+      catItems.forEach(x => {
+        const h = x.holder || 'สต๊อก';
+        holderCounts[h] = (holderCounts[h] || 0) + 1;
+      });
+      const unusedCnt = catItems.filter(x => x.unused).length;
+
+      document.getElementById('holderBar').innerHTML =
+        `<span class="text-xs font-extrabold text-slate-500 dark:text-slate-400 mr-1">👥 ผู้ถือครอง:</span>` +
+        `<button type="button" onclick="setHolder('all')" class="px-2.5 h-8 rounded-[9px] text-xs font-extrabold border cursor-pointer ${selHolder==='all' && !onlyUnused ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-100 dark:bg-[#1a1c2a] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200'}">ทั้งหมด <span class="opacity-80">(${catItems.length})</span></button>` +
+        HOLDERS.filter(h => holderCounts[h] > 0 || h === 'สต๊อก').map(h => `
+          <button type="button" onclick="setHolder('${esc(h)}')" class="px-2.5 h-8 rounded-[9px] text-xs font-extrabold border cursor-pointer ${selHolder===h ? 'bg-indigo-600 border-indigo-500 text-white' : (h==='สต๊อก' ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-700 dark:text-emerald-300' : 'bg-slate-100 dark:bg-[#1a1c2a] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200')}">
+            ${HOLDER_ICONS[h] || '👤'} ${esc(h)} <span class="opacity-80">(${holderCounts[h]})</span>
+          </button>
+        `).join('') +
+        (unusedCnt > 0 ? `<button type="button" onclick="toggleUnused()" class="ml-auto px-2.5 h-8 rounded-[9px] text-xs font-extrabold border cursor-pointer ${onlyUnused ? 'bg-amber-500 border-amber-400 text-white' : 'bg-amber-500/15 border-amber-400/40 text-amber-700 dark:text-amber-300'}">⚠️ ไม่ได้ใช้ (${unusedCnt})</button>` : '');
+
+      // 3. Brand Counts Bar
+      const bMap = new Map();
+      catItems.forEach(x => {
+        const b = (x.brand || 'อื่นๆ').trim();
+        bMap.set(b, (bMap.get(b) || 0) + 1);
+      });
+      const topBrands = [...bMap.entries()].sort((a,b) => b[1] - a[1]).slice(0, 12);
+      document.getElementById('brandBar').innerHTML =
+        `<button type="button" onclick="setBrand('all')" class="px-2.5 h-7 rounded-[8px] text-[11.5px] font-extrabold border cursor-pointer ${selBrand==='all' ? 'bg-slate-800 dark:bg-white text-white dark:text-slate-900 border-transparent' : 'bg-slate-100 dark:bg-[#1a1c2a] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'}">ทุกยี่ห้อ (${catItems.length})</button>` +
+        topBrands.map(([b, cnt]) => `
+          <button type="button" onclick="setBrand('${esc(b)}')" class="px-2.5 h-7 rounded-[8px] text-[11.5px] font-extrabold border cursor-pointer ${selBrand===b ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-100 dark:bg-[#1a1c2a] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'}">${esc(b)} (${cnt})</button>
+        `).join('');
+
+      // 4. Filter Items
+      const filtered = catItems.filter(x => {
+        if (onlyUnused && !x.unused) return false;
+        if (selHolder !== 'all' && (x.holder || 'สต๊อก') !== selHolder) return false;
+        if (selBrand !== 'all' && (x.brand || '').trim() !== selBrand) return false;
+        if (searchQ) {
+          const hay = `${x.brand} ${x.model} ${x.color} ${x.defect} ${x.holder}`.toLowerCase();
+          if (!hay.includes(searchQ)) return false;
+        }
+        return true;
+      });
+
+      const curCatMeta = CATS.find(c => c.id === selCat) || CATS[0];
+      document.getElementById('tableBarTitle').textContent = `${curCatMeta.label} (${filtered.length} เครื่อง)`;
+
+      const wrap = document.getElementById('tableBodyWrap');
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="py-12 text-center text-sm text-slate-400">ไม่พบอุปกรณ์ที่ตรงกับตัวกรอง</div>`;
+        return;
+      }
+
+      wrap.innerHTML = `
+        <table class="eq-tbl">
+          <thead>
+            <tr>
+              <th>ยี่ห้อ</th>
+              <th>รุ่น</th>
+              <th class="hidden sm:table-cell">สี</th>
+              <th class="hidden md:table-cell">ตำหนิ</th>
+              <th>ผู้ถือครอง</th>
+              <th class="hidden sm:table-cell">สถานะ</th>
+              <th class="text-center">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.map(it => `
+              <tr>
+                <td><span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-xs font-black">${esc(it.brand)}</span></td>
+                <td class="font-bold text-slate-900 dark:text-white">${esc(it.model)}</td>
+                <td class="hidden sm:table-cell text-slate-600 dark:text-slate-300">${esc(it.color || '—')}</td>
+                <td class="hidden md:table-cell ${it.defect && it.defect !== 'ไม่มี' ? 'text-rose-500 font-bold' : 'text-slate-400'}">${esc(it.defect || 'ไม่มี')}</td>
+                <td>
+                  <select onchange="quickHolder('${esc(it.id)}', this.value)" class="h-8 px-2 rounded-lg text-xs font-extrabold border cursor-pointer ${it.holder === 'สต๊อก' ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-700 dark:text-emerald-300' : 'bg-indigo-500/15 border-indigo-400/40 text-indigo-700 dark:text-indigo-200'}">
+                    ${HOLDERS.map(h => `<option value="${h}" ${it.holder === h ? 'selected' : ''}>${HOLDER_ICONS[h] || '👤'} ${h}</option>`).join('')}
+                  </select>
+                </td>
+                <td class="hidden sm:table-cell">
+                  ${it.unused
+                    ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[11px] font-extrabold">ไม่ได้ใช้</span>'
+                    : '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-[11px] font-extrabold">ปกติ</span>'}
+                </td>
+                <td class="text-center whitespace-nowrap">
+                  <button type="button" onclick="openEqModal('${esc(it.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#1e2235] border border-slate-200 dark:border-white/10 text-xs font-bold cursor-pointer">✏️ แก้ไข</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function quickHolder(id, holder) {
+      try {
+        const res = await fetch('/api/equipment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'quick_holder', id, holder })
+        });
+        const data = await res.json();
+        if (data && data.success) {
+          eqItems = data.items;
+          renderAll();
+          showToast(`✅ เปลี่ยนผู้ถือครองเป็น ${holder} แล้ว`);
+        }
+      } catch (e) { showToast('บันทึกไม่สำเร็จ'); }
+    }
+
+    function setEqFormCat(cat) {
+      document.getElementById('eqCat').value = cat;
+      document.querySelectorAll('.eq-cat-opt').forEach(b => {
+        const on = b.getAttribute('data-cat') === cat;
+        b.className = 'eq-cat-opt py-2.5 px-3 rounded-xl border text-xs font-extrabold cursor-pointer text-left ' +
+          (on ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-slate-50 dark:bg-[#090a10] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300');
+      });
+    }
+
+    function openEqModal(id) {
+      const it = id ? eqItems.find(x => x.id === id) : null;
+      document.getElementById('eqEditId').value = it ? it.id : '';
+      document.getElementById('eqModalTitle').textContent = it ? '✏️ แก้ไขข้อมูลอุปกรณ์' : '➕ เพิ่มอุปกรณ์ใหม่';
+      setEqFormCat(it ? it.cat : selCat);
+      document.getElementById('eqBrand').value = it ? it.brand : '';
+      document.getElementById('eqModel').value = it ? it.model : '';
+      document.getElementById('eqColor').value = it ? (it.color || '') : '';
+      document.getElementById('eqDefect').value = it ? (it.defect || 'ไม่มี') : 'ไม่มี';
+      document.getElementById('eqHolder').value = it ? (it.holder || 'สต๊อก') : 'สต๊อก';
+      document.getElementById('eqUnused').checked = !!(it && it.unused);
+      document.getElementById('btnEqDelete').classList.toggle('hidden', !it);
+
+      notifyParentModal(true);
+      const m = document.getElementById('eqModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeEqModal() {
+      const m = document.getElementById('eqModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      notifyParentModal(false);
+    }
+
+    async function saveEqItem(e) {
+      e.preventDefault();
+      const payload = {
+        action: 'save_item',
+        id: document.getElementById('eqEditId').value || '',
+        cat: document.getElementById('eqCat').value || 'buy',
+        brand: document.getElementById('eqBrand').value.trim(),
+        model: document.getElementById('eqModel').value.trim(),
+        color: document.getElementById('eqColor').value.trim(),
+        defect: document.getElementById('eqDefect').value.trim() || 'ไม่มี',
+        holder: document.getElementById('eqHolder').value || 'สต๊อก',
+        unused: document.getElementById('eqUnused').checked
+      };
+      const res = await fetch('/api/equipment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data && data.success) {
+        eqItems = data.items;
+        closeEqModal();
+        renderAll();
+        showToast('✅ บันทึกอุปกรณ์เรียบร้อยแล้ว!');
+      }
+    }
+
+    async function deleteEditingEq() {
+      const id = document.getElementById('eqEditId').value;
+      if (!id || !confirm('ต้องการลบอุปกรณ์นี้ใช่หรือไม่?')) return;
+      const res = await fetch('/api/equipment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete_item', id })
+      });
+      const data = await res.json();
+      if (data && data.success) {
+        eqItems = data.items;
+        closeEqModal();
+        renderAll();
+        showToast('🗑️ ลบอุปกรณ์เรียบร้อยแล้ว');
+      }
+    }
+
+    window.addEventListener('message', (ev) => {
+      if (ev.data && ev.data.type === 'taskflow_open_add_equipment') openEqModal(null);
+      if (ev.data && ev.data.type === 'taskflow_theme_sync') {
+        document.documentElement.classList.toggle('dark', ev.data.theme === 'dark');
+      }
+    });
+
+    loadEquipment(false);
+  </script>
+</body>
+</html>

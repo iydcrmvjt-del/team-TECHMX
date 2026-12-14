@@ -901,7 +901,7 @@
         transform: none !important; width: auto !important; max-width: none !important; border-radius: 14px !important;
       }
       #mobileBottomNav > div {
-        display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
         height: 42px !important; padding: 3px 6px !important; gap: 4px !important;
       }
       #mobileBottomNav button {
@@ -957,8 +957,8 @@
       }
       #mobileBottomNav { left: 8px !important; right: 8px !important; bottom: 8px !important; border-radius: 18px !important; }
       #mobileBottomNav > div {
-        display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-        height: 56px !important; padding: 4px 5px !important; gap: 3px !important;
+        display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        height: 56px !important; padding: 4px 5px !important; gap: 2px !important;
       }
       #mobileBottomNav button {
         width: 100% !important; flex-direction: column !important; justify-content: center !important; align-items: center !important;
@@ -3421,7 +3421,7 @@
         try {
           localStorage.setItem('team_taskflow_theme', theme);
         } catch (e) {}
-        ['processBarEmbedFrame', 'linksEmbedFrame', 'leavesEmbedFrame'].forEach((fid) => {
+        ['processBarEmbedFrame', 'linksEmbedFrame', 'leavesEmbedFrame', 'equipmentEmbedFrame'].forEach((fid) => {
           const embedFrame = document.getElementById(fid);
           if (embedFrame && embedFrame.contentWindow) {
             try { embedFrame.contentWindow.postMessage({ type: 'taskflow_theme', theme }, '*'); } catch (e) {}
@@ -4525,6 +4525,12 @@
                   <span>🌴</span>
                   <span>ตารางวันลา</span>
                 </button>
+
+                <!-- 6. ตารางอุปกรณ์ -->
+                <button type="button" onclick="window.appActions.setActiveViewTab('equipment')" class="flex items-center space-x-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${activeTab === 'equipment' ? 'bg-gradient-to-b from-indigo-500 to-indigo-700 text-white shadow-[0_4px_16px_rgba(79,70,229,0.42)] ring-1 ring-indigo-300/40 font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:bg-white/60 dark:hover:bg-slate-700/60 font-medium'}">
+                  <span>📦</span>
+                  <span>อุปกรณ์</span>
+                </button>
               </div>
 
               <!-- Quick Action Shortcuts -->
@@ -4555,7 +4561,7 @@
       const renderMobileBottomNav = (activeTab, tasksCount, todayDueCount, overdueCount, archivedCount) => {
         return `
           <nav id="mobileBottomNav" class="fixed left-3 right-3 bottom-[calc(env(safe-area-inset-bottom,0px)+10px)] z-40 md:hidden cal-m-floating-dock rounded-[18px] select-none">
-            <div class="max-w-md mx-auto grid grid-cols-5 items-stretch h-[54px] px-1 py-1 gap-0.5">
+            <div class="max-w-md mx-auto grid grid-cols-6 items-stretch h-[54px] px-1 py-1 gap-0.5">
               <!-- 1. ปฏิทิน -->
               <button type="button" onclick="window.appActions.setActiveViewTab('calendar')" class="flex flex-col items-center justify-center py-1 px-1 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'calendar' ? 'text-indigo-700 dark:text-white font-bold bg-indigo-500/12 dark:bg-indigo-500/22 border border-indigo-400/35' : 'text-slate-500 dark:text-slate-400'}">
                 <span class="dock-ico text-[16px] leading-none mb-0.5">📅</span>
@@ -4589,6 +4595,12 @@
               <button type="button" onclick="window.appActions.setActiveViewTab('leaves')" class="flex flex-col items-center justify-center py-1 px-0.5 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'leaves' ? 'text-rose-700 dark:text-rose-200 font-bold bg-rose-500/14 dark:bg-rose-500/22 border border-rose-400/40' : 'text-slate-500 dark:text-slate-400'}">
                 <span class="dock-ico text-[16px] leading-none mb-0.5">🌴</span>
                 <span class="dock-lbl text-[9px] leading-tight font-bold whitespace-nowrap">วันลา</span>
+              </button>
+
+              <!-- 6. ตารางอุปกรณ์ -->
+              <button type="button" onclick="window.appActions.setActiveViewTab('equipment')" class="flex flex-col items-center justify-center py-1 px-0.5 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'equipment' ? 'text-indigo-700 dark:text-indigo-200 font-bold bg-indigo-500/14 dark:bg-indigo-500/22 border border-indigo-400/40' : 'text-slate-500 dark:text-slate-400'}">
+                <span class="dock-ico text-[16px] leading-none mb-0.5">📦</span>
+                <span class="dock-lbl text-[9px] leading-tight font-bold whitespace-nowrap">อุปกรณ์</span>
               </button>
             </div>
           </nav>
@@ -4663,6 +4675,20 @@
             'background:linear-gradient(180deg,#e11d48 0%,#be123c 100%);',
             '#be123c', '<span class="text-[12px] sm:text-[13.5px] leading-none">🌴</span>', 'บันทึกวันลาใหม่'
           );
+        } else if (activeViewTab === 'equipment') {
+          bannerAvatarEl.textContent = '📦';
+          bannerNameEl.textContent = 'ตารางอุปกรณ์ & สต๊อกทีม';
+          bannerRoleEl.textContent = 'Inventory & Stock';
+          bannerRoleEl.className = 'text-[10px] sm:text-xs px-2 sm:px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/35 text-indigo-200 font-medium shrink-0';
+          bannerDescEl.textContent = 'เช็กเครื่องในสต๊อก เครื่องยืมรีวิว อุปกรณ์พร้อมขาย และผู้ถือครองล่าสุดครบทั้ง 4 หมวด';
+          bannerCalActs.classList.add('hidden');
+          bannerToolActs.classList.remove('hidden');
+          bannerToolActs.classList.add('flex');
+          bannerToolActs.innerHTML = mkBannerBtn(
+            "window.appActions.triggerToolAction('equipmentEmbedFrame', 'taskflow_open_add_equipment')",
+            'background:linear-gradient(180deg,#6366f1 0%,#4f46e5 100%);',
+            '#4f46e5', plusSvg('#4f46e5'), 'เพิ่มอุปกรณ์ใหม่'
+          );
         } else {
           bannerAvatarEl.textContent = currentUser.avatar;
           bannerNameEl.textContent = currentUser.name;
@@ -4726,7 +4752,7 @@
         const root = document.getElementById('appRoot');
 
         // Smart Context-Aware Header: Keep Desktop Dark Banner visible across all tabs with page-specific action buttons
-        const isStandaloneToolTab = (activeViewTab === 'sheet' || activeViewTab === 'links' || activeViewTab === 'leaves');
+        const isStandaloneToolTab = (activeViewTab === 'sheet' || activeViewTab === 'links' || activeViewTab === 'leaves' || activeViewTab === 'equipment');
         const mobileRow2 = document.getElementById('mobileHeaderRow2');
         if (mobileRow2) {
           mobileRow2.classList.toggle('hidden', isStandaloneToolTab);
@@ -4755,11 +4781,18 @@
           </div>
         `;
 
+        const equipmentEmbedSectionHtml = () => `
+          <div id="equipmentEmbedHost" class="bg-white dark:bg-[#111218] rounded-none md:rounded-2xl border-0 md:border border-slate-200/80 dark:border-white/[0.09] shadow-none md:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.45)] overflow-hidden w-full">
+            <iframe id="equipmentEmbedFrame" src="/equipment?embed=1" title="TECHMX ตารางอุปกรณ์ทีม" class="w-full h-[calc(100vh-110px)] md:h-[1120px] min-h-[960px] border-0 block bg-slate-50 dark:bg-[#07070b]"></iframe>
+          </div>
+        `;
+
         // Preserve live standalone tool iframe during background D1 sync so user never loses filter/edit state
         const existingSheetFrame = document.getElementById('processBarEmbedFrame');
         const existingLinksFrame = document.getElementById('linksEmbedFrame');
         const existingLeavesFrame = document.getElementById('leavesEmbedFrame');
-        if ((activeViewTab === 'sheet' && existingSheetFrame) || (activeViewTab === 'links' && existingLinksFrame) || (activeViewTab === 'leaves' && existingLeavesFrame)) {
+        const existingEqFrame = document.getElementById('equipmentEmbedFrame');
+        if ((activeViewTab === 'sheet' && existingSheetFrame) || (activeViewTab === 'links' && existingLinksFrame) || (activeViewTab === 'leaves' && existingLeavesFrame) || (activeViewTab === 'equipment' && existingEqFrame)) {
           const mobileNavContainer = document.getElementById('mobileBottomNavContainer');
           if (mobileNavContainer) {
             mobileNavContainer.innerHTML = renderMobileBottomNav(activeViewTab, displayedTasks.length, todayDueCount, overdueCount, archivedCount);
@@ -4777,6 +4810,8 @@
           contentHtml = linksEmbedSectionHtml();
         } else if (activeViewTab === 'leaves') {
           contentHtml = leavesEmbedSectionHtml();
+        } else if (activeViewTab === 'equipment') {
+          contentHtml = equipmentEmbedSectionHtml();
         } else if (isManager) {
           /* ================= MANAGER VIEW SECTIONS ================= */
           const calendarSectionHtml = () => `
@@ -10046,7 +10081,7 @@ switchUser: (newUserId) => {
           }
         },
         setActiveViewTab: (tab) => {
-          activeViewTab = ['calendar', 'daily', 'sheet', 'links', 'leaves'].includes(tab) ? tab : 'calendar';
+          activeViewTab = ['calendar', 'daily', 'sheet', 'links', 'leaves', 'equipment'].includes(tab) ? tab : 'calendar';
           try {
             localStorage.setItem('team_taskflow_active_view', activeViewTab);
           } catch(e) {}
@@ -10606,7 +10641,7 @@ switchUser: (newUserId) => {
             initCloudSync(false);
           }
         } else if (ev.data && ev.data.type === 'taskflow_iframe_modal') {
-          const frameIds = ['processBarEmbedFrame', 'linksEmbedFrame', 'leavesEmbedFrame'];
+          const frameIds = ['processBarEmbedFrame', 'linksEmbedFrame', 'leavesEmbedFrame', 'equipmentEmbedFrame'];
           frameIds.forEach(fid => {
             const fr = document.getElementById(fid);
             if (!fr) return;
