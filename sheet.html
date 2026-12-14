@@ -88,6 +88,9 @@
       display: none !important;
     }
     @media (max-width: 767px) {
+      html:not(.is-embed) #sheetMobileBar {
+        padding-top: calc(env(safe-area-inset-top, 0px) + 6px);
+      }
       #sheetMobileBar button, #sheetMobileBar select, #sheetMobileBar input {
         min-height: 36px;
         font-size: 12px;

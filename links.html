@@ -344,6 +344,9 @@
       display: none !important;
     }
     @media (max-width: 767px) {
+      html:not(.is-embed) header {
+        padding-top: env(safe-area-inset-top, 0px);
+      }
       header button, header select, header input {
         min-height: 36px;
         font-size: 12px;
