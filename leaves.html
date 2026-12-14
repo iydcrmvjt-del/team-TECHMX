@@ -276,7 +276,7 @@
     }
     @media (max-width: 767px) {
       html:not(.is-embed) header {
-        padding-top: env(safe-area-inset-top, 0px);
+        padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
       }
       header button, header select {
         min-height: 36px;
