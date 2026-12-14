@@ -248,6 +248,14 @@
       }
       main { padding-bottom: 64px !important; }
     }
+
+    html.modal-fs-active, html.modal-fs-active body {
+      background: transparent !important;
+      overflow: hidden !important;
+    }
+    html.modal-fs-active body > *:not(#leaveCellModal) {
+      visibility: hidden !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -725,6 +733,15 @@
       `;
     }
 
+    function notifyParentModal(open) {
+      document.documentElement.classList.toggle('modal-fs-active', !!open);
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'taskflow_iframe_modal', open: !!open }, '*');
+        }
+      } catch (e) {}
+    }
+
     // ==================== CELL EDITOR MODAL ====================
     function openLeaveEditor(memberId, monthIdx) {
       const members = leaveState.members || [];
@@ -738,6 +755,7 @@
       moSel.value = (monthIdx !== null && monthIdx !== undefined) ? String(monthIdx) : String(new Date().getMonth());
 
       syncEditorValues();
+      notifyParentModal(true);
       const modal = document.getElementById('leaveCellModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -791,6 +809,7 @@
       const modal = document.getElementById('leaveCellModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      notifyParentModal(false);
     }
 
     async function saveLeaveCell(e) {

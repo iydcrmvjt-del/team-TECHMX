@@ -10322,12 +10322,29 @@ switchUser: (newUserId) => {
         }
       };
 
-      // Live reverse sync listener from Process bar iframe -> Calendar
+      // Live reverse sync & fullscreen modal bridge from standalone iframes -> parent viewport
       window.addEventListener('message', (ev) => {
         if (ev.data && ev.data.type === 'taskflow_cal_refresh') {
           if (typeof initCloudSync === 'function') {
             initCloudSync(false);
           }
+        } else if (ev.data && ev.data.type === 'taskflow_iframe_modal') {
+          const frameIds = ['processBarEmbedFrame', 'linksEmbedFrame', 'leavesEmbedFrame'];
+          frameIds.forEach(fid => {
+            const fr = document.getElementById(fid);
+            if (!fr) return;
+            const match = (ev.source === fr.contentWindow);
+            if (ev.data.open && match) {
+              if (!fr.dataset.origClass) fr.dataset.origClass = fr.className;
+              if (fr.parentElement) fr.parentElement.style.minHeight = fr.offsetHeight + 'px';
+              fr.className = 'fixed inset-0 z-[80] w-screen h-screen border-0 block bg-transparent';
+              document.body.classList.add('overflow-hidden');
+            } else if (!ev.data.open && (match || !ev.source)) {
+              if (fr.dataset.origClass) fr.className = fr.dataset.origClass;
+              if (fr.parentElement) fr.parentElement.style.minHeight = '';
+              document.body.classList.remove('overflow-hidden');
+            }
+          });
         }
       });
 

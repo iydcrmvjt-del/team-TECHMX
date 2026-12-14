@@ -61,6 +61,14 @@
     .btn-satin-slate:hover { filter: brightness(1.1); }
     .btn-satin-slate:active { transform: scale(0.97); }
 
+    html.modal-fs-active, html.modal-fs-active body {
+      background: transparent !important;
+      overflow: hidden !important;
+    }
+    html.modal-fs-active body > *:not(#rowModal):not(#rowPreviewModal):not(#mobileFilterModal) {
+      visibility: hidden !important;
+    }
+
     .solid-month-bar td {
       background: linear-gradient(90deg, #4f46e5 0%, #6366f1 55%, #4338ca 100%) !important;
       color: #ffffff !important;
@@ -1984,6 +1992,15 @@
       });
     }
 
+    function notifyParentModal(open) {
+      document.documentElement.classList.toggle('modal-fs-active', !!open);
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'taskflow_iframe_modal', open: !!open }, '*');
+        }
+      } catch (e) {}
+    }
+
     function openRowModal(rowIndex) {
       closePopover();
       editingRowIndex = rowIndex;
@@ -2012,6 +2029,7 @@
       updateRmMonthBadge();
 
       document.getElementById('btnDeleteRowModal').classList.toggle('hidden', !isEdit);
+      notifyParentModal(true);
       const modal = document.getElementById('rowModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -2023,6 +2041,7 @@
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       editingRowIndex = null;
+      notifyParentModal(false);
     }
 
     async function saveRowModal() {
@@ -2183,6 +2202,7 @@
       if (!row) return;
       previewingRowKey = String(row.rowIndex);
       renderRowPreviewContent(row);
+      notifyParentModal(true);
       const m = document.getElementById('rowPreviewModal');
       if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
     }
@@ -2191,6 +2211,7 @@
       previewingRowKey = null;
       const m = document.getElementById('rowPreviewModal');
       if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      notifyParentModal(false);
     }
 
     function editFromRowPreview() {
