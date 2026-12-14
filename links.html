@@ -1365,24 +1365,32 @@
       });
 
       const useMobCards = isMobileLinksViewport() || window.innerWidth < 768;
-      if (!window.__hiddenLinkMonths) {
+      const nowDt = new Date();
+      const currentMonthLabel = `${THAI_MONTHS_SHORT[nowDt.getMonth()]} ${nowDt.getFullYear()}`;
+      if (!window.__linkMonthOverrides) {
         try {
-          window.__hiddenLinkMonths = new Set(JSON.parse(localStorage.getItem('team_links_hidden_months_v1') || '[]'));
+          window.__linkMonthOverrides = JSON.parse(localStorage.getItem('team_links_month_overrides_v1') || '{}') || {};
         } catch (e) {
-          window.__hiddenLinkMonths = new Set();
+          window.__linkMonthOverrides = {};
         }
       }
-      window.toggleLinkMonthHide = window.toggleLinkMonthHide || function(m) {
+      window.toggleLinkMonthHide = function(m) {
         if (!m) return;
-        if (window.__hiddenLinkMonths.has(m)) window.__hiddenLinkMonths.delete(m);
-        else window.__hiddenLinkMonths.add(m);
-        try { localStorage.setItem('team_links_hidden_months_v1', JSON.stringify([...window.__hiddenLinkMonths])); } catch (e) {}
+        const ov = window.__linkMonthOverrides;
+        const curHidden = Object.prototype.hasOwnProperty.call(ov, m) ? !ov[m] : (m !== currentMonthLabel);
+        ov[m] = curHidden;
+        try { localStorage.setItem('team_links_month_overrides_v1', JSON.stringify(ov)); } catch (e) {}
         renderLinks();
       };
 
+      const isFilteringSpecific = (typeof selectedMonth !== 'undefined' && selectedMonth !== 'all') ||
+        (typeof searchQuery !== 'undefined' && String(searchQuery).trim().length > 0);
+
       container.innerHTML = groups.map(grp => {
         const grpLinks = grp.items.reduce((s, it) => s + (it.links || []).length, 0);
-        const isHidden = window.__hiddenLinkMonths.has(grp.month);
+        const ov = window.__linkMonthOverrides;
+        const defaultHidden = grp.month !== currentMonthLabel;
+        const isHidden = isFilteringSpecific ? false : (Object.prototype.hasOwnProperty.call(ov, grp.month) ? !ov[grp.month] : defaultHidden);
         const bodyHtml = isHidden ? '' : (useMobCards
           ? `<div class="divide-y divide-slate-200 dark:divide-white/[0.08]">${grp.days.map(dayGrp => renderMobileDayRows(dayGrp)).join('')}</div>`
           : `<div class="overflow-x-auto custom-scroll">
