@@ -1076,7 +1076,7 @@
       </div>
 
       <!-- Action Buttons Area: Modern 2026 Satin Solid + Crisp White Icon Tile -->
-      <div class="flex items-center gap-2 sm:gap-2.5 self-stretch sm:self-auto justify-end shrink-0">
+      <div id="bannerCalendarActions" class="flex items-center gap-2 sm:gap-2.5 self-stretch sm:self-auto justify-end shrink-0">
         <!-- Main Action Button -->
         <button id="btnOpenCreateModal" class="cal-banner-btn-create group inline-flex items-center justify-center gap-2 text-white text-xs sm:text-[13.5px] font-bold pl-2 pr-3.5 sm:pl-2.5 sm:pr-4 py-1.5 sm:py-2 rounded-[11px] cursor-pointer shrink-0">
           <span class="cal-white-icon-tile w-5 h-5 sm:w-6 sm:h-6 rounded-[6px] sm:rounded-[7px] inline-flex items-center justify-center shrink-0">
@@ -1092,6 +1092,7 @@
           <span id="headerLeaveBadge" class="hidden cal-banner-count-pill min-w-[19px] h-[19px] sm:min-w-[20px] sm:h-[20px] px-1.5 rounded-[6px] text-[10.5px] sm:text-[11px] font-extrabold leading-none">0</span>
         </button>
       </div>
+      <div id="bannerToolActions" class="hidden items-center gap-2 sm:gap-2.5 self-stretch sm:self-auto justify-end shrink-0"></div>
     </div>
   </div>
 
@@ -4468,14 +4469,84 @@
         const isManager = currentUserId === 'manager';
         const currentUser = isManager ? MANAGER_PROFILE : (TEAM_MEMBERS.find(m => m.id === currentUserId) || MANAGER_PROFILE);
 
-        // Update banner
-        document.getElementById('bannerAvatar').textContent = currentUser.avatar;
-        document.getElementById('bannerName').textContent = currentUser.name;
-        document.getElementById('bannerRoleBadge').textContent = isManager ? 'ผู้จัดการภาพรวมทีม' : 'ทีมงาน';
-        document.getElementById('bannerDesc').textContent = isManager
-          ? 'ตรวจสอบปฏิทินไทม์ไลน์และสรุปงานรายวันด้านบน พร้อมจัดการงานผ่านกระดาน Kanban และระบบคัดกรองงาน'
-          : `ตรวจสอบปฏิทินไทม์ไลน์และสรุปงานรายวันของ ${currentUser.name} ด้านบน พร้อมจัดการงานผ่านกระดาน Kanban`;
-        document.getElementById('btnCreateTaskText').textContent = isManager ? 'มอบหมายงานใหม่' : 'เพิ่มงานใหม่';
+        // Update banner contextually per activeViewTab (Calendar/Daily vs Process bar vs Links vs Leaves)
+        const bannerAvatarEl = document.getElementById('bannerAvatar');
+        const bannerNameEl = document.getElementById('bannerName');
+        const bannerRoleEl = document.getElementById('bannerRoleBadge');
+        const bannerDescEl = document.getElementById('bannerDesc');
+        const bannerCalActs = document.getElementById('bannerCalendarActions');
+        const bannerToolActs = document.getElementById('bannerToolActions');
+
+        const mkBannerBtn = (onclickExpr, bgStyle, iconColor, iconHtml, label) => `
+          <button type="button" onclick="${onclickExpr}" style="${bgStyle}" class="group inline-flex items-center justify-center gap-2 text-white text-xs sm:text-[13.5px] font-bold pl-2 pr-3.5 sm:pl-2.5 sm:pr-4 py-1.5 sm:py-2 rounded-[11px] border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_6px_16px_-4px_rgba(0,0,0,0.45)] hover:brightness-110 active:scale-[0.97] transition cursor-pointer shrink-0">
+            <span class="cal-white-icon-tile w-5 h-5 sm:w-6 sm:h-6 rounded-[6px] sm:rounded-[7px] inline-flex items-center justify-center shrink-0" style="color:${iconColor};">${iconHtml}</span>
+            <span class="tracking-[0.01em] whitespace-nowrap">${label}</span>
+          </button>
+        `;
+        const plusSvg = (strokeCol) => `<svg class="w-3.5 h-3.5 stroke-[2.8]" fill="none" stroke="${strokeCol}" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>`;
+
+        if (activeViewTab === 'sheet') {
+          bannerAvatarEl.textContent = '📊';
+          bannerNameEl.textContent = 'Process bar';
+          bannerRoleEl.textContent = 'ติดตามคิวถ่ายทำ & ตัดต่อ';
+          bannerRoleEl.className = 'text-[10px] sm:text-xs px-2 sm:px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 font-medium shrink-0';
+          bannerDescEl.textContent = 'ติดตามสถานะงานทุกชิ้น ตั้งแต่ดีลงาน ส่ง Brief สคริปต์ ถ่ายทำ ตัดต่อ จนถึงวันโพสต์ พร้อมลากจัดลำดับได้';
+          bannerCalActs.classList.add('hidden');
+          bannerToolActs.classList.remove('hidden');
+          bannerToolActs.classList.add('flex');
+          bannerToolActs.innerHTML = mkBannerBtn(
+            "window.appActions.triggerToolAction('processBarEmbedFrame', 'taskflow_open_add_row')",
+            'background:linear-gradient(180deg,#10b981 0%,#059669 100%);',
+            '#059669', plusSvg('#059669'), 'เพิ่มงาน Process bar'
+          );
+        } else if (activeViewTab === 'links') {
+          bannerAvatarEl.textContent = '🔗';
+          bannerNameEl.textContent = 'รวมลิงค์งานลูกค้า & AIS';
+          bannerRoleEl.textContent = 'คลังลิงค์ส่งลูกค้า';
+          bannerRoleEl.className = 'text-[10px] sm:text-xs px-2 sm:px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-200 font-medium shrink-0';
+          bannerDescEl.textContent = 'รวบรวมลิงค์งานทุกช่องทาง (TikTok, IG, FB, X, YouTube) และโควต้า AIS Project พร้อมคัดลอกส่งลูกค้าในคลิกเดียว';
+          bannerCalActs.classList.add('hidden');
+          bannerToolActs.classList.remove('hidden');
+          bannerToolActs.classList.add('flex');
+          bannerToolActs.innerHTML =
+            mkBannerBtn(
+              "window.appActions.triggerToolAction('linksEmbedFrame', 'taskflow_open_add_client_link')",
+              'background:linear-gradient(180deg,#0ea5e9 0%,#0284c7 100%);',
+              '#0284c7', plusSvg('#0284c7'), 'เพิ่มลิงค์งาน'
+            ) +
+            mkBannerBtn(
+              "window.appActions.triggerToolAction('linksEmbedFrame', 'taskflow_open_add_ais_link')",
+              'background:linear-gradient(180deg,#84cc16 0%,#4d7c0f 100%);',
+              '#4d7c0f', plusSvg('#4d7c0f'), 'เพิ่มลิงค์ AIS'
+            );
+        } else if (activeViewTab === 'leaves') {
+          bannerAvatarEl.textContent = '🌴';
+          bannerNameEl.textContent = 'ตารางวันลาทีม';
+          bannerRoleEl.textContent = 'โควต้า & ประวัติวันลา';
+          bannerRoleEl.className = 'text-[10px] sm:text-xs px-2 sm:px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/35 text-rose-200 font-medium shrink-0';
+          bannerDescEl.textContent = 'สรุปยอดลากิจ ลาป่วย ลาพักร้อนรายเดือนของทีมทั้ง 8 คน พร้อมเช็กสิทธิ์พักร้อนคงเหลือ (7 วัน/ปี)';
+          bannerCalActs.classList.add('hidden');
+          bannerToolActs.classList.remove('hidden');
+          bannerToolActs.classList.add('flex');
+          bannerToolActs.innerHTML = mkBannerBtn(
+            "window.appActions.triggerToolAction('leavesEmbedFrame', 'taskflow_open_add_leave')",
+            'background:linear-gradient(180deg,#e11d48 0%,#be123c 100%);',
+            '#be123c', '<span class="text-[12px] sm:text-[13.5px] leading-none">🌴</span>', 'บันทึกวันลาใหม่'
+          );
+        } else {
+          bannerAvatarEl.textContent = currentUser.avatar;
+          bannerNameEl.textContent = currentUser.name;
+          bannerRoleEl.textContent = isManager ? 'ผู้จัดการภาพรวมทีม' : 'ทีมงาน';
+          bannerRoleEl.className = 'text-[10px] sm:text-xs px-2 sm:px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 font-medium shrink-0';
+          bannerDescEl.textContent = isManager
+            ? 'ตรวจสอบปฏิทินไทม์ไลน์และสรุปงานรายวันด้านบน พร้อมจัดการงานผ่านกระดาน Kanban และระบบคัดกรองงาน'
+            : `ตรวจสอบปฏิทินไทม์ไลน์และสรุปงานรายวันของ ${currentUser.name} ด้านบน พร้อมจัดการงานผ่านกระดาน Kanban`;
+          document.getElementById('btnCreateTaskText').textContent = isManager ? 'มอบหมายงานใหม่' : 'เพิ่มงานใหม่';
+          bannerCalActs.classList.remove('hidden');
+          bannerCalActs.classList.add('flex');
+          bannerToolActs.classList.add('hidden');
+          bannerToolActs.classList.remove('flex');
+        }
 
         // Separate Active vs Archived tasks
         const activeTasks = tasks.filter(t => !t.archived);
@@ -4524,7 +4595,7 @@
 
         const root = document.getElementById('appRoot');
 
-        // Smart Context-Aware Header: Hide View/Task/Leave controls on Process bar, Links Hub & Leave Table (both Mobile & Desktop)
+        // Smart Context-Aware Header: Keep Desktop Dark Banner visible across all tabs with page-specific action buttons
         const isStandaloneToolTab = (activeViewTab === 'sheet' || activeViewTab === 'links' || activeViewTab === 'leaves');
         const mobileRow2 = document.getElementById('mobileHeaderRow2');
         if (mobileRow2) {
@@ -4532,7 +4603,7 @@
         }
         const deskBanner = document.getElementById('desktopProfileBanner');
         if (deskBanner) {
-          deskBanner.classList.toggle('md:block', !isStandaloneToolTab);
+          deskBanner.classList.add('md:block');
         }
 
         // Render sections based on activeViewTab
@@ -9707,6 +9778,14 @@ switchUser: (newUserId) => {
         },
         openCreateModal: () => {
           openModal();
+        },
+        triggerToolAction: (frameId, msgType) => {
+          const frame = document.getElementById(frameId);
+          if (frame && frame.contentWindow) {
+            try {
+              frame.contentWindow.postMessage({ type: msgType }, '*');
+            } catch (e) {}
+          }
         },
         setActiveViewTab: (tab) => {
           activeViewTab = ['calendar', 'daily', 'sheet', 'links', 'leaves'].includes(tab) ? tab : 'calendar';

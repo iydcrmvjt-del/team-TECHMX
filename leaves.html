@@ -431,6 +431,8 @@
       if (e.data && e.data.type === 'taskflow_theme') {
         if (e.data.theme === 'dark') document.documentElement.classList.add('dark');
         else document.documentElement.classList.remove('dark');
+      } else if (e.data && e.data.type === 'taskflow_open_add_leave') {
+        openLeaveEditor(null, null);
       }
     });
 

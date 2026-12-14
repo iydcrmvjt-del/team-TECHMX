@@ -2297,6 +2297,8 @@
         applyThemeFromOutside(e.data.theme);
       } else if (e.data && e.data.type === 'taskflow_pb_refresh') {
         loadSheetData(false);
+      } else if (e.data && e.data.type === 'taskflow_open_add_row') {
+        openRowModal(null);
       }
     });
     window.addEventListener('storage', (e) => {
