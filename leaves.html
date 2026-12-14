@@ -278,6 +278,44 @@
       html:not(.is-embed) header {
         padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
       }
+      header > div { padding: 8px 10px !important; gap: 7px !important; }
+      header > div > div:first-child {
+        display: grid !important;
+        grid-template-columns: auto 1fr auto !important;
+        align-items: center !important;
+        gap: 6px !important;
+      }
+      header > div > div:first-child > div:first-child {
+        display: contents !important;
+      }
+      header > div > div:first-child > div:first-child > div:nth-child(1) { order: 1; }
+      header > div > div:first-child > div:first-child > div:nth-child(3) { order: 2; width: 100%; display: grid !important; grid-template-columns: 1fr 1fr !important; }
+      header > div > div:first-child > div:first-child > div:nth-child(3) button { justify-content: center; font-size: 10px !important; padding: 4px !important; }
+      #yearPillDock { order: 3; padding: 0 !important; background: transparent !important; border: 0 !important; }
+      header > div > div:first-child > div:last-child {
+        grid-column: 1 / -1;
+        order: 4;
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        width: 100% !important;
+      }
+      header button[onclick*="loadLeaveTable"] {
+        width: 44px !important; flex: 0 0 44px !important; height: 44px !important; border-radius: 12px !important; font-size: 16px !important;
+      }
+      header button[onclick*="openLeaveEditor"] {
+        flex: 1 !important; height: 44px !important; border-radius: 12px !important;
+        justify-content: center !important; font-size: 15px !important; font-weight: 900 !important;
+        box-shadow: 0 8px 20px -4px rgba(225, 29, 72, 0.55) !important;
+      }
+      #typeFilterDock {
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+      }
+      #typeFilterDock button { width: 100% !important; justify-content: center !important; }
+      #memberFilterDock { flex-wrap: wrap !important; overflow-x: visible !important; gap: 5px !important; }
       header button, header select {
         min-height: 36px;
         font-size: 12px;
@@ -551,10 +589,12 @@
       const yearSet = new Set(['2026', String(curY), String(curY + 1), ...Object.keys(leaveState.years || {})]);
       const years = Array.from(yearSet).sort();
 
-      // Year buttons
-      document.getElementById('yearPillDock').innerHTML = years.map(y => `
-        <button type="button" onclick="setYear('${y}')" class="px-2.5 py-1 rounded-[7px] text-[10.5px] font-black transition cursor-pointer ${selYear === y ? 'btn-satin-indigo text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">${y}</button>
-      `).join('');
+      // Year buttons (desktop pills + mobile compact select)
+      document.getElementById('yearPillDock').innerHTML =
+        `<div class="hidden md:inline-flex items-center gap-0.5">${years.map(y => `
+          <button type="button" onclick="setYear('${y}')" class="px-2.5 py-1 rounded-[7px] text-[10.5px] font-black transition cursor-pointer ${selYear === y ? 'btn-satin-indigo text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">${y}</button>
+        `).join('')}</div>` +
+        `<select aria-label="เลือกปี" onchange="setYear(this.value)" class="md:hidden h-9 px-2.5 rounded-[10px] bg-indigo-600 text-white text-xs font-extrabold border border-indigo-400/50 cursor-pointer">${years.map(y => `<option value="${y}" ${selYear === y ? 'selected' : ''}>${y} ▾</option>`).join('')}</select>`;
 
       // View mode buttons
       ['matrix', 'cards'].forEach(vm => {
