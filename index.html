@@ -6039,11 +6039,12 @@
 
                 <div class="min-w-0 flex-1">
                   <div class="text-[12px] sm:text-[12.5px] font-extrabold leading-snug break-words ${isDarkText ? 'text-slate-950' : 'text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.22)]'} ${isDone ? 'line-through opacity-85' : ''}">${escapeHtml(task.title)}</div>
-                  <div class="flex items-center gap-1 mt-1 flex-wrap text-[9.5px] font-bold">
-                    ${task.sow ? `<span class="px-1.5 py-0.2 rounded ${chipBg}">${escapeHtml(task.sow)}</span>` : ''}
-                    ${validOpts.map(o => `<span class="px-1.5 py-0.2 rounded ${chipBg}">${escapeHtml(o.name)}</span>`).join('')}
-                    ${(!task.isAllDay && (task.startTime || task.endTime)) ? `<span class="px-1.5 py-0.2 rounded bg-white/95 text-slate-900 font-extrabold shadow-2xs">⏰ ${task.startTime}${task.endTime ? '-' + task.endTime : ''}</span>` : ''}
-                    ${(task.priority === 'high' && !isDone) ? `<span class="px-1.5 py-0.2 rounded bg-white/95 text-rose-600 font-extrabold shadow-2xs">🔥 ด่วน</span>` : ''}
+                  <div class="flex items-center gap-1.5 mt-1.5 flex-wrap text-[11px] font-extrabold">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/95 text-slate-900 shadow-2xs">${fmtIcon} ${fmt === 'short' ? 'Short' : (fmt === 'graphic' ? 'Graphic' : 'Long')}</span>
+                    ${validOpts.map(o => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/95 text-indigo-700 shadow-2xs">${o.icon || '📌'} ${escapeHtml(o.name)}</span>`).join('')}
+                    ${task.sow ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md ${chipBg} border border-white/25">${escapeHtml(task.sow)}</span>` : ''}
+                    ${(!task.isAllDay && (task.startTime || task.endTime)) ? `<span class="px-2 py-0.5 rounded-md bg-amber-300 text-slate-950 font-black shadow-2xs">⏰ ${task.startTime}${task.endTime ? '-' + task.endTime : ''}</span>` : ''}
+                    ${(task.priority === 'high' && !isDone) ? `<span class="px-2 py-0.5 rounded-md bg-rose-600 text-white font-black shadow-2xs">🔥 ด่วน</span>` : ''}
                   </div>
                 </div>
               </div>
