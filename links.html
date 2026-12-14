@@ -490,30 +490,30 @@
   </main>
 
   <!-- Add / Edit Link Work Modal -->
-  <div id="linkModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/70 backdrop-blur-xs">
-    <div class="mobile-sheet-anim pop-in bg-white dark:bg-[#111218] rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col border-t border-x sm:border border-slate-200 dark:border-white/12 shadow-2xl overflow-hidden">
+  <div id="linkModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-5 bg-slate-950/70 backdrop-blur-xs">
+    <div class="mobile-sheet-anim pop-in bg-white dark:bg-[#111218] rounded-t-3xl sm:rounded-2xl max-w-3xl sm:max-w-4xl w-full max-h-[92vh] flex flex-col border-t border-x sm:border border-slate-200 dark:border-white/12 shadow-2xl overflow-hidden">
       <!-- Mobile grab bar -->
       <div class="sm:hidden w-full pt-2.5 pb-1 flex justify-center shrink-0">
         <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></div>
       </div>
 
       <!-- Modal Header -->
-      <div class="flex items-center justify-between px-4 sm:px-6 pt-2.5 pb-3 border-b border-slate-100 dark:border-white/[0.08] shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="w-8 h-8 rounded-xl bg-sky-100 dark:bg-sky-500/20 text-sky-600 dark:text-sky-300 flex items-center justify-center text-base shrink-0">🔗</span>
+      <div class="flex items-center justify-between px-5 sm:px-7 pt-3 pb-3.5 border-b border-slate-100 dark:border-white/[0.08] shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-sky-100 dark:bg-sky-500/20 text-sky-600 dark:text-sky-300 flex items-center justify-center text-lg shrink-0">🔗</span>
           <div class="min-w-0">
-            <h2 id="modalTitle" class="text-sm sm:text-base font-bold text-slate-800 dark:text-white truncate">เพิ่มลิงค์งานใหม่</h2>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">เก็บลิงค์ทุกช่องทางไว้ในการ์ดเดียว พร้อมก๊อปส่งลูกค้า</p>
+            <h2 id="modalTitle" class="text-base sm:text-lg font-bold text-slate-800 dark:text-white truncate">เพิ่มลิงค์งานใหม่</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">เก็บลิงค์ทุกช่องทางไว้ในการ์ดเดียว พร้อมก๊อปส่งลูกค้า</p>
           </div>
         </div>
-        <button type="button" onclick="closeModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition cursor-pointer">
+        <button type="button" onclick="closeModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
       <!-- Modal Body -->
       <form id="linkForm" onsubmit="saveItem(event)" class="flex flex-col flex-1 min-h-0 overflow-hidden">
-        <div class="flex-1 overflow-y-auto custom-scroll px-4 sm:px-6 py-4 space-y-3.5">
+        <div class="flex-1 overflow-y-auto custom-scroll px-5 sm:px-7 py-5 space-y-4">
           <input type="hidden" id="editItemId" value="" />
 
           <!-- Quick Pick from Process bar -->
@@ -780,28 +780,28 @@
   </div>
 
   <!-- AIS Project Add / Edit Link Modal -->
-  <div id="aisAddModal" onclick="if (event.target.id === 'aisAddModal') closeAisModal()" class="fixed inset-0 z-[55] hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/70 backdrop-blur-xs">
-    <div class="mobile-sheet-anim pop-in bg-white dark:bg-[#111218] rounded-t-3xl sm:rounded-2xl max-w-xl w-full max-h-[92vh] flex flex-col border-t border-x sm:border border-lime-500/50 shadow-2xl overflow-hidden">
+  <div id="aisAddModal" onclick="if (event.target.id === 'aisAddModal') closeAisModal()" class="fixed inset-0 z-[55] hidden items-end sm:items-center justify-center p-0 sm:p-5 bg-slate-950/70 backdrop-blur-xs">
+    <div class="mobile-sheet-anim pop-in bg-white dark:bg-[#111218] rounded-t-3xl sm:rounded-2xl max-w-3xl sm:max-w-4xl w-full max-h-[92vh] flex flex-col border-t border-x sm:border border-lime-500/50 shadow-2xl overflow-hidden">
       <div class="sm:hidden w-full pt-2 pb-0.5 flex justify-center shrink-0">
         <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700"></div>
       </div>
 
       <!-- Modal Header -->
-      <div class="ais-band-ais flex items-center justify-between px-4 sm:px-5 py-3 shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="w-7 h-7 rounded-lg bg-white text-lime-700 flex items-center justify-center font-black text-base shrink-0">+</span>
+      <div class="ais-band-ais flex items-center justify-between px-5 sm:px-7 py-3.5 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-8 h-8 rounded-xl bg-white text-lime-700 flex items-center justify-center font-black text-lg shrink-0">+</span>
           <div class="min-w-0">
-            <h2 id="aisModalTitle" class="text-sm sm:text-[15px] font-black text-white truncate">เพิ่มลิงค์ AIS</h2>
-            <p class="text-[10.5px] text-lime-100/90 truncate">เลือกหมวด Long / Short / โควต้า AIS แล้ววางลิงค์รวมได้เลย</p>
+            <h2 id="aisModalTitle" class="text-base sm:text-lg font-black text-white truncate">เพิ่มลิงค์ AIS</h2>
+            <p class="text-xs text-lime-100/90 truncate">เลือกหมวด Long / Short / โควต้า AIS แล้ววางลิงค์รวมได้เลย</p>
           </div>
         </div>
-        <button type="button" onclick="closeAisModal()" class="w-7 h-7 rounded-lg bg-black/25 hover:bg-black/40 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+        <button type="button" onclick="closeAisModal()" class="w-8 h-8 rounded-xl bg-black/25 hover:bg-black/40 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
       <!-- Modal Form Body -->
       <form id="aisLinkForm" onsubmit="saveAisItem(event)" class="flex flex-col flex-1 min-h-0 overflow-hidden">
         <input type="hidden" id="aisEditId" value="" />
-        <div class="p-4 sm:p-5 overflow-y-auto custom-scroll space-y-3.5 flex-1">
+        <div class="p-5 sm:p-7 overflow-y-auto custom-scroll space-y-4 flex-1">
           <!-- 3 Satin Solid Category Tabs -->
           <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/10">
             <button type="button" id="aisCatBtn-long" onclick="setAisModalCat('long')" class="ais-cat-btn py-2 px-1.5 rounded-lg text-center transition cursor-pointer">

@@ -334,73 +334,73 @@
   </main>
 
   <!-- Quick Cell / Leave Entry Modal -->
-  <div id="leaveCellModal" onclick="if (event.target.id === 'leaveCellModal') closeLeaveEditor()" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/70 backdrop-blur-xs">
-    <div class="pop-in bg-white dark:bg-[#111218] rounded-t-3xl sm:rounded-2xl max-w-md w-full border-t border-x sm:border border-rose-500/45 shadow-2xl overflow-hidden">
-      <div class="bg-gradient-to-r from-rose-600 to-rose-700 px-4 py-3 flex items-center justify-between text-white">
+  <div id="leaveCellModal" onclick="if (event.target.id === 'leaveCellModal') closeLeaveEditor()" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-5 bg-slate-950/70 backdrop-blur-xs">
+    <div class="pop-in bg-white dark:bg-[#111218] rounded-t-3xl sm:rounded-2xl max-w-3xl sm:max-w-4xl w-full border-t border-x sm:border border-rose-500/45 shadow-2xl overflow-hidden">
+      <div class="bg-gradient-to-r from-rose-600 to-rose-700 px-5 sm:px-7 py-3.5 flex items-center justify-between text-white">
         <div class="min-w-0">
-          <h3 id="edTitle" class="text-sm font-black truncate">บันทึกวันลา</h3>
-          <p id="edSub" class="text-[10.5px] text-rose-100/90">ปรับวันลาทีละ 0.5 วัน (ครึ่งวัน) หรือพิมพ์ตัวเลขได้เลย</p>
+          <h3 id="edTitle" class="text-base sm:text-lg font-black truncate">บันทึกวันลา</h3>
+          <p id="edSub" class="text-xs text-rose-100/90">ปรับวันลาทีละ 0.5 วัน (ครึ่งวัน) หรือพิมพ์ตัวเลขได้เลย</p>
         </div>
-        <button type="button" onclick="closeLeaveEditor()" class="w-7 h-7 rounded-lg bg-black/25 hover:bg-black/40 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+        <button type="button" onclick="closeLeaveEditor()" class="w-8 h-8 rounded-xl bg-black/25 hover:bg-black/40 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
-      <form onsubmit="saveLeaveCell(event)" class="p-4 space-y-3">
+      <form onsubmit="saveLeaveCell(event)" class="p-5 sm:p-7 space-y-4">
         <!-- Member & Month Selector -->
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label class="block text-[10.5px] font-bold text-slate-500 dark:text-slate-400 mb-1">👤 ชื่อทีมงาน</label>
-            <select id="edMember" onchange="syncEditorValues()" class="w-full px-2.5 py-2 text-xs font-extrabold rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"></select>
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">👤 ชื่อทีมงาน</label>
+            <select id="edMember" onchange="syncEditorValues()" class="w-full px-3 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"></select>
           </div>
           <div>
-            <label class="block text-[10.5px] font-bold text-slate-500 dark:text-slate-400 mb-1">📅 เดือน</label>
-            <select id="edMonth" onchange="syncEditorValues()" class="w-full px-2.5 py-2 text-xs font-extrabold rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"></select>
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">📅 เดือน</label>
+            <select id="edMonth" onchange="syncEditorValues()" class="w-full px-3 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"></select>
           </div>
         </div>
 
-        <!-- 3 Leave Types Stepper Rows -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/10">
+        <!-- 3 Leave Types Cards (3 columns on desktop matching max-w-4xl) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="flex flex-col justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/10 border-l-4 border-l-amber-500">
             <span class="s-pill c-biz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg><span>ลากิจ (วัน)</span></span>
-            <div class="inline-flex items-center gap-1.5">
-              <button type="button" onclick="stepEd('biz', -0.5)" class="w-7 h-7 rounded-lg bg-slate-200 dark:bg-[#232638] font-black text-sm cursor-pointer">−</button>
-              <input id="edBiz" type="number" step="0.5" min="0" max="31" value="0" class="w-14 text-center py-1 rounded-lg bg-white dark:bg-[#141622] border border-slate-200 dark:border-white/12 text-xs font-black" />
-              <button type="button" onclick="stepEd('biz', 0.5)" class="w-7 h-7 rounded-lg bg-slate-200 dark:bg-[#232638] font-black text-sm cursor-pointer">+</button>
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" onclick="stepEd('biz', -0.5)" class="w-9 h-9 rounded-lg bg-slate-200 dark:bg-[#232638] font-black text-base cursor-pointer">−</button>
+              <input id="edBiz" type="number" step="0.5" min="0" max="31" value="0" class="w-16 text-center py-1.5 rounded-lg bg-white dark:bg-[#141622] border border-slate-200 dark:border-white/12 text-sm font-black" />
+              <button type="button" onclick="stepEd('biz', 0.5)" class="w-9 h-9 rounded-lg bg-slate-200 dark:bg-[#232638] font-black text-base cursor-pointer">+</button>
             </div>
           </div>
 
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/10">
+          <div class="flex flex-col justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/10 border-l-4 border-l-rose-500">
             <span class="s-pill c-sick"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a1 1 0 0 1 1 1v4h4a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-4v4a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-4H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h4V4a1 1 0 0 1 1-1z"/></svg><span>ลาป่วย (วัน)</span></span>
-            <div class="inline-flex items-center gap-1.5">
-              <button type="button" onclick="stepEd('sick', -0.5)" class="w-7 h-7 rounded-lg bg-slate-200 dark:bg-[#232638] font-black text-sm cursor-pointer">−</button>
-              <input id="edSick" type="number" step="0.5" min="0" max="31" value="0" class="w-14 text-center py-1 rounded-lg bg-white dark:bg-[#141622] border border-slate-200 dark:border-white/12 text-xs font-black" />
-              <button type="button" onclick="stepEd('sick', 0.5)" class="w-7 h-7 rounded-lg bg-slate-200 dark:bg-[#232638] font-black text-sm cursor-pointer">+</button>
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" onclick="stepEd('sick', -0.5)" class="w-9 h-9 rounded-lg bg-slate-200 dark:bg-[#232638] font-black text-base cursor-pointer">−</button>
+              <input id="edSick" type="number" step="0.5" min="0" max="31" value="0" class="w-16 text-center py-1.5 rounded-lg bg-white dark:bg-[#141622] border border-slate-200 dark:border-white/12 text-sm font-black" />
+              <button type="button" onclick="stepEd('sick', 0.5)" class="w-9 h-9 rounded-lg bg-slate-200 dark:bg-[#232638] font-black text-base cursor-pointer">+</button>
             </div>
           </div>
 
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/10">
+          <div class="flex flex-col justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/10 border-l-4 border-l-emerald-500">
             <div>
               <span class="s-pill c-vac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span>ลาพักร้อน (วัน)</span></span>
-              <div id="edVacHint" class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 mt-1"></div>
+              <div id="edVacHint" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mt-1.5"></div>
             </div>
-            <div class="inline-flex items-center gap-1.5">
-              <button type="button" onclick="stepEd('vac', -0.5)" class="w-7 h-7 rounded-lg bg-slate-200 dark:bg-[#232638] font-black text-sm cursor-pointer">−</button>
-              <input id="edVac" type="number" step="0.5" min="0" max="31" value="0" oninput="updateEdVacHint()" class="w-14 text-center py-1 rounded-lg bg-white dark:bg-[#141622] border border-slate-200 dark:border-white/12 text-xs font-black" />
-              <button type="button" onclick="stepEd('vac', 0.5)" class="w-7 h-7 rounded-lg bg-slate-200 dark:bg-[#232638] font-black text-sm cursor-pointer">+</button>
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" onclick="stepEd('vac', -0.5)" class="w-9 h-9 rounded-lg bg-slate-200 dark:bg-[#232638] font-black text-base cursor-pointer">−</button>
+              <input id="edVac" type="number" step="0.5" min="0" max="31" value="0" oninput="updateEdVacHint()" class="w-16 text-center py-1.5 rounded-lg bg-white dark:bg-[#141622] border border-slate-200 dark:border-white/12 text-sm font-black" />
+              <button type="button" onclick="stepEd('vac', 0.5)" class="w-9 h-9 rounded-lg bg-slate-200 dark:bg-[#232638] font-black text-base cursor-pointer">+</button>
             </div>
           </div>
         </div>
 
         <!-- Optional Note -->
         <div>
-          <label class="block text-[10.5px] font-bold text-slate-500 dark:text-slate-400 mb-1">📝 หมายเหตุเดือนนี้ (ไม่บังคับ)</label>
-          <input id="edNote" type="text" placeholder="เช่น ลากิจช่วงบ่าย, มีใบรับรองแพทย์..." class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">📝 หมายเหตุเดือนนี้ (ไม่บังคับ)</label>
+          <input id="edNote" type="text" placeholder="เช่น ลากิจช่วงบ่าย, มีใบรับรองแพทย์..." class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500" />
         </div>
 
-        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-white/[0.08] pb-[env(safe-area-inset-bottom,0px)]">
-          <button type="button" onclick="clearEdMonth()" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-rose-500 cursor-pointer">ล้างเดือนนี้</button>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="closeLeaveEditor()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200/80 dark:bg-[#171822] text-slate-700 dark:text-slate-300 cursor-pointer">ยกเลิก</button>
-            <button type="submit" id="btnSaveCell" class="btn-satin-rose px-4 py-2 rounded-xl text-xs font-black text-white cursor-pointer">💾 บันทึก</button>
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-white/[0.08] pb-[env(safe-area-inset-bottom,0px)]">
+          <button type="button" onclick="clearEdMonth()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 hover:text-rose-500 cursor-pointer">ล้างเดือนนี้</button>
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="closeLeaveEditor()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-200/80 dark:bg-[#171822] text-slate-700 dark:text-slate-300 cursor-pointer">ยกเลิก</button>
+            <button type="submit" id="btnSaveCell" class="btn-satin-rose px-5 py-2 rounded-xl text-xs sm:text-sm font-black text-white cursor-pointer">💾 บันทึก</button>
           </div>
         </div>
       </form>
