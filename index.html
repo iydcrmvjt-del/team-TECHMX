@@ -923,6 +923,20 @@
       #mobileBottomNav {
         bottom: calc(env(safe-area-inset-bottom, 0px) + 8px) !important;
       }
+      /* Hide floating bottom dock whenever any modal or fullscreen iframe modal is open */
+      body.overflow-hidden #mobileBottomNav,
+      body:has(#taskModal:not(.hidden), #leaveModal:not(.hidden), #taskDetailModal:not(.hidden), #larkSettingsModal:not(.hidden), #larkPreviewModal:not(.hidden), #mobileToolsModal:not(.hidden), #mobileCalFilterModal:not(.hidden)) #mobileBottomNav {
+        display: none !important;
+      }
+      #taskModal, #leaveModal, #taskDetailModal {
+        z-index: 90 !important;
+        padding: calc(env(safe-area-inset-top, 0px) + 12px) 10px calc(env(safe-area-inset-bottom, 0px) + 12px) !important;
+        align-items: center !important;
+      }
+      #taskModal > div, #leaveModal > div, #taskDetailModal > div {
+        border-radius: 20px !important;
+        max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px) !important;
+      }
     }
 
     /* Mobile Portrait Touch-Friendly Sizing (< 768px) */

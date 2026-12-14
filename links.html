@@ -351,6 +351,14 @@
         min-height: 36px;
         font-size: 12px;
       }
+      #linkModal, #aisAddModal {
+        padding: calc(env(safe-area-inset-top, 0px) + 12px) 10px calc(env(safe-area-inset-bottom, 0px) + 12px) !important;
+        align-items: center !important;
+      }
+      #linkModal > div, #aisAddModal > div {
+        border-radius: 20px !important;
+        max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px) !important;
+      }
     }
   </style>
 </head>
