@@ -885,6 +885,12 @@
       if (e.key === 'Escape') closeLeaveEditor();
     });
 
+    window.addEventListener('message', (ev) => {
+      if (ev.data && ev.data.type === 'taskflow_leave_table_refresh') {
+        loadLeaveTable(false);
+      }
+    });
+
     loadLeaveTable(false);
   </script>
 </body>

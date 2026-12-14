@@ -1959,6 +1959,16 @@
             <input type="text" id="leaveReason" placeholder="เช่น ไปต่างจังหวัด, นัดตรวจสุขภาพ, สลับวันหยุดจากการออกกองวันเสาร์..." class="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
           </div>
 
+          <!-- Auto-sync to Leave Table toggle -->
+          <label class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 cursor-pointer select-none">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-emerald-800 dark:text-emerald-200">🔗 ซิงค์เข้าตารางวันลาอัตโนมัติ</div>
+              <div class="text-[10.5px] text-emerald-700/80 dark:text-emerald-300/80">นับวันลา กิจ / ป่วย / พักร้อน เข้าตารางวันลาทีมให้อัตโนมัติ (WFH/ย้ายวันหยุด โชว์เฉพาะปฏิทิน)</div>
+            </div>
+            <input type="checkbox" id="leaveSyncTableToggle" checked class="sr-only peer">
+            <div class="w-9 h-5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4 shrink-0"></div>
+          </label>
+
           <!-- Submit Buttons -->
           <div class="pt-2 flex items-center justify-end space-x-2">
             <button type="button" onclick="window.appActions.closeLeaveModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer">
@@ -6160,6 +6170,69 @@
         updateLeaveBadge();
       };
 
+      const syncCalendarLeaveToTable = async (lv, sign) => {
+        if (!lv || !lv.userId || !lv.startDate || !lv.endDate) return;
+        const fieldMap = { vacation: 'vac', sick: 'sick', personal: 'biz', half: 'biz' };
+        const field = fieldMap[lv.type];
+        if (!field || !window.location.protocol.startsWith('http')) return;
+
+        const isHalf = (lv.type === 'half' || lv.halfDayType === 'morning' || lv.halfDayType === 'afternoon');
+        const perDay = isHalf ? 0.5 : 1;
+        const d1 = parseDateLocal(lv.startDate);
+        const d2 = parseDateLocal(lv.endDate);
+        if (!d1 || !d2 || d1 > d2) return;
+
+        const THAI_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+        const buckets = new Map();
+        const cur = new Date(d1.getFullYear(), d1.getMonth(), d1.getDate());
+        const end = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate());
+        let safety = 0;
+        while (cur <= end && safety++ < 90) {
+          const y = String(cur.getFullYear());
+          const mIdx = cur.getMonth();
+          const key = `${y}|${mIdx}`;
+          if (!buckets.has(key)) buckets.set(key, { year: y, monthIdx: mIdx, days: 0, minD: cur.getDate(), maxD: cur.getDate() });
+          const b = buckets.get(key);
+          b.days += perDay;
+          b.maxD = cur.getDate();
+          cur.setDate(cur.getDate() + 1);
+        }
+
+        const deltas = [...buckets.values()].map(b => {
+          const dateSpan = b.minD === b.maxD ? `${b.minD} ${THAI_M[b.monthIdx]}` : `${b.minD}-${b.maxD} ${THAI_M[b.monthIdx]}`;
+          const periodTxt = lv.halfDayType === 'morning' ? ' (เช้า)' : (lv.halfDayType === 'afternoon' ? ' (บ่าย)' : '');
+          const reasonTxt = lv.reason ? `: ${lv.reason}` : '';
+          return {
+            year: b.year,
+            monthIdx: b.monthIdx,
+            field,
+            delta: Math.round(b.days * sign * 2) / 2,
+            noteSnippet: `${dateSpan}${periodTxt}${reasonTxt}`
+          };
+        });
+
+        try {
+          const res = await fetch('/api/leave-table', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'sync_delta',
+              memberId: lv.userId,
+              deltas,
+              removeNote: sign < 0
+            })
+          });
+          if (res.ok) {
+            const lf = document.getElementById('leavesEmbedFrame');
+            if (lf && lf.contentWindow) {
+              lf.contentWindow.postMessage({ type: 'taskflow_leave_table_refresh' }, '*');
+            }
+          }
+        } catch (err) {
+          console.warn('Leave table sync err:', err);
+        }
+      };
+
       const syncLeavesFromCloud = async () => {
         if (!window.location.protocol.startsWith('http')) return;
         try {
@@ -7283,6 +7356,11 @@
           if (!startDate || !endDate) { alert('กรุณาระบุวันที่เริ่มต้นและสิ้นสุด'); return; }
           if (startDate > endDate) { alert('วันที่เริ่มต้นต้องไม่มากกว่าวันที่สิ้นสุด'); return; }
 
+          const syncChk = document.getElementById('leaveSyncTableToggle');
+          const shouldSyncTable = !syncChk || syncChk.checked;
+          const leaveFieldMap = { vacation: 'vac', sick: 'sick', personal: 'biz', half: 'biz' };
+          const targetField = leaveFieldMap[type] || null;
+
           const member = TEAM_MEMBERS.find(m => m.id === userId) || { name: 'ทีมงาน' };
           const newLeave = {
             id: 'leave-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4),
@@ -7294,12 +7372,16 @@
             halfDayType,
             swapDate: type === 'swap' ? swapDate : '',
             reason,
+            syncedToLeaveTable: !!(shouldSyncTable && targetField),
             createdAt: new Date().toISOString()
           };
 
           teamLeaves.unshift(newLeave);
           saveTeamLeaves();
           renderApp();
+          if (newLeave.syncedToLeaveTable && typeof syncCalendarLeaveToTable === 'function') {
+            syncCalendarLeaveToTable(newLeave, 1);
+          }
 
           // Reset inputs
           document.getElementById('leaveReason').value = '';
@@ -7324,6 +7406,9 @@
 
           teamLeaves = teamLeaves.filter(l => l.id !== leaveId);
           saveTeamLeaves();
+          if (lv.syncedToLeaveTable && typeof syncCalendarLeaveToTable === 'function') {
+            syncCalendarLeaveToTable(lv, -1);
+          }
           renderApp();
           window.appActions.renderLeaveStats();
           window.appActions.renderLeaveHistory();
