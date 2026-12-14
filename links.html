@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
+    if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('is-embed');
     tailwind.config = {
       darkMode: 'class',
       theme: {
@@ -325,6 +326,22 @@
     }
     html.modal-fs-active body > *:not(#linkModal):not(#aisAddModal):not(#copyModal):not(#aisCopyMonthModal) {
       visibility: hidden !important;
+    }
+
+    /* Larger readable UI sizing + hide duplicate Add button when embedded below top banner */
+    @media (min-width: 768px) {
+      html { font-size: 18px; }
+      header button,
+      header input,
+      header select {
+        min-height: 36px;
+        font-size: 12.5px;
+      }
+      .folder-tab { font-size: 13.5px !important; padding: 8px 16px !important; }
+    }
+    html.is-embed header button[onclick*="openModal"],
+    html.is-embed header button[onclick*="openAisModal"] {
+      display: none !important;
     }
   </style>
 </head>

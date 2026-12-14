@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
+    if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('is-embed');
     tailwind.config = {
       darkMode: 'class',
       theme: {
@@ -67,6 +68,24 @@
     }
     html.modal-fs-active body > *:not(#rowModal):not(#rowPreviewModal):not(#mobileFilterModal) {
       visibility: hidden !important;
+    }
+
+    /* Larger readable UI sizing + hide duplicate Add button when embedded below top banner */
+    @media (min-width: 768px) {
+      html { font-size: 18px; }
+      #sheetDesktopHeader button,
+      #sheetDesktopHeader input,
+      #sheetDesktopHeader a {
+        min-height: 36px;
+        font-size: 12.5px;
+      }
+      .sp-table { font-size: 13px !important; }
+      .sp-table th, .sp-table td { padding-top: 8px !important; padding-bottom: 8px !important; }
+      .btn-month-hide, .btn-month-show { font-size: 11px !important; padding: 4px 10px !important; }
+    }
+    html.is-embed header#sheetDesktopHeader button[onclick*="openRowModal"],
+    html.is-embed #sheetMobileBar button[onclick*="openRowModal"] {
+      display: none !important;
     }
 
     .solid-month-bar td {
