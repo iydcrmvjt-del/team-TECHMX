@@ -123,8 +123,11 @@
     <!-- 4 Big Category Status Cards on Top -->
     <section id="catCardsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></section>
 
-    <!-- Holder Device Counts + Unused + Brand Counts -->
-    <section class="rounded-2xl bg-white dark:bg-[#11131e] border border-slate-200 dark:border-white/[0.09] p-3 space-y-2.5 shadow-xs">
+    <!-- Mobile Sleek 1-Row Filter Bar -->
+    <div id="mobileFilterBar" class="flex md:hidden items-center gap-1.5 w-full"></div>
+
+    <!-- Desktop Holder Device Counts + Unused + Brand Counts -->
+    <section class="hidden md:block rounded-2xl bg-white dark:bg-[#11131e] border border-slate-200 dark:border-white/[0.09] p-3 space-y-2.5 shadow-xs">
       <div id="holderBar" class="flex items-center gap-1.5 flex-wrap"></div>
       <div id="brandBar" class="flex items-center gap-1.5 flex-wrap pt-2 border-t border-slate-100 dark:border-white/[0.07]"></div>
     </section>
@@ -216,6 +219,20 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom-Sheet Filter Picker -->
+  <div id="eqFilterSheet" onclick="if(event.target===this) closeEqFilterSheet()" class="fixed inset-0 z-[60] hidden items-end justify-center bg-slate-950/75 backdrop-blur-xs">
+    <div class="bg-white dark:bg-[#111218] border-t border-slate-200 dark:border-white/15 rounded-t-3xl w-full max-w-lg max-h-[78dvh] flex flex-col shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom,0px)]">
+      <div class="bg-gradient-to-r from-indigo-600 to-indigo-700 px-4 py-3 flex items-center justify-between text-white shrink-0">
+        <h3 id="eqFilterSheetTitle" class="text-sm font-black flex items-center gap-2">👥 เลือกผู้ถือครอง</h3>
+        <button type="button" onclick="closeEqFilterSheet()" class="w-8 h-8 rounded-xl bg-black/25 hover:bg-black/40 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div class="p-3 border-b border-slate-100 dark:border-white/[0.08] shrink-0">
+        <input id="eqFilterSearch" type="text" oninput="renderEqFilterSheetList()" placeholder="🔍 ค้นหา..." class="w-full h-10 px-3.5 rounded-xl bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <div id="eqFilterSheetList" class="p-3 overflow-y-auto grid grid-cols-2 gap-2"></div>
     </div>
   </div>
 
@@ -323,6 +340,23 @@
         const b = (x.brand || 'อื่นๆ').trim();
         bMap.set(b, (bMap.get(b) || 0) + 1);
       });
+      const brandEntries = Array.from(bMap.entries()).sort((a, b) => b[1] - a[1]);
+
+      // 3b. Mobile Sleek 1-Row Filter Bar
+      const holderLabel = selHolder === 'all'
+        ? `👥 ผู้ถือครอง · ทั้งหมด`
+        : `${HOLDER_ICONS[selHolder] || '👤'} ${esc(selHolder)} (${holderCounts[selHolder] || 0})`;
+      const brandLabel = selBrand === 'all'
+        ? `🏷️ ยี่ห้อ · ทั้งหมด`
+        : `🏷️ ${esc(selBrand)} (${bMap.get(selBrand) || 0})`;
+      const holderActive = selHolder !== 'all' && !onlyUnused;
+      const brandActive = selBrand !== 'all';
+      document.getElementById('mobileFilterBar').innerHTML =
+        `<button type="button" onclick="openEqFilterSheet('holder')" class="flex-1 min-w-0 h-9 px-2.5 rounded-xl border text-[11.5px] font-extrabold flex items-center justify-between gap-1 cursor-pointer transition active:scale-[0.98] ${holderActive ? 'bg-indigo-600 border-indigo-400 text-white shadow-sm' : 'bg-white dark:bg-[#131522] border-slate-200 dark:border-white/12 text-slate-700 dark:text-slate-200'}"><span class="truncate">${holderLabel}</span><span class="opacity-70 text-[10px] shrink-0">▾</span></button>` +
+        `<button type="button" onclick="openEqFilterSheet('brand')" class="flex-1 min-w-0 h-9 px-2.5 rounded-xl border text-[11.5px] font-extrabold flex items-center justify-between gap-1 cursor-pointer transition active:scale-[0.98] ${brandActive ? 'bg-indigo-600 border-indigo-400 text-white shadow-sm' : 'bg-white dark:bg-[#131522] border-slate-200 dark:border-white/12 text-slate-700 dark:text-slate-200'}"><span class="truncate">${brandLabel}</span><span class="opacity-70 text-[10px] shrink-0">▾</span></button>` +
+        (unusedCnt > 0 ? `<button type="button" onclick="toggleUnused()" class="shrink-0 h-9 px-2.5 rounded-xl border text-[11.5px] font-extrabold flex items-center gap-1 cursor-pointer transition active:scale-[0.98] whitespace-nowrap ${onlyUnused ? 'bg-amber-500 border-amber-400 text-white shadow-sm' : 'bg-amber-500/15 border-amber-400/35 text-amber-700 dark:text-amber-300'}">⚠️ <span>ไม่ได้ใช้ ${unusedCnt}</span></button>` : '');
+
+      window._eqSheetData = { catItems, holderCounts, brandEntries };
       const topBrands = [...bMap.entries()].sort((a,b) => b[1] - a[1]).slice(0, 12);
       document.getElementById('brandBar').innerHTML =
         `<button type="button" onclick="setBrand('all')" class="px-2.5 h-7 rounded-[8px] text-[11.5px] font-extrabold border cursor-pointer ${selBrand==='all' ? 'bg-slate-800 dark:bg-white text-white dark:text-slate-900 border-transparent' : 'bg-slate-100 dark:bg-[#1a1c2a] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'}">ทุกยี่ห้อ (${catItems.length})</button>` +
@@ -394,6 +428,59 @@
           </tbody>
         </table>
       `;
+    }
+
+    let activeFilterSheetMode = 'holder';
+    function openEqFilterSheet(mode) {
+      activeFilterSheetMode = mode;
+      document.getElementById('eqFilterSheetTitle').textContent = mode === 'holder' ? '👥 เลือกผู้ถือครอง' : '🏷️ เลือกยี่ห้อ';
+      document.getElementById('eqFilterSearch').value = '';
+      renderEqFilterSheetList();
+      const s = document.getElementById('eqFilterSheet');
+      s.classList.remove('hidden');
+      s.classList.add('flex');
+    }
+    function closeEqFilterSheet() {
+      const s = document.getElementById('eqFilterSheet');
+      s.classList.add('hidden');
+      s.classList.remove('flex');
+    }
+    function pickEqFilterOption(mode, val) {
+      if (mode === 'holder') { selHolder = val; onlyUnused = false; }
+      else { selBrand = val; }
+      closeEqFilterSheet();
+      renderAll();
+    }
+    function renderEqFilterSheetList() {
+      const d = window._eqSheetData || { catItems: [], holderCounts: {}, brandEntries: [] };
+      const q = (document.getElementById('eqFilterSearch').value || '').trim().toLowerCase();
+      const listEl = document.getElementById('eqFilterSheetList');
+      if (activeFilterSheetMode === 'holder') {
+        const opts = [{ val: 'all', label: 'ทั้งหมด', icon: '📋', cnt: d.catItems.length }]
+          .concat(HOLDERS.filter(h => (d.holderCounts[h] || 0) > 0 || h === 'สต๊อก')
+            .map(h => ({ val: h, label: h, icon: HOLDER_ICONS[h] || '👤', cnt: d.holderCounts[h] || 0 })));
+        const filtered = opts.filter(o => !q || o.label.toLowerCase().includes(q));
+        listEl.innerHTML = filtered.map(o => {
+          const on = selHolder === o.val && !onlyUnused;
+          const cls = on
+            ? 'bg-indigo-600 border-indigo-400 text-white shadow-sm'
+            : (o.val === 'สต๊อก'
+                ? 'bg-emerald-500/12 border-emerald-400/35 text-emerald-700 dark:text-emerald-300'
+                : 'bg-slate-50 dark:bg-[#181a28] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200');
+          return `<button type="button" onclick="pickEqFilterOption('holder', '${esc(o.val)}')" class="min-h-[44px] px-3 rounded-xl border text-xs font-extrabold flex items-center justify-between gap-1.5 cursor-pointer ${cls}"><span class="truncate">${o.icon} ${esc(o.label)}</span><span class="opacity-80 shrink-0">(${o.cnt})</span></button>`;
+        }).join('') || `<div class="col-span-2 py-6 text-center text-xs text-slate-400">ไม่พบผู้ถือครอง</div>`;
+      } else {
+        const opts = [{ val: 'all', label: 'ทั้งหมด', cnt: d.catItems.length }]
+          .concat(d.brandEntries.map(([b, cnt]) => ({ val: b, label: b, cnt })));
+        const filtered = opts.filter(o => !q || o.label.toLowerCase().includes(q));
+        listEl.innerHTML = filtered.map(o => {
+          const on = selBrand === o.val;
+          const cls = on
+            ? 'bg-indigo-600 border-indigo-400 text-white shadow-sm'
+            : 'bg-slate-50 dark:bg-[#181a28] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200';
+          return `<button type="button" onclick="pickEqFilterOption('brand', '${esc(o.val)}')" class="min-h-[44px] px-3 rounded-xl border text-xs font-extrabold flex items-center justify-between gap-1.5 cursor-pointer ${cls}"><span class="truncate">${esc(o.label)}</span><span class="opacity-80 shrink-0">(${o.cnt})</span></button>`;
+        }).join('') || `<div class="col-span-2 py-6 text-center text-xs text-slate-400">ไม่พบยี่ห้อ</div>`;
+      }
     }
 
     async function quickHolder(id, holder) {
