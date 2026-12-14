@@ -72,7 +72,7 @@
 
     /* Larger readable UI sizing + hide duplicate Add button when embedded below top banner */
     @media (min-width: 768px) {
-      :root { --prod-col-w: 230px; }
+      :root { --prod-col-w: 340px; }
       html { font-size: 18px; }
       .sp-table th.sticky-prod,
       .sp-table td.sticky-prod {
@@ -2433,22 +2433,22 @@
       if (btn) btn.textContent = theme === 'dark' ? '🌙' : '☀️';
     }
 
-    window.addEventListener('message', (e) => {
-      if (e.data && e.data.type === 'taskflow_theme') {
-        applyThemeFromOutside(e.data.theme);
-      } else if (e.data && e.data.type === 'taskflow_pb_refresh') {
-        function applySavedProdColWidth() {
+    const PROD_COL_DEFAULT = 340;
+    const PROD_COL_MIN = 180;
+    const PROD_COL_MAX = 620;
+
+    function applySavedProdColWidth() {
       try {
-        const saved = parseInt(localStorage.getItem('team_sheet_prod_col_w') || '230', 10);
-        const w = isNaN(saved) ? 230 : Math.max(160, Math.min(520, saved));
+        const saved = parseInt(localStorage.getItem('team_sheet_prod_col_w') || String(PROD_COL_DEFAULT), 10);
+        const w = isNaN(saved) ? PROD_COL_DEFAULT : Math.max(PROD_COL_MIN, Math.min(PROD_COL_MAX, saved));
         document.documentElement.style.setProperty('--prod-col-w', w + 'px');
       } catch (e) {}
     }
 
     function resetProdColWidth() {
-      document.documentElement.style.setProperty('--prod-col-w', '230px');
-      try { localStorage.setItem('team_sheet_prod_col_w', '230'); } catch (e) {}
-      showToast('↔️ รีเซ็ตความกว้าง Product (230px)', 'info');
+      document.documentElement.style.setProperty('--prod-col-w', PROD_COL_DEFAULT + 'px');
+      try { localStorage.setItem('team_sheet_prod_col_w', String(PROD_COL_DEFAULT)); } catch (e) {}
+      showToast(`↔️ รีเซ็ตความกว้าง Product (${PROD_COL_DEFAULT}px)`, 'info');
     }
 
     function startProdColResize(e) {
@@ -2457,7 +2457,7 @@
       const th = e.target.closest('th.sticky-prod');
       if (!th) return;
       const startX = e.clientX;
-      const startW = th.getBoundingClientRect().width || 230;
+      const startW = th.getBoundingClientRect().width || PROD_COL_DEFAULT;
       document.body.classList.add('prod-resizing');
 
       let hud = document.getElementById('prodResizeHud');
@@ -2472,7 +2472,7 @@
 
       let latestW = Math.round(startW);
       const onMove = (ev) => {
-        latestW = Math.max(160, Math.min(520, Math.round(startW + (ev.clientX - startX))));
+        latestW = Math.max(PROD_COL_MIN, Math.min(PROD_COL_MAX, Math.round(startW + (ev.clientX - startX))));
         document.documentElement.style.setProperty('--prod-col-w', latestW + 'px');
         hud.textContent = `⇄ ${latestW}px`;
       };
@@ -2487,8 +2487,11 @@
       document.addEventListener('mouseup', onUp);
     }
 
-    applySavedProdColWidth();
-    loadSheetData(false);
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'taskflow_theme') {
+        applyThemeFromOutside(e.data.theme);
+      } else if (e.data && e.data.type === 'taskflow_pb_refresh') {
+        loadSheetData(false);
       } else if (e.data && e.data.type === 'taskflow_open_add_row') {
         openRowModal(null);
       }
@@ -2511,58 +2514,8 @@
       }
       const isDark = document.documentElement.classList.contains('dark');
       document.getElementById('btnTheme').textContent = isDark ? '🌙' : '☀️';
-      function applySavedProdColWidth() {
-      try {
-        const saved = parseInt(localStorage.getItem('team_sheet_prod_col_w') || '230', 10);
-        const w = isNaN(saved) ? 230 : Math.max(160, Math.min(520, saved));
-        document.documentElement.style.setProperty('--prod-col-w', w + 'px');
-      } catch (e) {}
-    }
-
-    function resetProdColWidth() {
-      document.documentElement.style.setProperty('--prod-col-w', '230px');
-      try { localStorage.setItem('team_sheet_prod_col_w', '230'); } catch (e) {}
-      showToast('↔️ รีเซ็ตความกว้าง Product (230px)', 'info');
-    }
-
-    function startProdColResize(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      const th = e.target.closest('th.sticky-prod');
-      if (!th) return;
-      const startX = e.clientX;
-      const startW = th.getBoundingClientRect().width || 230;
-      document.body.classList.add('prod-resizing');
-
-      let hud = document.getElementById('prodResizeHud');
-      if (!hud) {
-        hud = document.createElement('div');
-        hud.id = 'prodResizeHud';
-        hud.className = 'fixed top-14 left-4 z-[90] px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-extrabold shadow-lg border border-white/30 pointer-events-none';
-        document.body.appendChild(hud);
-      }
-      hud.textContent = `⇄ ${Math.round(startW)}px`;
-      hud.classList.remove('hidden');
-
-      let latestW = Math.round(startW);
-      const onMove = (ev) => {
-        latestW = Math.max(160, Math.min(520, Math.round(startW + (ev.clientX - startX))));
-        document.documentElement.style.setProperty('--prod-col-w', latestW + 'px');
-        hud.textContent = `⇄ ${latestW}px`;
-      };
-      const onUp = () => {
-        document.body.classList.remove('prod-resizing');
-        hud.classList.add('hidden');
-        try { localStorage.setItem('team_sheet_prod_col_w', String(latestW)); } catch (e) {}
-        document.removeEventListener('mousemove', onMove);
-        document.removeEventListener('mouseup', onUp);
-      };
-      document.addEventListener('mousemove', onMove);
-      document.addEventListener('mouseup', onUp);
-    }
-
-    applySavedProdColWidth();
-    loadSheetData(false);
+      applySavedProdColWidth();
+      loadSheetData(false);
     })();
   </script>
 </body>
