@@ -1377,7 +1377,7 @@
                      <th class="w-[88px]">วันโพสต์</th>
                      <th class="w-[168px]">แบรนด์ / รูปแบบ</th>
                      <th>ชื่อคลิป / งานลูกค้า</th>
-                     <th class="w-[166px]">ช่องทางลิงค์</th>
+                     <th class="w-[240px] min-w-[240px]">ช่องทางลิงค์</th>
                      <th class="w-[136px] !text-center">จัดการ</th>
                    </tr>
                  </thead>
@@ -1460,7 +1460,7 @@
               </div>
             </td>
             <td>
-              <div class="flex items-center gap-1 flex-wrap">${pillsHtml}</div>
+              <div class="flex items-center gap-1 flex-nowrap">${pillsHtml}</div>
             </td>
             <td class="text-center whitespace-nowrap">
               <div class="inline-flex items-center gap-1">
@@ -1499,7 +1499,7 @@
               <h3 class="text-[12.5px] font-extrabold text-slate-800 dark:text-white leading-snug line-clamp-2">${escapeHtml(item.title)}</h3>
             </div>
             <div class="flex items-center justify-between gap-2 pt-0.5">
-              <div class="flex items-center gap-1 flex-wrap">${pillsHtml}</div>
+              <div class="flex items-center gap-1 flex-nowrap">${pillsHtml}</div>
               <button type="button" id="copyBtn-${escapeHtml(item.id)}" onclick="copySingleItem('${escapeHtml(item.id)}')" title="พรีวิว & ก๊อปส่งลูกค้า" class="btn-satin-emerald inline-flex items-center gap-1 px-2.5 h-7 rounded-[8px] text-[10.5px] font-extrabold text-white cursor-pointer whitespace-nowrap shrink-0">
                 <span>📋</span>
                 <span>ก๊อป</span>
