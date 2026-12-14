@@ -343,6 +343,12 @@
     html.is-embed header button[onclick*="openAisModal"] {
       display: none !important;
     }
+    @media (max-width: 767px) {
+      header button, header select, header input {
+        min-height: 36px;
+        font-size: 12px;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">

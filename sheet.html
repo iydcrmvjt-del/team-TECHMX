@@ -87,6 +87,12 @@
     html.is-embed #sheetMobileBar button[onclick*="openRowModal"] {
       display: none !important;
     }
+    @media (max-width: 767px) {
+      #sheetMobileBar button, #sheetMobileBar select, #sheetMobileBar input {
+        min-height: 36px;
+        font-size: 12px;
+      }
+    }
 
     .solid-month-bar td {
       background: linear-gradient(90deg, #4f46e5 0%, #6366f1 55%, #4338ca 100%) !important;

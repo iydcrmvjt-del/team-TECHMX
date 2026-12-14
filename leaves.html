@@ -274,6 +274,12 @@
     html.is-embed header button[onclick*="openLeaveEditor"] {
       display: none !important;
     }
+    @media (max-width: 767px) {
+      header button, header select {
+        min-height: 36px;
+        font-size: 12px;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">

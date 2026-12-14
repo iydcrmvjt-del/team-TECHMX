@@ -874,6 +874,72 @@
       #mobileCalFilterModal:not(.hidden) {
         display: flex !important;
       }
+
+      /* Mobile Landscape: single slim header row + centered 5-col horizontal bottom dock */
+      #mobileHeaderBar {
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 5px 0 !important;
+        gap: 8px !important;
+      }
+      #mobileHeaderRow1 { flex: 0 1 auto !important; gap: 8px !important; }
+      #mobileHeaderRow2 { flex: 1 1 auto !important; justify-content: flex-end !important; gap: 6px !important; }
+      #mobileHeaderBrand .text-\[9\.5px\] { display: none !important; }
+      #mobileHeaderUtils button {
+        width: 34px !important; height: 34px !important; border-radius: 9px !important; font-size: 14px !important;
+      }
+      #mobileUserSelector {
+        height: 36px !important; max-width: 170px !important; font-size: 12px !important; border-radius: 10px !important;
+      }
+      #mobileHeaderRow2 button.cal-banner-btn-create,
+      #mobileHeaderRow2 button.cal-banner-btn-leave {
+        height: 36px !important; padding: 0 10px !important; border-radius: 10px !important; font-size: 12px !important; white-space: nowrap !important;
+      }
+      #mobileBottomNav {
+        left: 16px !important; right: 16px !important; bottom: 6px !important;
+        transform: none !important; width: auto !important; max-width: none !important; border-radius: 14px !important;
+      }
+      #mobileBottomNav > div {
+        display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        height: 42px !important; padding: 3px 6px !important; gap: 4px !important;
+      }
+      #mobileBottomNav button {
+        width: 100% !important; height: 36px !important; min-height: 36px !important;
+        flex-direction: row !important; justify-content: center !important; align-items: center !important;
+        gap: 6px !important; border-radius: 10px !important;
+      }
+      #mobileBottomNav .dock-ico { font-size: 14px !important; }
+      #mobileBottomNav .dock-lbl { font-size: 11px !important; font-weight: 800 !important; white-space: nowrap !important; }
+    }
+
+    /* Mobile Portrait Touch-Friendly Sizing (< 768px) */
+    @media (max-width: 767px) and (orientation: portrait) {
+      #mobileHeaderBar { padding: 7px 0 !important; gap: 7px !important; }
+      #mobileHeaderBrand .text-\[9\.5px\] { display: none !important; }
+      #mobileHeaderUtils { gap: 4px !important; }
+      #mobileHeaderUtils button {
+        width: 34px !important; height: 34px !important; border-radius: 10px !important; font-size: 15px !important;
+      }
+      #mobileHeaderRow2 { gap: 5px !important; }
+      #mobileUserSelector {
+        height: 38px !important; font-size: 12px !important; border-radius: 10px !important;
+      }
+      #mobileHeaderRow2 button.cal-banner-btn-create,
+      #mobileHeaderRow2 button.cal-banner-btn-leave {
+        height: 38px !important; padding-left: 6px !important; padding-right: 9px !important; border-radius: 10px !important; font-size: 11.5px !important; white-space: nowrap !important;
+      }
+      #mobileBottomNav { left: 8px !important; right: 8px !important; bottom: 8px !important; border-radius: 18px !important; }
+      #mobileBottomNav > div {
+        display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        height: 56px !important; padding: 4px 5px !important; gap: 3px !important;
+      }
+      #mobileBottomNav button {
+        width: 100% !important; flex-direction: column !important; justify-content: center !important; align-items: center !important;
+        gap: 2px !important; padding: 4px 2px !important; min-height: 48px !important; border-radius: 12px !important;
+      }
+      #mobileBottomNav .dock-ico { font-size: 16px !important; line-height: 1.1 !important; }
+      #mobileBottomNav .dock-lbl { font-size: 9.5px !important; font-weight: 800 !important; white-space: nowrap !important; }
     }
 
     /* ================= DESKTOP UI ENLARGEMENT ================= */
