@@ -364,7 +364,7 @@
           <button type="button" onclick="setBrand('${esc(b)}')" class="px-2.5 h-7 rounded-[8px] text-[11.5px] font-extrabold border cursor-pointer ${selBrand===b ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-100 dark:bg-[#1a1c2a] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'}">${esc(b)} (${cnt})</button>
         `).join('');
 
-      // 4. Filter Items
+      // 4. Filter Items & Sort Alphabetically by Brand -> Model (default)
       const filtered = catItems.filter(x => {
         if (onlyUnused && !x.unused) return false;
         if (selHolder !== 'all' && (x.holder || 'สต๊อก') !== selHolder) return false;
@@ -374,6 +374,10 @@
           if (!hay.includes(searchQ)) return false;
         }
         return true;
+      }).sort((a, b) => {
+        const bCmp = (a.brand || '').trim().localeCompare((b.brand || '').trim(), 'th', { sensitivity: 'base', numeric: true });
+        if (bCmp !== 0) return bCmp;
+        return (a.model || '').trim().localeCompare((b.model || '').trim(), 'th', { sensitivity: 'base', numeric: true });
       });
 
       const curCatMeta = CATS.find(c => c.id === selCat) || CATS[0];
