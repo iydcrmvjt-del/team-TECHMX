@@ -20,6 +20,7 @@ SW_PATH = os.path.join(BASE_DIR, 'sw.js')
 SHEET_PATH = os.path.join(BASE_DIR, 'sheet.html')
 LINKS_PATH = os.path.join(BASE_DIR, 'links.html')
 LEAVES_PATH = os.path.join(BASE_DIR, 'leaves.html')
+MANIFEST_PATH = os.path.join(BASE_DIR, 'manifest.json')
 GAS_PATH = os.path.join(BASE_DIR, 'apps_script.gs')
 
 
@@ -352,6 +353,9 @@ def main():
     with open(LEAVES_PATH, 'r', encoding='utf-8') as f:
         leaves_content = f.read()
 
+    with open(MANIFEST_PATH, 'r', encoding='utf-8') as f:
+        manifest_content = f.read().strip()
+
     with open(WORKER_PATH, 'r', encoding='utf-8') as f:
         worker_content = f.read()
 
@@ -380,6 +384,7 @@ def main():
     embedded_block = (
         'const INDEX_HTML = ' + js_dumps(min_index) + ';\n'
         'const SW_JS = ' + js_dumps(min_sw) + ';\n'
+        'const MANIFEST_JSON = ' + js_dumps(manifest_content) + ';\n'
         'const SHEET_HTML = ' + js_dumps(min_sheet) + ';\n'
         'const LINKS_HTML = ' + js_dumps(min_links) + ';\n'
         'const LEAVES_HTML = ' + js_dumps(min_leaves) + ';\n'
