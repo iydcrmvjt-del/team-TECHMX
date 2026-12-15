@@ -70,9 +70,50 @@
       visibility: hidden !important;
     }
 
-    /* Larger readable UI sizing + hide duplicate Add button when embedded below top banner */
-    @media (min-width: 768px) {
-      :root { --prod-col-w: 340px; }
+    :root { --prod-col-w: 340px; --mob-prod-col-w: 138px; }
+    .prod-resize-handle {
+      position: absolute;
+      top: 0;
+      right: -8px;
+      width: 18px;
+      height: 100%;
+      cursor: col-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      user-select: none;
+      touch-action: none;
+    }
+    .prod-resize-grip {
+      width: 14px;
+      height: 22px;
+      border-radius: 5px;
+      background: rgba(99, 102, 241, 0.25);
+      color: #818cf8;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(129, 140, 248, 0.5);
+      transition: all 0.14s ease;
+    }
+    .prod-resize-handle:hover .prod-resize-grip,
+    body.prod-resizing .prod-resize-grip {
+      background: #4f46e5;
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.65);
+    }
+    body.prod-resizing { cursor: col-resize !important; user-select: none !important; }
+    body.prod-resizing .sp-table th.sticky-prod,
+    body.prod-resizing .sp-table td.sticky-prod {
+      border-right: 2px solid #6366f1 !important;
+    }
+
+    /* Larger readable UI sizing + hide duplicate Add button when embedded below top banner (Desktop only, not phone landscape) */
+    @media (min-width: 768px) and (min-height: 501px) {
       html { font-size: 18px; }
       .sp-table th.sticky-prod,
       .sp-table td.sticky-prod {
@@ -81,43 +122,8 @@
         max-width: var(--prod-col-w) !important;
       }
       .prod-resize-handle {
-        position: absolute;
-        top: 0;
         right: -5px;
         width: 11px;
-        height: 100%;
-        cursor: col-resize;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 60;
-        user-select: none;
-      }
-      .prod-resize-grip {
-        width: 14px;
-        height: 22px;
-        border-radius: 5px;
-        background: rgba(99, 102, 241, 0.22);
-        color: #818cf8;
-        font-size: 10px;
-        font-weight: 900;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid rgba(129, 140, 248, 0.45);
-        transition: all 0.14s ease;
-      }
-      .prod-resize-handle:hover .prod-resize-grip,
-      body.prod-resizing .prod-resize-grip {
-        background: #4f46e5;
-        color: #ffffff;
-        border-color: rgba(255, 255, 255, 0.55);
-        box-shadow: 0 2px 8px rgba(79, 70, 229, 0.65);
-      }
-      body.prod-resizing { cursor: col-resize !important; user-select: none !important; }
-      body.prod-resizing .sp-table th.sticky-prod,
-      body.prod-resizing .sp-table td.sticky-prod {
-        border-right: 2px solid #6366f1 !important;
       }
       #sheetDesktopHeader button,
       #sheetDesktopHeader input,
@@ -351,11 +357,20 @@
 
     @media (max-width: 767px) {
       .sticky-sow, .sticky-fmt, .sticky-post { position: static; box-shadow: none !important; }
-      .sticky-prod { left: 0; width: 138px; min-width: 138px; max-width: 138px; box-shadow: 4px 0 10px -4px rgba(0, 0, 0, 0.5); }
+      .sticky-prod,
+      .sp-table th.sticky-prod,
+      .sp-table td.sticky-prod {
+        left: 0;
+        width: var(--mob-prod-col-w) !important;
+        min-width: var(--mob-prod-col-w) !important;
+        max-width: var(--mob-prod-col-w) !important;
+        box-shadow: 4px 0 10px -4px rgba(0, 0, 0, 0.5);
+      }
     }
 
     /* Mobile Landscape Mode (Phone rotated sideways: <= 1024px wide & <= 500px tall) */
     @media (orientation: landscape) and (max-height: 500px) and (max-width: 1024px) {
+      html { font-size: 16px !important; }
       #sheetDesktopHeader,
       #sheetDesktopFilters {
         display: none !important;
@@ -373,11 +388,14 @@
         top: 0 !important;
         z-index: 30 !important;
       }
-      .sticky-prod {
+      .sticky-sow, .sticky-fmt, .sticky-post { position: static !important; box-shadow: none !important; }
+      .sticky-prod,
+      .sp-table th.sticky-prod,
+      .sp-table td.sticky-prod {
         left: 0 !important;
-        width: 164px !important;
-        min-width: 164px !important;
-        max-width: 164px !important;
+        width: var(--mob-prod-col-w) !important;
+        min-width: var(--mob-prod-col-w) !important;
+        max-width: var(--mob-prod-col-w) !important;
         box-shadow: 4px 0 10px -4px rgba(0, 0, 0, 0.5) !important;
       }
       .sp-table thead th.sticky-prod {
@@ -1180,7 +1198,10 @@
         const totalRows = filtered.length;
         thead.innerHTML = `
           <tr class="bg-slate-50 dark:bg-[#14151e] text-[10px]">
-            <th class="sticky-prod bg-slate-50 dark:bg-[#14151e] py-1.5 px-2 text-left font-extrabold text-slate-700 dark:text-slate-200">งาน</th>
+            <th class="sticky-prod relative bg-slate-50 dark:bg-[#14151e] py-1.5 px-2 text-left font-extrabold text-slate-700 dark:text-slate-200">
+              <span>งาน</span>
+              <span onmousedown="startProdColResize(event)" ontouchstart="startProdColResize(event)" ondblclick="resetProdColWidth()" title="แตะลากซ้าย-ขวาเพื่อปรับความกว้าง (แตะ 2 ครั้งเพื่อรีเซ็ต)" class="flex prod-resize-handle"><span class="prod-resize-grip">⋮</span></span>
+            </th>
             ${activeCols.map(c => {
               const doneCnt = filtered.filter(r => {
                 const isAll = computeRowProgress(r) === 100;
@@ -1213,7 +1234,7 @@
           <tr class="sp-col-row bg-slate-200 dark:bg-[#1a1c2a] text-slate-800 dark:text-slate-200 text-[10.5px] font-extrabold">
             <th class="sticky-prod bg-slate-200 dark:bg-[#1a1c2a] py-2 px-3 text-left min-w-[230px] max-w-[230px]">
               <span>Product</span>
-              <span onmousedown="startProdColResize(event)" ondblclick="resetProdColWidth()" title="ลากซ้าย-ขวาเพื่อปรับความกว้าง (ดับเบิลคลิกเพื่อรีเซ็ต)" class="hidden md:flex prod-resize-handle"><span class="prod-resize-grip">⋮</span></span>
+              <span onmousedown="startProdColResize(event)" ontouchstart="startProdColResize(event)" ondblclick="resetProdColWidth()" title="ลากซ้าย-ขวาเพื่อปรับความกว้าง (ดับเบิลคลิกเพื่อรีเซ็ต)" class="flex prod-resize-handle"><span class="prod-resize-grip">⋮</span></span>
             </th>
             <th class="sticky-sow bg-slate-200 dark:bg-[#1a1c2a] py-2 px-2 text-center min-w-[92px] max-w-[92px]">SOW</th>
             <th class="sticky-fmt bg-slate-200 dark:bg-[#1a1c2a] py-2 px-2 text-center min-w-[96px] max-w-[96px]">รูปแบบ</th>
@@ -2402,8 +2423,9 @@
         const scrollWrap = document.getElementById('tableScrollWrap');
         const isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
         if (scrollWrap && isEmbed) {
-          scrollWrap.style.maxHeight = window.innerWidth < 768 ? 'calc(100vh - 58px)' : '';
+          scrollWrap.style.maxHeight = nowMob ? 'calc(100vh - 58px)' : '';
         }
+        applySavedProdColWidth();
         renderAll();
       }
     });
@@ -2436,28 +2458,58 @@
     const PROD_COL_DEFAULT = 340;
     const PROD_COL_MIN = 180;
     const PROD_COL_MAX = 620;
+    const MOB_PROD_COL_MIN = 96;
+    const MOB_PROD_COL_MAX = 260;
+    let _lastProdHandleTap = 0;
+
+    function getProdResizeCfg() {
+      const mob = isMobileViewport();
+      const isLand = mob && window.innerWidth > window.innerHeight;
+      return {
+        mob,
+        varName: mob ? '--mob-prod-col-w' : '--prod-col-w',
+        storageKey: mob ? 'team_sheet_mob_prod_col_w' : 'team_sheet_prod_col_w',
+        def: mob ? (isLand ? 164 : 138) : PROD_COL_DEFAULT,
+        min: mob ? MOB_PROD_COL_MIN : PROD_COL_MIN,
+        max: mob ? MOB_PROD_COL_MAX : PROD_COL_MAX
+      };
+    }
 
     function applySavedProdColWidth() {
       try {
-        const saved = parseInt(localStorage.getItem('team_sheet_prod_col_w') || String(PROD_COL_DEFAULT), 10);
-        const w = isNaN(saved) ? PROD_COL_DEFAULT : Math.max(PROD_COL_MIN, Math.min(PROD_COL_MAX, saved));
-        document.documentElement.style.setProperty('--prod-col-w', w + 'px');
+        const cfg = getProdResizeCfg();
+        const saved = parseInt(localStorage.getItem(cfg.storageKey) || String(cfg.def), 10);
+        const w = isNaN(saved) ? cfg.def : Math.max(cfg.min, Math.min(cfg.max, saved));
+        document.documentElement.style.setProperty(cfg.varName, w + 'px');
       } catch (e) {}
     }
 
     function resetProdColWidth() {
-      document.documentElement.style.setProperty('--prod-col-w', PROD_COL_DEFAULT + 'px');
-      try { localStorage.setItem('team_sheet_prod_col_w', String(PROD_COL_DEFAULT)); } catch (e) {}
-      showToast(`↔️ รีเซ็ตความกว้าง Product (${PROD_COL_DEFAULT}px)`, 'info');
+      const cfg = getProdResizeCfg();
+      document.documentElement.style.setProperty(cfg.varName, cfg.def + 'px');
+      try { localStorage.setItem(cfg.storageKey, String(cfg.def)); } catch (e) {}
+      showToast(`↔️ รีเซ็ตความกว้างคอลัมน์งาน (${cfg.def}px)`, 'info');
     }
 
     function startProdColResize(e) {
+      if (e.type === 'touchstart') {
+        const now = Date.now();
+        if (now - _lastProdHandleTap < 320) {
+          e.preventDefault();
+          e.stopPropagation();
+          _lastProdHandleTap = 0;
+          resetProdColWidth();
+          return;
+        }
+        _lastProdHandleTap = now;
+      }
       e.preventDefault();
       e.stopPropagation();
       const th = e.target.closest('th.sticky-prod');
       if (!th) return;
-      const startX = e.clientX;
-      const startW = th.getBoundingClientRect().width || PROD_COL_DEFAULT;
+      const cfg = getProdResizeCfg();
+      const startX = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
+      const startW = th.getBoundingClientRect().width || cfg.def;
       document.body.classList.add('prod-resizing');
 
       let hud = document.getElementById('prodResizeHud');
@@ -2472,19 +2524,27 @@
 
       let latestW = Math.round(startW);
       const onMove = (ev) => {
-        latestW = Math.max(PROD_COL_MIN, Math.min(PROD_COL_MAX, Math.round(startW + (ev.clientX - startX))));
-        document.documentElement.style.setProperty('--prod-col-w', latestW + 'px');
+        if (ev.cancelable) ev.preventDefault();
+        const clientX = ev.touches && ev.touches[0] ? ev.touches[0].clientX : ev.clientX;
+        latestW = Math.max(cfg.min, Math.min(cfg.max, Math.round(startW + (clientX - startX))));
+        document.documentElement.style.setProperty(cfg.varName, latestW + 'px');
         hud.textContent = `⇄ ${latestW}px`;
       };
       const onUp = () => {
         document.body.classList.remove('prod-resizing');
         hud.classList.add('hidden');
-        try { localStorage.setItem('team_sheet_prod_col_w', String(latestW)); } catch (e) {}
+        try { localStorage.setItem(cfg.storageKey, String(latestW)); } catch (e) {}
         document.removeEventListener('mousemove', onMove);
         document.removeEventListener('mouseup', onUp);
+        document.removeEventListener('touchmove', onMove);
+        document.removeEventListener('touchend', onUp);
+        document.removeEventListener('touchcancel', onUp);
       };
       document.addEventListener('mousemove', onMove);
       document.addEventListener('mouseup', onUp);
+      document.addEventListener('touchmove', onMove, { passive: false });
+      document.addEventListener('touchend', onUp);
+      document.addEventListener('touchcancel', onUp);
     }
 
     window.addEventListener('message', (e) => {
@@ -2510,7 +2570,7 @@
         const themeBtn = document.getElementById('btnTheme');
         if (themeBtn) themeBtn.classList.add('hidden');
         const scrollWrap = document.getElementById('tableScrollWrap');
-        if (scrollWrap) scrollWrap.style.maxHeight = window.innerWidth < 768 ? 'calc(100vh - 58px)' : '';
+        if (scrollWrap) scrollWrap.style.maxHeight = isMobileViewport() ? 'calc(100vh - 58px)' : '';
       }
       const isDark = document.documentElement.classList.contains('dark');
       document.getElementById('btnTheme').textContent = isDark ? '🌙' : '☀️';
