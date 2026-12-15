@@ -471,6 +471,16 @@
           </div>
         </div>
 
+        <!-- Leave Dates Picker -->
+        <div>
+          <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">📅 วันที่ที่ลา (เพิ่มได้หลายวัน)</label>
+          <div class="flex items-center gap-2 mb-2">
+            <input id="edDatePick" type="date" class="flex-1 h-10 px-3 text-xs sm:text-sm font-bold rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="button" onclick="addEdDate()" class="h-10 px-3.5 rounded-xl btn-satin-indigo text-xs font-extrabold text-white shrink-0 cursor-pointer">+ เพิ่มวันที่</button>
+          </div>
+          <div id="edDatesWrap" class="flex flex-wrap gap-1.5 min-h-[28px]"></div>
+        </div>
+
         <!-- Optional Note -->
         <div>
           <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">📝 หมายเหตุเดือนนี้ (ไม่บังคับ)</label>
@@ -553,8 +563,66 @@
         biz: Number(entry.biz || 0),
         sick: Number(entry.sick || 0),
         vac: Number(entry.vac || 0),
-        note: String(entry.note || '')
+        note: String(entry.note || ''),
+        dates: Array.isArray(entry.dates) ? entry.dates.map(String).filter(Boolean) : []
       };
+    }
+
+    let calendarLeaves = [];
+    let edDates = [];
+
+    function formatThaiShortDate(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+      const [y, m, d] = iso.split('-');
+      const mIdx = parseInt(m, 10) - 1;
+      const by = parseInt(y, 10) + 543;
+      return `${parseInt(d, 10)} ${THAI_MONTHS[mIdx] || m} ${by}`;
+    }
+
+    function expandCalLeaveDatesForMonth(lv, yr, mIdx) {
+      const out = [];
+      const s = lv.startDate || lv.date;
+      const e = lv.endDate || s;
+      if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return out;
+      const start = new Date(s + 'T00:00:00');
+      const end = new Date((e && /^\d{4}-\d{2}-\d{2}$/.test(e) ? e : s) + 'T00:00:00');
+      for (let dt = new Date(start); dt <= end && out.length < 31; dt.setDate(dt.getDate() + 1)) {
+        if (String(dt.getFullYear()) === String(yr) && dt.getMonth() === mIdx) {
+          const mm = String(dt.getMonth() + 1).padStart(2, '0');
+          const dd = String(dt.getDate()).padStart(2, '0');
+          out.push(`${dt.getFullYear()}-${mm}-${dd}`);
+        }
+      }
+      return out;
+    }
+
+    function getCombinedMonthDates(yr, memberId, mIdx) {
+      const e = getMemberMonthEntry(yr, memberId, mIdx);
+      const set = new Set(e.dates || []);
+      (calendarLeaves || []).forEach(lv => {
+        if (lv.userId === memberId) {
+          expandCalLeaveDatesForMonth(lv, yr, mIdx).forEach(d => set.add(d));
+        }
+      });
+      return Array.from(set).sort();
+    }
+
+    function formatCompactDayTags(dates) {
+      if (!dates || !dates.length) return '';
+      const days = dates.map(d => parseInt((d.split('-')[2] || ''), 10)).filter(n => !isNaN(n)).sort((a, b) => a - b);
+      if (!days.length) return '';
+      const ranges = [];
+      let start = days[0], prev = days[0];
+      for (let i = 1; i < days.length; i++) {
+        if (days[i] === prev + 1) {
+          prev = days[i];
+        } else {
+          ranges.push(start === prev ? `${start}` : `${start}–${prev}`);
+          start = prev = days[i];
+        }
+      }
+      ranges.push(start === prev ? `${start}` : `${start}–${prev}`);
+      return ranges.join(', ');
     }
 
     function getMemberTotals(yr, memberId) {
@@ -570,13 +638,22 @@
 
     async function loadLeaveTable(showMsg) {
       try {
-        const res = await fetch('/api/leave-table?t=' + Date.now(), { cache: 'no-store' });
+        const [res, calRes] = await Promise.all([
+          fetch('/api/leave-table?t=' + Date.now(), { cache: 'no-store' }),
+          fetch('/api/leaves?t=' + Date.now(), { cache: 'no-store' }).catch(() => null)
+        ]);
         const data = await res.json();
         if (!data.success) throw new Error(data.error || 'โหลดข้อมูลไม่สำเร็จ');
         leaveState = {
           members: Array.isArray(data.members) ? data.members : [],
           years: (data.years && typeof data.years === 'object') ? data.years : {}
         };
+        if (calRes && calRes.ok) {
+          try {
+            const calJson = await calRes.json();
+            if (calJson && Array.isArray(calJson.leaves)) calendarLeaves = calJson.leaves;
+          } catch (e) {}
+        }
         document.getElementById('loadingState').classList.add('hidden');
         document.getElementById('contentWrap').classList.remove('hidden');
         renderAll();
@@ -673,13 +750,68 @@
         </div>
       `;
 
-      // Render Table Area
+      // Render Table Area + Detailed Leave Dates Log
       const area = document.getElementById('tableArea');
-      if (viewMode === 'matrix') {
-        area.innerHTML = renderMatrixTable(members);
-      } else {
-        area.innerHTML = activeMembers.map(m => renderMemberCard(m)).join('');
-      }
+      const tableHtml = (viewMode === 'matrix')
+        ? renderMatrixTable(members)
+        : activeMembers.map(m => renderMemberCard(m)).join('');
+      area.innerHTML = tableHtml + renderLeaveDatesLog(activeMembers);
+    }
+
+    function renderLeaveDatesLog(members) {
+      const entries = [];
+      members.forEach(m => {
+        for (let mIdx = 0; mIdx < 12; mIdx++) {
+          const e = getMemberMonthEntry(selYear, m.id, mIdx);
+          const dates = getCombinedMonthDates(selYear, m.id, mIdx);
+          if (!dates.length && !e.biz && !e.sick && !e.vac) continue;
+          if (typeFilter === 'biz' && !e.biz) continue;
+          if (typeFilter === 'sick' && !e.sick) continue;
+          if (typeFilter === 'vac' && !e.vac) continue;
+          if (dates.length > 0) {
+            const badges = [];
+            if (e.biz) badges.push(`<span class="s-pill c-biz">${ICONS_SVG.biz} ลากิจ ${fmtNum(e.biz)}</span>`);
+            if (e.sick) badges.push(`<span class="s-pill c-sick">${ICONS_SVG.sick} ลาป่วย ${fmtNum(e.sick)}</span>`);
+            if (e.vac) badges.push(`<span class="s-pill c-vac">${ICONS_SVG.vac} พักร้อน ${fmtNum(e.vac)}</span>`);
+            const dayTag = formatCompactDayTags(dates);
+            entries.push({
+              sortKey: dates[dates.length - 1],
+              dateLabel: `${dayTag} ${THAI_MONTHS[mIdx]}`,
+              member: m,
+              monthIdx: mIdx,
+              badgesHtml: badges.join(' '),
+              note: e.note
+            });
+          }
+        }
+      });
+      entries.sort((a, b) => b.sortKey.localeCompare(a.sortKey));
+      return `
+        <section class="rounded-2xl bg-white dark:bg-[#111218] border border-slate-200 dark:border-white/[0.1] overflow-hidden shadow-xs">
+          <div class="solid-indigo-band px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-[13px] font-black">🗓️ ประวัติ & วันที่ลารายละเอียด (${selYear})</span>
+            <span class="text-[10px] font-bold opacity-85">${entries.length} รายการที่มีระบุวันที่</span>
+          </div>
+          ${entries.length ? `
+            <div class="p-3 grid grid-cols-1 md:grid-cols-2 gap-2">
+              ${entries.map(it => `
+                <button type="button" onclick="openLeaveEditor('${escapeHtml(it.member.id)}', ${it.monthIdx})" class="text-left flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-[#161824] border border-slate-200 dark:border-white/[0.08] hover:border-indigo-400/60 transition cursor-pointer">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-indigo-700 dark:text-indigo-200 text-[11px] font-black whitespace-nowrap shrink-0">${escapeHtml(it.dateLabel)}</span>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap text-xs font-extrabold text-slate-900 dark:text-white">
+                        <span>${it.member.avatar || '👤'} ${escapeHtml(it.member.name)}</span>
+                        ${it.badgesHtml}
+                      </div>
+                      ${it.note ? `<div class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">📝 ${escapeHtml(it.note)}</div>` : ''}
+                    </div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          ` : `<div class="py-6 text-center text-xs text-slate-400">ยังไม่มีรายการที่ระบุวันที่ใน ${selYear} (คลิกช่องเดือนด้านบนเพื่อเพิ่มวันที่ที่ลาได้เลย)</div>`}
+        </section>
+      `;
     }
 
     function renderMatrixTable(members) {
@@ -731,11 +863,16 @@
                         if (e.vac && (typeFilter === 'all' || typeFilter === 'vac')) {
                           chips.push(`<span class="chip-m c-vac" title="ลาพักร้อน ${fmtNum(e.vac)} วัน${e.note ? ' (' + escapeHtml(e.note) + ')' : ''}">${ICONS_SVG.vac}<span>${fmtNum(e.vac)}</span></span>`);
                         }
-                        const tip = e.note ? `หมายเหตุ: ${e.note} (คลิกเพื่อแก้ไข)` : `คลิกเพื่อลง/แก้ไขวันลาของ ${m.name} เดือน ${THAI_MONTHS[idx]}`;
+                        const datesTag = formatCompactDayTags(getCombinedMonthDates(selYear, m.id, idx));
+                        const tip = [
+                          datesTag ? `วันที่ลา: ${datesTag} ${THAI_MONTHS[idx]}` : '',
+                          e.note ? `หมายเหตุ: ${e.note}` : ''
+                        ].filter(Boolean).join(' · ') || `คลิกเพื่อลง/แก้ไขวันลาของ ${m.name} เดือน ${THAI_MONTHS[idx]}`;
                         return `
                           <td>
-                            <button type="button" onclick="openLeaveEditor('${escapeHtml(m.id)}', ${idx})" title="${escapeHtml(tip)}" class="m-cell-btn">
-                              ${chips.length ? chips.join('') : '<span class="text-slate-300 dark:text-slate-700 font-bold">·</span>'}
+                            <button type="button" onclick="openLeaveEditor('${escapeHtml(m.id)}', ${idx})" title="${escapeHtml(tip)}" class="m-cell-btn flex-col !gap-0.5">
+                              <span class="inline-flex items-center justify-center gap-1 flex-wrap">${chips.length ? chips.join('') : '<span class="text-slate-300 dark:text-slate-700 font-bold">·</span>'}</span>
+                              ${datesTag ? `<span class="px-1.5 py-[1px] rounded bg-indigo-500/15 border border-indigo-400/30 text-[8.5px] font-extrabold text-indigo-700 dark:text-indigo-300 leading-tight whitespace-nowrap">${escapeHtml(datesTag)}</span>` : ''}
                             </button>
                           </td>
                         `;
@@ -846,7 +983,43 @@
       document.getElementById('edSick').value = e.sick;
       document.getElementById('edVac').value = e.vac;
       document.getElementById('edNote').value = e.note;
+      edDates = [...(e.dates || [])];
+      const mm = String(mIdx + 1).padStart(2, '0');
+      const dPick = document.getElementById('edDatePick');
+      if (dPick) dPick.value = `${selYear}-${mm}-01`;
+      renderEdDates();
       updateEdVacHint();
+    }
+
+    function renderEdDates() {
+      const wrap = document.getElementById('edDatesWrap');
+      if (!wrap) return;
+      if (!edDates.length) {
+        wrap.innerHTML = '<span class="text-[11px] text-slate-400">ยังไม่ได้ระบุวันที่</span>';
+        return;
+      }
+      wrap.innerHTML = edDates.map((d, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-600/90 border border-indigo-400/50 text-white text-[11px] font-bold">
+          <span>${escapeHtml(formatThaiShortDate(d))}</span>
+          <button type="button" onclick="removeEdDate(${idx})" class="hover:text-rose-200 font-black cursor-pointer">✕</button>
+        </span>
+      `).join('');
+    }
+
+    function addEdDate() {
+      const inp = document.getElementById('edDatePick');
+      const val = inp ? String(inp.value || '').trim() : '';
+      if (!val) return;
+      if (!edDates.includes(val)) {
+        edDates.push(val);
+        edDates.sort();
+      }
+      renderEdDates();
+    }
+
+    function removeEdDate(idx) {
+      edDates.splice(idx, 1);
+      renderEdDates();
     }
 
     function updateEdVacHint() {
@@ -877,6 +1050,8 @@
       document.getElementById('edSick').value = 0;
       document.getElementById('edVac').value = 0;
       document.getElementById('edNote').value = '';
+      edDates = [];
+      renderEdDates();
       updateEdVacHint();
     }
 
@@ -905,7 +1080,7 @@
         const res = await fetch('/api/leave-table', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'save_cell', year: selYear, memberId, monthIdx, biz, sick, vac, note })
+          body: JSON.stringify({ action: 'save_cell', year: selYear, memberId, monthIdx, biz, sick, vac, note, dates: edDates })
         });
         const data = await res.json();
         if (!data.success) throw new Error(data.error || 'บันทึกไม่สำเร็จ');
