@@ -426,15 +426,18 @@
       </div>
 
       <form onsubmit="saveLeaveCell(event)" class="p-5 sm:p-7 space-y-4">
-        <!-- Member & Month Selector -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- Member + Auto-Detected Month Badge -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
           <div>
             <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">👤 ชื่อทีมงาน</label>
             <select id="edMember" onchange="syncEditorValues()" class="w-full px-3 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"></select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">📅 เดือน</label>
-            <select id="edMonth" onchange="syncEditorValues()" class="w-full px-3 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"></select>
+            <input type="hidden" id="edMonth" value="0" />
+            <div class="px-3.5 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/12 border border-indigo-200 dark:border-indigo-400/30 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">📅 เดือน (ตรวจจับอัตโนมัติ)</span>
+              <span id="edAutoMonthBadge" class="text-xs font-black text-indigo-900 dark:text-white">—</span>
+            </div>
           </div>
         </div>
 
@@ -475,7 +478,7 @@
         <div>
           <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">📅 วันที่ที่ลา (เพิ่มได้หลายวัน)</label>
           <div class="flex items-center gap-2 mb-2">
-            <input id="edDatePick" type="date" class="flex-1 h-10 px-3 text-xs sm:text-sm font-bold rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="edDatePick" type="date" onchange="onEdDatePickChange(this.value)" class="flex-1 h-10 px-3 text-xs sm:text-sm font-bold rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <button type="button" onclick="addEdDate()" class="h-10 px-3.5 rounded-xl btn-satin-indigo text-xs font-extrabold text-white shrink-0 cursor-pointer">+ เพิ่มวันที่</button>
           </div>
           <div id="edDatesWrap" class="flex flex-wrap gap-1.5 min-h-[28px]"></div>
@@ -959,12 +962,11 @@
       const members = leaveState.members || [];
       if (!members.length) return;
       const mSel = document.getElementById('edMember');
-      const moSel = document.getElementById('edMonth');
+      const moHidden = document.getElementById('edMonth');
       mSel.innerHTML = members.map(m => `<option value="${escapeHtml(m.id)}">${m.avatar || '👤'} ${escapeHtml(m.name)}</option>`).join('');
-      moSel.innerHTML = THAI_MONTHS_FULL.map((mn, i) => `<option value="${i}">${mn} ${selYear}</option>`).join('');
 
       mSel.value = memberId || members[0].id;
-      moSel.value = (monthIdx !== null && monthIdx !== undefined) ? String(monthIdx) : String(new Date().getMonth());
+      moHidden.value = (monthIdx !== null && monthIdx !== undefined) ? String(monthIdx) : String(new Date().getMonth());
 
       syncEditorValues();
       notifyParentModal(true);
@@ -973,12 +975,28 @@
       modal.classList.add('flex');
     }
 
-    function syncEditorValues() {
+    function onEdDatePickChange(val) {
+      if (!val || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return;
+      const [yStr, mStr] = val.split('-');
+      const nextMonthIdx = Math.max(0, Math.min(11, parseInt(mStr, 10) - 1));
+      const curMonthIdx = Number(document.getElementById('edMonth').value);
+      const yearChanged = (yStr !== selYear);
+      if (yearChanged) selYear = yStr;
+      if (nextMonthIdx !== curMonthIdx || yearChanged) {
+        document.getElementById('edMonth').value = String(nextMonthIdx);
+        syncEditorValues(val);
+      }
+    }
+
+    function syncEditorValues(keepPickVal) {
       const mid = document.getElementById('edMember').value;
       const mIdx = Number(document.getElementById('edMonth').value);
       const mem = (leaveState.members || []).find(m => m.id === mid);
       const e = getMemberMonthEntry(selYear, mid, mIdx);
+      const monthYearLabel = `${THAI_MONTHS_FULL[mIdx]} ${parseInt(selYear, 10) + 543}`;
       document.getElementById('edTitle').textContent = `${mem ? (mem.avatar || '👤') + ' ' + mem.name : ''} — ${THAI_MONTHS_FULL[mIdx]} ${selYear}`;
+      const badgeEl = document.getElementById('edAutoMonthBadge');
+      if (badgeEl) badgeEl.textContent = monthYearLabel;
       document.getElementById('edBiz').value = e.biz;
       document.getElementById('edSick').value = e.sick;
       document.getElementById('edVac').value = e.vac;
@@ -986,7 +1004,7 @@
       edDates = [...(e.dates || [])];
       const mm = String(mIdx + 1).padStart(2, '0');
       const dPick = document.getElementById('edDatePick');
-      if (dPick) dPick.value = `${selYear}-${mm}-01`;
+      if (dPick) dPick.value = (typeof keepPickVal === 'string' && keepPickVal) ? keepPickVal : `${selYear}-${mm}-01`;
       renderEdDates();
       updateEdVacHint();
     }
@@ -1010,6 +1028,7 @@
       const inp = document.getElementById('edDatePick');
       const val = inp ? String(inp.value || '').trim() : '';
       if (!val) return;
+      onEdDatePickChange(val);
       if (!edDates.includes(val)) {
         edDates.push(val);
         edDates.sort();
