@@ -2215,22 +2215,67 @@
       confirmDeleteRow(target);
     }
 
+    let _pendingSheetDelete = null;
+    function flushPendingSheetDelete() {
+      if (!_pendingSheetDelete) return;
+      const p = _pendingSheetDelete;
+      _pendingSheetDelete = null;
+      clearTimeout(p.timer);
+      const toastEl = document.getElementById('sheetUndoToast');
+      if (toastEl) toastEl.remove();
+      fetch('/api/sheet-ui', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({ action: 'delete_row', rowIndex: p.row.rowIndex })
+      }).catch(() => {});
+    }
+    window.addEventListener('pagehide', flushPendingSheetDelete);
+
+    function showSheetUndoToast(product, onUndo) {
+      const prev = document.getElementById('sheetUndoToast');
+      if (prev) prev.remove();
+      const el = document.createElement('div');
+      el.id = 'sheetUndoToast';
+      el.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-[110] bg-slate-900 text-white rounded-2xl shadow-2xl border border-white/15 overflow-hidden min-w-[280px] max-w-[92vw]';
+      el.innerHTML = `
+        <div class="px-4 py-2.5 flex items-center justify-between gap-3 text-xs font-bold">
+          <span class="truncate">🗑️ ลบ «${escapeHtml(product || 'งาน')}» แล้ว</span>
+          <button type="button" id="sheetUndoBtn" class="px-3 py-1 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-black shrink-0 cursor-pointer">↩️ ย้อนกลับ</button>
+        </div>
+        <div class="h-1 bg-white/10 w-full"><div id="sheetUndoBar" class="h-full bg-indigo-400 transition-all duration-[5000ms] ease-linear" style="width:100%"></div></div>
+      `;
+      document.body.appendChild(el);
+      requestAnimationFrame(() => {
+        const bar = document.getElementById('sheetUndoBar');
+        if (bar) bar.style.width = '0%';
+      });
+      document.getElementById('sheetUndoBtn').onclick = () => onUndo();
+    }
+
     async function confirmDeleteRow(rowIndex) {
-      const row = allRows.find(r => String(r.rowIndex) === String(rowIndex));
-      if (!row) return;
+      const idx = allRows.findIndex(r => String(r.rowIndex) === String(rowIndex));
+      if (idx === -1) return;
+      const row = allRows[idx];
       if (!confirm(`ต้องการลบ «${row.product}» ออกจาก Process Bar ใช่หรือไม่?`)) return;
-      allRows = allRows.filter(r => String(r.rowIndex) !== String(rowIndex));
+      flushPendingSheetDelete();
+      const snapshot = { ...row };
+      allRows.splice(idx, 1);
       renderAll();
-      try {
-        await fetch('/api/sheet-ui', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'delete_row', rowIndex: row.rowIndex })
-        });
-        showToast(`ลบ «${row.product}» เรียบร้อยแล้ว 🗑️`, 'info');
-      } catch (err) {
-        showToast('ลบไม่สำเร็จ: ' + err.message, 'error');
-      }
+
+      const timer = setTimeout(flushPendingSheetDelete, 5000);
+      _pendingSheetDelete = { row: snapshot, idx, timer };
+      showSheetUndoToast(snapshot.product, () => {
+        if (!_pendingSheetDelete) return;
+        const p = _pendingSheetDelete;
+        _pendingSheetDelete = null;
+        clearTimeout(p.timer);
+        const toastEl = document.getElementById('sheetUndoToast');
+        if (toastEl) toastEl.remove();
+        allRows.splice(Math.min(p.idx, allRows.length), 0, p.row);
+        renderAll();
+        showToast(`กู้คืน «${p.row.product}» เรียบร้อยแล้ว ✅`, 'success');
+      });
     }
 
     // Theme Toggle

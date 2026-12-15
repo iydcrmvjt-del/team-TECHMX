@@ -2065,22 +2065,67 @@
       closeModal();
     }
 
+    let _pendingLinksDelete = null;
+    function flushPendingLinksDelete() {
+      if (!_pendingLinksDelete) return;
+      const p = _pendingLinksDelete;
+      _pendingLinksDelete = null;
+      clearTimeout(p.timer);
+      const toastEl = document.getElementById('linksUndoToast');
+      if (toastEl) toastEl.remove();
+      fetch(p.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({ action: 'delete_item', id: p.item.id })
+      }).catch(() => {});
+    }
+    window.addEventListener('pagehide', flushPendingLinksDelete);
+
+    function showLinksUndoToast(title, onUndo) {
+      const prev = document.getElementById('linksUndoToast');
+      if (prev) prev.remove();
+      const el = document.createElement('div');
+      el.id = 'linksUndoToast';
+      el.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-[110] bg-slate-900 text-white rounded-2xl shadow-2xl border border-white/15 overflow-hidden min-w-[280px] max-w-[92vw]';
+      el.innerHTML = `
+        <div class="px-4 py-2.5 flex items-center justify-between gap-3 text-xs font-bold">
+          <span class="truncate">🗑️ ลบ "${escapeHtml(title || 'รายการ')}" แล้ว</span>
+          <button type="button" id="linksUndoBtn" class="px-3 py-1 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-black shrink-0 cursor-pointer">↩️ ย้อนกลับ</button>
+        </div>
+        <div class="h-1 bg-white/10 w-full"><div id="linksUndoBar" class="h-full bg-indigo-400 transition-all duration-[5000ms] ease-linear" style="width:100%"></div></div>
+      `;
+      document.body.appendChild(el);
+      requestAnimationFrame(() => {
+        const bar = document.getElementById('linksUndoBar');
+        if (bar) bar.style.width = '0%';
+      });
+      document.getElementById('linksUndoBtn').onclick = () => onUndo();
+    }
+
     async function deleteById(id) {
-      try {
-        const res = await fetch('/api/client-links', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'delete_item', id })
-        });
-        const data = await res.json();
-        if (!data.success) throw new Error(data.error || 'ลบไม่สำเร็จ');
-        allItems = allItems.filter(x => x.id !== id);
+      const idx = allItems.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      flushPendingLinksDelete();
+      const snapshot = { ...allItems[idx] };
+      allItems.splice(idx, 1);
+      populateFilterOptions();
+      renderList();
+
+      const timer = setTimeout(flushPendingLinksDelete, 5000);
+      _pendingLinksDelete = { endpoint: '/api/client-links', item: snapshot, idx, timer };
+      showLinksUndoToast(snapshot.title, () => {
+        if (!_pendingLinksDelete) return;
+        const p = _pendingLinksDelete;
+        _pendingLinksDelete = null;
+        clearTimeout(p.timer);
+        const toastEl = document.getElementById('linksUndoToast');
+        if (toastEl) toastEl.remove();
+        allItems.splice(Math.min(p.idx, allItems.length), 0, p.item);
         populateFilterOptions();
         renderList();
-        showToast('🗑️ ลบรายการเรียบร้อยแล้ว');
-      } catch (err) {
-        showToast('⚠️ ' + err.message, true);
-      }
+        showToast('✅ กู้คืนรายการเรียบร้อยแล้ว!');
+      });
     }
 
     /* ================= SOCIAL LINK PREVIEW POPOVER ================= */
@@ -3357,25 +3402,31 @@
     }
 
     async function deleteAisItem(id) {
-      const it = aisItems.find(x => String(x.id) === String(id));
-      if (!it) return;
+      const idx = aisItems.findIndex(x => String(x.id) === String(id));
+      if (idx === -1) return;
+      const it = aisItems[idx];
       if (!confirm(`ลบรายการ "${it.title}" ออกจาก AIS Project ใช่ไหมครับ?`)) return;
-      try {
-        const res = await fetch('/api/ais-project', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'delete_item', id })
-        });
-        const data = await res.json();
-        if (!data.success) throw new Error(data.error || 'ลบไม่สำเร็จ');
-        aisItems = Array.isArray(data.items) ? data.items : aisItems.filter(x => String(x.id) !== String(id));
-        const tabAisCnt = document.getElementById('tabAisCount');
+      flushPendingLinksDelete();
+      const snapshot = { ...it };
+      aisItems.splice(idx, 1);
+      const tabAisCnt = document.getElementById('tabAisCount');
+      if (tabAisCnt) tabAisCnt.textContent = `${aisItems.length} งาน`;
+      renderAisView();
+
+      const timer = setTimeout(flushPendingLinksDelete, 5000);
+      _pendingLinksDelete = { endpoint: '/api/ais-project', item: snapshot, idx, timer };
+      showLinksUndoToast(snapshot.title, () => {
+        if (!_pendingLinksDelete) return;
+        const p = _pendingLinksDelete;
+        _pendingLinksDelete = null;
+        clearTimeout(p.timer);
+        const toastEl = document.getElementById('linksUndoToast');
+        if (toastEl) toastEl.remove();
+        aisItems.splice(Math.min(p.idx, aisItems.length), 0, p.item);
         if (tabAisCnt) tabAisCnt.textContent = `${aisItems.length} งาน`;
         renderAisView();
-        showToast('🗑️ ลบรายการเรียบร้อยแล้ว');
-      } catch (err) {
-        showToast('ลบไม่สำเร็จ: ' + err.message, true);
-      }
+        showToast('✅ กู้คืนรายการเรียบร้อยแล้ว!');
+      });
     }
 
     async function deleteAisItemFromModal() {
