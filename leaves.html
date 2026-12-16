@@ -490,6 +490,12 @@
           <input id="edNote" type="text" placeholder="เช่น ลากิจช่วงบ่าย, มีใบรับรองแพทย์..." class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500" />
         </div>
 
+        <!-- Admin Passcode Required to Save -->
+        <div>
+          <label class="block text-xs font-bold text-rose-600 dark:text-rose-400 mb-1.5">🔐 รหัสผ่านผู้ดูแล (สำหรับบันทึกข้อมูล) *</label>
+          <input id="edPasscode" type="password" required autocomplete="off" placeholder="ใส่รหัสผ่านเพื่อบันทึกวันลา..." class="w-full px-3.5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-rose-50/60 dark:bg-[#090a10] border border-rose-300 dark:border-rose-500/40 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+
         <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-white/[0.08] pb-[env(safe-area-inset-bottom,0px)]">
           <button type="button" onclick="clearEdMonth()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 hover:text-rose-500 cursor-pointer">ล้างเดือนนี้</button>
           <div class="flex items-center gap-2.5">
@@ -641,22 +647,14 @@
 
     async function loadLeaveTable(showMsg) {
       try {
-        const [res, calRes] = await Promise.all([
-          fetch('/api/leave-table?t=' + Date.now(), { cache: 'no-store' }),
-          fetch('/api/leaves?t=' + Date.now(), { cache: 'no-store' }).catch(() => null)
-        ]);
+        const res = await fetch('/api/leave-table?t=' + Date.now(), { cache: 'no-store' });
         const data = await res.json();
         if (!data.success) throw new Error(data.error || 'โหลดข้อมูลไม่สำเร็จ');
         leaveState = {
           members: Array.isArray(data.members) ? data.members : [],
           years: (data.years && typeof data.years === 'object') ? data.years : {}
         };
-        if (calRes && calRes.ok) {
-          try {
-            const calJson = await calRes.json();
-            if (calJson && Array.isArray(calJson.leaves)) calendarLeaves = calJson.leaves;
-          } catch (e) {}
-        }
+        calendarLeaves = [];
         document.getElementById('loadingState').classList.add('hidden');
         document.getElementById('contentWrap').classList.remove('hidden');
         renderAll();
@@ -967,6 +965,8 @@
 
       mSel.value = memberId || members[0].id;
       moHidden.value = (monthIdx !== null && monthIdx !== undefined) ? String(monthIdx) : String(new Date().getMonth());
+      const passEl = document.getElementById('edPasscode');
+      if (passEl) passEl.value = '';
 
       syncEditorValues();
       notifyParentModal(true);
@@ -1089,6 +1089,11 @@
       const sick = Math.max(0, Number(document.getElementById('edSick').value) || 0);
       const vac = Math.max(0, Number(document.getElementById('edVac').value) || 0);
       const note = document.getElementById('edNote').value.trim();
+      const passcode = (document.getElementById('edPasscode') ? document.getElementById('edPasscode').value : '').trim();
+      if (!passcode) {
+        showToast('🔐 กรุณาใส่รหัสผ่านก่อนบันทึก', true);
+        return;
+      }
 
       const btn = document.getElementById('btnSaveCell');
       const old = btn.textContent;
@@ -1099,7 +1104,7 @@
         const res = await fetch('/api/leave-table', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'save_cell', year: selYear, memberId, monthIdx, biz, sick, vac, note, dates: edDates })
+          body: JSON.stringify({ action: 'save_cell', year: selYear, memberId, monthIdx, biz, sick, vac, note, dates: edDates, passcode })
         });
         const data = await res.json();
         if (!data.success) throw new Error(data.error || 'บันทึกไม่สำเร็จ');

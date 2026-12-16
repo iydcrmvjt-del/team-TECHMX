@@ -6327,6 +6327,8 @@
       };
 
       const syncCalendarLeaveToTable = async (lv, sign) => {
+        // Calendar leaves only notify Lark and no longer sync into the Leave Table (/leaves)
+        return;
         if (!lv || !lv.userId || !lv.startDate || !lv.endDate) return;
         const fieldMap = { vacation: 'vac', sick: 'sick', personal: 'biz', half: 'biz' };
         const field = fieldMap[lv.type];
