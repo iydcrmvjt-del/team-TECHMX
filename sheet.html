@@ -532,7 +532,7 @@
   <!-- 3. Smart Spreadsheet Pro Table Area -->
   <main id="sheetMain" class="flex-1 md:min-h-0 md:flex md:flex-col max-w-[1720px] w-full mx-auto px-1.5 sm:px-4 py-1.5 sm:py-2.5">
     <div class="bg-white dark:bg-[#111218] rounded-xl md:rounded-2xl border border-slate-200 dark:border-white/[0.09] shadow-sm dark:shadow-[0_14px_36px_-14px_rgba(0,0,0,0.8)] overflow-hidden md:max-h-full md:flex md:flex-col">
-      <div id="tableScrollWrap" class="overflow-x-auto custom-scroll max-h-[calc(100vh-58px)] md:max-h-none md:min-h-0 md:flex-1 overflow-y-auto">
+      <div id="tableScrollWrap" class="overflow-x-auto custom-scroll max-h-[calc(100vh-58px)] md:max-h-none md:min-h-0 overflow-y-auto">
         <table class="sp-table text-[11px]">
           <thead id="sheetThead" class="sticky top-0 z-30"></thead>
           <tbody id="sheetTbody">
@@ -541,14 +541,6 @@
             </tr>
           </tbody>
         </table>
-      </div>
-      <!-- Synced Sticky Bottom Horizontal Scrollbar -->
-      <div id="stickyHScrollWrap" class="hidden shrink-0 border-t border-slate-200 dark:border-white/[0.08] bg-slate-100/95 dark:bg-[#0e1018]/95 px-2.5 py-1.5 flex items-center gap-2">
-        <span class="text-[10px] font-extrabold text-indigo-600 dark:text-emerald-400 whitespace-nowrap select-none">◀ เลื่อนซ้าย-ขวา</span>
-        <div id="stickyHScrollBar" class="flex-1 overflow-x-auto custom-scroll h-3.5 rounded-full bg-slate-200/80 dark:bg-slate-800/90 border border-slate-300/60 dark:border-white/10">
-          <div id="stickyHScrollSpacer" class="h-1 pointer-events-none"></div>
-        </div>
-        <span class="text-[10px] font-extrabold text-indigo-600 dark:text-emerald-400 whitespace-nowrap select-none">▶</span>
       </div>
     </div>
   </main>
@@ -2646,47 +2638,6 @@
       const isDark = document.documentElement.classList.contains('dark');
       document.getElementById('btnTheme').textContent = isDark ? '🌙' : '☀️';
       applySavedProdColWidth();
-      // 2-way synced sticky bottom horizontal scrollbar
-      const tblWrap = document.getElementById('tableScrollWrap');
-      const hWrap = document.getElementById('stickyHScrollWrap');
-      const hBar = document.getElementById('stickyHScrollBar');
-      const hSpacer = document.getElementById('stickyHScrollSpacer');
-      if (tblWrap && hWrap && hBar && hSpacer) {
-        let syncing = false;
-        const syncMetrics = () => {
-          const sw = tblWrap.scrollWidth;
-          const cw = tblWrap.clientWidth;
-          if (sw > cw + 2) {
-            hWrap.classList.remove('hidden');
-            hSpacer.style.width = sw + 'px';
-            if (Math.abs(hBar.scrollLeft - tblWrap.scrollLeft) > 1) {
-              hBar.scrollLeft = tblWrap.scrollLeft;
-            }
-          } else {
-            hWrap.classList.add('hidden');
-          }
-        };
-        tblWrap.addEventListener('scroll', () => {
-          if (syncing) return;
-          syncing = true;
-          hBar.scrollLeft = tblWrap.scrollLeft;
-          requestAnimationFrame(() => { syncing = false; });
-        });
-        hBar.addEventListener('scroll', () => {
-          if (syncing) return;
-          syncing = true;
-          tblWrap.scrollLeft = hBar.scrollLeft;
-          requestAnimationFrame(() => { syncing = false; });
-        });
-        if (typeof ResizeObserver !== 'undefined') {
-          const ro = new ResizeObserver(syncMetrics);
-          ro.observe(tblWrap);
-          const tbodyEl = document.getElementById('sheetTbody');
-          if (tbodyEl) ro.observe(tbodyEl);
-        }
-        window.addEventListener('resize', syncMetrics);
-        setTimeout(syncMetrics, 150);
-      }
       loadSheetData(false);
     })();
   </script>
