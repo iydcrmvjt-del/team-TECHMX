@@ -431,20 +431,31 @@
         <input type="hidden" id="edSick" value="0" />
         <input type="hidden" id="edVac" value="0" />
 
-        <!-- STEP 1: Passcode Unlock -->
-        <div id="edStep1" class="space-y-4 py-2">
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/10 text-xs text-slate-600 dark:text-slate-300 text-center leading-relaxed">
-            กรุณากรอกรหัสผ่านผู้ดูแล<br>เพื่อเข้าสู่หน้าเลือกประเภทการลาและวันที่
+        <!-- STEP 1: 4-Digit PIN Keypad Unlock -->
+        <div id="edStep1" class="space-y-4 py-2 flex flex-col items-center">
+          <input type="hidden" id="edPasscode" value="" />
+          <div class="flex items-center justify-center gap-3.5 py-2">
+            <span class="ed-pin-dot w-4 h-4 rounded-full border-2 border-rose-400/60 bg-slate-100 dark:bg-[#090a10] transition-all"></span>
+            <span class="ed-pin-dot w-4 h-4 rounded-full border-2 border-rose-400/60 bg-slate-100 dark:bg-[#090a10] transition-all"></span>
+            <span class="ed-pin-dot w-4 h-4 rounded-full border-2 border-rose-400/60 bg-slate-100 dark:bg-[#090a10] transition-all"></span>
+            <span class="ed-pin-dot w-4 h-4 rounded-full border-2 border-rose-400/60 bg-slate-100 dark:bg-[#090a10] transition-all"></span>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">🔑 รหัสผ่าน *</label>
-            <input id="edPasscode" type="password" inputmode="numeric" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyLeavePasscode();}" placeholder="ใส่รหัสผ่าน..." class="w-full h-12 px-4 text-center text-xl tracking-[0.45em] font-black rounded-xl bg-slate-50 dark:bg-[#090a10] border-2 border-rose-400/60 text-slate-900 dark:text-white placeholder:text-xs placeholder:tracking-normal placeholder:font-semibold focus:outline-none focus:ring-2 focus:ring-rose-500" />
-            <div id="edPinErr" class="hidden mt-1.5 text-xs font-bold text-rose-500 text-center"></div>
+          <div id="edPinErr" class="hidden text-xs font-bold text-rose-500 text-center"></div>
+          <div class="grid grid-cols-3 gap-2.5 w-full max-w-[270px]">
+            <button type="button" onclick="tapPinKey('1')" class="h-13 py-3 rounded-2xl bg-slate-100 dark:bg-[#191b28] hover:bg-rose-500 hover:text-white active:scale-95 border border-slate-200 dark:border-white/10 text-lg font-black text-slate-800 dark:text-white transition cursor-pointer shadow-xs">1</button>
+            <button type="button" onclick="tapPinKey('2')" class="h-13 py-3 rounded-2xl bg-slate-100 dark:bg-[#191b28] hover:bg-rose-500 hover:text-white active:scale-95 border border-slate-200 dark:border-white/10 text-lg font-black text-slate-800 dark:text-white transition cursor-pointer shadow-xs">2</button>
+            <button type="button" onclick="tapPinKey('3')" class="h-13 py-3 rounded-2xl bg-slate-100 dark:bg-[#191b28] hover:bg-rose-500 hover:text-white active:scale-95 border border-slate-200 dark:border-white/10 text-lg font-black text-slate-800 dark:text-white transition cursor-pointer shadow-xs">3</button>
+            <button type="button" onclick="tapPinKey('4')" class="h-13 py-3 rounded-2xl bg-slate-100 dark:bg-[#191b28] hover:bg-rose-500 hover:text-white active:scale-95 border border-slate-200 dark:border-white/10 text-lg font-black text-slate-800 dark:text-white transition cursor-pointer shadow-xs">4</button>
+            <button type="button" onclick="tapPinKey('5')" class="h-13 py-3 rounded-2xl bg-slate-100 dark:bg-[#191b28] hover:bg-rose-500 hover:text-white active:scale-95 border border-slate-200 dark:border-white/10 text-lg font-black text-slate-800 dark:text-white transition cursor-pointer shadow-xs">5</button>
+            <button type="button" onclick="tapPinKey('6')" class="h-13 py-3 rounded-2xl bg-slate-100 dark:bg-[#191b28] hover:bg-rose-500 hover:text-white active:scale-95 border border-slate-200 dark:border-white/10 text-lg font-black text-slate-800 dark:text-white transition cursor-pointer shadow-xs">6</button>
+            <button type="button" onclick="tapPinKey('7')" class="h-13 py-3 rounded-2xl bg-slate-100 dark:bg-[#191b28] hover:bg-rose-500 hover:text-white active:scale-95 border border-slate-200 dark:border-white/10 text-lg font-black text-slate-800 dark:text-white transition cursor-pointer shadow-xs">7</button>
+            <button type="button" onclick="tapPinKey('8')" class="h-13 py-3 rounded-2xl bg-slate-100 dark:bg-[#191b28] hover:bg-rose-500 hover:text-white active:scale-95 border border-slate-200 dark:border-white/10 text-lg font-black text-slate-800 dark:text-white transition cursor-pointer shadow-xs">8</button>
+            <button type="button" onclick="tapPinKey('9')" class="h-13 py-3 rounded-2xl bg-slate-100 dark:bg-[#191b28] hover:bg-rose-500 hover:text-white active:scale-95 border border-slate-200 dark:border-white/10 text-lg font-black text-slate-800 dark:text-white transition cursor-pointer shadow-xs">9</button>
+            <button type="button" onclick="clearPin()" class="h-13 py-3 rounded-2xl bg-slate-50 dark:bg-[#0d0e15] hover:bg-slate-200 dark:hover:bg-[#1d1f2e] active:scale-95 border border-slate-200 dark:border-white/10 text-xs font-extrabold text-slate-500 dark:text-slate-400 transition cursor-pointer">ล้าง</button>
+            <button type="button" onclick="tapPinKey('0')" class="h-13 py-3 rounded-2xl bg-slate-100 dark:bg-[#191b28] hover:bg-rose-500 hover:text-white active:scale-95 border border-slate-200 dark:border-white/10 text-lg font-black text-slate-800 dark:text-white transition cursor-pointer shadow-xs">0</button>
+            <button type="button" onclick="backspacePin()" class="h-13 py-3 rounded-2xl bg-slate-50 dark:bg-[#0d0e15] hover:bg-slate-200 dark:hover:bg-[#1d1f2e] active:scale-95 border border-slate-200 dark:border-white/10 text-sm font-extrabold text-slate-500 dark:text-slate-400 transition cursor-pointer">⌫</button>
           </div>
-          <div class="flex items-center justify-end gap-2 pt-2">
-            <button type="button" onclick="closeLeaveEditor()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-200/80 dark:bg-[#171822] text-slate-700 dark:text-slate-300 cursor-pointer">ยกเลิก</button>
-            <button type="button" id="edBtnUnlock" onclick="verifyLeavePasscode()" class="btn-satin-rose px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black text-white cursor-pointer">🔓 ปลดล็อก & ไปต่อ →</button>
-          </div>
+          <div id="edPinHint" class="text-[11px] font-semibold text-slate-400 text-center">กดครบ 4 หลัก ระบบจะปลดล็อกให้อัตโนมัติ</div>
         </div>
 
         <!-- STEP 2: Choose Member + Leave Type + Full/Half Day -->
@@ -979,8 +990,8 @@
       const sEl = document.getElementById('edSub');
       if (step === 1) {
         if (tEl) tEl.textContent = '🔐 ใส่รหัสเพื่อลงวันลา';
-        if (sEl) sEl.textContent = 'ขั้นที่ 1/3 · ยืนยันสิทธิ์ผู้ดูแล';
-        setTimeout(() => { const p = document.getElementById('edPasscode'); if (p) p.focus(); }, 60);
+        if (sEl) sEl.textContent = 'ขั้นที่ 1/3 · กดรหัสผ่าน 4 หลัก';
+        renderPinDots();
       } else if (step === 2) {
         if (tEl) tEl.textContent = '🏷️ เลือกคน & ประเภทการลา';
         if (sEl) sEl.textContent = 'ขั้นที่ 2/3 · เลือกว่าจะลาอะไรก่อนลงวันที่';
@@ -991,19 +1002,51 @@
       }
     }
 
+    let _pinVerifying = false;
+    function renderPinDots() {
+      const code = (document.getElementById('edPasscode') ? document.getElementById('edPasscode').value : '') || '';
+      document.querySelectorAll('.ed-pin-dot').forEach((d, idx) => {
+        const on = idx < code.length;
+        d.className = 'ed-pin-dot w-4 h-4 rounded-full border-2 transition-all ' + (on
+          ? 'bg-rose-500 border-rose-300 shadow-[0_0_12px_rgba(244,63,94,0.7)] scale-110'
+          : 'border-rose-400/60 bg-slate-100 dark:bg-[#090a10]');
+      });
+    }
+    function tapPinKey(digit) {
+      if (_pinVerifying) return;
+      const inp = document.getElementById('edPasscode');
+      const errEl = document.getElementById('edPinErr');
+      if (errEl) errEl.classList.add('hidden');
+      if (!inp || inp.value.length >= 4) return;
+      inp.value += String(digit);
+      renderPinDots();
+      if (inp.value.length === 4) verifyLeavePasscode();
+    }
+    function backspacePin() {
+      if (_pinVerifying) return;
+      const inp = document.getElementById('edPasscode');
+      if (!inp || !inp.value.length) return;
+      inp.value = inp.value.slice(0, -1);
+      renderPinDots();
+    }
+    function clearPin() {
+      if (_pinVerifying) return;
+      const inp = document.getElementById('edPasscode');
+      const errEl = document.getElementById('edPinErr');
+      if (inp) inp.value = '';
+      if (errEl) errEl.classList.add('hidden');
+      renderPinDots();
+    }
+
     async function verifyLeavePasscode() {
       const inp = document.getElementById('edPasscode');
       const errEl = document.getElementById('edPinErr');
-      const btn = document.getElementById('edBtnUnlock');
+      const hintEl = document.getElementById('edPinHint');
       const code = (inp ? inp.value : '').trim();
-      if (!code) {
-        if (errEl) { errEl.textContent = 'กรุณากรอกรหัสผ่าน'; errEl.classList.remove('hidden'); }
-        return;
-      }
+      if (code.length < 4) return;
       if (errEl) errEl.classList.add('hidden');
-      const old = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = '⏳ กำลังตรวจสอบ...';
+      _pinVerifying = true;
+      if (hintEl) hintEl.textContent = '⏳ กำลังตรวจสอบรหัส...';
       try {
         const res = await fetch('/api/leave-table', {
           method: 'POST',
@@ -1016,9 +1059,11 @@
         goEdStep(2);
       } catch (err) {
         if (errEl) { errEl.textContent = '❌ ' + err.message; errEl.classList.remove('hidden'); }
+        if (inp) inp.value = '';
+        renderPinDots();
       } finally {
-        btn.disabled = false;
-        btn.textContent = old;
+        _pinVerifying = false;
+        if (hintEl) hintEl.textContent = 'กดครบ 4 หลัก ระบบจะปลดล็อกให้อัตโนมัติ';
       }
     }
 
@@ -1266,7 +1311,13 @@
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeLeaveEditor();
+      if (e.key === 'Escape') { closeLeaveEditor(); return; }
+      const modal = document.getElementById('leaveCellModal');
+      const step1 = document.getElementById('edStep1');
+      if (modal && !modal.classList.contains('hidden') && step1 && !step1.classList.contains('hidden')) {
+        if (/^[0-9]$/.test(e.key)) { e.preventDefault(); tapPinKey(e.key); }
+        else if (e.key === 'Backspace') { e.preventDefault(); backspacePin(); }
+      }
     });
 
     window.addEventListener('message', (ev) => {
