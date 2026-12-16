@@ -2617,6 +2617,13 @@
         loadSheetData(false);
       } else if (e.data && e.data.type === 'taskflow_open_add_row') {
         openRowModal(null);
+      } else if (e.data && e.data.type === 'taskflow_pb_hscroll_set') {
+        const tblWrap = document.getElementById('tableScrollWrap');
+        if (tblWrap && typeof e.data.scrollLeft === 'number') {
+          window.__pbSyncingFromParent = true;
+          tblWrap.scrollLeft = e.data.scrollLeft;
+          requestAnimationFrame(() => { window.__pbSyncingFromParent = false; });
+        }
       }
     });
     window.addEventListener('storage', (e) => {
@@ -2633,7 +2640,31 @@
         const themeBtn = document.getElementById('btnTheme');
         if (themeBtn) themeBtn.classList.add('hidden');
         const scrollWrap = document.getElementById('tableScrollWrap');
-        if (scrollWrap) scrollWrap.style.maxHeight = isMobileViewport() ? 'calc(100vh - 58px)' : '';
+        if (scrollWrap) {
+          scrollWrap.style.maxHeight = isMobileViewport() ? 'calc(100vh - 58px)' : '';
+          let hRaf = 0;
+          const postHScrollMetrics = () => {
+            if (hRaf) cancelAnimationFrame(hRaf);
+            hRaf = requestAnimationFrame(() => {
+              if (window.__pbSyncingFromParent) return;
+              window.parent.postMessage({
+                type: 'taskflow_pb_hscroll_metrics',
+                scrollWidth: scrollWrap.scrollWidth,
+                clientWidth: scrollWrap.clientWidth,
+                scrollLeft: scrollWrap.scrollLeft
+              }, '*');
+            });
+          };
+          scrollWrap.addEventListener('scroll', postHScrollMetrics, { passive: true });
+          if (typeof ResizeObserver !== 'undefined') {
+            const hRo = new ResizeObserver(postHScrollMetrics);
+            hRo.observe(scrollWrap);
+            const tbodyEl = document.getElementById('sheetTbody');
+            if (tbodyEl) hRo.observe(tbodyEl);
+          }
+          window.addEventListener('resize', postHScrollMetrics);
+          setTimeout(postHScrollMetrics, 180);
+        }
       }
       const isDark = document.documentElement.classList.contains('dark');
       document.getElementById('btnTheme').textContent = isDark ? '🌙' : '☀️';
