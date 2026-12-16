@@ -925,7 +925,7 @@
       }
       /* Hide floating bottom dock whenever any modal or fullscreen iframe modal is open */
       body.overflow-hidden #mobileBottomNav,
-      body:has(#taskModal:not(.hidden), #leaveModal:not(.hidden), #taskDetailModal:not(.hidden), #larkSettingsModal:not(.hidden), #larkPreviewModal:not(.hidden), #mobileToolsModal:not(.hidden), #mobileCalFilterModal:not(.hidden)) #mobileBottomNav {
+      body:has(#taskModal:not(.hidden), #taskDatePickerModal:not(.hidden), #leaveModal:not(.hidden), #taskDetailModal:not(.hidden), #larkSettingsModal:not(.hidden), #larkPreviewModal:not(.hidden), #mobileToolsModal:not(.hidden), #mobileCalFilterModal:not(.hidden)) #mobileBottomNav {
         display: none !important;
       }
       #taskModal, #leaveModal, #taskDetailModal {
@@ -933,7 +933,12 @@
         padding: calc(env(safe-area-inset-top, 0px) + 12px) 10px calc(env(safe-area-inset-bottom, 0px) + 12px) !important;
         align-items: center !important;
       }
-      #taskModal > div, #leaveModal > div, #taskDetailModal > div {
+      #taskDatePickerModal {
+        z-index: 120 !important;
+        padding: calc(env(safe-area-inset-top, 0px) + 12px) 10px calc(env(safe-area-inset-bottom, 0px) + 12px) !important;
+        align-items: center !important;
+      }
+      #taskModal > div, #taskDatePickerModal > div, #leaveModal > div, #taskDetailModal > div {
         border-radius: 20px !important;
         max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px) !important;
       }
@@ -1653,7 +1658,7 @@
   </div>
 
   <!-- Visual Calendar Date Picker Modal (with colored task bars & selected-day task list) -->
-  <div id="taskDatePickerModal" class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/70 backdrop-blur-xs hidden transition-opacity duration-200">
+  <div id="taskDatePickerModal" class="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/70 backdrop-blur-xs hidden transition-opacity duration-200">
     <div class="mobile-bottom-sheet bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl max-w-2xl w-full flex flex-col max-h-[90dvh] sm:max-h-[90vh] shadow-2xl border-t border-x sm:border border-indigo-300/60 dark:border-indigo-500/40 overflow-hidden">
       <!-- Mobile Pull Pill -->
       <div class="sm:hidden w-full pt-2.5 pb-1 flex justify-center shrink-0">
