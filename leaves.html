@@ -502,16 +502,25 @@
             <span id="edAutoMonthBadge" class="text-xs font-black text-indigo-950 dark:text-white">—</span>
           </div>
 
-          <div>
-            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">📅 เลือกวันที่ที่จะลา (เพิ่มได้หลายวัน)</label>
-            <div class="flex items-center gap-2 mb-2">
-              <input id="edDatePick" type="date" onchange="onEdDatePickChange(this.value)" class="flex-1 h-10 px-3 text-xs sm:text-sm font-bold rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <button type="button" onclick="addEdDate()" class="h-10 px-3.5 rounded-xl btn-satin-indigo text-xs font-extrabold text-white shrink-0 cursor-pointer">+ เพิ่มวันที่</button>
+          <div class="rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/10 p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" onclick="shiftEdCalMonth(-1)" class="w-8 h-8 rounded-lg bg-slate-200/80 dark:bg-[#171822] hover:bg-indigo-500 hover:text-white text-xs font-black flex items-center justify-center cursor-pointer transition">◀</button>
+              <div id="edCalMonthTitle" class="text-xs sm:text-sm font-black text-slate-900 dark:text-white">—</div>
+              <button type="button" onclick="shiftEdCalMonth(1)" class="w-8 h-8 rounded-lg bg-slate-200/80 dark:bg-[#171822] hover:bg-indigo-500 hover:text-white text-xs font-black flex items-center justify-center cursor-pointer transition">▶</button>
             </div>
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div id="edDatesWrap" class="flex flex-wrap gap-1.5 min-h-[28px]"></div>
-              <span id="edCalcDaysBadge" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400"></span>
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-extrabold text-slate-400">
+              <span class="text-rose-500">อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span class="text-rose-500">ส</span>
             </div>
+            <div id="edCalGrid" class="grid grid-cols-7 gap-1"></div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" onclick="quickPickEdDay(0)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#171822] hover:bg-indigo-500 hover:text-white border border-slate-200 dark:border-white/10 text-[11px] font-extrabold cursor-pointer transition">⚡ วันนี้</button>
+              <button type="button" onclick="quickPickEdDay(1)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#171822] hover:bg-indigo-500 hover:text-white border border-slate-200 dark:border-white/10 text-[11px] font-extrabold cursor-pointer transition">⏭️ พรุ่งนี้</button>
+              <button type="button" onclick="clearEdPickedDates()" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-500 hover:text-white border border-rose-200 dark:border-rose-400/25 text-[11px] font-extrabold text-rose-600 dark:text-rose-300 cursor-pointer transition">🗑️ ล้างวันที่เลือก</button>
+            </div>
+            <span id="edCalcDaysBadge" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400"></span>
           </div>
 
           <div>
@@ -997,7 +1006,8 @@
         if (sEl) sEl.textContent = 'ขั้นที่ 2/3 · เลือกว่าจะลาอะไรก่อนลงวันที่';
       } else {
         if (tEl) tEl.textContent = '📅 เลือกวันที่ที่จะลา';
-        if (sEl) sEl.textContent = 'ขั้นที่ 3/3 · ตรวจจับเดือน & นับวันให้อัตโนมัติ';
+        if (sEl) sEl.textContent = 'ขั้นที่ 3/3 · แตะที่วันที่เพื่อเลือก/ยกเลิกได้เลย';
+        renderEdCalGrid();
         updateStep3Summary();
       }
     }
@@ -1096,9 +1106,11 @@
       const sumEl = document.getElementById('edStep3Summary');
       if (sumEl) sumEl.textContent = `${mem ? (mem.avatar || '👤') + ' ' + mem.name : ''} · ${typeNames[edLeaveType] || ''}`;
       const calcEl = document.getElementById('edCalcDaysBadge');
-      if (calcEl) {
-        const cnt = edDates.length ? (edDates.length * edPerDay) : edPerDay;
-        calcEl.textContent = `รวม ${fmtNum(cnt)} วัน`;
+      const saveBtn = document.getElementById('btnSaveCell');
+      const cnt = edDates.length ? (edDates.length * edPerDay) : 0;
+      if (calcEl) calcEl.textContent = edDates.length ? `เลือกแล้ว ${fmtNum(cnt)} วัน` : 'ยังไม่ได้เลือกวัน';
+      if (saveBtn && !saveBtn.disabled) {
+        saveBtn.textContent = edDates.length ? `💾 บันทึกวันลา (${fmtNum(cnt)} วัน)` : '💾 บันทึกวันลา';
       }
     }
 
@@ -1126,26 +1138,87 @@
       modal.classList.add('flex');
     }
 
-    function onEdDatePickChange(val) {
-      if (!val || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return;
-      const [yStr, mStr] = val.split('-');
-      const nextMonthIdx = Math.max(0, Math.min(11, parseInt(mStr, 10) - 1));
-      const curMonthIdx = Number(document.getElementById('edMonth').value);
-      const yearChanged = (yStr !== selYear);
-      if (yearChanged) selYear = yStr;
-      if (nextMonthIdx !== curMonthIdx || yearChanged) {
-        document.getElementById('edMonth').value = String(nextMonthIdx);
-        syncEditorValues(val);
-      }
+    function shiftEdCalMonth(delta) {
+      let y = parseInt(selYear, 10) || new Date().getFullYear();
+      let m = Number(document.getElementById('edMonth').value) + delta;
+      if (m < 0) { m = 11; y -= 1; }
+      else if (m > 11) { m = 0; y += 1; }
+      selYear = String(y);
+      document.getElementById('edMonth').value = String(m);
+      syncEditorValues();
+      renderEdCalGrid();
     }
 
-    function syncEditorValues(keepPickVal) {
+    function toggleEdCalDate(iso) {
+      const idx = edDates.indexOf(iso);
+      if (idx >= 0) edDates.splice(idx, 1);
+      else { edDates.push(iso); edDates.sort(); }
+      renderEdCalGrid();
+      updateStep3Summary();
+    }
+
+    function quickPickEdDay(offsetDays) {
+      const dt = new Date();
+      dt.setDate(dt.getDate() + offsetDays);
+      const y = String(dt.getFullYear());
+      const m = dt.getMonth();
+      const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      if (y !== selYear || m !== Number(document.getElementById('edMonth').value)) {
+        selYear = y;
+        document.getElementById('edMonth').value = String(m);
+        syncEditorValues();
+      }
+      if (!edDates.includes(iso)) { edDates.push(iso); edDates.sort(); }
+      renderEdCalGrid();
+      updateStep3Summary();
+    }
+
+    function clearEdPickedDates() {
+      edDates = [];
+      renderEdCalGrid();
+      updateStep3Summary();
+    }
+
+    function renderEdCalGrid() {
+      const grid = document.getElementById('edCalGrid');
+      const titleEl = document.getElementById('edCalMonthTitle');
+      if (!grid) return;
+      const y = parseInt(selYear, 10) || new Date().getFullYear();
+      const mIdx = Number(document.getElementById('edMonth').value) || 0;
+      if (titleEl) titleEl.textContent = `${THAI_MONTHS_FULL[mIdx]} ${y + 543}`;
+      const firstDow = new Date(y, mIdx, 1).getDay();
+      const daysInMonth = new Date(y, mIdx + 1, 0).getDate();
+      const now = new Date();
+      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+      let cells = '';
+      for (let i = 0; i < firstDow; i++) cells += '<div></div>';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${y}-${String(mIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isSel = edDates.includes(iso);
+        const isToday = iso === todayIso;
+        const dow = (firstDow + d - 1) % 7;
+        const isWknd = (dow === 0 || dow === 6);
+        let cls = 'h-9 rounded-xl text-xs font-extrabold flex items-center justify-center cursor-pointer transition active:scale-95 ';
+        if (isSel) {
+          cls += 'bg-gradient-to-b from-rose-500 to-rose-600 text-white border border-rose-300 shadow-[0_3px_10px_rgba(244,63,94,0.45)]';
+        } else if (isToday) {
+          cls += 'bg-indigo-500/15 border-2 border-indigo-400 text-indigo-700 dark:text-indigo-200';
+        } else if (isWknd) {
+          cls += 'bg-slate-100/70 dark:bg-[#0d0e15] border border-slate-200/70 dark:border-white/[0.05] text-slate-400 dark:text-slate-500 hover:border-rose-400/50';
+        } else {
+          cls += 'bg-white dark:bg-[#141622] border border-slate-200 dark:border-white/[0.08] text-slate-800 dark:text-slate-100 hover:border-rose-400/60';
+        }
+        cells += `<button type="button" onclick="toggleEdCalDate('${iso}')" class="${cls}">${d}</button>`;
+      }
+      grid.innerHTML = cells;
+    }
+
+    function syncEditorValues() {
       const mid = document.getElementById('edMember').value;
       const mIdx = Number(document.getElementById('edMonth').value);
-      const mem = (leaveState.members || []).find(m => m.id === mid);
       const e = getMemberMonthEntry(selYear, mid, mIdx);
       const monthYearLabel = `${THAI_MONTHS_FULL[mIdx]} ${parseInt(selYear, 10) + 543}`;
-      document.getElementById('edTitle').textContent = `${mem ? (mem.avatar || '👤') + ' ' + mem.name : ''} — ${THAI_MONTHS_FULL[mIdx]} ${selYear}`;
       const badgeEl = document.getElementById('edAutoMonthBadge');
       if (badgeEl) badgeEl.textContent = monthYearLabel;
       document.getElementById('edBiz').value = e.biz;
@@ -1155,45 +1228,9 @@
       const autoType = e.vac > 0 ? 'vac' : (e.sick > 0 ? 'sick' : (e.biz > 0 ? 'biz' : 'vac'));
       selectEdLeaveType(autoType);
       edDates = [...(e.dates || [])];
-      const mm = String(mIdx + 1).padStart(2, '0');
-      const dPick = document.getElementById('edDatePick');
-      if (dPick) dPick.value = (typeof keepPickVal === 'string' && keepPickVal) ? keepPickVal : `${selYear}-${mm}-01`;
-      renderEdDates();
+      renderEdCalGrid();
       updateEdVacHint();
       updateStep3Summary();
-    }
-
-    function renderEdDates() {
-      const wrap = document.getElementById('edDatesWrap');
-      if (!wrap) return;
-      if (!edDates.length) {
-        wrap.innerHTML = '<span class="text-[11px] text-slate-400">ยังไม่ได้ระบุวันที่</span>';
-        return;
-      }
-      wrap.innerHTML = edDates.map((d, idx) => `
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-600/90 border border-indigo-400/50 text-white text-[11px] font-bold">
-          <span>${escapeHtml(formatThaiShortDate(d))}</span>
-          <button type="button" onclick="removeEdDate(${idx})" class="hover:text-rose-200 font-black cursor-pointer">✕</button>
-        </span>
-      `).join('');
-      updateStep3Summary();
-    }
-
-    function addEdDate() {
-      const inp = document.getElementById('edDatePick');
-      const val = inp ? String(inp.value || '').trim() : '';
-      if (!val) return;
-      onEdDatePickChange(val);
-      if (!edDates.includes(val)) {
-        edDates.push(val);
-        edDates.sort();
-      }
-      renderEdDates();
-    }
-
-    function removeEdDate(idx) {
-      edDates.splice(idx, 1);
-      renderEdDates();
     }
 
     function updateEdVacHint() {
@@ -1250,10 +1287,9 @@
     async function saveLeaveCell(e) {
       e.preventDefault();
       const memberId = document.getElementById('edMember').value;
-      const pickVal = (document.getElementById('edDatePick') ? document.getElementById('edDatePick').value : '').trim();
-      if (edDates.length === 0 && pickVal) {
-        onEdDatePickChange(pickVal);
-        edDates = [pickVal];
+      if (edDates.length === 0) {
+        showToast('📅 กรุณาแตะเลือกวันที่บนปฏิทินอย่างน้อย 1 วัน', true);
+        return;
       }
       const monthIdx = Number(document.getElementById('edMonth').value);
       const prevEntry = getMemberMonthEntry(selYear, memberId, monthIdx);
