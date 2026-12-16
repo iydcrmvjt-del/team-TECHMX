@@ -1000,6 +1000,20 @@
         max-width: 1560px !important;
       }
     }
+    .pb-floating-hscroll::-webkit-scrollbar { height: 12px; display: block; }
+    .pb-floating-hscroll::-webkit-scrollbar-track { background: rgba(226, 232, 240, 0.9); border-radius: 999px; }
+    .pb-floating-hscroll::-webkit-scrollbar-thumb {
+      background: linear-gradient(90deg, #4f46e5, #10b981);
+      border-radius: 999px;
+      border: 2px solid rgba(226, 232, 240, 0.9);
+    }
+    .pb-floating-hscroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(90deg, #6366f1, #34d399); }
+    html.dark .pb-floating-hscroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.95); }
+    html.dark .pb-floating-hscroll::-webkit-scrollbar-thumb {
+      background: linear-gradient(90deg, #818cf8, #34d399);
+      border: 2px solid rgba(15, 23, 42, 0.95);
+    }
+    html.dark .pb-floating-hscroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(90deg, #a5b4fc, #6ee7b7); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200">
@@ -2549,9 +2563,13 @@
     </div>
   </div>
 
-  <!-- Floating Desktop Process Bar Horizontal Scrollbar (follows viewport bottom while scrolling) -->
-  <div id="pbFloatingHScroll" class="hidden fixed bottom-1.5 z-40 h-[14px] rounded-full bg-slate-200/90 dark:bg-slate-900/90 border border-indigo-400/45 shadow-lg overflow-x-auto overflow-y-hidden backdrop-blur-xs custom-scrollbar">
-    <div id="pbFloatingHScrollSpacer" class="h-1 pointer-events-none"></div>
+  <!-- Floating Desktop Process Bar Horizontal Scrollbar (high-contrast, follows viewport bottom while scrolling) -->
+  <div id="pbFloatingHScrollWrap" class="hidden fixed bottom-2 z-40 rounded-full bg-white/95 dark:bg-[#0f172a]/95 border-2 border-indigo-500/70 dark:border-indigo-400/75 shadow-[0_8px_28px_rgba(79,70,229,0.38)] px-1.5 py-1 flex items-center gap-1.5 backdrop-blur-md">
+    <button type="button" onclick="window.__nudgePbHScroll && window.__nudgePbHScroll(-280)" title="เลื่อนซ้าย" class="w-5 h-5 rounded-full bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-[10px] font-black flex items-center justify-center shrink-0 cursor-pointer transition">◀</button>
+    <div id="pbFloatingHScroll" class="pb-floating-hscroll flex-1 h-[14px] overflow-x-auto overflow-y-hidden rounded-full">
+      <div id="pbFloatingHScrollSpacer" class="h-1 pointer-events-none"></div>
+    </div>
+    <button type="button" onclick="window.__nudgePbHScroll && window.__nudgePbHScroll(280)" title="เลื่อนขวา" class="w-5 h-5 rounded-full bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-[10px] font-black flex items-center justify-center shrink-0 cursor-pointer transition">▶</button>
   </div>
 
   <!-- Mobile-First Bottom Navigation Bar Container (md:hidden) -->
@@ -11093,27 +11111,30 @@ switchUser: (newUserId) => {
       // Floating Desktop Process Bar Horizontal Scrollbar Controller
       window.__pbHScrollState = { scrollWidth: 0, clientWidth: 0, scrollLeft: 0 };
       const updateFloatingPbHScroll = () => {
+        const wrap = document.getElementById('pbFloatingHScrollWrap');
         const bar = document.getElementById('pbFloatingHScroll');
         const spacer = document.getElementById('pbFloatingHScrollSpacer');
         const host = document.getElementById('processBarEmbedHost');
         const fr = document.getElementById('processBarEmbedFrame');
-        if (!bar || !spacer) return;
+        if (!wrap || !bar || !spacer) return;
         const st = window.__pbHScrollState || { scrollWidth: 0, clientWidth: 0, scrollLeft: 0 };
         const isDesktop = window.innerWidth >= 768 && window.innerHeight > 500;
         const isPbTab = (typeof activeViewTab !== 'undefined' && activeViewTab === 'sheet');
         const modalOpen = document.body.classList.contains('overflow-hidden');
         if (!isDesktop || !isPbTab || !host || !fr || modalOpen || fr.classList.contains('fixed') || st.scrollWidth <= st.clientWidth + 2) {
-          bar.classList.add('hidden');
+          wrap.classList.add('hidden');
           return;
         }
         const rect = host.getBoundingClientRect();
         // Show floating bar only when Process bar is on screen AND its bottom scrollbar is below the viewport
         if (rect.top < window.innerHeight - 80 && rect.bottom > window.innerHeight - 6) {
-          bar.style.left = Math.max(8, Math.round(rect.left) + 12) + 'px';
-          bar.style.width = Math.max(200, Math.round(rect.width) - 24) + 'px';
-          const scaleRatio = (Math.max(200, Math.round(rect.width) - 24)) / Math.max(1, st.clientWidth);
+          const outerW = Math.max(240, Math.round(rect.width) - 24);
+          wrap.style.left = Math.max(8, Math.round(rect.left) + 12) + 'px';
+          wrap.style.width = outerW + 'px';
+          wrap.classList.remove('hidden');
+          const trackW = Math.max(160, bar.clientWidth || (outerW - 60));
+          const scaleRatio = trackW / Math.max(1, st.clientWidth);
           spacer.style.width = Math.round(st.scrollWidth * scaleRatio) + 'px';
-          bar.classList.remove('hidden');
           if (!window.__pbSyncingFromBar) {
             const targetLeft = Math.round(st.scrollLeft * scaleRatio);
             if (Math.abs(bar.scrollLeft - targetLeft) > 2) {
@@ -11123,8 +11144,17 @@ switchUser: (newUserId) => {
             }
           }
         } else {
-          bar.classList.add('hidden');
+          wrap.classList.add('hidden');
         }
+      };
+
+      window.__nudgePbHScroll = (delta) => {
+        const fr = document.getElementById('processBarEmbedFrame');
+        const st = window.__pbHScrollState || { scrollWidth: 0, clientWidth: 0, scrollLeft: 0 };
+        if (!fr || !fr.contentWindow) return;
+        const maxLeft = Math.max(0, (st.scrollWidth || 0) - (st.clientWidth || 0));
+        const nextLeft = Math.max(0, Math.min(maxLeft, (st.scrollLeft || 0) + delta));
+        fr.contentWindow.postMessage({ type: 'taskflow_pb_hscroll_set', scrollLeft: nextLeft }, '*');
       };
 
       const pbBarEl = document.getElementById('pbFloatingHScroll');
@@ -11132,12 +11162,10 @@ switchUser: (newUserId) => {
         pbBarEl.addEventListener('scroll', () => {
           if (window.__pbSyncingFromIframe) return;
           const fr = document.getElementById('processBarEmbedFrame');
-          const host = document.getElementById('processBarEmbedHost');
           const st = window.__pbHScrollState || { clientWidth: 1 };
-          if (!fr || !fr.contentWindow || !host) return;
-          const rect = host.getBoundingClientRect();
-          const barW = Math.max(200, Math.round(rect.width) - 24);
-          const scaleRatio = barW / Math.max(1, st.clientWidth);
+          if (!fr || !fr.contentWindow) return;
+          const trackW = Math.max(160, pbBarEl.clientWidth || 160);
+          const scaleRatio = trackW / Math.max(1, st.clientWidth);
           const mappedScrollLeft = Math.round(pbBarEl.scrollLeft / Math.max(0.01, scaleRatio));
           window.__pbSyncingFromBar = true;
           fr.contentWindow.postMessage({ type: 'taskflow_pb_hscroll_set', scrollLeft: mappedScrollLeft }, '*');
