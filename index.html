@@ -8067,7 +8067,10 @@
                       <span>🚩</span>
                       <span>วันเริ่มทำ:</span>
                     </span>
-                    <input type="date" value="${stage.startDate}" onchange="window.appActions.onProjectStageDateChange('${stage.id}', 'start', this.value)" class="px-2.5 py-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-lg text-xs font-mono font-medium focus:ring-1 focus:ring-indigo-500">
+                    <button type="button" onclick="window.appActions.openProjectStageDatePicker('${stage.id}', 'start')" class="px-2.5 py-1 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-lg text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500 inline-flex items-center gap-1.5 cursor-pointer transition">
+                      <span>${window.appActions._formatCompactThaiDate(stage.startDate)}</span>
+                      <span class="text-[11px]">📅</span>
+                    </button>
                     
                     <span class="text-slate-400 font-bold px-1">➔</span>
                     
@@ -8075,7 +8078,10 @@
                       <span>🏁</span>
                       <span>วันส่งงาน:</span>
                     </span>
-                    <input type="date" value="${stage.endDate}" onchange="window.appActions.onProjectStageDateChange('${stage.id}', 'end', this.value)" class="px-2.5 py-1 bg-slate-50 dark:bg-slate-800 border border-amber-300 dark:border-amber-700/80 text-amber-700 dark:text-amber-300 rounded-lg text-xs font-mono font-bold focus:ring-1 focus:ring-amber-500">
+                    <button type="button" onclick="window.appActions.openProjectStageDatePicker('${stage.id}', 'end')" class="px-2.5 py-1 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700/80 border border-amber-300 dark:border-amber-700/80 text-amber-700 dark:text-amber-300 rounded-lg text-xs font-bold focus:outline-none focus:ring-1 focus:ring-amber-500 inline-flex items-center gap-1.5 cursor-pointer transition">
+                      <span>${window.appActions._formatCompactThaiDate(stage.endDate)}</span>
+                      <span class="text-[11px]">📅</span>
+                    </button>
                   </div>
 
                   <div class="flex items-center space-x-1.5">
@@ -8152,6 +8158,7 @@
         // Visual Calendar Date Picker Modal (with colored task bars)
         // ==============================================================================
         _tdpTargetInputId: 'formDate',
+        _tdpProjectStage: null,
         _tdpViewYear: new Date().getFullYear(),
         _tdpViewMonth: new Date().getMonth(),
         _tdpSelectedDate: '',
@@ -8183,6 +8190,7 @@
           const inp = document.getElementById(inputId);
           const modal = document.getElementById('taskDatePickerModal');
           if (!inp || !modal) return;
+          window.appActions._tdpProjectStage = null;
           window.appActions._tdpTargetInputId = inputId;
           const currentVal = inp.value || getTodayStr(0);
           window.appActions._tdpSelectedDate = currentVal;
@@ -8196,6 +8204,35 @@
             else if (inputId === 'formDeadline') badge.textContent = '🏁 กำหนดส่ง (Deadline)';
             else if (inputId === 'projTargetLaunchDate') badge.textContent = '🚀 วันปล่อยงาน (Target Launch)';
             else badge.textContent = '📅 เลือกวันที่';
+          }
+
+          const todayBtn = document.getElementById('tdpTodayBtn');
+          if (todayBtn) {
+            const tObj = parseDateLocal(getTodayStr(0));
+            const shortMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+            if (tObj) todayBtn.textContent = `วันนี้ (${tObj.getDate()} ${shortMonths[tObj.getMonth()]})`;
+          }
+
+          window.appActions.renderTaskDatePicker();
+          modal.classList.remove('hidden');
+        },
+
+        openProjectStageDatePicker: (stageId, field) => {
+          const st = (typeof currentProjectStages !== 'undefined') ? currentProjectStages.find(s => s.id === stageId) : null;
+          const modal = document.getElementById('taskDatePickerModal');
+          if (!st || !modal) return;
+          window.appActions._tdpTargetInputId = null;
+          window.appActions._tdpProjectStage = { stageId, field };
+          const currentVal = (field === 'start' ? st.startDate : st.endDate) || getTodayStr(0);
+          window.appActions._tdpSelectedDate = currentVal;
+          const parsed = parseDateLocal(currentVal) || new Date();
+          window.appActions._tdpViewYear = parsed.getFullYear();
+          window.appActions._tdpViewMonth = parsed.getMonth();
+
+          const badge = document.getElementById('tdpFieldBadge');
+          if (badge) {
+            const stName = st.label || st.name || st.id;
+            badge.textContent = (field === 'start' ? '🚩 วันเริ่มทำ: ' : '🏁 วันส่งงาน: ') + stName;
           }
 
           const todayBtn = document.getElementById('tdpTodayBtn');
@@ -8248,9 +8285,16 @@
         },
 
         confirmTaskDatePicker: () => {
-          const inputId = window.appActions._tdpTargetInputId;
           const picked = window.appActions._tdpSelectedDate;
-          const inp = document.getElementById(inputId);
+          const stageCtx = window.appActions._tdpProjectStage;
+          if (stageCtx && picked) {
+            window.appActions.onProjectStageDateChange(stageCtx.stageId, stageCtx.field, picked);
+            window.appActions._tdpProjectStage = null;
+            window.appActions.closeTaskDatePicker();
+            return;
+          }
+          const inputId = window.appActions._tdpTargetInputId;
+          const inp = inputId ? document.getElementById(inputId) : null;
           if (inp && picked) {
             inp.value = picked;
             window.appActions.syncTaskDateTriggerLabels();
