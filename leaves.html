@@ -481,14 +481,6 @@
             </button>
           </div>
 
-          <div>
-            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">⏱️ จำนวนต่อวัน</label>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" id="edPerDay1" onclick="setEdPerDay(1)" class="py-2.5 rounded-xl text-xs font-black cursor-pointer transition">ทั้งวัน (1 วัน)</button>
-              <button type="button" id="edPerDayHalf" onclick="setEdPerDay(0.5)" class="py-2.5 rounded-xl text-xs font-black cursor-pointer transition">ครึ่งวัน (0.5 วัน)</button>
-            </div>
-          </div>
-
           <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-white/[0.08]">
             <button type="button" onclick="clearEdMonth()" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-rose-500 cursor-pointer">ล้างเดือนนี้</button>
             <button type="button" onclick="goEdStep(3)" class="btn-satin-rose px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black text-white cursor-pointer">ถัดไป: เลือกวันที่ที่จะลา →</button>
@@ -522,6 +514,8 @@
             </div>
             <span id="edCalcDaysBadge" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400"></span>
           </div>
+
+          <div id="edPerDayList" class="space-y-1.5 max-h-36 overflow-y-auto custom-scroll"></div>
 
           <div>
             <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">📝 หมายเหตุ (ไม่บังคับ)</label>
@@ -1090,13 +1084,39 @@
       updateStep3Summary();
     }
 
-    function setEdPerDay(val) {
-      edPerDay = val === 0.5 ? 0.5 : 1;
-      const b1 = document.getElementById('edPerDay1');
-      const bHalf = document.getElementById('edPerDayHalf');
-      if (b1) b1.className = 'py-2.5 rounded-xl text-xs font-black cursor-pointer transition ' + (edPerDay === 1 ? 'btn-satin-indigo text-white' : 'bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-600 dark:text-slate-400');
-      if (bHalf) bHalf.className = 'py-2.5 rounded-xl text-xs font-black cursor-pointer transition ' + (edPerDay === 0.5 ? 'btn-satin-indigo text-white' : 'bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-600 dark:text-slate-400');
+    let edDateWeights = {};
+
+    function getEdCalcTotalDays() {
+      return edDates.reduce((sum, iso) => sum + (edDateWeights[iso] === 0.5 ? 0.5 : 1), 0);
+    }
+
+    function setDayWeight(iso, w) {
+      edDateWeights[iso] = (w === 0.5 ? 0.5 : 1);
+      renderEdCalGrid();
+      renderEdPerDayList();
       updateStep3Summary();
+    }
+
+    function renderEdPerDayList() {
+      const wrap = document.getElementById('edPerDayList');
+      if (!wrap) return;
+      if (!edDates.length) {
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.innerHTML = edDates.map(iso => {
+        const w = edDateWeights[iso] === 0.5 ? 0.5 : 1;
+        const isHalf = w === 0.5;
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#090a10] border ${isHalf ? 'border-amber-400/45' : 'border-slate-200 dark:border-white/10'}">
+            <span class="text-xs font-extrabold ${isHalf ? 'text-amber-600 dark:text-amber-300' : 'text-slate-800 dark:text-slate-100'}">📅 ${escapeHtml(formatThaiShortDate(iso))}</span>
+            <div class="inline-flex gap-1 bg-slate-200/80 dark:bg-[#171822] p-0.5 rounded-lg">
+              <button type="button" onclick="setDayWeight('${iso}', 1)" class="px-2.5 py-1 rounded-md text-[10.5px] font-extrabold cursor-pointer transition ${!isHalf ? 'btn-satin-indigo text-white' : 'text-slate-500 dark:text-slate-400'}">ทั้งวัน (1)</button>
+              <button type="button" onclick="setDayWeight('${iso}', 0.5)" class="px-2.5 py-1 rounded-md text-[10.5px] font-extrabold cursor-pointer transition ${isHalf ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-500 dark:text-slate-400'}">ครึ่งวัน (0.5)</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function updateStep3Summary() {
@@ -1107,8 +1127,8 @@
       if (sumEl) sumEl.textContent = `${mem ? (mem.avatar || '👤') + ' ' + mem.name : ''} · ${typeNames[edLeaveType] || ''}`;
       const calcEl = document.getElementById('edCalcDaysBadge');
       const saveBtn = document.getElementById('btnSaveCell');
-      const cnt = edDates.length ? (edDates.length * edPerDay) : 0;
-      if (calcEl) calcEl.textContent = edDates.length ? `เลือกแล้ว ${fmtNum(cnt)} วัน` : 'ยังไม่ได้เลือกวัน';
+      const cnt = getEdCalcTotalDays();
+      if (calcEl) calcEl.textContent = edDates.length ? `รวม ${fmtNum(cnt)} วัน` : 'ยังไม่ได้เลือกวัน';
       if (saveBtn && !saveBtn.disabled) {
         saveBtn.textContent = edDates.length ? `💾 บันทึกวันลา (${fmtNum(cnt)} วัน)` : '💾 บันทึกวันลา';
       }
@@ -1130,7 +1150,6 @@
       if (errEl) errEl.classList.add('hidden');
 
       syncEditorValues();
-      setEdPerDay(1);
       goEdStep(1);
       notifyParentModal(true);
       const modal = document.getElementById('leaveCellModal');
@@ -1151,9 +1170,16 @@
 
     function toggleEdCalDate(iso) {
       const idx = edDates.indexOf(iso);
-      if (idx >= 0) edDates.splice(idx, 1);
-      else { edDates.push(iso); edDates.sort(); }
+      if (idx >= 0) {
+        edDates.splice(idx, 1);
+        delete edDateWeights[iso];
+      } else {
+        edDates.push(iso);
+        edDates.sort();
+        if (!edDateWeights[iso]) edDateWeights[iso] = 1;
+      }
       renderEdCalGrid();
+      renderEdPerDayList();
       updateStep3Summary();
     }
 
@@ -1168,14 +1194,17 @@
         document.getElementById('edMonth').value = String(m);
         syncEditorValues();
       }
-      if (!edDates.includes(iso)) { edDates.push(iso); edDates.sort(); }
+      if (!edDates.includes(iso)) { edDates.push(iso); edDates.sort(); edDateWeights[iso] = 1; }
       renderEdCalGrid();
+      renderEdPerDayList();
       updateStep3Summary();
     }
 
     function clearEdPickedDates() {
       edDates = [];
+      edDateWeights = {};
       renderEdCalGrid();
+      renderEdPerDayList();
       updateStep3Summary();
     }
 
@@ -1201,7 +1230,10 @@
         const isWknd = (dow === 0 || dow === 6);
         let cls = 'h-9 rounded-xl text-xs font-extrabold flex items-center justify-center cursor-pointer transition active:scale-95 ';
         if (isSel) {
-          cls += 'bg-gradient-to-b from-rose-500 to-rose-600 text-white border border-rose-300 shadow-[0_3px_10px_rgba(244,63,94,0.45)]';
+          const isHalf = edDateWeights[iso] === 0.5;
+          cls += isHalf
+            ? 'bg-gradient-to-b from-amber-500 to-amber-600 text-white border border-amber-300 shadow-[0_3px_10px_rgba(245,158,11,0.45)]'
+            : 'bg-gradient-to-b from-rose-500 to-rose-600 text-white border border-rose-300 shadow-[0_3px_10px_rgba(244,63,94,0.45)]';
         } else if (isToday) {
           cls += 'bg-indigo-500/15 border-2 border-indigo-400 text-indigo-700 dark:text-indigo-200';
         } else if (isWknd) {
@@ -1228,7 +1260,10 @@
       const autoType = e.vac > 0 ? 'vac' : (e.sick > 0 ? 'sick' : (e.biz > 0 ? 'biz' : 'vac'));
       selectEdLeaveType(autoType);
       edDates = [...(e.dates || [])];
+      edDateWeights = {};
+      edDates.forEach(d => { edDateWeights[d] = 1; });
       renderEdCalGrid();
+      renderEdPerDayList();
       updateEdVacHint();
       updateStep3Summary();
     }
@@ -1293,7 +1328,7 @@
       }
       const monthIdx = Number(document.getElementById('edMonth').value);
       const prevEntry = getMemberMonthEntry(selYear, memberId, monthIdx);
-      const calcDays = edDates.length ? (edDates.length * edPerDay) : edPerDay;
+      const calcDays = getEdCalcTotalDays();
       const biz = edLeaveType === 'biz' ? calcDays : prevEntry.biz;
       const sick = edLeaveType === 'sick' ? calcDays : prevEntry.sick;
       const vac = edLeaveType === 'vac' ? calcDays : prevEntry.vac;
