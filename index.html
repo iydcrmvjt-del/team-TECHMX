@@ -11173,11 +11173,42 @@ switchUser: (newUserId) => {
         }, { passive: true });
       }
       window.__updateFloatingPbHScroll = updateFloatingPbHScroll;
-      window.addEventListener('scroll', updateFloatingPbHScroll, { passive: true });
-      window.addEventListener('resize', updateFloatingPbHScroll);
+      const syncProcessBarStickyY = () => {
+        const fr = document.getElementById('processBarEmbedFrame');
+        if (!fr || !fr.contentWindow || fr.classList.contains('fixed')) return;
+        const isDesktop = window.innerWidth >= 768 && window.innerHeight > 500;
+        const isPbTab = (typeof activeViewTab !== 'undefined' && activeViewTab === 'sheet');
+        if (!isDesktop || !isPbTab) return;
+        const siteHdr = document.querySelector('body > header');
+        const stickyTopLimit = siteHdr ? Math.max(0, Math.round(siteHdr.getBoundingClientRect().bottom)) : 0;
+        const frRect = fr.getBoundingClientRect();
+        const maxOffset = Math.max(0, fr.offsetHeight - 280);
+        const y = Math.min(maxOffset, Math.max(0, Math.round(stickyTopLimit - frRect.top)));
+        fr.contentWindow.postMessage({ type: 'taskflow_pb_sticky_y', y }, '*');
+      };
+      window.addEventListener('scroll', () => {
+        updateFloatingPbHScroll();
+        syncProcessBarStickyY();
+      }, { passive: true });
+      window.addEventListener('resize', () => {
+        updateFloatingPbHScroll();
+        syncProcessBarStickyY();
+      });
 
       window.addEventListener('message', (ev) => {
-        if (ev.data && ev.data.type === 'taskflow_pb_hscroll_metrics') {
+        if (ev.data && ev.data.type === 'taskflow_embed_height') {
+          if (window.innerWidth >= 768 && window.innerHeight > 500) {
+            const fr = document.getElementById('processBarEmbedFrame');
+            if (fr && ev.source === fr.contentWindow && !fr.classList.contains('fixed')) {
+              const h = Math.max(500, Number(ev.data.height) || 0);
+              fr.style.minHeight = '0px';
+              fr.style.height = h + 'px';
+              fr.dataset.embedHeight = h + 'px';
+              updateFloatingPbHScroll();
+              syncProcessBarStickyY();
+            }
+          }
+        } else if (ev.data && ev.data.type === 'taskflow_pb_hscroll_metrics') {
           window.__pbHScrollState = {
             scrollWidth: Number(ev.data.scrollWidth) || 0,
             clientWidth: Number(ev.data.clientWidth) || 0,
@@ -11196,11 +11227,14 @@ switchUser: (newUserId) => {
             const match = (ev.source === fr.contentWindow);
             if (ev.data.open && match) {
               if (!fr.dataset.origClass) fr.dataset.origClass = fr.className;
+              if (fr.style.height) fr.dataset.embedHeight = fr.style.height;
               if (fr.parentElement) fr.parentElement.style.minHeight = fr.offsetHeight + 'px';
+              fr.style.height = '';
               fr.className = 'fixed inset-0 z-[80] w-screen h-screen border-0 block bg-transparent';
               document.body.classList.add('overflow-hidden');
             } else if (!ev.data.open && (match || !ev.source)) {
               if (fr.dataset.origClass) fr.className = fr.dataset.origClass;
+              if (fr.dataset.embedHeight) fr.style.height = fr.dataset.embedHeight;
               if (fr.parentElement) fr.parentElement.style.minHeight = '';
               document.body.classList.remove('overflow-hidden');
             }
