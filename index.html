@@ -11126,8 +11126,8 @@ switchUser: (newUserId) => {
           return;
         }
         const rect = host.getBoundingClientRect();
-        // Show floating bar only when Process bar is on screen AND its bottom scrollbar is below the viewport
-        if (rect.top < window.innerHeight - 80 && rect.bottom > window.innerHeight - 6) {
+        // Show floating bar whenever Process bar is visible on screen (even at bottom)
+        if (rect.top < window.innerHeight - 80 && rect.bottom > 80) {
           const outerW = Math.max(240, Math.round(rect.width) - 24);
           wrap.style.left = Math.max(8, Math.round(rect.left) + 12) + 'px';
           wrap.style.width = outerW + 'px';
