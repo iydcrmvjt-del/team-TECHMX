@@ -137,22 +137,6 @@
       html.is-embed header#sheetDesktopHeader button[onclick*="openRowModal"] {
         display: none !important;
       }
-      html.is-embed:not(.modal-fs-active),
-      html.is-embed:not(.modal-fs-active) body {
-        height: auto !important;
-        min-height: 0 !important;
-        overflow: visible !important;
-      }
-      html.is-embed #sheetMain,
-      html.is-embed #sheetMain > div,
-      html.is-embed #tableScrollWrap {
-        max-height: none !important;
-        height: auto !important;
-      }
-      html.is-embed #tableScrollWrap {
-        overflow-y: visible !important;
-        overflow-x: auto !important;
-      }
     }
     @media (max-width: 767px) {
       html:not(.is-embed) #sheetMobileBar {
@@ -2654,36 +2638,6 @@
         if (themeBtn) themeBtn.classList.add('hidden');
         const scrollWrap = document.getElementById('tableScrollWrap');
         if (scrollWrap) scrollWrap.style.maxHeight = isMobileViewport() ? 'calc(100vh - 58px)' : '';
-
-        // Auto-sync full desktop height to parent iframe so Process bar renders as one unified page with a single scrollbar
-        let embedHeightRaf = 0;
-        let lastSentHeight = 0;
-        const postEmbedHeight = () => {
-          if (embedHeightRaf) cancelAnimationFrame(embedHeightRaf);
-          embedHeightRaf = requestAnimationFrame(() => {
-            if (window.innerWidth < 768 || window.innerHeight <= 500) return;
-            if (document.documentElement.classList.contains('modal-fs-active')) return;
-            const mainEl = document.getElementById('sheetMain');
-            const headerEl = document.getElementById('sheetDesktopHeader');
-            const filterEl = document.getElementById('sheetDesktopFilters');
-            const totalH = Math.max(
-              document.body ? document.body.scrollHeight : 0,
-              (headerEl ? headerEl.offsetHeight : 0) + (filterEl ? filterEl.offsetHeight : 0) + (mainEl ? mainEl.scrollHeight : 0) + 12
-            );
-            if (totalH > 200 && Math.abs(totalH - lastSentHeight) >= 2) {
-              lastSentHeight = totalH;
-              window.parent.postMessage({ type: 'taskflow_embed_height', height: Math.ceil(totalH) }, '*');
-            }
-          });
-        };
-        if (typeof ResizeObserver !== 'undefined' && document.body) {
-          const ro = new ResizeObserver(postEmbedHeight);
-          ro.observe(document.body);
-          const tbodyEl = document.getElementById('sheetTbody');
-          if (tbodyEl) ro.observe(tbodyEl);
-        }
-        window.addEventListener('resize', postEmbedHeight);
-        setTimeout(postEmbedHeight, 120);
       }
       const isDark = document.documentElement.classList.contains('dark');
       document.getElementById('btnTheme').textContent = isDark ? '🌙' : '☀️';
