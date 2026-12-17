@@ -2607,7 +2607,7 @@
 
     function openCalendarAddForProduct(rowKey, ev) {
       if (ev) ev.stopPropagation();
-      const row = findRowByKey(rowKey);
+      const row = allRows.find(r => String(r.rowIndex) === String(rowKey));
       if (!row) return;
       closeCalendarProductPicker();
       closeRowPreview();

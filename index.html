@@ -6801,7 +6801,73 @@
         }
       };
 
+      let pendingPbProductLink = null;
+
+      const openModalFromProcessBarProduct = (pbRow) => {
+        if (!pbRow) return;
+        const fmt = (pbRow.workFormat === 'short' || pbRow.workFormat === 'graphic') ? pbRow.workFormat : 'long';
+        const sowVal = pbRow.sow || 'Buy';
+        const pseudoTask = {
+          id: '',
+          title: pbRow.product || '',
+          sow: sowVal,
+          videoFormat: fmt,
+          workFormat: fmt,
+          projectId: pbRow.projectId || '',
+          projectTitle: pbRow.product || '',
+          sheetId: 'd1_process_bar',
+          date: getTodayStr(0),
+          deadline: getTodayStr(2),
+          status: 'todo',
+          priority: 'normal',
+          isAllDay: true,
+          color: fmt === 'graphic' ? 'green' : 'blue'
+        };
+        openModal(pseudoTask);
+        pendingPbProductLink = {
+          rowIndex: pbRow.rowIndex || '',
+          projectId: pbRow.projectId || '',
+          product: pbRow.product || ''
+        };
+        document.getElementById('modalTitle').textContent = `เพิ่มงานลงปฏิทิน: ${pbRow.product || 'จาก Process bar'}`;
+        if (typeof window.appActions.setSyncToProcessBar === 'function') {
+          window.appActions.setSyncToProcessBar(true);
+        }
+        const launchDateInp = document.getElementById('projTargetLaunchDate');
+        if (launchDateInp && pbRow.postDate) {
+          const m = String(pbRow.postDate).match(/(\d{1,2})\s*(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)/);
+          if (m) {
+            const thMonths = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+            const mIdx = thMonths.indexOf(m[2]);
+            const yMatch = String(pbRow.monthGroup || '').match(/(20\d{2}|25\d{2})/);
+            let yr = yMatch ? parseInt(yMatch[1], 10) : new Date().getFullYear();
+            if (yr > 2400) yr -= 543;
+            if (mIdx >= 0) {
+              const iso = `${yr}-${String(mIdx + 1).padStart(2, '0')}-${String(parseInt(m[1], 10)).padStart(2, '0')}`;
+              launchDateInp.value = iso;
+              if (window.appActions && typeof window.appActions.syncTaskDateTriggerLabels === 'function') {
+                window.appActions.syncTaskDateTriggerLabels();
+              }
+            }
+          }
+        }
+        const launchTimeInp = document.getElementById('projTargetLaunchTime');
+        if (launchTimeInp && pbRow.postTime) {
+          const tm = String(pbRow.postTime).trim().match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
+          if (tm) {
+            let hh = parseInt(tm[1], 10);
+            const mm = tm[2];
+            if (tm[3]) {
+              if (tm[3].toUpperCase() === 'PM' && hh < 12) hh += 12;
+              if (tm[3].toUpperCase() === 'AM' && hh === 12) hh = 0;
+            }
+            launchTimeInp.value = `${String(hh).padStart(2, '0')}:${mm}`;
+          }
+        }
+      };
+
       const openModal = (task = null, defaultDate = null, defaultDeadline = null, defaultAssigneeId = null) => {
+        pendingPbProductLink = null;
         const isManager = currentUserId === 'manager';
         document.getElementById('modalTitle').textContent = task ? 'แก้ไขข้อมูลงาน' : (isManager ? 'มอบหมายงานใหม่ให้ทีม' : 'เพิ่มงานใหม่');
         document.getElementById('formTaskId').value = task ? task.id : '';
@@ -6934,6 +7000,7 @@
       };
 
       const closeModal = () => {
+        pendingPbProductLink = null;
         document.getElementById('taskModal').classList.add('hidden');
       };
 
@@ -10901,7 +10968,7 @@ switchUser: (newUserId) => {
           const statusVal = document.getElementById('formStatus').value || 'todo';
           const priorityVal = document.getElementById('formPriority').value || 'normal';
 
-          const projectId = 'proj-' + Date.now();
+          const projectId = (pendingPbProductLink && pendingPbProductLink.projectId) ? pendingPbProductLink.projectId : ('proj-' + Date.now());
           const newTasks = enabledStages.map((st, idx) => {
             const conf = TASK_OPTIONS_CONFIG[st.id] || { name: st.id, icon: '🏷️' };
             const isPublishStage = st.id === 'ปล่อยงาน';
@@ -11048,6 +11115,8 @@ switchUser: (newUserId) => {
           priority: document.getElementById('formPriority').value,
           videoFormat: videoFormat,
           workFormat: videoFormat,
+          projectId: (!taskId && pendingPbProductLink && pendingPbProductLink.projectId) ? pendingPbProductLink.projectId : undefined,
+          projectTitle: (!taskId && pendingPbProductLink && pendingPbProductLink.product) ? pendingPbProductLink.product : undefined,
           noSheetSync: !syncToPb,
           sheetRow: null,
           sheetId: syncToPb ? 'd1_process_bar' : 'no_pb_sync'
@@ -11219,6 +11288,8 @@ switchUser: (newUserId) => {
           if (typeof initCloudSync === 'function') {
             initCloudSync(false);
           }
+        } else if (ev.data && ev.data.type === 'taskflow_open_add_task_from_pb' && ev.data.row) {
+          openModalFromProcessBarProduct(ev.data.row);
         } else if (ev.data && ev.data.type === 'taskflow_iframe_modal') {
           const frameIds = ['processBarEmbedFrame', 'linksEmbedFrame', 'leavesEmbedFrame', 'equipmentEmbedFrame'];
           frameIds.forEach(fid => {
@@ -11625,6 +11696,21 @@ switchUser: (newUserId) => {
         window.addEventListener('scroll', hideHoverCard, true);
         window.addEventListener('wheel', hideHoverCard, { passive: true });
       })();
+
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        if (sp.get('openAddFromPb') === '1') {
+          const rawPb = sessionStorage.getItem('team_taskflow_pending_pb_add');
+          if (rawPb) {
+            sessionStorage.removeItem('team_taskflow_pending_pb_add');
+            const pbRow = JSON.parse(rawPb);
+            setTimeout(() => openModalFromProcessBarProduct(pbRow), 80);
+          }
+          sp.delete('openAddFromPb');
+          const nextQs = sp.toString();
+          history.replaceState(null, '', window.location.pathname + (nextQs ? '?' + nextQs : ''));
+        }
+      } catch (e) {}
     })();
   </script>
 </body>
