@@ -3602,23 +3602,23 @@
 
       const PIPELINE_TEMPLATES = {
         'long': [
-          { id: 'Script', name: 'เขียนบทสคริปต์ (Script)', desc: 'วางโครงเรื่อง เขียนสคริปต์ฉบับสมบูรณ์', icon: '📝', defaultAssignees: ['non'], deltaStart: -9, deltaEnd: -7 },
-          { id: 'Roll A', name: 'วันถ่ายทำ Shooting❗️ (Roll A)', desc: 'วันถ่ายทำหลัก บันทึกชื่อ Shooting❗️ [ชื่อโปรเจกต์]', icon: '🎬', defaultAssignees: ['france', 'rang'], deltaStart: -6, deltaEnd: -6 },
-          { id: 'ins', name: 'ถ่ายภาพแทรก (ins / B-Roll)', desc: 'ถ่าย Footage เจาะดีเทลสินค้า', icon: '📹', defaultAssignees: ['eyeta'], deltaStart: -5, deltaEnd: -5 },
-          { id: 'Edit', name: 'ตัดต่อคลิป (Edit)', desc: 'ลำดับภาพ ใส่อนิเมชัน ปรับสีและเสียง', icon: '✂️', defaultAssignees: ['aun'], deltaStart: -4, deltaEnd: -2 },
-          { id: 'ปกคลิป', name: 'ออกแบบภาพปก (Thumbnail)', desc: 'จัดทำรูปภาพหน้าปก YouTube (จัดเป็นงาน Graphic 🎨)', icon: '🖼️', defaultAssignees: ['tanya'], deltaStart: -3, deltaEnd: -1, format: 'graphic' },
-          { id: 'ปล่อยงาน', name: 'วันปล่อยงาน ON❗️ (Launch)', desc: 'วันเผยแพร่คลิปจริง บันทึกชื่อ ON❗️ [ชื่อโปรเจกต์]', icon: '🚀', defaultAssignees: ['non'], deltaStart: 0, deltaEnd: 0, defaultTime: '19:00' }
+          { id: 'Script', name: 'เขียนบทสคริปต์ (Script)', desc: 'วางโครงเรื่อง เขียนสคริปต์ฉบับสมบูรณ์', icon: '📝', defaultAssignees: ['eyeta', 'tanya'], deltaStart: -9, deltaEnd: -7 },
+          { id: 'Roll A', name: 'วันถ่ายทำ Shooting❗️ (Roll A)', desc: 'วันถ่ายทำหลัก บันทึกชื่อ Shooting❗️ [ชื่อโปรเจกต์]', icon: '🎬', defaultAssignees: ['non', 'eyeta', 'tanya', 'rang', 'aun'], deltaStart: -6, deltaEnd: -6 },
+          { id: 'ins', name: 'ถ่ายภาพแทรก (ins / B-Roll)', desc: 'ถ่าย Footage เจาะดีเทลสินค้า', icon: '📹', defaultAssignees: ['rang', 'aun'], deltaStart: -5, deltaEnd: -5 },
+          { id: 'Edit', name: 'ตัดต่อคลิป (Edit)', desc: 'ลำดับภาพ ใส่อนิเมชัน ปรับสีและเสียง', icon: '✂️', defaultAssignees: ['france', 'tanya', 'rang', 'aun'], deltaStart: -4, deltaEnd: -2 },
+          { id: 'ปกคลิป', name: 'ออกแบบภาพปก (Thumbnail)', desc: 'จัดทำรูปภาพหน้าปก YouTube (จัดเป็นงาน Graphic 🎨)', icon: '🖼️', defaultAssignees: ['non'], deltaStart: -3, deltaEnd: -1, format: 'graphic' },
+          { id: 'ปล่อยงาน', name: 'วันปล่อยงาน ON❗️ (Launch)', desc: 'วันเผยแพร่คลิปจริง บันทึกชื่อ ON❗️ [ชื่อโปรเจกต์]', icon: '🚀', defaultAssignees: ['france'], deltaStart: 0, deltaEnd: 0, defaultTime: '19:00' }
         ],
         'short': [
-          { id: 'Script', name: 'เขียนบทคลิปสั้น (Script)', desc: 'คิด Hook 3 วินาทีแรกและเนื้อเรื่องสั้น', icon: '📝', defaultAssignees: ['non'], deltaStart: -5, deltaEnd: -4 },
-          { id: 'Roll A', name: 'วันถ่ายทำ Shooting❗️ (Roll A)', desc: 'วันถ่ายทำคลิปสั้น บันทึกชื่อ Shooting❗️ [ชื่อโปรเจกต์]', icon: '🎬', defaultAssignees: ['france', 'rang'], deltaStart: -3, deltaEnd: -3 },
-          { id: 'ins', name: 'ถ่าย Footage แทรก (ins)', desc: 'ถ่ายภาพเจาะประกอบความเร็วสูง', icon: '📹', defaultAssignees: ['eyeta'], deltaStart: -3, deltaEnd: -3 },
-          { id: 'Edit', name: 'ตัดต่อและใส่ซับ (Edit)', desc: 'ตัดต่อ Pace กระชับ ใส่ Subtitle เคลื่อนไหว', icon: '✂️', defaultAssignees: ['aun'], deltaStart: -2, deltaEnd: -1 },
-          { id: 'ปล่อยงาน', name: 'วันปล่อยงาน ON❗️ (Launch)', desc: 'วันปล่อยคลิปจริง บันทึกชื่อ ON❗️ [ชื่อโปรเจกต์]', icon: '🚀', defaultAssignees: ['non'], deltaStart: 0, deltaEnd: 0, defaultTime: '19:00' }
+          { id: 'Script', name: 'เขียนบทคลิปสั้น (Script)', desc: 'คิด Hook 3 วินาทีแรกและเนื้อเรื่องสั้น', icon: '📝', defaultAssignees: ['eyeta', 'tanya'], deltaStart: -5, deltaEnd: -4 },
+          { id: 'Roll A', name: 'วันถ่ายทำ Shooting❗️ (Roll A)', desc: 'วันถ่ายทำคลิปสั้น บันทึกชื่อ Shooting❗️ [ชื่อโปรเจกต์]', icon: '🎬', defaultAssignees: ['non', 'eyeta', 'tanya', 'rang', 'aun'], deltaStart: -3, deltaEnd: -3 },
+          { id: 'ins', name: 'ถ่าย Footage แทรก (ins)', desc: 'ถ่ายภาพเจาะประกอบความเร็วสูง', icon: '📹', defaultAssignees: ['rang', 'aun'], deltaStart: -3, deltaEnd: -3 },
+          { id: 'Edit', name: 'ตัดต่อและใส่ซับ (Edit)', desc: 'ตัดต่อ Pace กระชับ ใส่ Subtitle เคลื่อนไหว', icon: '✂️', defaultAssignees: ['france', 'tanya', 'rang', 'aun'], deltaStart: -2, deltaEnd: -1 },
+          { id: 'ปล่อยงาน', name: 'วันปล่อยงาน ON❗️ (Launch)', desc: 'วันปล่อยคลิปจริง บันทึกชื่อ ON❗️ [ชื่อโปรเจกต์]', icon: '🚀', defaultAssignees: ['france', 'eyeta', 'tanya'], deltaStart: 0, deltaEnd: 0, defaultTime: '19:00' }
         ],
         'graphic': [
-          { id: 'ปกคลิป', name: 'ออกแบบปกคลิป (Cover Design)', desc: 'ออกแบบ Key Visual และ Thumbnail', icon: '🖼️', defaultAssignees: ['tanya'], deltaStart: -3, deltaEnd: -1 },
-          { id: 'Photo Album', name: 'จัดทำ Photo Album ภาพนิ่ง', desc: 'คัดเลือกและแต่งโทนภาพ จัดวางอัลบั้ม', icon: '📸', defaultAssignees: ['tanya', 'non'], deltaStart: -2, deltaEnd: 0 }
+          { id: 'ปกคลิป', name: 'ออกแบบปกคลิป (Cover Design)', desc: 'ออกแบบ Key Visual และ Thumbnail', icon: '🖼️', defaultAssignees: ['non'], deltaStart: -3, deltaEnd: -1 },
+          { id: 'Photo Album', name: 'จัดทำ Photo Album ภาพนิ่ง', desc: 'คัดเลือกและแต่งโทนภาพ จัดวางอัลบั้ม', icon: '📸', defaultAssignees: ['non'], deltaStart: -2, deltaEnd: 0 }
         ]
       };
 
