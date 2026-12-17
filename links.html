@@ -978,6 +978,18 @@
   <script>
     const THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
     const PLATFORM_OPTIONS = ['TikTok', 'IG', 'FB', 'X', 'Shorts', 'YouTube', 'YT Post', 'Album', 'Web'];
+    const PLATFORM_SORT_MAP = new Map(PLATFORM_OPTIONS.map((p, idx) => [p.toLowerCase(), idx]));
+
+    function sortLinksByPlatform(links) {
+      if (!Array.isArray(links)) return [];
+      const getRank = (plat) => {
+        const key = String(plat || 'Web').trim().toLowerCase();
+        if (PLATFORM_SORT_MAP.has(key)) return PLATFORM_SORT_MAP.get(key);
+        if (key === 'yt') return PLATFORM_SORT_MAP.get('youtube');
+        return PLATFORM_OPTIONS.length;
+      };
+      return [...links].sort((a, b) => getRank(a && a.platform) - getRank(b && b.platform));
+    }
 
     let allItems = [];
     let selectedBrand = 'all';
@@ -1113,7 +1125,10 @@
         const res = await fetch('/api/client-links', { cache: 'no-store' });
         const data = await res.json();
         if (!data.success) throw new Error(data.error || 'โหลดข้อมูลไม่สำเร็จ');
-        allItems = Array.isArray(data.items) ? data.items : [];
+        allItems = (Array.isArray(data.items) ? data.items : []).map(it => ({
+          ...it,
+          links: sortLinksByPlatform(it.links)
+        }));
         document.getElementById('loadingState').classList.add('hidden');
         populateFilterOptions();
         renderList();
@@ -2033,7 +2048,7 @@
             format,
             postDate,
             monthGroup: deriveMonthGroup(postDate),
-            links: modalLinks,
+            links: sortLinksByPlatform(modalLinks),
             note
           })
         });
@@ -2614,7 +2629,7 @@
     }
 
     function renderAisPlatformButtons(links) {
-      const arr = Array.isArray(links) ? links : [];
+      const arr = sortLinksByPlatform(Array.isArray(links) ? links : []);
       if (!arr.length) return '<span class="text-[10.5px] text-slate-400 italic">ยังไม่มีลิงค์</span>';
       return `<div class="flex items-center gap-1 flex-wrap">${arr.map(l => {
         const pm = getPlatformMeta(l.platform);
