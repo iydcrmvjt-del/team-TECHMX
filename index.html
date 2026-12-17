@@ -6974,6 +6974,8 @@
           titleWrap.className = task ? 'sm:col-span-12' : 'sm:col-span-8';
         }
         if (qtyInp) qtyInp.value = '1';
+        const projLaunchInp = document.getElementById('projTargetLaunchDate');
+        if (projLaunchInp) projLaunchInp.value = task ? (task.deadline || task.date || '') : '';
         if (qtyNumChk) qtyNumChk.checked = true;
         if (window.appActions && typeof window.appActions.renderTaskQtyPreview === 'function') {
           window.appActions.renderTaskQtyPreview();
@@ -11082,6 +11084,7 @@ switchUser: (newUserId) => {
 
       document.getElementById('taskForm').onsubmit = (e) => {
         e.preventDefault();
+        const taskId = document.getElementById('formTaskId').value;
         const title = document.getElementById('formTitle').value.trim();
         if (!title) { alert('กรุณากรอกชื่องาน'); return; }
 
@@ -11216,7 +11219,6 @@ switchUser: (newUserId) => {
 
         if (modalSelectedAssignees.length === 0) { alert('กรุณาเลือกผู้รับผิดชอบงานอย่างน้อย 1 คน'); return; }
 
-        const taskId = document.getElementById('formTaskId').value;
         const note = (document.getElementById('formNote') ? document.getElementById('formNote').value.trim() : '');
         const selectedOpts = [...modalSelectedOptions];
         const descText = selectedOpts.join(', ') + (note ? (selectedOpts.length > 0 ? ` (${note})` : note) : '');
