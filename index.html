@@ -1241,6 +1241,18 @@
         <div class="flex-1 overflow-y-auto custom-scrollbar px-5 sm:px-7 py-4 space-y-4">
           <input type="hidden" id="formTaskId" value="">
 
+          <!-- Existing Calendar Task Notice Banner (when opened from Process bar 📅+) -->
+          <div id="pbExistingTaskBanner" class="hidden rounded-2xl p-3 sm:p-3.5 bg-gradient-to-r from-amber-50 via-amber-50/80 to-indigo-50/70 dark:from-amber-950/50 dark:via-amber-950/35 dark:to-indigo-950/40 border border-amber-300 dark:border-amber-500/50 space-y-2 shadow-xs">
+            <div class="flex items-center justify-between gap-2">
+              <div id="pbExistingTaskTitle" class="text-xs sm:text-sm font-extrabold text-amber-900 dark:text-amber-200 flex items-center gap-1.5 min-w-0 truncate">📌 พบงานนี้อยู่ในปฏิทินแล้ว</div>
+              <span id="pbExistingTaskCount" class="shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200/80 dark:bg-amber-500/25 text-amber-900 dark:text-amber-200">1 รายการ</span>
+            </div>
+            <div id="pbExistingTaskList" class="space-y-1.5"></div>
+            <div class="text-[10.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
+              💡 กด <strong>แก้ไขงานเดิมนี้</strong> ด้านบนเพื่ออัปเดตหรือแปลงเป็นโปรเจกต์ทั้งชุด (ไม่สร้างซ้ำ) หรือกรอกด้านล่างต่อเพื่อเพิ่มคิวงานขั้นตอนใหม่แยกวัน
+            </div>
+          </div>
+
         <!-- Title + Task Quantity Stepper -->
         <div class="space-y-2.5">
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
@@ -6864,10 +6876,68 @@
             launchTimeInp.value = `${String(hh).padStart(2, '0')}:${mm}`;
           }
         }
+        renderPbExistingTaskBanner(pbRow);
+      };
+
+      const renderPbExistingTaskBanner = (pbRow) => {
+        const banner = document.getElementById('pbExistingTaskBanner');
+        const titleEl = document.getElementById('pbExistingTaskTitle');
+        const countEl = document.getElementById('pbExistingTaskCount');
+        const listEl = document.getElementById('pbExistingTaskList');
+        if (!banner || !listEl || !pbRow) return;
+
+        const normName = (s) => String(s || '')
+          .replace(/^(?:ON|Shooting)❗️\s*/i, '')
+          .replace(/\s*\([^)]*\)\s*$/g, '')
+          .trim()
+          .toLowerCase();
+        const targetNorm = normName(pbRow.product);
+        const matches = (Array.isArray(tasks) ? tasks : []).filter(t => {
+          if (!t || t.archived || t.isLeave) return false;
+          if (pbRow.rowIndex && t.sheetRow && String(t.sheetRow) === String(pbRow.rowIndex)) return true;
+          if (pbRow.projectId && t.projectId && String(t.projectId) === String(pbRow.projectId)) return true;
+          if (targetNorm && (normName(t.title) === targetNorm || normName(t.projectTitle) === targetNorm)) return true;
+          return false;
+        });
+
+        if (matches.length === 0) {
+          banner.classList.add('hidden');
+          listEl.innerHTML = '';
+          return;
+        }
+
+        if (titleEl) titleEl.textContent = `📌 พบงานของ "${pbRow.product || 'สินค้านี้'}" อยู่ในปฏิทินแล้ว`;
+        if (countEl) countEl.textContent = `${matches.length} รายการ`;
+
+        listEl.innerHTML = matches.slice(0, 3).map(t => {
+          const dateTxt = (window.appActions && window.appActions._formatCompactThaiDate)
+            ? window.appActions._formatCompactThaiDate(t.date || t.deadline)
+            : (t.date || t.deadline || '-');
+          const timeTxt = (t.isAllDay === false && t.startTime) ? t.startTime : 'ทั้งวัน';
+          const owners = (t.assigneeIds || [])
+            .map(id => (TEAM_MEMBERS.find(m => m.id === id) || {}).name)
+            .filter(Boolean)
+            .join(', ') || 'ทีม';
+          const stName = (STATUS_CONFIG[t.status] && STATUS_CONFIG[t.status].label) || t.status || '';
+          return `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white/90 dark:bg-slate-900/85 border border-amber-200 dark:border-amber-500/35 rounded-xl px-3 py-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(t.title || pbRow.product || '')}</div>
+                <div class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">📅 ${escapeHtml(dateTxt)} · ${escapeHtml(timeTxt)} · 👥 ${escapeHtml(owners)}${stName ? ` · ${escapeHtml(stName)}` : ''}</div>
+              </div>
+              <button type="button" onclick="window.appActions.switchModalToExistingPbTask('${t.id}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-[11px] font-extrabold shadow-xs cursor-pointer transition">
+                ✏️ แก้ไขงานเดิมนี้ (ไม่สร้างซ้ำ)
+              </button>
+            </div>
+          `;
+        }).join('');
+        banner.classList.remove('hidden');
       };
 
       const openModal = (task = null, defaultDate = null, defaultDeadline = null, defaultAssigneeId = null) => {
         pendingPbProductLink = null;
+        const pbExistingBanner = document.getElementById('pbExistingTaskBanner');
+        if (pbExistingBanner) pbExistingBanner.classList.add('hidden');
         const isManager = currentUserId === 'manager';
         document.getElementById('modalTitle').textContent = task ? 'แก้ไขข้อมูลงาน' : (isManager ? 'มอบหมายงานใหม่ให้ทีม' : 'เพิ่มงานใหม่');
         document.getElementById('formTaskId').value = task ? task.id : '';
@@ -8242,6 +8312,20 @@
 
         onProjectTargetLaunchDateChange: () => {
           window.appActions.autoCalculatePipelineDates();
+        },
+
+        switchModalToExistingPbTask: (existingTaskId) => {
+          const existing = (Array.isArray(tasks) ? tasks : []).find(t => String(t.id) === String(existingTaskId));
+          if (!existing) return;
+          const savedPbLink = pendingPbProductLink;
+          openModal(existing);
+          if (savedPbLink) {
+            pendingPbProductLink = savedPbLink;
+          }
+          if (typeof window.appActions.setSyncToProcessBar === 'function') {
+            window.appActions.setSyncToProcessBar(true);
+          }
+          showToast('กำลังแก้ไขงานเดิมในปฏิทิน (ไม่สร้างซ้ำ) ✏️', 'success');
         },
 
         // ==============================================================================
@@ -10968,6 +11052,9 @@ switchUser: (newUserId) => {
           const statusVal = document.getElementById('formStatus').value || 'todo';
           const priorityVal = document.getElementById('formPriority').value || 'normal';
 
+          if (taskId) {
+            tasks = tasks.filter(t => String(t.id) !== String(taskId));
+          }
           const projectId = (pendingPbProductLink && pendingPbProductLink.projectId) ? pendingPbProductLink.projectId : ('proj-' + Date.now());
           const newTasks = enabledStages.map((st, idx) => {
             const conf = TASK_OPTIONS_CONFIG[st.id] || { name: st.id, icon: '🏷️' };
