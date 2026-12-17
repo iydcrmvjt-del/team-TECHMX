@@ -2656,34 +2656,6 @@
                 <span class="text-xs font-bold text-slate-800 dark:text-slate-100">🖼️ อัปโหลดรูปตัวเอง</span>
                 <span id="avatarUploadSizeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/60">ย่ออัตโนมัติ 128×128 px · ≤ 32 KB</span>
               </div>
-
-              <!-- Toggle: Convert to 3D Emoji vs Use Original Photo -->
-              <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                <button type="button" id="btnAvatarMode3d" onclick="window.appActions.setAvatarUploadMode(true)" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition cursor-pointer flex items-center justify-center gap-1 bg-indigo-600 text-white shadow-xs">
-                  <span>✨</span><span>แปลงเป็น 3D อีโมจิ</span>
-                </button>
-                <button type="button" id="btnAvatarModeReal" onclick="window.appActions.setAvatarUploadMode(false)" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition cursor-pointer flex items-center justify-center gap-1 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-                  <span>📷</span><span>ใช้รูปจริง (ไม่แปลง)</span>
-                </button>
-              </div>
-
-              <!-- Before / After 3D Comparison Strip (shown when a photo is uploaded) -->
-              <div id="avatar3dCompareRow" class="hidden rounded-xl bg-white/90 dark:bg-slate-900/90 border border-indigo-200 dark:border-indigo-700/60 p-2.5 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <div class="flex flex-col items-center gap-0.5 shrink-0">
-                    <img id="avatarBeforeThumb" src="" alt="รูปต้นฉบับ" class="w-9 h-9 rounded-full object-cover border border-slate-200 dark:border-slate-700">
-                    <span class="text-[9px] text-slate-400">ต้นฉบับ</span>
-                  </div>
-                  <span class="text-xs text-indigo-400 font-bold">➔</span>
-                  <div class="flex flex-col items-center gap-0.5 shrink-0">
-                    <div id="avatarAfterThumbWrap" class="w-9 h-9 rounded-full border-2 border-indigo-400 overflow-hidden flex items-center justify-center bg-slate-50 dark:bg-slate-800 text-base">✨</div>
-                    <span id="avatarAfterLabel" class="text-[9px] font-bold text-indigo-600 dark:text-indigo-300">3D อีโมจิ</span>
-                  </div>
-                  <div id="avatar3dStatusMsg" class="text-[10.5px] text-slate-600 dark:text-slate-300 leading-snug ml-1 truncate"></div>
-                </div>
-                <button type="button" id="btnRegenerate3dAvatar" onclick="window.appActions.regenerate3dAvatar()" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/80 hover:bg-indigo-100 dark:hover:bg-indigo-900 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 text-[10.5px] font-bold cursor-pointer transition">🔄 สร้างใหม่</button>
-              </div>
-
               <label for="avatarPhotoUploadInput" class="flex flex-col items-center justify-center gap-1 p-3.5 rounded-xl border-2 border-dashed border-indigo-300 dark:border-indigo-700/80 hover:border-indigo-500 bg-white/80 dark:bg-slate-900/70 cursor-pointer transition text-center">
                 <span class="text-xl">📤</span>
                 <span class="text-xs font-bold text-indigo-700 dark:text-indigo-300">คลิกเพื่อเลือกรูปจากเครื่อง (PNG / JPG / WebP)</span>
@@ -9897,53 +9869,6 @@ switchUser: (newUserId) => {
             }
           }
 
-          const use3d = Boolean(window.appActions._avatarConvert3dMode);
-          const btn3d = document.getElementById('btnAvatarMode3d');
-          const btnReal = document.getElementById('btnAvatarModeReal');
-          if (btn3d && btnReal) {
-            btn3d.className = `py-1.5 px-2 rounded-lg text-[11px] font-bold transition cursor-pointer flex items-center justify-center gap-1 ${use3d ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
-            btnReal.className = `py-1.5 px-2 rounded-lg text-[11px] font-bold transition cursor-pointer flex items-center justify-center gap-1 ${!use3d ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
-          }
-
-          const compareRow = document.getElementById('avatar3dCompareRow');
-          const cache = window.appActions._avatarUploadCache[member.id];
-          if (compareRow) {
-            if (cache && cache.real128) {
-              compareRow.classList.remove('hidden');
-              const bThumb = document.getElementById('avatarBeforeThumb');
-              const aWrap = document.getElementById('avatarAfterThumbWrap');
-              const aLbl = document.getElementById('avatarAfterLabel');
-              const statusEl = document.getElementById('avatar3dStatusMsg');
-              const regenBtn = document.getElementById('btnRegenerate3dAvatar');
-              if (bThumb) bThumb.src = cache.real128;
-              if (aWrap) {
-                if (window.appActions._avatarConverting3d) {
-                  aWrap.innerHTML = '<span class="animate-spin text-xs">⏳</span>';
-                } else if (use3d && cache.converted128) {
-                  aWrap.innerHTML = `<img src="${cache.converted128}" class="w-full h-full object-cover">`;
-                } else if (!use3d) {
-                  aWrap.innerHTML = `<img src="${cache.real128}" class="w-full h-full object-cover">`;
-                } else {
-                  aWrap.innerHTML = '<span>✨</span>';
-                }
-              }
-              if (aLbl) aLbl.textContent = use3d ? '3D อีโมจิ' : 'รูปจริง';
-              if (statusEl) {
-                statusEl.textContent = window.appActions._avatarConverting3d
-                  ? '⏳ กำลังแปลงเป็น 3D อีโมจิ...'
-                  : (use3d
-                    ? (cache.converted128 ? 'แปลงเป็น 3D อีโมจิแล้ว' : 'พร้อมแปลงเป็น 3D')
-                    : 'ใช้รูปจริง (ไม่แปลง)');
-              }
-              if (regenBtn) {
-                regenBtn.disabled = Boolean(window.appActions._avatarConverting3d);
-                regenBtn.classList.toggle('opacity-50', Boolean(window.appActions._avatarConverting3d));
-              }
-            } else {
-              compareRow.classList.add('hidden');
-            }
-          }
-
           const presetEl = document.getElementById('avatarEmojiPresetGrid');
           if (presetEl) {
             const presets = ['👨‍💻', '🧑‍💻', '👩‍💼', '🧔', '👩‍💻', '🧑‍🎨', '🎬', '✂️', '📸', '🚀', '🔥', '✨'];
@@ -9981,116 +9906,6 @@ switchUser: (newUserId) => {
           window.appActions.renderTeamAvatarModal();
         },
 
-        _avatarConvert3dMode: true,
-        _avatarUploadCache: {},
-        _avatarConverting3d: false,
-
-        setAvatarUploadMode: (use3d) => {
-          window.appActions._avatarConvert3dMode = Boolean(use3d);
-          const selId = window.appActions._avatarSelectedMemberId || 'non';
-          const cache = window.appActions._avatarUploadCache[selId];
-          if (cache) {
-            if (use3d) {
-              if (cache.converted128) {
-                window.appActions._avatarDraftMap[selId] = cache.converted128;
-              } else {
-                window.appActions._convertCachedPhotoTo3d(selId);
-              }
-            } else if (cache.real128) {
-              window.appActions._avatarDraftMap[selId] = cache.real128;
-            }
-          }
-          window.appActions.renderTeamAvatarModal();
-        },
-
-        regenerate3dAvatar: () => {
-          const selId = window.appActions._avatarSelectedMemberId || 'non';
-          const cache = window.appActions._avatarUploadCache[selId];
-          if (!cache || !cache.aiInputBase64) {
-            showToast('กรุณาอัปโหลดรูปภาพก่อนกดสร้างใหม่ครับ', 'warning');
-            return;
-          }
-          window.appActions._avatarConvert3dMode = true;
-          window.appActions._convertCachedPhotoTo3d(selId);
-        },
-
-        _compressDataUrlTo128: (dataUrl) => new Promise((resolve) => {
-          const img = new Image();
-          img.onload = () => {
-            const targetSize = 128;
-            const canvas = document.createElement('canvas');
-            canvas.width = targetSize;
-            canvas.height = targetSize;
-            const ctx = canvas.getContext('2d');
-            const minSide = Math.min(img.width, img.height);
-            const sx = (img.width - minSide) / 2;
-            const sy = (img.height - minSide) / 2;
-            ctx.clearRect(0, 0, targetSize, targetSize);
-            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
-            const maxBytes = 32 * 1024;
-            const qualities = [0.82, 0.68, 0.54, 0.4];
-            let bestDataUrl = '';
-            for (const mime of ['image/webp', 'image/jpeg']) {
-              for (const q of qualities) {
-                const candidate = canvas.toDataURL(mime, q);
-                if (candidate.startsWith('data:' + mime) && candidate.length * 0.75 <= maxBytes) {
-                  bestDataUrl = candidate;
-                  break;
-                }
-              }
-              if (bestDataUrl) break;
-            }
-            if (!bestDataUrl) bestDataUrl = canvas.toDataURL('image/jpeg', 0.35);
-            resolve(bestDataUrl);
-          };
-          img.onerror = () => resolve('');
-          img.src = dataUrl;
-        }),
-
-        _convertCachedPhotoTo3d: async (memberId) => {
-          const cache = window.appActions._avatarUploadCache[memberId];
-          if (!cache || !cache.aiInputBase64 || window.appActions._avatarConverting3d) return;
-          window.appActions._avatarConverting3d = true;
-          window.appActions.renderTeamAvatarModal();
-          try {
-            const res = await fetch('/api/avatar-to-3d-emoji', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                imageBase64: cache.aiInputBase64,
-                mimeType: cache.aiInputMime || 'image/jpeg'
-              })
-            });
-            const data = await res.json();
-            if (!res.ok || !data.success || !data.imageBase64) {
-              if (data && data.code === 'NO_API_KEY') {
-                showToast('ยังไม่ได้ตั้งค่า GEMINI_API_KEY ใน Worker — ใช้รูปจริงที่ย่อขนาดให้แทนครับ', 'warning');
-              } else {
-                showToast(`แปลงเป็น 3D อีโมจิไม่สำเร็จ (${(data && data.error) || 'Error'}) — ใช้รูปจริงแทนครับ`, 'warning');
-              }
-              window.appActions._avatarConvert3dMode = false;
-              if (cache.real128) window.appActions._avatarDraftMap[memberId] = cache.real128;
-            } else {
-              const raw3dUrl = `data:${data.mimeType || 'image/png'};base64,${data.imageBase64}`;
-              const compressed3d = await window.appActions._compressDataUrlTo128(raw3dUrl);
-              if (compressed3d) {
-                cache.converted128 = compressed3d;
-                if (window.appActions._avatarConvert3dMode) {
-                  window.appActions._avatarDraftMap[memberId] = compressed3d;
-                }
-                showToast('แปลงเป็น 3D อีโมจิเรียบร้อย! ✨', 'success');
-              }
-            }
-          } catch (err) {
-            showToast('เชื่อมต่อบริการแปลง 3D ไม่ได้ — ใช้รูปจริงแทนครับ', 'warning');
-            window.appActions._avatarConvert3dMode = false;
-            if (cache.real128) window.appActions._avatarDraftMap[memberId] = cache.real128;
-          } finally {
-            window.appActions._avatarConverting3d = false;
-            window.appActions.renderTeamAvatarModal();
-          }
-        },
-
         handleAvatarPhotoUpload: (e) => {
           const file = e && e.target && e.target.files && e.target.files[0];
           if (!file) return;
@@ -10098,44 +9913,45 @@ switchUser: (newUserId) => {
             showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้นครับ', 'error');
             return;
           }
-          const selId = window.appActions._avatarSelectedMemberId || 'non';
           const reader = new FileReader();
           reader.onload = (ev) => {
             const img = new Image();
-            img.onload = async () => {
-              // 1. Create 128x128 compressed real photo
-              const real128 = await window.appActions._compressDataUrlTo128(ev.target.result);
-              if (!real128 || real128.length * 0.75 > 45 * 1024) {
-                showToast('รูปภาพมีความละเอียดสูงเกินไป กรุณาลองเลือกรูปอื่นครับ', 'error');
-                return;
-              }
-              // 2. Create 512x512 JPEG working input for 3D AI conversion
-              const aiSize = 512;
-              const aiCanvas = document.createElement('canvas');
-              aiCanvas.width = aiSize;
-              aiCanvas.height = aiSize;
-              const aiCtx = aiCanvas.getContext('2d');
+            img.onload = () => {
+              const targetSize = 128;
+              const canvas = document.createElement('canvas');
+              canvas.width = targetSize;
+              canvas.height = targetSize;
+              const ctx = canvas.getContext('2d');
               const minSide = Math.min(img.width, img.height);
               const sx = (img.width - minSide) / 2;
               const sy = (img.height - minSide) / 2;
-              aiCtx.drawImage(img, sx, sy, minSide, minSide, 0, 0, aiSize, aiSize);
-              const aiDataUrl = aiCanvas.toDataURL('image/jpeg', 0.85);
-              const aiInputBase64 = aiDataUrl.split(',')[1] || '';
+              ctx.clearRect(0, 0, targetSize, targetSize);
+              ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
 
-              window.appActions._avatarUploadCache[selId] = {
-                real128,
-                aiInputBase64,
-                aiInputMime: 'image/jpeg',
-                converted128: ''
-              };
-              window.appActions._avatarDraftMap[selId] = real128;
-
-              if (window.appActions._avatarConvert3dMode) {
-                await window.appActions._convertCachedPhotoTo3d(selId);
-              } else {
-                window.appActions.renderTeamAvatarModal();
-                showToast('ย่อรูปและปรับขนาดอัตโนมัติเรียบร้อย ✓', 'success');
+              const maxBytes = 32 * 1024;
+              const qualities = [0.82, 0.68, 0.54, 0.4];
+              let bestDataUrl = '';
+              for (const mime of ['image/webp', 'image/jpeg']) {
+                for (const q of qualities) {
+                  const candidate = canvas.toDataURL(mime, q);
+                  if (candidate.startsWith('data:' + mime) && candidate.length * 0.75 <= maxBytes) {
+                    bestDataUrl = candidate;
+                    break;
+                  }
+                }
+                if (bestDataUrl) break;
               }
+              if (!bestDataUrl) {
+                bestDataUrl = canvas.toDataURL('image/jpeg', 0.35);
+              }
+              if (bestDataUrl.length * 0.75 > 45 * 1024) {
+                showToast('รูปภาพมีความละเอียดสูงเกินไป กรุณาลองเลือกรูปอื่นครับ', 'error');
+                return;
+              }
+              const selId = window.appActions._avatarSelectedMemberId || 'non';
+              window.appActions._avatarDraftMap[selId] = bestDataUrl;
+              window.appActions.renderTeamAvatarModal();
+              showToast('ย่อรูปและปรับขนาดอัตโนมัติเรียบร้อย ✓', 'success');
             };
             img.src = ev.target.result;
           };
