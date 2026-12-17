@@ -1415,7 +1415,7 @@
         const curHidden = Object.prototype.hasOwnProperty.call(ov, m) ? !ov[m] : (m !== currentMonthLabel);
         ov[m] = curHidden;
         try { localStorage.setItem('team_links_month_overrides_v1', JSON.stringify(ov)); } catch (e) {}
-        renderLinks();
+        renderList();
       };
 
       const isFilteringSpecific = (typeof selectedMonth !== 'undefined' && selectedMonth !== 'all') ||
