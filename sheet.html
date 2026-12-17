@@ -1404,13 +1404,10 @@
             html += `
               <tr data-row-key="${rowKey}" class="${rowTrCls}">
                 <td onclick="openRowPreview('${rowKey}')" class="sticky-prod ${stickyBgCls} ${sowLeftCls} py-1.5 px-2 text-left cursor-pointer">
-                  <div class="flex items-center justify-between gap-1 min-w-0">
-                    <div class="flex items-center gap-1 min-w-0">
-                      <span class="shrink-0 text-[10.5px] leading-none">${fmtIco}</span>
-                      <span class="font-bold truncate text-[11px] leading-tight ${isAllDone ? 'text-emerald-950 dark:text-emerald-100' : 'text-slate-900 dark:text-white'}">${escapeHtml(row.product || '(ไม่มีชื่อ)')}</span>
-                      ${renderNewBadgeHtml(row, true)}
-                    </div>
-                    <button type="button" onclick="openCalendarAddForProduct('${rowKey}', event)" title="เพิ่มงานลงปฏิทิน" class="shrink-0 px-1.5 h-[20px] rounded bg-sky-500/20 hover:bg-sky-600 hover:text-white text-sky-700 dark:text-sky-300 text-[9.5px] font-extrabold inline-flex items-center justify-center cursor-pointer transition">📅+</button>
+                  <div class="flex items-center gap-1 min-w-0">
+                    <span class="shrink-0 text-[10.5px] leading-none">${fmtIco}</span>
+                    <span class="font-bold truncate text-[11px] leading-tight ${isAllDone ? 'text-emerald-950 dark:text-emerald-100' : 'text-slate-900 dark:text-white'}">${escapeHtml(row.product || '(ไม่มีชื่อ)')}</span>
+                    ${renderNewBadgeHtml(row, true)}
                   </div>
                 </td>
                 ${activeCols.map(c => {
@@ -1473,9 +1470,9 @@
                     <div class="hidden group-hover:inline-flex items-center gap-0.5">
                       <button type="button" onclick="openRowModal('${rowKey}')" title="แก้ไขทั้งแถว" class="w-5 h-5 rounded bg-slate-200 dark:bg-[#232638] hover:bg-indigo-600 hover:text-white text-[10px] inline-flex items-center justify-center cursor-pointer">✏️</button>
                       <button type="button" onclick="quickToggleFinish('${rowKey}', event)" title="${isAllDone ? 'เอาสถานะเสร็จ 100% ออก' : 'ปิด All Process Finish วันนี้'}" class="w-5 h-5 rounded ${isAllDone ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-emerald-500/20 hover:bg-emerald-600 hover:text-white text-emerald-700 dark:text-emerald-300'} text-[10px] font-bold inline-flex items-center justify-center cursor-pointer">✓</button>
+                      <button type="button" onclick="openCalendarAddForProduct('${rowKey}', event)" title="เพิ่มงานลงปฏิทิน" class="px-1.5 h-5 rounded bg-sky-500/20 hover:bg-sky-600 hover:text-white text-sky-700 dark:text-sky-300 text-[10px] font-extrabold inline-flex items-center justify-center cursor-pointer">📅+</button>
+                      <button type="button" onclick="confirmDeleteRow('${rowKey}')" title="ลบแถวนี้" class="w-5 h-5 rounded bg-rose-500/20 hover:bg-rose-600 hover:text-white text-rose-600 dark:text-rose-300 text-[10px] inline-flex items-center justify-center cursor-pointer">🗑️</button>
                     </div>
-                    <button type="button" onclick="openCalendarAddForProduct('${rowKey}', event)" title="เพิ่มงานลงปฏิทิน" class="px-1.5 h-5 rounded bg-sky-500/20 hover:bg-sky-600 hover:text-white text-sky-700 dark:text-sky-300 border border-sky-400/35 text-[10px] font-extrabold inline-flex items-center justify-center cursor-pointer transition">📅+</button>
-                    <button type="button" onclick="confirmDeleteRow('${rowKey}')" title="ลบแถวนี้" class="hidden group-hover:inline-flex w-5 h-5 rounded bg-rose-500/20 hover:bg-rose-600 hover:text-white text-rose-600 dark:text-rose-300 text-[10px] items-center justify-center cursor-pointer">🗑️</button>
                   </div>
                 </div>
                 ${row.monthGroup !== 'Waiting' ? `<div class="w-full h-[3.5px] ${isAllDone ? 'bg-emerald-200 dark:bg-emerald-900/60' : 'bg-slate-200 dark:bg-white/[0.08]'} rounded-full mt-1 overflow-hidden"><div class="h-full rounded-full ${isAllDone ? 'bg-emerald-500' : 'bg-gradient-to-r from-indigo-500 to-emerald-400'}" style="width:${pct}%"></div></div>` : ''}
