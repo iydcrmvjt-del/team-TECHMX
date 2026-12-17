@@ -1126,6 +1126,12 @@
             <span class="hidden md:inline text-xs">Lark</span>
           </button>
 
+          <!-- Team Avatar Customizer Button -->
+          <button type="button" id="btnOpenTeamAvatars" onclick="window.appActions.openTeamAvatarModal()" title="ปรับแต่งไอคอน / รูปโปรไฟล์ทีม" class="flex items-center space-x-1 px-1.5 sm:px-2.5 py-1.5 rounded-xl border border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-950/70 hover:bg-purple-100 dark:hover:bg-purple-900 text-purple-700 dark:text-purple-300 font-semibold text-xs transition shadow-xs hover:shadow-[0_2px_12px_rgba(147,51,234,0.22)] cursor-pointer shrink-0">
+            <span class="text-xs">🎨</span>
+            <span class="hidden md:inline text-xs">ไอคอนทีม</span>
+          </button>
+
 
           <!-- PWA Install Button (Dynamic) -->
           <button type="button" id="btnPWAInstall" onclick="window.appActions.triggerPWAInstall()" title="ติดตั้งเป็นแอปบนอุปกรณ์ (Install App)" class="hidden items-center space-x-1 px-1.5 sm:px-2.5 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 font-semibold text-xs transition shadow-xs hover:shadow-[0_2px_12px_rgba(99,102,241,0.25)] cursor-pointer shrink-0">
@@ -2587,6 +2593,90 @@
   <!-- Mobile-First Bottom Navigation Bar Container (md:hidden) -->
   <div id="mobileBottomNavContainer"></div>
 
+  <!-- Team Avatar Customizer Modal -->
+  <div id="teamAvatarModal" class="hidden fixed inset-0 z-[70] bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) window.appActions.closeTeamAvatarModal()">
+    <div class="mobile-bottom-sheet bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl max-w-2xl w-full flex flex-col max-h-[92vh] shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="p-1.5 bg-purple-50 dark:bg-purple-950/70 text-purple-600 dark:text-purple-300 rounded-xl text-base shrink-0">🎨</span>
+          <div class="min-w-0">
+            <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base truncate">ปรับแต่งไอคอน & รูปโปรไฟล์ทีม</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">เลือกอิโมจิ พิมพ์อิโมจิเอง หรืออัปโหลดรูป (ย่ออัตโนมัติไม่เกิน 128×128 px)</p>
+          </div>
+        </div>
+        <button type="button" onclick="window.appActions.closeTeamAvatarModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-5 space-y-4">
+        <!-- 6 Team Member Pills -->
+        <div id="teamAvatarMemberTabs" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+
+        <!-- Editor Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+          <!-- Left: Live Preview -->
+          <div class="md:col-span-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-4 flex flex-col items-center text-center space-y-3">
+            <div id="teamAvatarPreviewLarge" class="w-20 h-20 rounded-full bg-white dark:bg-slate-900 border-2 border-indigo-400/70 shadow-md flex items-center justify-center text-4xl overflow-hidden">👨‍💻</div>
+            <div>
+              <div id="teamAvatarPreviewName" class="font-extrabold text-sm text-slate-800 dark:text-white">นนท์</div>
+              <div id="teamAvatarPreviewRole" class="text-[11px] text-slate-500 dark:text-slate-400">หน้ากล้อง · กราฟฟิก</div>
+            </div>
+            <div class="w-full pt-2.5 border-t border-slate-200/80 dark:border-slate-700/70 space-y-2 text-left">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">ตัวอย่างการแสดงผล</div>
+              <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <span id="teamAvatarPreviewMiniHeader" class="inline-flex items-center justify-center"></span>
+                <span id="teamAvatarPreviewMiniName" class="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">นนท์</span>
+              </div>
+              <div class="px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-700/60 flex items-center gap-1.5 text-[11px] font-semibold text-indigo-900 dark:text-indigo-200">
+                <span id="teamAvatarPreviewMiniPill" class="inline-flex items-center justify-center"></span>
+                <span class="truncate">ON❗️ รีวิวสินค้า</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Custom Emoji + Image Upload -->
+          <div class="md:col-span-7 space-y-3.5">
+            <!-- Custom Emoji Input -->
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-800 dark:text-slate-100">🎭 พิมพ์หรือเลือกอิโมจิเอง</span>
+                <span class="text-[10px] text-slate-400">พิมพ์/วางอิโมจิอะไรก็ได้</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="text" id="avatarCustomEmojiInput" maxlength="12" placeholder="พิมพ์อิโมจิ เช่น 🚀" oninput="window.appActions.previewCustomAvatarEmoji(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();window.appActions.applyCustomAvatarEmoji();}" class="flex-1 px-3 py-2 text-sm sm:text-base font-bold text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <button type="button" onclick="window.appActions.applyCustomAvatarEmoji()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer transition shrink-0">ใช้อิโมจินี้</button>
+              </div>
+              <div id="avatarEmojiPresetGrid" class="grid grid-cols-6 gap-1.5 pt-1"></div>
+            </div>
+
+            <!-- Upload Photo -->
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs font-bold text-slate-800 dark:text-slate-100">🖼️ อัปโหลดรูปตัวเอง</span>
+                <span id="avatarUploadSizeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/60">ย่ออัตโนมัติ 128×128 px · ≤ 32 KB</span>
+              </div>
+              <label for="avatarPhotoUploadInput" class="flex flex-col items-center justify-center gap-1 p-3.5 rounded-xl border-2 border-dashed border-indigo-300 dark:border-indigo-700/80 hover:border-indigo-500 bg-white/80 dark:bg-slate-900/70 cursor-pointer transition text-center">
+                <span class="text-xl">📤</span>
+                <span class="text-xs font-bold text-indigo-700 dark:text-indigo-300">คลิกเพื่อเลือกรูปจากเครื่อง (PNG / JPG / WebP)</span>
+                <span class="text-[10px] text-slate-400">ระบบจะครอปจัตุรัสและบีบอัดให้เล็กอัตโนมัติ ไม่ทำให้เว็บช้า</span>
+              </label>
+              <input type="file" id="avatarPhotoUploadInput" accept="image/*" onchange="window.appActions.handleAvatarPhotoUpload(event)" class="hidden">
+              <div class="flex justify-end">
+                <button type="button" onclick="window.appActions.resetSelectedMemberAvatar()" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer transition">↺ กลับไปใช้ไอคอนเดิม</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 flex items-center justify-end gap-2 shrink-0">
+        <button type="button" onclick="window.appActions.closeTeamAvatarModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition">ยกเลิก</button>
+        <button type="button" onclick="window.appActions.saveTeamAvatars()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold shadow-md cursor-pointer transition">💾 บันทึกไอคอนทีม</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="fixed bottom-20 md:bottom-4 right-4 z-[9999] flex flex-col space-y-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
 
@@ -2607,6 +2697,86 @@
         { id: 'tanya', name: 'ธัญญ่า', role: 'หน้ากล้อง · Script · Editor', avatar: '👩‍💻' },
         { id: 'france', name: 'ฟร้องซ์', role: 'Editor · ปล่อยคลิป', avatar: '🧑‍🎨' }
       ];
+
+      let customTeamAvatars = {};
+      try {
+        const savedAv = localStorage.getItem('team_taskflow_custom_avatars_v1');
+        if (savedAv) customTeamAvatars = JSON.parse(savedAv) || {};
+      } catch (e) {
+        customTeamAvatars = {};
+      }
+
+      const getMemberAvatarValue = (memberOrId) => {
+        if (!memberOrId) return '👤';
+        const id = typeof memberOrId === 'string' ? memberOrId : memberOrId.id;
+        const m = typeof memberOrId === 'string' ? TEAM_MEMBERS.find(tm => tm.id === id) : memberOrId;
+        const custom = id && customTeamAvatars[id] ? String(customTeamAvatars[id]).trim() : '';
+        return custom || (m && m.avatar) || '👤';
+      };
+
+      const getMemberEmojiText = (memberOrId) => {
+        if (!memberOrId) return '👤';
+        const id = typeof memberOrId === 'string' ? memberOrId : memberOrId.id;
+        const m = typeof memberOrId === 'string' ? TEAM_MEMBERS.find(tm => tm.id === id) : memberOrId;
+        const val = getMemberAvatarValue(m || id);
+        if (val.startsWith('data:image/')) return (m && m.avatar) || '👤';
+        return val;
+      };
+
+      const renderMemberAvatarHtml = (memberOrId, sizeClass = 'w-5 h-5 text-sm', extraClass = '') => {
+        const val = getMemberAvatarValue(memberOrId);
+        const m = typeof memberOrId === 'string' ? TEAM_MEMBERS.find(tm => tm.id === memberOrId) : memberOrId;
+        const label = (m && m.name) ? m.name : 'ทีมงาน';
+        if (val.startsWith('data:image/')) {
+          return `<img src="${val}" alt="${escapeHtml(label)}" class="inline-block rounded-full object-cover shrink-0 ${sizeClass} ${extraClass}">`;
+        }
+        return `<span class="inline-flex items-center justify-center shrink-0 leading-none ${sizeClass} ${extraClass}">${escapeHtml(val)}</span>`;
+      };
+
+      const syncUserSelectorLabels = () => {
+        ['userSelector', 'mobileUserSelector'].forEach(selId => {
+          const sel = document.getElementById(selId);
+          if (!sel) return;
+          TEAM_MEMBERS.forEach(m => {
+            const opt = sel.querySelector(`option[value="${m.id}"]`);
+            if (opt) opt.textContent = `${getMemberEmojiText(m)} ${m.name}`;
+          });
+        });
+      };
+
+      const saveCustomAvatarsToCloud = async (map) => {
+        try {
+          localStorage.setItem('team_taskflow_custom_avatars_v1', JSON.stringify(map || {}));
+        } catch (e) {}
+        if (window.location.protocol.startsWith('http')) {
+          try {
+            await fetch('/api/team-avatars', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ avatars: map || {} })
+            });
+          } catch (e) {}
+        }
+      };
+
+      const syncCustomAvatarsFromCloud = async () => {
+        if (!window.location.protocol.startsWith('http')) return;
+        try {
+          const res = await fetch('/api/team-avatars');
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && data.success && data.avatars && typeof data.avatars === 'object') {
+            const newJson = JSON.stringify(data.avatars);
+            const oldJson = JSON.stringify(customTeamAvatars || {});
+            if (newJson !== oldJson) {
+              customTeamAvatars = data.avatars;
+              try { localStorage.setItem('team_taskflow_custom_avatars_v1', newJson); } catch (e) {}
+              syncUserSelectorLabels();
+              renderApp();
+            }
+          }
+        } catch (e) {}
+      };
 
       const getRecommendedAssigneesForOptions = (options = [], format = 'long') => {
         const opts = Array.isArray(options) ? options : [];
@@ -4006,6 +4176,7 @@
                 updateCloudStatusUI('connected', null, `เชื่อมต่อ Cloudflare D1 สำเร็จ (${tasks.length} งาน)`);
                 syncDailyOrderFromCloud();
                 syncLeavesFromCloud();
+                syncCustomAvatarsFromCloud();
                 checkAndTriggerCronFallback();
                 if (isManual) {
                   showToast(`ซิงค์ข้อมูลกับ Cloudflare D1 สำเร็จแล้ว (${tasks.length} งาน) ☁️`, 'success');
@@ -4834,7 +5005,8 @@
             '#4f46e5', plusSvg('#4f46e5'), 'เพิ่มอุปกรณ์ใหม่'
           );
         } else {
-          bannerAvatarEl.textContent = currentUser.avatar;
+          bannerAvatarEl.innerHTML = renderMemberAvatarHtml(currentUser, 'w-8 h-8 sm:w-9 sm:h-9 text-2xl sm:text-3xl');
+          syncUserSelectorLabels();
           bannerNameEl.textContent = currentUser.name;
           bannerRoleEl.textContent = isManager ? 'ผู้จัดการภาพรวมทีม' : 'ทีมงาน';
           bannerRoleEl.className = 'text-[10px] sm:text-xs px-2 sm:px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 font-medium shrink-0';
@@ -4993,7 +5165,7 @@
             <div class="${activeViewTab === 'calendar' ? 'desk-only-section hidden md:block' : 'mx-2 md:mx-0 mt-2 md:mt-0'} space-y-4">
               <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center space-x-2.5 sm:space-x-3">
-                  <span class="text-2xl sm:text-3xl">${currentUser.avatar}</span>
+                  ${renderMemberAvatarHtml(currentUser, 'w-9 h-9 sm:w-10 sm:h-10 text-2xl sm:text-3xl')}
                   <div>
                     <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">พื้นที่จัดการงานของ: ${currentUser.name}</h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400">ตรวจสอบปฏิทินและเช็กลิสต์งานรายวันผ่านแท็บด้านบน</p>
@@ -6098,7 +6270,7 @@
                     const active = dailyMemberFilter === m.id;
                     return `
                       <button type="button" onclick="window.appActions.setDailyMemberFilter('${m.id}')" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 cursor-pointer transition ${active ? 'bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-sm border border-indigo-400/50' : 'bg-slate-100 dark:bg-[#111218] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-indigo-400/50'}">
-                        <span>${m.avatar}</span>
+                        ${renderMemberAvatarHtml(m, 'w-4 h-4 text-xs')}
                         <span>${m.name}</span>
                         ${mLv
                           ? `<span class="text-[10px] text-amber-500 dark:text-amber-300">🌴</span>`
@@ -6128,7 +6300,7 @@
                           const tConf = LEAVE_TYPES[lv.type] || { name: lv.type, icon: '🌴' };
                           return `
                             <span class="inline-flex items-center space-x-1 text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-white/90 dark:bg-[#111218] text-amber-900 dark:text-amber-100 border border-amber-300/60 dark:border-amber-500/35">
-                              <span>${m ? m.avatar : '👤'}</span>
+                              ${m ? renderMemberAvatarHtml(m, 'w-4 h-4 text-xs') : '<span>👤</span>'}
                               <span class="font-bold">${escapeHtml(m ? m.name : lv.userName)}:</span>
                               <span class="text-amber-700 dark:text-amber-300">${tConf.icon} ${tConf.name}</span>
                               ${lv.swapDate ? `<span class="text-[10px] opacity-75">(สลับ ${lv.swapDate})</span>` : ''}
@@ -6185,7 +6357,7 @@
                       <!-- Airy, Uncrowded Member Header (Tap on Mobile to collapse/expand) -->
                       <div onclick="if (window.isMobileUiViewport()) window.appActions.toggleDailyMemberCollapse('${member.id}')" class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-white/[0.08] cursor-pointer md:cursor-default select-none">
                         <div class="flex items-center gap-2.5 min-w-0">
-                          <span class="cal-white-icon-tile w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0">${member.avatar}</span>
+                          <span class="cal-white-icon-tile w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 overflow-hidden">${renderMemberAvatarHtml(member, 'w-9 h-9 text-lg')}</span>
                           <div class="min-w-0">
                             <h4 class="font-extrabold text-slate-800 dark:text-white text-[13.5px] leading-tight truncate">${member.name}</h4>
                             <span class="text-[10.5px] text-slate-500 dark:text-slate-400 block mt-0.5">${activeTotal > 0 ? `เหลือ <strong class="text-slate-700 dark:text-slate-200">${activeTotal}</strong> งาน` : (mLeave ? 'ลางานวันนี้' : (grandTotal > 0 ? 'เคลียร์ครบแล้ว' : 'ไม่มีงานวันนี้'))}</span>
@@ -6419,7 +6591,7 @@
           const isSelected = modalSelectedAssignees.includes(m.id);
           return `
             <button type="button" onclick="window.appActions.toggleModalAssignee('${m.id}')" class="flex items-center space-x-2 p-2 sm:p-2.5 rounded-xl border text-xs font-semibold transition cursor-pointer select-none ${isSelected ? 'bg-indigo-50 dark:bg-indigo-950/70 border-indigo-500 dark:border-indigo-400 text-indigo-900 dark:text-indigo-200 ring-2 ring-indigo-500/20 shadow-xs' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'}">
-              <span class="text-xl shrink-0">${m.avatar}</span>
+              ${renderMemberAvatarHtml(m, 'w-6 h-6 text-xl')}
               <div class="flex-1 text-left min-w-0">
                 <div class="font-bold whitespace-normal leading-tight">${m.name}</div>
               </div>
@@ -6628,6 +6800,14 @@
               <div>
                 <div class="text-xs font-bold text-sky-700 dark:text-sky-200">แจ้งเตือน Lark</div>
                 <div class="text-[10px] text-sky-600/80 dark:text-sky-300/80">ตั้งค่า Bot Webhook</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="window.appActions.closeMobileToolsModal(); window.appActions.openTeamAvatarModal()" class="flex items-center gap-2.5 p-3 rounded-xl bg-purple-50/80 dark:bg-purple-500/12 border border-purple-200 dark:border-purple-400/30 text-left cursor-pointer active:scale-[0.98] transition">
+              <span class="text-lg">🎨</span>
+              <div>
+                <div class="text-xs font-bold text-purple-700 dark:text-purple-200">ไอคอนทีม</div>
+                <div class="text-[10px] text-purple-600/80 dark:text-purple-300/80">อิโมจิ / รูปโปรไฟล์</div>
               </div>
             </button>
 
@@ -7288,7 +7468,7 @@
             <div class="flex flex-wrap gap-2">
               ${assignees.map(m => `
                 <div class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xs">
-                  <span class="text-lg">${m.avatar}</span>
+                  ${renderMemberAvatarHtml(m, 'w-6 h-6 text-lg')}
                   <div>
                     <div class="text-xs font-bold text-slate-800 dark:text-slate-100">${m.name}</div>
                     <div class="text-[10px] text-slate-400 dark:text-slate-500">${m.role}</div>
@@ -7749,7 +7929,7 @@
             const isSel = m.id === selectedLeaveUserId;
             return `
               <button type="button" onclick="window.appActions.selectLeaveUser('${m.id}')" class="flex items-center space-x-2 p-2 rounded-xl border text-xs font-semibold transition cursor-pointer select-none ${isSel ? 'bg-amber-50 dark:bg-amber-950/70 border-amber-500 text-amber-900 dark:text-amber-200 ring-2 ring-amber-500/20 shadow-xs' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50'}">
-                <span class="text-lg">${m.avatar}</span>
+                ${renderMemberAvatarHtml(m, 'w-5 h-5 text-lg')}
                 <span class="font-bold truncate">${m.name}</span>
                 ${isSel ? '<span class="ml-auto text-amber-600 dark:text-amber-400 text-xs font-bold">✓</span>' : ''}
               </button>
@@ -7889,7 +8069,7 @@
             return `
               <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-1.5 shadow-2xs">
                 <div class="flex items-center space-x-2">
-                  <span class="text-xl">${m.avatar}</span>
+                  ${renderMemberAvatarHtml(m, 'w-7 h-7 text-xl')}
                   <div class="min-w-0">
                     <div class="font-bold text-xs text-slate-800 dark:text-slate-100 truncate">${m.name}</div>
                     <div class="text-[10px] text-slate-400">วันลาทั้งหมด: ${mLeaves.length} ครั้ง</div>
@@ -7918,7 +8098,7 @@
           // Ensure options in filterSelect
           if (filterSelect && filterSelect.options.length <= 1) {
             filterSelect.innerHTML = `<option value="all">ทุกคนในทีม (${teamLeaves.length})</option>` + 
-              TEAM_MEMBERS.map(m => `<option value="${m.id}">${m.avatar} ${m.name}</option>`).join('');
+              TEAM_MEMBERS.map(m => `<option value="${m.id}">${getMemberEmojiText(m)} ${m.name}</option>`).join('');
             filterSelect.value = filterUser;
           }
 
@@ -7945,7 +8125,7 @@
             return `
               <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 flex items-center justify-between gap-3 shadow-2xs hover:border-amber-300 dark:hover:border-amber-700 transition">
                 <div class="flex items-center space-x-3 min-w-0">
-                  <span class="text-2xl p-1.5 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shrink-0">${m.avatar}</span>
+                  <span class="w-9 h-9 flex items-center justify-center text-2xl bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shrink-0 overflow-hidden">${renderMemberAvatarHtml(m, 'w-8 h-8 text-2xl')}</span>
                   <div class="min-w-0">
                     <div class="flex items-center space-x-2 flex-wrap">
                       <span class="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100">${escapeHtml(m.name)}</span>
@@ -8255,8 +8435,8 @@
                       const mLeave = isAssigned && (isMemberOnLeave(m.id, stage.startDate) || isMemberOnLeave(m.id, stage.endDate));
                       const leaveBadge = mLeave ? `<span class="text-[9px] text-amber-300 font-bold ml-0.5" title="${m.name} ลางานในช่วงนี้">⚠️ลา</span>` : '';
                       return `
-                        <button type="button" onclick="window.appActions.toggleProjectStageAssignee('${stage.id}', '${m.id}')" class="px-2 py-0.5 rounded-lg border text-[11px] font-semibold transition cursor-pointer select-none ${isAssigned ? (mLeave ? 'bg-amber-600 text-white border-amber-600 shadow-2xs font-bold ring-1 ring-amber-400' : 'bg-indigo-600 text-white border-indigo-600 shadow-2xs font-bold') : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300'}">
-                          <span>${m.avatar}</span> <span>${m.name}</span>${leaveBadge}
+                        <button type="button" onclick="window.appActions.toggleProjectStageAssignee('${stage.id}', '${m.id}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-semibold transition cursor-pointer select-none ${isAssigned ? (mLeave ? 'bg-amber-600 text-white border-amber-600 shadow-2xs font-bold ring-1 ring-amber-400' : 'bg-indigo-600 text-white border-indigo-600 shadow-2xs font-bold') : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300'}">
+                          ${renderMemberAvatarHtml(m, 'w-3.5 h-3.5 text-[11px]')} <span>${m.name}</span>${leaveBadge}
                         </button>
                       `;
                     }).join('')}
@@ -9602,6 +9782,205 @@ switchUser: (newUserId) => {
             requestAnimationFrame(window.__updateFloatingPbHScroll);
           }
         },
+        _avatarDraftMap: {},
+        _avatarSelectedMemberId: 'non',
+
+        openTeamAvatarModal: () => {
+          window.appActions._avatarDraftMap = { ...(customTeamAvatars || {}) };
+          window.appActions._avatarSelectedMemberId = (currentUserId && currentUserId !== 'manager') ? currentUserId : 'non';
+          window.appActions.renderTeamAvatarModal();
+          const modal = document.getElementById('teamAvatarModal');
+          if (modal) modal.classList.remove('hidden');
+        },
+
+        closeTeamAvatarModal: () => {
+          const modal = document.getElementById('teamAvatarModal');
+          if (modal) modal.classList.add('hidden');
+        },
+
+        selectAvatarMember: (memberId) => {
+          window.appActions._avatarSelectedMemberId = memberId;
+          window.appActions.renderTeamAvatarModal();
+        },
+
+        _getDraftAvatarFor: (memberId) => {
+          const m = TEAM_MEMBERS.find(tm => tm.id === memberId);
+          const d = window.appActions._avatarDraftMap[memberId];
+          return (d && String(d).trim()) ? String(d).trim() : ((m && m.avatar) || '👤');
+        },
+
+        _renderDraftAvatarNode: (val, name, sizeClass) => {
+          if (String(val).startsWith('data:image/')) {
+            return `<img src="${val}" alt="${escapeHtml(name)}" class="w-full h-full rounded-full object-cover ${sizeClass}">`;
+          }
+          return `<span class="inline-flex items-center justify-center leading-none ${sizeClass}">${escapeHtml(val)}</span>`;
+        },
+
+        renderTeamAvatarModal: () => {
+          const selId = window.appActions._avatarSelectedMemberId || 'non';
+          const member = TEAM_MEMBERS.find(m => m.id === selId) || TEAM_MEMBERS[0];
+          const val = window.appActions._getDraftAvatarFor(member.id);
+
+          const tabsEl = document.getElementById('teamAvatarMemberTabs');
+          if (tabsEl) {
+            tabsEl.innerHTML = TEAM_MEMBERS.map(m => {
+              const active = m.id === member.id;
+              const mVal = window.appActions._getDraftAvatarFor(m.id);
+              const avHtml = mVal.startsWith('data:image/')
+                ? `<img src="${mVal}" alt="${escapeHtml(m.name)}" class="w-6 h-6 rounded-full object-cover shrink-0">`
+                : `<span class="text-lg leading-none shrink-0">${escapeHtml(mVal)}</span>`;
+              return `
+                <button type="button" onclick="window.appActions.selectAvatarMember('${m.id}')" class="flex flex-col items-center gap-1 p-2 rounded-xl border text-xs font-bold cursor-pointer transition ${active ? 'bg-indigo-50 dark:bg-indigo-950/80 border-indigo-500 text-indigo-700 dark:text-indigo-200 ring-2 ring-indigo-500/25 shadow-xs' : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+                  <span class="w-7 h-7 rounded-full flex items-center justify-center overflow-hidden">${avHtml}</span>
+                  <span class="truncate max-w-full text-[11px]">${escapeHtml(m.name)}</span>
+                </button>
+              `;
+            }).join('');
+          }
+
+          const largeEl = document.getElementById('teamAvatarPreviewLarge');
+          const nameEl = document.getElementById('teamAvatarPreviewName');
+          const roleEl = document.getElementById('teamAvatarPreviewRole');
+          const miniHeaderEl = document.getElementById('teamAvatarPreviewMiniHeader');
+          const miniNameEl = document.getElementById('teamAvatarPreviewMiniName');
+          const miniPillEl = document.getElementById('teamAvatarPreviewMiniPill');
+          const inputEl = document.getElementById('avatarCustomEmojiInput');
+          const sizeBadge = document.getElementById('avatarUploadSizeBadge');
+
+          if (largeEl) largeEl.innerHTML = window.appActions._renderDraftAvatarNode(val, member.name, 'text-4xl');
+          if (nameEl) nameEl.textContent = member.name;
+          if (roleEl) roleEl.textContent = member.role;
+          if (miniHeaderEl) miniHeaderEl.innerHTML = val.startsWith('data:image/')
+            ? `<img src="${val}" class="w-5 h-5 rounded-full object-cover">`
+            : `<span class="text-sm">${escapeHtml(val)}</span>`;
+          if (miniNameEl) miniNameEl.textContent = member.name;
+          if (miniPillEl) miniPillEl.innerHTML = val.startsWith('data:image/')
+            ? `<img src="${val}" class="w-4 h-4 rounded-full object-cover">`
+            : `<span class="text-xs">${escapeHtml(val)}</span>`;
+          if (inputEl && document.activeElement !== inputEl) {
+            inputEl.value = val.startsWith('data:image/') ? '' : val;
+          }
+          if (sizeBadge) {
+            if (val.startsWith('data:image/')) {
+              const kb = (val.length * 0.75 / 1024).toFixed(1);
+              sizeBadge.textContent = `✓ รูปที่เลือก 128×128 px · ${kb} KB`;
+            } else {
+              sizeBadge.textContent = 'ย่ออัตโนมัติ 128×128 px · ≤ 32 KB';
+            }
+          }
+
+          const presetEl = document.getElementById('avatarEmojiPresetGrid');
+          if (presetEl) {
+            const presets = ['👨‍💻', '🧑‍💻', '👩‍💼', '🧔', '👩‍💻', '🧑‍🎨', '🎬', '✂️', '📸', '🚀', '🔥', '✨'];
+            presetEl.innerHTML = presets.map(em => `
+              <button type="button" onclick="window.appActions.selectPresetAvatarEmoji('${em}')" class="h-9 rounded-lg border text-lg flex items-center justify-center cursor-pointer transition ${val === em ? 'bg-indigo-100 dark:bg-indigo-900/80 border-indigo-500 ring-2 ring-indigo-500/20' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'}">${em}</button>
+            `).join('');
+          }
+        },
+
+        selectPresetAvatarEmoji: (emoji) => {
+          const selId = window.appActions._avatarSelectedMemberId || 'non';
+          window.appActions._avatarDraftMap[selId] = emoji;
+          const inputEl = document.getElementById('avatarCustomEmojiInput');
+          if (inputEl) inputEl.value = emoji;
+          window.appActions.renderTeamAvatarModal();
+        },
+
+        previewCustomAvatarEmoji: (rawVal) => {
+          const clean = String(rawVal || '').trim();
+          if (!clean) return;
+          const selId = window.appActions._avatarSelectedMemberId || 'non';
+          window.appActions._avatarDraftMap[selId] = clean;
+          window.appActions.renderTeamAvatarModal();
+        },
+
+        applyCustomAvatarEmoji: () => {
+          const inputEl = document.getElementById('avatarCustomEmojiInput');
+          const clean = inputEl ? String(inputEl.value || '').trim() : '';
+          if (!clean) {
+            showToast('กรุณาพิมพ์หรือวางอิโมจิที่ต้องการก่อนครับ', 'warning');
+            return;
+          }
+          const selId = window.appActions._avatarSelectedMemberId || 'non';
+          window.appActions._avatarDraftMap[selId] = clean;
+          window.appActions.renderTeamAvatarModal();
+        },
+
+        handleAvatarPhotoUpload: (e) => {
+          const file = e && e.target && e.target.files && e.target.files[0];
+          if (!file) return;
+          if (!file.type.startsWith('image/')) {
+            showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้นครับ', 'error');
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const targetSize = 128;
+              const canvas = document.createElement('canvas');
+              canvas.width = targetSize;
+              canvas.height = targetSize;
+              const ctx = canvas.getContext('2d');
+              const minSide = Math.min(img.width, img.height);
+              const sx = (img.width - minSide) / 2;
+              const sy = (img.height - minSide) / 2;
+              ctx.clearRect(0, 0, targetSize, targetSize);
+              ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
+
+              const maxBytes = 32 * 1024;
+              const qualities = [0.82, 0.68, 0.54, 0.4];
+              let bestDataUrl = '';
+              for (const mime of ['image/webp', 'image/jpeg']) {
+                for (const q of qualities) {
+                  const candidate = canvas.toDataURL(mime, q);
+                  if (candidate.startsWith('data:' + mime) && candidate.length * 0.75 <= maxBytes) {
+                    bestDataUrl = candidate;
+                    break;
+                  }
+                }
+                if (bestDataUrl) break;
+              }
+              if (!bestDataUrl) {
+                bestDataUrl = canvas.toDataURL('image/jpeg', 0.35);
+              }
+              if (bestDataUrl.length * 0.75 > 45 * 1024) {
+                showToast('รูปภาพมีความละเอียดสูงเกินไป กรุณาลองเลือกรูปอื่นครับ', 'error');
+                return;
+              }
+              const selId = window.appActions._avatarSelectedMemberId || 'non';
+              window.appActions._avatarDraftMap[selId] = bestDataUrl;
+              window.appActions.renderTeamAvatarModal();
+              showToast('ย่อรูปและปรับขนาดอัตโนมัติเรียบร้อย ✓', 'success');
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        },
+
+        resetSelectedMemberAvatar: () => {
+          const selId = window.appActions._avatarSelectedMemberId || 'non';
+          delete window.appActions._avatarDraftMap[selId];
+          window.appActions.renderTeamAvatarModal();
+        },
+
+        saveTeamAvatars: async () => {
+          const cleaned = {};
+          TEAM_MEMBERS.forEach(m => {
+            const v = window.appActions._avatarDraftMap[m.id];
+            if (v && String(v).trim() && String(v).trim() !== m.avatar) {
+              cleaned[m.id] = String(v).trim();
+            }
+          });
+          customTeamAvatars = cleaned;
+          await saveCustomAvatarsToCloud(cleaned);
+          syncUserSelectorLabels();
+          renderApp();
+          window.appActions.closeTeamAvatarModal();
+          showToast('บันทึกไอคอนทีมเรียบร้อยแล้ว! 🎨', 'success');
+        },
+
         openMobileToolsModal: () => {
           renderMobileToolsContent();
           const modal = document.getElementById('mobileToolsModal');
@@ -11653,7 +12032,7 @@ switchUser: (newUserId) => {
 
           const assignees = (task.assigneeIds || []).map(id => TEAM_MEMBERS.find(m => m.id === id)).filter(Boolean);
           const assigneesHtml = assignees.length > 0
-            ? assignees.map(m => `${m.avatar} ${escapeHtml(m.name)}`).join(', ')
+            ? assignees.map(m => `<span class="inline-flex items-center gap-1">${renderMemberAvatarHtml(m, 'w-3.5 h-3.5 text-[11px]')} <span>${escapeHtml(m.name)}</span></span>`).join(', ')
             : '<span class="opacity-60">ยังไม่ระบุ</span>';
 
           const { cleanText, links } = extractLinksAndText(task.note || '');
