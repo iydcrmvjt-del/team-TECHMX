@@ -1132,6 +1132,12 @@
             <span class="hidden md:inline text-xs">ไอคอนทีม</span>
           </button>
 
+          <!-- Studio TV Wallboard Mode -->
+          <a href="/tv" target="_blank" rel="noopener" title="เปิดโหมดจอทีวีออฟฟิศ (Virtual Studio TV Mode)" class="flex items-center space-x-1 px-1.5 sm:px-2.5 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 font-semibold text-xs transition shadow-xs hover:shadow-[0_2px_12px_rgba(16,185,129,0.22)] cursor-pointer shrink-0">
+            <span class="text-xs">📺</span>
+            <span class="hidden lg:inline text-xs">TV Mode</span>
+          </a>
+
 
           <!-- PWA Install Button (Dynamic) -->
           <button type="button" id="btnPWAInstall" onclick="window.appActions.triggerPWAInstall()" title="ติดตั้งเป็นแอปบนอุปกรณ์ (Install App)" class="hidden items-center space-x-1 px-1.5 sm:px-2.5 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 font-semibold text-xs transition shadow-xs hover:shadow-[0_2px_12px_rgba(99,102,241,0.25)] cursor-pointer shrink-0">
@@ -6810,6 +6816,14 @@
                 <div class="text-[10px] text-purple-600/80 dark:text-purple-300/80">อิโมจิ / รูปโปรไฟล์</div>
               </div>
             </button>
+
+            <a href="/tv" target="_blank" rel="noopener" onclick="window.appActions.closeMobileToolsModal()" class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-500/12 border border-emerald-200 dark:border-emerald-400/30 text-left cursor-pointer active:scale-[0.98] transition">
+              <span class="text-lg">📺</span>
+              <div>
+                <div class="text-xs font-bold text-emerald-700 dark:text-emerald-200">TV Mode</div>
+                <div class="text-[10px] text-emerald-600/80 dark:text-emerald-300/80">โหมดจอทีวีออฟฟิศ</div>
+              </div>
+            </a>
 
             <button type="button" onclick="window.appActions.closeMobileToolsModal(); window.appActions.openOverdueModal()" class="flex items-center gap-2.5 p-3 rounded-xl ${overdueCount > 0 ? 'bg-rose-50 dark:bg-rose-500/15 border-rose-300 dark:border-rose-400/40' : 'bg-slate-50 dark:bg-[#171822] border-slate-200 dark:border-white/10'} border text-left cursor-pointer active:scale-[0.98] transition">
               <span class="text-lg">🚨</span>
