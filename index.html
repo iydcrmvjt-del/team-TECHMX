@@ -2600,13 +2600,37 @@
     (function() {
       // 1. Data Definitions
       const TEAM_MEMBERS = [
-        { id: 'non', name: 'นนท์', role: 'ทีมงาน', avatar: '👨‍💻' },
-        { id: 'aun', name: 'อั๋น', role: 'ทีมงาน', avatar: '🧑‍💻' },
-        { id: 'eyeta', name: 'อายตา', role: 'ทีมงาน', avatar: '👩‍💼' },
-        { id: 'rang', name: 'หรั่ง', role: 'ทีมงาน', avatar: '🧔' },
-        { id: 'tanya', name: 'ธัญญ่า', role: 'ทีมงาน', avatar: '👩‍💻' },
-        { id: 'france', name: 'ฟร้องซ์', role: 'ทีมงาน', avatar: '🧑‍🎨' }
+        { id: 'non', name: 'นนท์', role: 'หน้ากล้อง · กราฟฟิก', avatar: '👨‍💻' },
+        { id: 'aun', name: 'อั๋น', role: 'Editor · Camera', avatar: '🧑‍💻' },
+        { id: 'eyeta', name: 'อายตา', role: 'หน้ากล้อง · Script', avatar: '👩‍💼' },
+        { id: 'rang', name: 'หรั่ง', role: 'Editor · Camera', avatar: '🧔' },
+        { id: 'tanya', name: 'ธัญญ่า', role: 'หน้ากล้อง · Script · Editor', avatar: '👩‍💻' },
+        { id: 'france', name: 'ฟร้องซ์', role: 'Editor · ปล่อยคลิป', avatar: '🧑‍🎨' }
       ];
+
+      const getRecommendedAssigneesForOptions = (options = [], format = 'long') => {
+        const opts = Array.isArray(options) ? options : [];
+        const picked = new Set();
+        opts.forEach(opt => {
+          if (opt === 'Edit' || opt === 'แก้งาน' || opt === 'ตัดต่อ') {
+            ['france', 'tanya', 'rang', 'aun'].forEach(id => picked.add(id));
+          } else if (opt === 'Script' || opt === 'เขียนสคริปต์') {
+            ['eyeta', 'tanya'].forEach(id => picked.add(id));
+          } else if (opt === 'Roll A') {
+            ['non', 'eyeta', 'tanya', 'rang', 'aun'].forEach(id => picked.add(id));
+          } else if (opt === 'ins') {
+            ['rang', 'aun'].forEach(id => picked.add(id));
+          } else if (opt === 'ปล่อยงาน') {
+            const list = format === 'short' ? ['france', 'eyeta', 'tanya'] : ['france'];
+            list.forEach(id => picked.add(id));
+          } else if (opt === 'ปกคลิป' || opt === 'Photo Album' || opt === 'กราฟฟิก') {
+            picked.add('non');
+          }
+        });
+        if (picked.size === 0) return null;
+        return TEAM_MEMBERS.map(m => m.id).filter(id => picked.has(id));
+      };
+      let modalAssigneesManuallyEdited = false;
 
       const MANAGER_PROFILE = {
         id: 'manager',
@@ -7049,10 +7073,20 @@
         if (task && task.assigneeIds && task.assigneeIds.length > 0) {
           modalSelectedAssignees = [...task.assigneeIds];
           modalPrimaryAssigneeId = contextAssigneeId || validMemberId(task.assigneeIds[0]);
+          modalAssigneesManuallyEdited = true;
         } else {
-          const initialAssignee = contextAssigneeId || 'non';
-          modalSelectedAssignees = [initialAssignee];
-          modalPrimaryAssigneeId = contextAssigneeId;
+          modalAssigneesManuallyEdited = Boolean(defaultAssigneeId);
+          const roleDefaults = (!defaultAssigneeId && (!contextAssigneeId || isManager))
+            ? getRecommendedAssigneesForOptions(modalSelectedOptions, vFormat)
+            : null;
+          if (roleDefaults && roleDefaults.length > 0) {
+            modalSelectedAssignees = roleDefaults;
+            modalPrimaryAssigneeId = roleDefaults[0];
+          } else {
+            const initialAssignee = contextAssigneeId || 'non';
+            modalSelectedAssignees = [initialAssignee];
+            modalPrimaryAssigneeId = contextAssigneeId;
+          }
         }
 
         modalSelectedColor = (task && task.color && TASK_COLORS[task.color]) ? task.color : 'blue';
@@ -8056,6 +8090,14 @@
             modalSelectedOptions = [validOptions[0]];
           }
           renderModalOptions();
+          if (!modalAssigneesManuallyEdited) {
+            const rec = getRecommendedAssigneesForOptions(modalSelectedOptions, format);
+            if (rec && rec.length > 0) {
+              modalSelectedAssignees = rec;
+              renderModalAssignees();
+              updateModalLeaveConflicts();
+            }
+          }
           if (isProjectMode) {
             window.appActions.initProjectStagesForCurrentFormat();
           }
@@ -9791,6 +9833,7 @@ switchUser: (newUserId) => {
           }
         },
         toggleModalAssignee: (memberId) => {
+          modalAssigneesManuallyEdited = true;
           if (modalSelectedAssignees.includes(memberId)) {
             if (modalSelectedAssignees.length === 1) {
               alert('ต้องมีผู้รับผิดชอบงานอย่างน้อย 1 คน');
@@ -9810,6 +9853,14 @@ switchUser: (newUserId) => {
             modalSelectedOptions.push(optName);
           }
           renderModalOptions();
+          if (!modalAssigneesManuallyEdited) {
+            const rec = getRecommendedAssigneesForOptions(modalSelectedOptions, currentModalFormat);
+            if (rec && rec.length > 0) {
+              modalSelectedAssignees = rec;
+              renderModalAssignees();
+              updateModalLeaveConflicts();
+            }
+          }
         },
         onDailyTaskDragStart: (e, taskId, memberId, groupType) => {
           if (e.target.closest('button, input, select, textarea, a')) {
@@ -10991,11 +11042,13 @@ switchUser: (newUserId) => {
       });
 
       document.getElementById('btnSelectAllAssignees').onclick = () => {
+        modalAssigneesManuallyEdited = true;
         modalSelectedAssignees = TEAM_MEMBERS.map(m => m.id);
         renderModalAssignees();
         updateModalLeaveConflicts();
       };
       document.getElementById('btnSelectOnlyMe').onclick = () => {
+        modalAssigneesManuallyEdited = true;
         modalSelectedAssignees = [modalPrimaryAssigneeId || (currentUserId === 'manager' ? 'non' : currentUserId)];
         renderModalAssignees();
         updateModalLeaveConflicts();
