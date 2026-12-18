@@ -2677,6 +2677,54 @@
     </div>
   </div>
 
+  <!-- Profile Quick-View Lightbox Modal -->
+  <div id="profileLightboxModal" class="hidden fixed inset-0 z-[75] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) window.appActions.closeProfileLightbox()">
+    <div class="w-full max-w-[350px] rounded-2xl bg-white dark:bg-[#111218] border border-slate-200 dark:border-white/15 shadow-2xl overflow-hidden">
+      <div class="px-4 py-2.5 bg-slate-50 dark:bg-[#171822] border-b border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
+          <span>👤</span>
+          <span>โปรไฟล์สมาชิกทีม</span>
+        </div>
+        <button type="button" onclick="window.appActions.closeProfileLightbox()" class="w-6 h-6 rounded-lg bg-slate-200/70 dark:bg-white/5 hover:bg-slate-300/70 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 text-xs flex items-center justify-center cursor-pointer transition">✕</button>
+      </div>
+
+      <!-- Quick Switcher Tabs -->
+      <div id="profileLightboxTabs" class="px-3 pt-2.5 flex items-center justify-center gap-1 flex-wrap"></div>
+
+      <div class="p-4 flex flex-col items-center text-center">
+        <div id="profileLightboxAvatar" class="w-32 h-32 rounded-full bg-slate-100 dark:bg-[#171822] border-2 border-indigo-400/70 shadow-[0_0_24px_rgba(99,102,241,0.28)] flex items-center justify-center text-6xl overflow-hidden">👨‍💻</div>
+
+        <div class="mt-3 flex items-center justify-center gap-2 flex-wrap">
+          <h3 id="profileLightboxName" class="text-lg font-extrabold text-slate-900 dark:text-white">นนท์</h3>
+          <span id="profileLightboxStatus" class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">● พร้อมลุย</span>
+        </div>
+        <div id="profileLightboxRole" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">หน้ากล้อง · กราฟฟิก</div>
+
+        <!-- Stats Row -->
+        <div class="w-full grid grid-cols-3 gap-2 mt-3.5 p-2.5 rounded-xl bg-slate-50 dark:bg-[#171822] border border-slate-200/80 dark:border-white/[0.08]">
+          <div>
+            <div id="profileLightboxToday" class="text-sm font-black text-slate-900 dark:text-white">0</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">งานวันนี้</div>
+          </div>
+          <div class="border-x border-slate-200 dark:border-white/[0.08]">
+            <div id="profileLightboxProg" class="text-sm font-black text-amber-500 dark:text-amber-400">0</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">กำลังทำ</div>
+          </div>
+          <div>
+            <div id="profileLightboxDone" class="text-sm font-black text-emerald-600 dark:text-emerald-400">0</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">เสร็จแล้ว</div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="w-full grid grid-cols-2 gap-2 mt-4">
+          <button type="button" onclick="window.appActions.switchToMemberBoardFromLightbox()" class="py-2 px-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold shadow cursor-pointer transition">👤 ดูบอร์ดงาน</button>
+          <button type="button" onclick="window.appActions.openAvatarEditorFromLightbox()" class="py-2 px-3 rounded-xl bg-slate-100 dark:bg-[#171822] hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-white/15 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer transition">🎨 เปลี่ยนไอคอน</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="fixed bottom-20 md:bottom-4 right-4 z-[9999] flex flex-col space-y-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
 
@@ -5006,6 +5054,9 @@
           );
         } else {
           bannerAvatarEl.innerHTML = renderMemberAvatarHtml(currentUser, 'w-8 h-8 sm:w-9 sm:h-9 text-2xl sm:text-3xl');
+          bannerAvatarEl.onclick = () => window.appActions.openProfileLightbox(currentUser.id);
+          bannerAvatarEl.classList.add('cursor-pointer', 'hover:scale-105', 'transition');
+          bannerAvatarEl.title = `คลิกเพื่อดูโปรไฟล์ของ ${currentUser.name}`;
           syncUserSelectorLabels();
           bannerNameEl.textContent = currentUser.name;
           bannerRoleEl.textContent = isManager ? 'ผู้จัดการภาพรวมทีม' : 'ทีมงาน';
@@ -5165,7 +5216,7 @@
             <div class="${activeViewTab === 'calendar' ? 'desk-only-section hidden md:block' : 'mx-2 md:mx-0 mt-2 md:mt-0'} space-y-4">
               <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center space-x-2.5 sm:space-x-3">
-                  ${renderMemberAvatarHtml(currentUser, 'w-9 h-9 sm:w-10 sm:h-10 text-2xl sm:text-3xl')}
+                  <button type="button" onclick="window.appActions.openProfileLightbox('${currentUser.id}')" title="คลิกเพื่อดูรูปโปรไฟล์ใหญ่" class="cursor-pointer hover:scale-105 transition rounded-full shrink-0">${renderMemberAvatarHtml(currentUser, 'w-9 h-9 sm:w-10 sm:h-10 text-2xl sm:text-3xl')}</button>
                   <div>
                     <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">พื้นที่จัดการงานของ: ${currentUser.name}</h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400">ตรวจสอบปฏิทินและเช็กลิสต์งานรายวันผ่านแท็บด้านบน</p>
@@ -6357,7 +6408,7 @@
                       <!-- Airy, Uncrowded Member Header (Tap on Mobile to collapse/expand) -->
                       <div onclick="if (window.isMobileUiViewport()) window.appActions.toggleDailyMemberCollapse('${member.id}')" class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-white/[0.08] cursor-pointer md:cursor-default select-none">
                         <div class="flex items-center gap-2.5 min-w-0">
-                          <span class="cal-white-icon-tile w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 overflow-hidden">${renderMemberAvatarHtml(member, 'w-9 h-9 text-lg')}</span>
+                          <button type="button" onclick="event.stopPropagation(); window.appActions.openProfileLightbox('${member.id}')" title="คลิกเพื่อดูโปรไฟล์ของ ${member.name}" class="cal-white-icon-tile w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 overflow-hidden cursor-pointer hover:scale-105 hover:ring-2 hover:ring-indigo-400/60 transition">${renderMemberAvatarHtml(member, 'w-9 h-9 text-lg')}</button>
                           <div class="min-w-0">
                             <h4 class="font-extrabold text-slate-800 dark:text-white text-[13.5px] leading-tight truncate">${member.name}</h4>
                             <span class="text-[10.5px] text-slate-500 dark:text-slate-400 block mt-0.5">${activeTotal > 0 ? `เหลือ <strong class="text-slate-700 dark:text-slate-200">${activeTotal}</strong> งาน` : (mLeave ? 'ลางานวันนี้' : (grandTotal > 0 ? 'เคลียร์ครบแล้ว' : 'ไม่มีงานวันนี้'))}</span>
@@ -7467,13 +7518,13 @@
             </div>
             <div class="flex flex-wrap gap-2">
               ${assignees.map(m => `
-                <div class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xs">
+                <button type="button" onclick="window.appActions.openProfileLightbox('${m.id}')" title="คลิกเพื่อดูโปรไฟล์ของ ${m.name}" class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:border-indigo-400 border border-slate-200 dark:border-slate-700 shadow-2xs cursor-pointer transition text-left">
                   ${renderMemberAvatarHtml(m, 'w-6 h-6 text-lg')}
                   <div>
                     <div class="text-xs font-bold text-slate-800 dark:text-slate-100">${m.name}</div>
                     <div class="text-[10px] text-slate-400 dark:text-slate-500">${m.role}</div>
                   </div>
-                </div>
+                </button>
               `).join('')}
             </div>
           </div>
@@ -9782,6 +9833,96 @@ switchUser: (newUserId) => {
             requestAnimationFrame(window.__updateFloatingPbHScroll);
           }
         },
+        _profileLightboxMemberId: 'non',
+
+        openProfileLightbox: (memberId) => {
+          const m = TEAM_MEMBERS.find(tm => tm.id === memberId);
+          if (!m) return;
+          window.appActions._profileLightboxMemberId = m.id;
+
+          const tabsEl = document.getElementById('profileLightboxTabs');
+          if (tabsEl) {
+            tabsEl.innerHTML = TEAM_MEMBERS.map(tm => `
+              <button type="button" onclick="window.appActions.openProfileLightbox('${tm.id}')" class="px-2 py-0.5 rounded-lg text-[10.5px] font-bold cursor-pointer transition ${tm.id === m.id ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'}">${escapeHtml(tm.name)}</button>
+            `).join('');
+          }
+
+          const avEl = document.getElementById('profileLightboxAvatar');
+          const val = getMemberAvatarValue(m);
+          if (avEl) {
+            if (val.startsWith('data:image/')) {
+              avEl.innerHTML = `<img src="${val}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover">`;
+            } else {
+              avEl.innerHTML = `<span class="text-6xl leading-none">${escapeHtml(val)}</span>`;
+            }
+          }
+
+          const nameEl = document.getElementById('profileLightboxName');
+          const roleEl = document.getElementById('profileLightboxRole');
+          const statusEl = document.getElementById('profileLightboxStatus');
+          const todayEl = document.getElementById('profileLightboxToday');
+          const progEl = document.getElementById('profileLightboxProg');
+          const doneEl = document.getElementById('profileLightboxDone');
+
+          if (nameEl) nameEl.textContent = m.name;
+          if (roleEl) roleEl.textContent = m.role;
+
+          const todayStr = getTodayStr(0);
+          const mLeave = isMemberOnLeave(m.id, todayStr);
+          const mTasks = (Array.isArray(tasks) ? tasks : []).filter(t => !t.archived && !t.isLeave && Array.isArray(t.assigneeIds) && t.assigneeIds.includes(m.id));
+          const todayCnt = mTasks.filter(t => t.date && t.deadline && todayStr >= t.date && todayStr <= t.deadline).length;
+          const progCnt = mTasks.filter(t => t.status === 'in-progress').length;
+          const doneCnt = mTasks.filter(t => t.status === 'done').length;
+
+          if (todayEl) todayEl.textContent = todayCnt;
+          if (progEl) progEl.textContent = progCnt;
+          if (doneEl) doneEl.textContent = doneCnt;
+
+          if (statusEl) {
+            if (mLeave) {
+              statusEl.className = 'px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30';
+              statusEl.textContent = '🌴 ลางานวันนี้';
+            } else if (progCnt > 0) {
+              statusEl.className = 'px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30';
+              statusEl.textContent = '● กำลังทำงาน';
+            } else {
+              statusEl.className = 'px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30';
+              statusEl.textContent = '● พร้อมลุย';
+            }
+          }
+
+          const modal = document.getElementById('profileLightboxModal');
+          if (modal) modal.classList.remove('hidden');
+        },
+
+        closeProfileLightbox: () => {
+          const modal = document.getElementById('profileLightboxModal');
+          if (modal) modal.classList.add('hidden');
+        },
+
+        switchToMemberBoardFromLightbox: () => {
+          const id = window.appActions._profileLightboxMemberId;
+          window.appActions.closeProfileLightbox();
+          closeTaskDetails();
+          if (!id) return;
+          currentUserId = id;
+          const sel = document.getElementById('userSelector');
+          const mSel = document.getElementById('mobileUserSelector');
+          if (sel) sel.value = id;
+          if (mSel) mSel.value = id;
+          renderApp();
+        },
+
+        openAvatarEditorFromLightbox: () => {
+          const id = window.appActions._profileLightboxMemberId || 'non';
+          window.appActions.closeProfileLightbox();
+          window.appActions._avatarDraftMap = { ...(customTeamAvatars || {}) };
+          window.appActions._avatarSelectedMemberId = id;
+          window.appActions.renderTeamAvatarModal();
+          const modal = document.getElementById('teamAvatarModal');
+          if (modal) modal.classList.remove('hidden');
+        },
+
         _avatarDraftMap: {},
         _avatarSelectedMemberId: 'non',
 
