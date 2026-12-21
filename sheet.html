@@ -481,7 +481,7 @@
           <span id="mobileFilterDot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-indigo-500"></span>
         </button>
         <button type="button" id="btnMobileSortOrder" onclick="toggleSortOrder()" title="สลับลำดับ ใหม่ไปเก่า / เก่าไปใหม่" class="h-[30px] px-2 rounded-[9px] bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-[10.5px] font-extrabold text-indigo-600 dark:text-indigo-300 inline-flex items-center justify-center shrink-0 cursor-pointer">⬇ ใหม่</button>
-        <button type="button" onclick="loadSheetData(true)" title="รีเฟรชข้อมูล" class="w-[30px] h-[30px] rounded-[9px] bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-xs inline-flex items-center justify-center shrink-0 cursor-pointer"><span id="mobileRefreshIco">🔄</span></button>
+        <button type="button" id="btnMobileRefresh" onclick="loadSheetData(true)" title="รีเฟรชข้อมูล" class="hidden w-[30px] h-[30px] rounded-[9px] bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 text-xs items-center justify-center shrink-0 cursor-pointer"><span id="mobileRefreshIco">🔄</span></button>
       </div>
       <div class="flex items-center gap-1 shrink-0">
         <button type="button" onclick="openRowModal(null)" class="btn-satin-primary inline-flex items-center gap-1 text-white text-[11px] font-extrabold pl-1.5 pr-2.5 h-[30px] rounded-[9px] shrink-0 cursor-pointer">
@@ -532,7 +532,7 @@
           <span>⬇ ใหม่ → เก่า</span>
         </button>
 
-        <button type="button" id="btnRefresh" onclick="loadSheetData(true)" title="รีเฟรชข้อมูลล่าสุด" class="inline-flex items-center justify-center w-[30px] h-[30px] rounded-[9px] btn-satin-slate text-xs cursor-pointer">
+        <button type="button" id="btnRefresh" onclick="loadSheetData(true)" title="รีเฟรชข้อมูลล่าสุด" class="hidden items-center justify-center w-[30px] h-[30px] rounded-[9px] btn-satin-slate text-xs cursor-pointer">
           <span id="refreshIco">🔄</span>
         </button>
 
