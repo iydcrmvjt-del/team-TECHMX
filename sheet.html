@@ -1408,6 +1408,11 @@
                     <span class="font-bold truncate text-[11px] leading-tight ${isAllDone ? 'text-emerald-950 dark:text-emerald-100' : 'text-slate-900 dark:text-white'}">${escapeHtml(row.product || '(ไม่มีชื่อ)')}</span>
                     ${renderNewBadgeHtml(row, true)}
                   </div>
+                  <div class="mt-0.5 flex items-center gap-1 text-[9.5px] leading-tight truncate">
+                    ${row.postDate
+                      ? `<span class="inline-flex items-center gap-0.5 font-bold ${isAllDone ? 'text-emerald-700 dark:text-emerald-300' : 'text-indigo-600 dark:text-indigo-300'}"><span>📅</span><span>${escapeHtml(formatThaiMonthText(row.postDate))}</span>${row.postTime ? `<span class="opacity-80 font-semibold">${escapeHtml(row.postTime)}</span>` : ''}</span>`
+                      : `<span class="text-slate-400 dark:text-slate-500">📅 รอระบุ</span>`}
+                  </div>
                 </td>
                 ${activeCols.map(c => {
                   const cell = (row.cells && row.cells[c.col]) || { value: '', done: false };
