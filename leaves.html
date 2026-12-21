@@ -254,7 +254,7 @@
       background: transparent !important;
       overflow: hidden !important;
     }
-    html.modal-fs-active body > *:not(#leaveCellModal) {
+    html.modal-fs-active body > *:not(#leaveCellModal):not(#toast) {
       visibility: hidden !important;
     }
 
@@ -524,9 +524,10 @@
             <input id="edNote" type="text" placeholder="เช่น กลับต่างจังหวัด, มีใบรับรองแพทย์..." class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500" />
           </div>
 
+          <div id="edStep3Err" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-bold text-rose-500"></div>
           <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-white/[0.08] pb-[env(safe-area-inset-bottom,0px)]">
             <button type="button" onclick="goEdStep(2)" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-200/80 dark:bg-[#171822] text-slate-700 dark:text-slate-300 cursor-pointer">← ย้อนกลับ</button>
-            <button type="submit" id="btnSaveCell" class="btn-satin-rose px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black text-white cursor-pointer">💾 บันทึกวันลา</button>
+            <button type="button" id="btnSaveCell" onclick="saveLeaveCell(event)" class="btn-satin-rose px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black text-white cursor-pointer">💾 บันทึกวันลา</button>
           </div>
         </form>
       </div>
@@ -1322,10 +1323,17 @@
     }
 
     async function saveLeaveCell(e) {
-      e.preventDefault();
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      const errBox = document.getElementById('edStep3Err');
+      if (errBox) { errBox.classList.add('hidden'); errBox.textContent = ''; }
+      const showStep3Err = (msg) => {
+        if (errBox) { errBox.textContent = msg; errBox.classList.remove('hidden'); }
+        showToast(msg, true);
+      };
+
       const memberId = document.getElementById('edMember').value;
       if (edDates.length === 0) {
-        showToast('📅 กรุณาแตะเลือกวันที่บนปฏิทินอย่างน้อย 1 วัน', true);
+        showStep3Err('📅 กรุณาแตะเลือกวันที่บนปฏิทินอย่างน้อย 1 วัน');
         return;
       }
       const monthIdx = Number(document.getElementById('edMonth').value);
@@ -1359,7 +1367,7 @@
         renderAll();
         showToast('✅ บันทึกตารางวันลาลง D1 เรียบร้อย!');
       } catch (err) {
-        showToast('บันทึกไม่สำเร็จ: ' + err.message, true);
+        showStep3Err('บันทึกไม่สำเร็จ: ' + (err && err.message ? err.message : 'Error'));
       } finally {
         btn.disabled = false;
         btn.textContent = old;
