@@ -317,6 +317,26 @@
       border-color: rgba(255, 255, 255, 0.2);
       color: #ffffff;
     }
+    .solid-date-pill.early {
+      background: linear-gradient(180deg, rgba(14, 165, 233, 0.16) 0%, rgba(2, 132, 199, 0.22) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #0369a1;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 0 1px rgba(56, 189, 248, 0.12);
+    }
+    html.dark .solid-date-pill.early {
+      background: linear-gradient(180deg, rgba(14, 165, 233, 0.22) 0%, rgba(2, 132, 199, 0.28) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 10px -3px rgba(14, 165, 233, 0.45);
+    }
+    .solid-date-pill.early .early-lt {
+      color: #0284c7;
+      font-weight: 900;
+      margin-right: 1px;
+    }
+    html.dark .solid-date-pill.early .early-lt {
+      color: #38bdf8;
+    }
 
     .solid-stage-done {
       background: linear-gradient(180deg, #10b981 0%, #059669 100%) !important;
@@ -706,6 +726,20 @@
           </div>
         </div>
 
+        <label id="rmEarlyReleaseWrap" class="flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-sky-50/75 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-400/30 cursor-pointer select-none transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-sm shrink-0">⏩</span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-sky-800 dark:text-sky-200 flex items-center gap-1.5 flex-wrap">
+                <span>ปล่อยก่อนวันกำหนดได้</span>
+                <span id="rmEarlyPreview" class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-400/35 text-[10px] font-extrabold">&lt;วัน</span>
+              </div>
+              <div class="text-[10.5px] text-sky-700/75 dark:text-sky-300/70">ถ้าทำเสร็จไวกว่าวันนี้ สามารถปล่อยก่อนได้เลย (แสดงเครื่องหมาย &lt; นำหน้าวันที่)</div>
+            </div>
+          </div>
+          <input id="rmEarlyRelease" type="checkbox" onchange="updateRmEarlyPreview()" class="w-4 h-4 rounded text-sky-500 focus:ring-sky-500 cursor-pointer shrink-0" />
+        </label>
+
         <label class="flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-indigo-50/75 dark:bg-indigo-500/12 border border-indigo-200 dark:border-indigo-400/35 cursor-pointer select-none">
           <div class="flex items-center gap-2 flex-wrap min-w-0">
             <span class="text-xs font-bold text-indigo-800 dark:text-indigo-200">📅 ซิงค์เข้าปฏิทินทีมอัตโนมัติ (2 ทาง)</span>
@@ -815,6 +849,30 @@
         out = out.replace(re, rep);
       }
       return out;
+    }
+
+    function isEarlyPostDate(str) {
+      return String(str || '').trim().startsWith('<');
+    }
+
+    function stripEarlyPrefix(str) {
+      return String(str || '').trim().replace(/^<\s*/, '');
+    }
+
+    function formatPostDateLabel(str) {
+      const s = formatThaiMonthText(str);
+      if (!s) return '';
+      return isEarlyPostDate(s) ? '<' + stripEarlyPrefix(s) : s;
+    }
+
+    function renderPostDatePillHtml(postDate, isAllDone) {
+      const formatted = formatPostDateLabel(postDate);
+      if (!formatted) return '<span class="text-slate-400 dark:text-slate-600 text-[10px]">รอระบุ</span>';
+      const early = isEarlyPostDate(formatted);
+      const clean = stripEarlyPrefix(formatted);
+      const cls = isAllDone ? 'done' : (early ? 'early' : '');
+      const tip = early ? `ปล่อยก่อนกำหนดได้ (ช้าสุด ${clean})` : '';
+      return `<span class="solid-date-pill ${cls}"${tip ? ` title="${escapeHtml(tip)}"` : ''}>${early ? '<span class="early-lt">&lt;</span>' : ''}${escapeHtml(clean)}</span>`;
     }
 
     const PHASES = [
@@ -1410,7 +1468,14 @@
                   </div>
                   <div class="mt-0.5 flex items-center gap-1 text-[9.5px] leading-tight truncate">
                     ${row.postDate
-                      ? `<span class="inline-flex items-center gap-0.5 font-bold ${isAllDone ? 'text-emerald-700 dark:text-emerald-300' : 'text-indigo-600 dark:text-indigo-300'}"><span>📅</span><span>${escapeHtml(formatThaiMonthText(row.postDate))}</span>${row.postTime ? `<span class="opacity-80 font-semibold">${escapeHtml(row.postTime)}</span>` : ''}</span>`
+                      ? (() => {
+                          const fmtPd = formatPostDateLabel(row.postDate);
+                          const isEarly = isEarlyPostDate(fmtPd);
+                          const txtCls = isAllDone
+                            ? 'text-emerald-700 dark:text-emerald-300'
+                            : (isEarly ? 'text-sky-600 dark:text-sky-300' : 'text-indigo-600 dark:text-indigo-300');
+                          return `<span class="inline-flex items-center gap-0.5 font-bold ${txtCls}"${isEarly ? ` title="ปล่อยก่อนกำหนดได้ (ช้าสุด ${escapeHtml(stripEarlyPrefix(fmtPd))})"` : ''}><span>📅</span><span>${escapeHtml(fmtPd)}</span>${row.postTime ? `<span class="opacity-80 font-semibold">${escapeHtml(row.postTime)}</span>` : ''}</span>`;
+                        })()
                       : `<span class="text-slate-400 dark:text-slate-500">📅 รอระบุ</span>`}
                   </div>
                 </td>
@@ -1491,7 +1556,7 @@
               </td>
 
               <td class="sticky-post ${stickyBgCls} py-2 px-2.5 text-center cursor-pointer" onclick="openRowModal('${rowKey}')">
-                ${row.postDate ? `<span class="solid-date-pill ${isAllDone ? 'done' : ''}">${escapeHtml(formatThaiMonthText(row.postDate))}</span>` : '<span class="text-slate-400 dark:text-slate-600 text-[10px]">รอระบุ</span>'}
+                ${renderPostDatePillHtml(row.postDate, isAllDone)}
                 ${row.postTime ? `<div class="text-[9.5px] ${isAllDone ? 'text-emerald-600/85 dark:text-emerald-400/85' : 'text-slate-400 dark:text-slate-500'} font-semibold mt-0.5">${escapeHtml(row.postTime)}</div>` : ''}
               </td>
 
@@ -2160,16 +2225,36 @@
       }
     }
 
+    function updateRmEarlyPreview() {
+      const iso = document.getElementById('rmPostDatePicker')?.value || '';
+      const chk = document.getElementById('rmEarlyRelease');
+      const wrap = document.getElementById('rmEarlyReleaseWrap');
+      const prev = document.getElementById('rmEarlyPreview');
+      if (!chk || !wrap || !prev) return;
+      const disabled = !iso;
+      chk.disabled = disabled;
+      wrap.classList.toggle('opacity-50', disabled);
+      wrap.classList.toggle('pointer-events-none', disabled);
+      const label = iso ? formatIsoToThai(iso) : 'วัน';
+      prev.textContent = `<${label}`;
+      wrap.classList.toggle('ring-2', chk.checked && !disabled);
+      wrap.classList.toggle('ring-sky-400/60', chk.checked && !disabled);
+    }
+
     function onRmDateChanged() {
       const iso = document.getElementById('rmPostDatePicker').value;
       rmDerivedMonthGroup = iso ? isoToMonthGroup(iso) : 'Waiting';
       updateRmMonthBadge();
+      updateRmEarlyPreview();
     }
 
     function setRmWaiting() {
       document.getElementById('rmPostDatePicker').value = '';
+      const chk = document.getElementById('rmEarlyRelease');
+      if (chk) chk.checked = false;
       rmDerivedMonthGroup = 'Waiting';
       updateRmMonthBadge();
+      updateRmEarlyPreview();
     }
 
     function selectRmSow(val) {
@@ -2221,7 +2306,10 @@
         picker.value = todayIso;
         rmDerivedMonthGroup = isoToMonthGroup(todayIso);
       }
+      const earlyChk = document.getElementById('rmEarlyRelease');
+      if (earlyChk) earlyChk.checked = row ? isEarlyPostDate(row.postDate) : false;
       updateRmMonthBadge();
+      updateRmEarlyPreview();
 
       document.getElementById('btnDeleteRowModal').classList.toggle('hidden', !isEdit);
       notifyParentModal(true);
@@ -2245,7 +2333,9 @@
       const sow = document.getElementById('rmSow').value;
       const isoDate = document.getElementById('rmPostDatePicker').value;
       const monthGroup = isoDate ? isoToMonthGroup(isoDate) : (rmDerivedMonthGroup || 'Waiting');
-      const postDate = isoDate ? formatIsoToThai(isoDate) : '';
+      const basePostDate = isoDate ? formatIsoToThai(isoDate) : '';
+      const isEarlyRelease = Boolean(isoDate && document.getElementById('rmEarlyRelease')?.checked);
+      const postDate = basePostDate ? (isEarlyRelease ? `<${basePostDate}` : basePostDate) : '';
       const rawTime = document.getElementById('rmPostTime').value;
       const postTime = rawTime ? time24hTo12h(rawTime) : '';
       const workFormat = rmSelectedFormat;
@@ -2515,7 +2605,7 @@
         <div class="grid grid-cols-2 gap-2 text-xs">
           <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#0b0c12] border border-slate-200/80 dark:border-white/[0.08]">
             <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">🏁 วันปล่อยงาน</div>
-            <div class="font-extrabold text-slate-900 dark:text-white mt-0.5">${row.postDate ? escapeHtml(formatThaiMonthText(row.postDate)) : 'รอระบุ'}${row.postTime ? ` · <span class="text-indigo-600 dark:text-indigo-300">${escapeHtml(row.postTime)}</span>` : ''}</div>
+            <div class="font-extrabold text-slate-900 dark:text-white mt-0.5 flex items-center gap-1 flex-wrap">${row.postDate ? `<span class="${isEarlyPostDate(row.postDate) ? 'text-sky-600 dark:text-sky-300' : ''}">${escapeHtml(formatPostDateLabel(row.postDate))}</span>` : 'รอระบุ'}${row.postTime ? ` · <span class="text-indigo-600 dark:text-indigo-300">${escapeHtml(row.postTime)}</span>` : ''}${isEarlyPostDate(row.postDate) ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-400/30 text-[9.5px]">ปล่อยก่อนได้</span>' : ''}</div>
           </div>
           <div class="p-2.5 rounded-xl ${isAllDone ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/35' : 'bg-slate-50 dark:bg-[#0b0c12] border-slate-200/80 dark:border-white/[0.08]'} border">
             <div class="text-[10px] font-semibold ${isAllDone ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}">📊 ความคืบหน้า</div>
