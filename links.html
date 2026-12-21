@@ -602,28 +602,43 @@
             </div>
           </div>
 
-          <!-- Input Mode Switcher (Smart Paste vs Structured Slots) -->
-          <div class="pt-1">
-            <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+          <!-- Input Mode Switcher (Single Clip vs Multi-Clip + Smart Paste vs Slots) -->
+          <div class="pt-1 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 gap-1">
-                <button type="button" id="tabSmartPaste" onclick="switchInputMode('smart')" class="px-2.5 py-1 rounded-lg text-[11.5px] font-bold transition cursor-pointer">⚡ วางรวดเดียวแยกอัตโนมัติ</button>
-                <button type="button" id="tabManualSlots" onclick="switchInputMode('slots')" class="px-2.5 py-1 rounded-lg text-[11.5px] font-bold transition cursor-pointer">📋 กรอกแยกทีละช่อง</button>
+                <button type="button" id="clipModeSingleBtn" onclick="setClipMode('single')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer">🎬 คลิปเดียว</button>
+                <button type="button" id="clipModeMultiBtn" onclick="setClipMode('multi')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer">🎞️ หลายคลิปในงานเดียว</button>
               </div>
               <span class="text-[11px] font-semibold text-sky-600 dark:text-sky-400">ตรวจพบ <span id="modalLinkCount">0</span> ลิงค์</span>
             </div>
 
-            <!-- Mode A: Smart Paste -->
-            <div id="modeSmartPanel" class="space-y-2.5">
-              <textarea id="smartPasteBox" rows="4" oninput="onSmartPasteInput()" placeholder="วางลิงค์ TikTok, IG, FB, X, YouTube, เว็บไซต์ ลงที่นี่ทีเดียว (ก๊อปข้อความจากแชทมาวางทั้งก้อนได้เลย ระบบจะดึงเฉพาะ URL และแยกแพลตฟอร์มให้อัตโนมัติ)..." class="w-full p-3 text-xs leading-relaxed rounded-xl bg-slate-50 dark:bg-[#151620] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500 resize-y"></textarea>
+            <div id="singleClipInputWrap" class="space-y-2.5">
+              <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-[#171822] border border-slate-200 dark:border-white/10 gap-1">
+                <button type="button" id="tabSmartPaste" onclick="switchInputMode('smart')" class="px-2.5 py-1 rounded-lg text-[11.5px] font-bold transition cursor-pointer">⚡ วางรวดเดียวแยกอัตโนมัติ</button>
+                <button type="button" id="tabManualSlots" onclick="switchInputMode('slots')" class="px-2.5 py-1 rounded-lg text-[11.5px] font-bold transition cursor-pointer">📋 กรอกแยกทีละช่อง</button>
+              </div>
 
-              <div id="smartParsedList" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-0.5"></div>
+              <!-- Mode A: Smart Paste -->
+              <div id="modeSmartPanel" class="space-y-2.5">
+                <textarea id="smartPasteBox" rows="4" oninput="onSmartPasteInput()" placeholder="วางลิงค์ TikTok, IG, FB, X, YouTube, เว็บไซต์ ลงที่นี่ทีเดียว (ก๊อปข้อความจากแชทมาวางทั้งก้อนได้เลย ระบบจะดึงเฉพาะ URL และแยกแพลตฟอร์มให้อัตโนมัติ)..." class="w-full p-3 text-xs leading-relaxed rounded-xl bg-slate-50 dark:bg-[#151620] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500 resize-y"></textarea>
+
+                <div id="smartParsedList" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-0.5"></div>
+              </div>
+
+              <!-- Mode B: Structured Platform Slots -->
+              <div id="modeSlotsPanel" class="hidden space-y-2">
+                <div id="slotsContainer" class="space-y-1.5"></div>
+                <button type="button" onclick="addExtraSlotRow()" class="w-full py-1.5 rounded-xl border border-dashed border-slate-300 dark:border-white/15 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:border-sky-400 hover:text-sky-500 transition cursor-pointer">
+                  + เพิ่มช่องลิงค์เสริม (เช่น FB อัลบั้ม / ลิงค์เว็บ)
+                </button>
+              </div>
             </div>
 
-            <!-- Mode B: Structured Platform Slots -->
-            <div id="modeSlotsPanel" class="hidden space-y-2">
-              <div id="slotsContainer" class="space-y-1.5"></div>
-              <button type="button" onclick="addExtraSlotRow()" class="w-full py-1.5 rounded-xl border border-dashed border-slate-300 dark:border-white/15 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:border-sky-400 hover:text-sky-500 transition cursor-pointer">
-                + เพิ่มช่องลิงค์เสริม (เช่น FB อัลบั้ม / ลิงค์เว็บ)
+            <!-- Multi-Clip Mode -->
+            <div id="modeMultiClipsPanel" class="hidden space-y-2.5">
+              <div id="multiClipsContainer" class="space-y-2.5 max-h-[340px] overflow-y-auto custom-scroll pr-0.5"></div>
+              <button type="button" onclick="addMultiClipGroup()" class="w-full py-2 rounded-xl border border-dashed border-indigo-400/60 bg-indigo-500/10 text-xs font-extrabold text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/20 transition cursor-pointer">
+                + เพิ่มคลิปย่อยในงานนี้
               </button>
             </div>
           </div>
@@ -1125,10 +1140,15 @@
         const res = await fetch('/api/client-links', { cache: 'no-store' });
         const data = await res.json();
         if (!data.success) throw new Error(data.error || 'โหลดข้อมูลไม่สำเร็จ');
-        allItems = (Array.isArray(data.items) ? data.items : []).map(it => ({
-          ...it,
-          links: sortLinksByPlatform(it.links)
-        }));
+        allItems = (Array.isArray(data.items) ? data.items : []).map(it => {
+          const clips = Array.isArray(it.clips) && it.clips.length > 0
+            ? it.clips.map(c => ({ label: c.label || '', links: sortLinksByPlatform(c.links) }))
+            : null;
+          const flatLinks = clips
+            ? clips.reduce((acc, c) => acc.concat(c.links), [])
+            : sortLinksByPlatform(it.links);
+          return { ...it, clips, links: flatLinks };
+        });
         document.getElementById('loadingState').classList.add('hidden');
         populateFilterOptions();
         renderList();
@@ -1480,6 +1500,28 @@
     }
 
     function renderPlatformPillsHtml(item) {
+      const clips = Array.isArray(item.clips) && item.clips.length > 0 ? item.clips : null;
+      if (clips) {
+        let flatIdx = 0;
+        return `<div class="space-y-1">` + clips.map((c, ci) => {
+          const cLinks = Array.isArray(c.links) ? c.links : [];
+          const pills = cLinks.map(l => {
+            const idx = flatIdx++;
+            const pm = getPlatformMeta(l.platform);
+            return `
+              <button type="button" onclick="openLinkPreview(event, '${escapeHtml(item.id)}', ${idx})" title="${escapeHtml((c.label || `คลิป ${ci + 1}`) + ' · ' + pm.label)} — คลิกพรีวิว / คัดลอก / เปิดเว็บ" class="plat-pill ${pm.cls} inline-flex items-center justify-center w-6 h-6 rounded-[7px] cursor-pointer shrink-0">
+                ${pm.icon}
+              </button>
+            `;
+          }).join('');
+          return `
+            <div class="flex items-center gap-1 flex-wrap">
+              <span class="px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-400/30 text-[9.5px] font-extrabold shrink-0 max-w-[115px] truncate" title="${escapeHtml(c.label || `คลิป ${ci + 1}`)}">${escapeHtml(c.label || `คลิป ${ci + 1}`)}</span>
+              ${pills}
+            </div>
+          `;
+        }).join('') + `</div>`;
+      }
       const links = Array.isArray(item.links) ? item.links : [];
       if (!links.length) return '<span class="text-[10.5px] text-slate-400 italic">ไม่มีลิงค์</span>';
       return links.map((l, idx) => {
@@ -1574,9 +1616,21 @@
       }).join('');
     }
 
+    function buildItemLinkLines(item) {
+      if (Array.isArray(item.clips) && item.clips.length > 0) {
+        const out = [];
+        item.clips.forEach((c, idx) => {
+          out.push(`• ${c.label || `คลิปที่ ${idx + 1}`}`);
+          (c.links || []).forEach(l => out.push(`  - ${l.platform}: ${l.url}`));
+        });
+        return out;
+      }
+      return (item.links || []).map(l => `${l.platform}: ${l.url}`);
+    }
+
     function formatItemForClient(item) {
       const header = `[${item.brand || 'งาน'}] ${item.title}${item.postDate ? ' (' + formatThaiDateShort(item.postDate) + ')' : ''}`;
-      const lines = (item.links || []).map(l => `${l.platform}: ${l.url}`);
+      const lines = buildItemLinkLines(item);
       return [header, ...lines].join('\n');
     }
 
@@ -1737,8 +1791,19 @@
       const editor = document.getElementById('ccMsgEditor');
       if (ccMode === 'single' && ccSingleItem) {
         const item = ccSingleItem;
-        const activeLinks = ccLinkStates.filter(l => l.checked);
-        const linkLines = activeLinks.map(l => `${l.platform}: ${l.url}`);
+        let linkLines = [];
+        if (Array.isArray(item.clips) && item.clips.length > 0 && ccPreset !== 'links') {
+          const checkedSet = new Set(ccLinkStates.filter(l => l.checked).map(l => l.url + '|' + l.platform));
+          item.clips.forEach((c, ci) => {
+            const cLinks = (c.links || []).filter(l => checkedSet.has(l.url + '|' + l.platform));
+            if (!cLinks.length) return;
+            linkLines.push(`• ${c.label || `คลิปที่ ${ci + 1}`}`);
+            cLinks.forEach(l => linkLines.push(`  - ${l.platform}: ${l.url}`));
+          });
+        } else {
+          const activeLinks = ccLinkStates.filter(l => l.checked);
+          linkLines = activeLinks.map(l => `${l.platform}: ${l.url}`);
+        }
         const datePart = item.postDate ? ` (${formatThaiDateShort(item.postDate)})` : '';
         let out = [];
         if (ccPreset === 'formal') {
@@ -1762,7 +1827,7 @@
       } else {
         const activeItems = ccBulkStates.filter(x => x.checked).map(x => x.item);
         const blocks = activeItems.map(item => {
-          const lines = (item.links || []).map(l => `${l.platform}: ${l.url}`);
+          const lines = ccPreset === 'links' ? (item.links || []).map(l => `${l.platform}: ${l.url}`) : buildItemLinkLines(item);
           if (ccPreset === 'links') return lines.join('\n');
           const datePart = item.postDate ? ` (${formatThaiDateShort(item.postDate)})` : '';
           return [`📌 [${item.brand || 'งาน'}] ${item.title}${datePart}`, ...lines].join('\n');
@@ -1822,6 +1887,119 @@
       } catch (e) {}
     }
 
+    let modalClipMode = 'single'; // 'single' | 'multi'
+    let modalMultiClips = []; // [{ label, rawText, links }]
+
+    function parseRawUrlsToLinks(raw) {
+      const lines = String(raw || '').split(/\r?\n/);
+      const parsed = [];
+      lines.forEach(line => {
+        const urls = line.match(/https?:\/\/[^\s<>"]+/g);
+        if (!urls) return;
+        const lowerLine = line.toLowerCase();
+        urls.forEach(u => {
+          const cleanUrl = u.replace(/[),.;]+$/, '');
+          let plat = detectPlatformFromUrl(cleanUrl);
+          if (lowerLine.includes('photo') || lowerLine.includes('album')) plat = 'Album';
+          else if (lowerLine.startsWith('yt post')) plat = 'YT Post';
+          parsed.push({ platform: plat, url: cleanUrl });
+        });
+      });
+      return sortLinksByPlatform(parsed);
+    }
+
+    function setClipMode(mode) {
+      if (mode === 'multi' && modalClipMode === 'single') {
+        if (currentInputMode === 'slots') collectLinksFromSlots();
+        if (!modalMultiClips.length) {
+          modalMultiClips = [{
+            label: 'คลิปที่ 1',
+            rawText: modalLinks.map(l => `${l.platform}: ${l.url}`).join('\n'),
+            links: sortLinksByPlatform(modalLinks)
+          }];
+        }
+      } else if (mode === 'single' && modalClipMode === 'multi') {
+        modalLinks = modalMultiClips.reduce((acc, c) => acc.concat(c.links || []), []);
+        syncSmartBoxFromLinks();
+      }
+      modalClipMode = mode;
+      const isMulti = mode === 'multi';
+      document.getElementById('singleClipInputWrap').classList.toggle('hidden', isMulti);
+      document.getElementById('modeMultiClipsPanel').classList.toggle('hidden', !isMulti);
+      document.getElementById('clipModeSingleBtn').className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ' +
+        (!isMulti ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-500 dark:text-slate-400');
+      document.getElementById('clipModeMultiBtn').className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ' +
+        (isMulti ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-500 dark:text-slate-400');
+      if (isMulti) renderMultiClipsUI();
+      else updateSingleLinkCountBadge();
+    }
+
+    function updateSingleLinkCountBadge() {
+      const cnt = modalClipMode === 'multi'
+        ? modalMultiClips.reduce((s, c) => s + (c.links ? c.links.length : 0), 0)
+        : modalLinks.length;
+      const el = document.getElementById('modalLinkCount');
+      if (el) el.textContent = cnt;
+    }
+
+    function renderMultiClipsUI() {
+      const box = document.getElementById('multiClipsContainer');
+      if (!box) return;
+      box.innerHTML = modalMultiClips.map((c, idx) => {
+        const pills = (c.links || []).map((l, lIdx) => {
+          const pm = getPlatformMeta(l.platform);
+          return `
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white dark:bg-[#1e202c] border border-slate-200 dark:border-white/12 text-[10.5px] font-bold text-slate-700 dark:text-slate-200">
+              <span>${escapeHtml(pm.label)}</span>
+              <button type="button" onclick="removeMultiClipLink(${idx}, ${lIdx})" class="text-slate-400 hover:text-rose-500 cursor-pointer">✕</button>
+            </span>
+          `;
+        }).join('');
+        return `
+          <div class="rounded-xl bg-slate-50 dark:bg-[#151620] border border-indigo-200 dark:border-indigo-500/35 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-1 min-w-0">
+                <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10.5px] font-extrabold shrink-0">คลิป ${idx + 1}</span>
+                <input type="text" value="${escapeHtml(c.label)}" oninput="modalMultiClips[${idx}].label = this.value" placeholder="ชื่อคลิปย่อย เช่น Unbox, ทดสอบกล้อง..." class="flex-1 min-w-0 px-2.5 py-1 text-xs font-bold rounded-lg bg-white dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <span class="text-[10.5px] font-bold text-sky-600 dark:text-sky-400 shrink-0">${(c.links || []).length} ลิงค์</span>
+              ${modalMultiClips.length > 1 ? `<button type="button" onclick="removeMultiClipGroup(${idx})" title="ลบคลิปนี้" class="text-xs text-slate-400 hover:text-rose-500 px-1 cursor-pointer">🗑️</button>` : ''}
+            </div>
+            <textarea rows="2" oninput="onMultiClipPaste(${idx}, this.value)" placeholder="วางลิงค์ของคลิปที่ ${idx + 1} (TikTok, IG, FB, X, Shorts) ลงที่นี่..." class="w-full p-2 text-[11.5px] rounded-lg bg-white dark:bg-[#090a10] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y">${escapeHtml(c.rawText || '')}</textarea>
+            ${pills ? `<div class="flex items-center gap-1 flex-wrap">${pills}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+      updateSingleLinkCountBadge();
+    }
+
+    function addMultiClipGroup() {
+      const nextNum = modalMultiClips.length + 1;
+      modalMultiClips.push({ label: `คลิปที่ ${nextNum}`, rawText: '', links: [] });
+      renderMultiClipsUI();
+    }
+
+    function removeMultiClipGroup(idx) {
+      if (modalMultiClips.length <= 1) return;
+      modalMultiClips.splice(idx, 1);
+      renderMultiClipsUI();
+    }
+
+    function onMultiClipPaste(idx, val) {
+      if (!modalMultiClips[idx]) return;
+      modalMultiClips[idx].rawText = val;
+      modalMultiClips[idx].links = parseRawUrlsToLinks(val);
+      renderMultiClipsUI();
+    }
+
+    function removeMultiClipLink(cIdx, lIdx) {
+      const c = modalMultiClips[cIdx];
+      if (!c || !c.links) return;
+      c.links.splice(lIdx, 1);
+      c.rawText = c.links.map(l => `${l.platform}: ${l.url}`).join('\n');
+      renderMultiClipsUI();
+    }
+
     function openModal(itemId) {
       loadProcessBarOptions();
       notifyParentModal(true);
@@ -1831,6 +2009,7 @@
 
       const delBtn = document.getElementById('btnDeleteInsideModal');
       document.getElementById('pbPickerSelect').value = '';
+      modalMultiClips = [];
 
       if (itemId) {
         const item = allItems.find(x => x.id === itemId);
@@ -1843,6 +2022,16 @@
         document.getElementById('fNote').value = item.note || '';
         setFormFormat(item.format || 'short');
         modalLinks = (item.links || []).map(l => ({ platform: l.platform || detectPlatformFromUrl(l.url), url: l.url }));
+        if (Array.isArray(item.clips) && item.clips.length > 0) {
+          modalMultiClips = item.clips.map((c, idx) => {
+            const cLinks = sortLinksByPlatform(c.links || []);
+            return {
+              label: c.label || `คลิปที่ ${idx + 1}`,
+              rawText: cLinks.map(l => `${l.platform}: ${l.url}`).join('\n'),
+              links: cLinks
+            };
+          });
+        }
         delBtn.classList.remove('hidden');
       } else {
         document.getElementById('editItemId').value = '';
@@ -1858,6 +2047,7 @@
 
       syncSmartBoxFromLinks();
       switchInputMode('smart');
+      setClipMode(modalMultiClips.length > 0 ? 'multi' : 'single');
       setTimeout(() => document.getElementById('fTitle').focus(), 60);
     }
 
@@ -2036,6 +2226,16 @@
       btn.disabled = true;
       btn.textContent = 'กำลังบันทึก...';
 
+      const isMulti = modalClipMode === 'multi';
+      const cleanClips = isMulti
+        ? modalMultiClips
+            .map((c, idx) => ({ label: String(c.label || `คลิปที่ ${idx + 1}`).trim(), links: sortLinksByPlatform(c.links || []) }))
+            .filter(c => c.links.length > 0)
+        : [];
+      const payloadLinks = isMulti
+        ? cleanClips.reduce((acc, c) => acc.concat(c.links), [])
+        : sortLinksByPlatform(modalLinks);
+
       try {
         const res = await fetch('/api/client-links', {
           method: 'POST',
@@ -2048,7 +2248,8 @@
             format,
             postDate,
             monthGroup: deriveMonthGroup(postDate),
-            links: sortLinksByPlatform(modalLinks),
+            links: payloadLinks,
+            clips: cleanClips,
             note
           })
         });
