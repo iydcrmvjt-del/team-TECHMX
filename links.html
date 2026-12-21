@@ -634,12 +634,27 @@
               </div>
             </div>
 
-            <!-- Multi-Clip Mode -->
+            <!-- Multi-Clip Mode (Clean Tabbed Editor + Auto-Split) -->
             <div id="modeMultiClipsPanel" class="hidden space-y-2.5">
-              <div id="multiClipsContainer" class="space-y-2.5 max-h-[340px] overflow-y-auto custom-scroll pr-0.5"></div>
-              <button type="button" onclick="addMultiClipGroup()" class="w-full py-2 rounded-xl border border-dashed border-indigo-400/60 bg-indigo-500/10 text-xs font-extrabold text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/20 transition cursor-pointer">
-                + เพิ่มคลิปย่อยในงานนี้
-              </button>
+              <!-- Clip Tabs Bar + Auto-Split Trigger -->
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div id="multiClipTabsBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 flex-1 min-w-0"></div>
+                <button type="button" onclick="toggleMultiAutoSplitBox()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold cursor-pointer transition shrink-0">
+                  ✨ วางจากแชทแยกคลิปอัตโนมัติ
+                </button>
+              </div>
+
+              <!-- Optional Bulk Chat Auto-Split Box -->
+              <div id="multiAutoSplitBox" class="hidden p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/35 border border-emerald-300 dark:border-emerald-500/40 space-y-2">
+                <textarea id="multiAutoSplitInput" rows="3" placeholder="วางข้อความรวมหลายคลิปจากแชทที่นี่ (ระบบจะแยกคลิปให้อัตโนมัติเมื่อเจอหัวข้อคลิปหรือลิงค์แพลตฟอร์มซ้ำ)..." class="w-full p-2 text-xs rounded-lg bg-white dark:bg-[#090a10] border border-emerald-200 dark:border-white/15 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y"></textarea>
+                <div class="flex items-center justify-end gap-2">
+                  <button type="button" onclick="toggleMultiAutoSplitBox(false)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-500 cursor-pointer">ปิด</button>
+                  <button type="button" onclick="runMultiAutoSplit()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold cursor-pointer transition">แยกเป็นคลิปย่อยทันที</button>
+                </div>
+              </div>
+
+              <!-- Single Active Clip Full-Space Editor -->
+              <div id="multiClipsContainer"></div>
             </div>
           </div>
 
@@ -1942,46 +1957,170 @@
       if (el) el.textContent = cnt;
     }
 
+    let activeMultiClipIdx = 0;
+
+    function selectMultiClipTab(idx) {
+      activeMultiClipIdx = Math.max(0, Math.min(idx, modalMultiClips.length - 1));
+      renderMultiClipsUI();
+    }
+
+    function toggleMultiAutoSplitBox(forceState) {
+      const box = document.getElementById('multiAutoSplitBox');
+      if (!box) return;
+      const show = forceState !== undefined ? forceState : box.classList.contains('hidden');
+      box.classList.toggle('hidden', !show);
+      if (show) {
+        const inp = document.getElementById('multiAutoSplitInput');
+        if (inp) setTimeout(() => inp.focus(), 40);
+      }
+    }
+
+    function runMultiAutoSplit() {
+      const inp = document.getElementById('multiAutoSplitInput');
+      const raw = inp ? inp.value : '';
+      const lines = String(raw || '').split(/\r?\n/);
+      const groups = [];
+      let cur = { label: 'คลิปที่ 1', links: [] };
+      let seenPlats = new Set();
+
+      lines.forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          if (cur.links.length > 0) {
+            groups.push(cur);
+            cur = { label: `คลิปที่ ${groups.length + 1}`, links: [] };
+            seenPlats = new Set();
+          }
+          return;
+        }
+        const urls = trimmed.match(/https?:\/\/[^\s<>"]+/g);
+        if (!urls) {
+          if (cur.links.length > 0) {
+            groups.push(cur);
+            cur = { label: trimmed.replace(/[:\-]+$/, '').slice(0, 50) || `คลิปที่ ${groups.length + 1}`, links: [] };
+            seenPlats = new Set();
+          } else {
+            cur.label = trimmed.replace(/[:\-]+$/, '').slice(0, 50);
+          }
+          return;
+        }
+        urls.forEach(u => {
+          const cleanUrl = u.replace(/[),.;]+$/, '');
+          let plat = detectPlatformFromUrl(cleanUrl);
+          if (trimmed.toLowerCase().includes('photo') || trimmed.toLowerCase().includes('album')) plat = 'Album';
+          else if (trimmed.toLowerCase().startsWith('yt post')) plat = 'YT Post';
+          if (seenPlats.has(plat) && cur.links.length > 0) {
+            groups.push(cur);
+            cur = { label: `คลิปที่ ${groups.length + 1}`, links: [] };
+            seenPlats = new Set();
+          }
+          seenPlats.add(plat);
+          cur.links.push({ platform: plat, url: cleanUrl });
+        });
+      });
+      if (cur.links.length > 0) groups.push(cur);
+
+      if (!groups.length) {
+        showToast('ไม่พบลิงค์ในข้อความที่วางครับ', true);
+        return;
+      }
+      modalMultiClips = groups.map(g => {
+        const sorted = sortLinksByPlatform(g.links);
+        return { label: g.label, rawText: sorted.map(l => `${l.platform}: ${l.url}`).join('\n'), links: sorted };
+      });
+      activeMultiClipIdx = 0;
+      toggleMultiAutoSplitBox(false);
+      if (inp) inp.value = '';
+      renderMultiClipsUI();
+      showToast(`✨ แยกออกเป็น ${modalMultiClips.length} คลิปเรียบร้อย!`);
+    }
+
     function renderMultiClipsUI() {
+      const tabsBar = document.getElementById('multiClipTabsBar');
       const box = document.getElementById('multiClipsContainer');
       if (!box) return;
-      box.innerHTML = modalMultiClips.map((c, idx) => {
-        const pills = (c.links || []).map((l, lIdx) => {
-          const pm = getPlatformMeta(l.platform);
+      if (activeMultiClipIdx >= modalMultiClips.length) activeMultiClipIdx = Math.max(0, modalMultiClips.length - 1);
+
+      if (tabsBar) {
+        tabsBar.innerHTML = modalMultiClips.map((c, idx) => {
+          const active = idx === activeMultiClipIdx;
+          const cnt = (c.links || []).length;
           return `
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white dark:bg-[#1e202c] border border-slate-200 dark:border-white/12 text-[10.5px] font-bold text-slate-700 dark:text-slate-200">
-              <span>${escapeHtml(pm.label)}</span>
-              <button type="button" onclick="removeMultiClipLink(${idx}, ${lIdx})" class="text-slate-400 hover:text-rose-500 cursor-pointer">✕</button>
-            </span>
+            <button type="button" onclick="selectMultiClipTab(${idx})" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold transition cursor-pointer shrink-0 ${active ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-[#171822] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:border-indigo-400'}">
+              🎬 ${escapeHtml(c.label || `คลิป ${idx + 1}`)} <span class="opacity-80">(${cnt})</span>
+            </button>
           `;
-        }).join('');
+        }).join('') + `
+          <button type="button" onclick="addMultiClipGroup()" class="px-2.5 py-1.5 rounded-xl border border-dashed border-indigo-400/60 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 text-[11px] font-extrabold hover:bg-indigo-500/20 cursor-pointer shrink-0">+ เพิ่มคลิป</button>
+        `;
+      }
+
+      const idx = activeMultiClipIdx;
+      const c = modalMultiClips[idx];
+      if (!c) { box.innerHTML = ''; return; }
+
+      const slotPlats = ['TikTok', 'IG', 'FB', 'X', 'Shorts', 'YouTube', 'Album', 'Web'];
+      const slotMap = {};
+      (c.links || []).forEach(l => {
+        if (!slotMap[l.platform]) slotMap[l.platform] = l.url;
+      });
+
+      const slotRowsHtml = slotPlats.map(plat => {
+        const val = slotMap[plat] || '';
         return `
-          <div class="rounded-xl bg-slate-50 dark:bg-[#151620] border border-indigo-200 dark:border-indigo-500/35 p-3 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 flex-1 min-w-0">
-                <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10.5px] font-extrabold shrink-0">คลิป ${idx + 1}</span>
-                <input type="text" value="${escapeHtml(c.label)}" oninput="modalMultiClips[${idx}].label = this.value" placeholder="ชื่อคลิปย่อย เช่น Unbox, ทดสอบกล้อง..." class="flex-1 min-w-0 px-2.5 py-1 text-xs font-bold rounded-lg bg-white dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              </div>
-              <span class="text-[10.5px] font-bold text-sky-600 dark:text-sky-400 shrink-0">${(c.links || []).length} ลิงค์</span>
-              ${modalMultiClips.length > 1 ? `<button type="button" onclick="removeMultiClipGroup(${idx})" title="ลบคลิปนี้" class="text-xs text-slate-400 hover:text-rose-500 px-1 cursor-pointer">🗑️</button>` : ''}
-            </div>
-            <textarea rows="2" oninput="onMultiClipPaste(${idx}, this.value)" placeholder="วางลิงค์ของคลิปที่ ${idx + 1} (TikTok, IG, FB, X, Shorts) ลงที่นี่..." class="w-full p-2 text-[11.5px] rounded-lg bg-white dark:bg-[#090a10] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y">${escapeHtml(c.rawText || '')}</textarea>
-            ${pills ? `<div class="flex items-center gap-1 flex-wrap">${pills}</div>` : ''}
+          <div class="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white dark:bg-[#090a10] border ${val ? 'border-emerald-500/45' : 'border-slate-200 dark:border-white/10'}">
+            <span class="w-16 text-[10.5px] font-extrabold text-center py-0.5 rounded-md bg-slate-100 dark:bg-[#171822] text-slate-700 dark:text-slate-200 shrink-0">${plat}</span>
+            <input type="url" value="${escapeHtml(val)}" onchange="onMultiClipSlotChange(${idx}, '${plat}', this.value)" placeholder="วางลิงค์ ${plat}..." class="flex-1 bg-transparent text-xs text-slate-800 dark:text-white outline-none placeholder:text-slate-400" />
+            ${val ? `<button type="button" onclick="onMultiClipSlotChange(${idx}, '${plat}', '')" class="text-xs text-slate-400 hover:text-rose-500 px-1 cursor-pointer">✕</button>` : ''}
           </div>
         `;
       }).join('');
+
+      box.innerHTML = `
+        <div class="rounded-xl bg-slate-50 dark:bg-[#151620] border border-indigo-200 dark:border-indigo-500/35 p-3 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0">ชื่อคลิปนี้:</span>
+            <input type="text" value="${escapeHtml(c.label)}" oninput="modalMultiClips[${idx}].label = this.value; updateMultiClipTabLabelOnly(${idx})" placeholder="เช่น Unbox แกะกล่อง, ทดสอบกล้อง..." class="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-bold rounded-xl bg-white dark:bg-[#090a10] border border-slate-200 dark:border-white/12 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            ${modalMultiClips.length > 1 ? `<button type="button" onclick="removeMultiClipGroup(${idx})" class="px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-500/12 border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-300 text-[11px] font-bold cursor-pointer shrink-0">🗑️ ลบคลิป</button>` : ''}
+          </div>
+
+          <textarea rows="2" oninput="onMultiClipPaste(${idx}, this.value)" placeholder="⚡ วางลิงค์ของคลิปนี้ทั้งหมดรวดเดียวที่นี่ (ระบบจะเติมลงช่องด้านล่างให้อัตโนมัติ)..." class="w-full p-2 text-[11.5px] rounded-xl bg-white dark:bg-[#090a10] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500 resize-y">${escapeHtml(c.rawText || '')}</textarea>
+
+          <div class="space-y-1.5">${slotRowsHtml}</div>
+        </div>
+      `;
       updateSingleLinkCountBadge();
+    }
+
+    function updateMultiClipTabLabelOnly(idx) {
+      const tabsBar = document.getElementById('multiClipTabsBar');
+      if (!tabsBar || !tabsBar.children[idx] || !modalMultiClips[idx]) return;
+      const c = modalMultiClips[idx];
+      tabsBar.children[idx].innerHTML = `🎬 ${escapeHtml(c.label || `คลิป ${idx + 1}`)} <span class="opacity-80">(${(c.links || []).length})</span>`;
+    }
+
+    function onMultiClipSlotChange(idx, plat, url) {
+      const c = modalMultiClips[idx];
+      if (!c) return;
+      const clean = String(url || '').trim();
+      const filtered = (c.links || []).filter(l => l.platform !== plat);
+      if (clean) filtered.push({ platform: plat, url: clean });
+      c.links = sortLinksByPlatform(filtered);
+      c.rawText = c.links.map(l => `${l.platform}: ${l.url}`).join('\n');
+      renderMultiClipsUI();
     }
 
     function addMultiClipGroup() {
       const nextNum = modalMultiClips.length + 1;
       modalMultiClips.push({ label: `คลิปที่ ${nextNum}`, rawText: '', links: [] });
+      activeMultiClipIdx = modalMultiClips.length - 1;
       renderMultiClipsUI();
     }
 
     function removeMultiClipGroup(idx) {
       if (modalMultiClips.length <= 1) return;
       modalMultiClips.splice(idx, 1);
+      activeMultiClipIdx = Math.max(0, Math.min(activeMultiClipIdx, modalMultiClips.length - 1));
       renderMultiClipsUI();
     }
 
@@ -1989,15 +2128,20 @@
       if (!modalMultiClips[idx]) return;
       modalMultiClips[idx].rawText = val;
       modalMultiClips[idx].links = parseRawUrlsToLinks(val);
+      // Update slot inputs & tab counts without losing focus on textarea
+      const box = document.getElementById('multiClipsContainer');
+      const curTa = document.activeElement;
+      const selStart = curTa && typeof curTa.selectionStart === 'number' ? curTa.selectionStart : null;
       renderMultiClipsUI();
-    }
-
-    function removeMultiClipLink(cIdx, lIdx) {
-      const c = modalMultiClips[cIdx];
-      if (!c || !c.links) return;
-      c.links.splice(lIdx, 1);
-      c.rawText = c.links.map(l => `${l.platform}: ${l.url}`).join('\n');
-      renderMultiClipsUI();
+      if (box) {
+        const nextTa = box.querySelector('textarea');
+        if (nextTa) {
+          nextTa.focus();
+          if (selStart !== null) {
+            try { nextTa.setSelectionRange(selStart, selStart); } catch (e) {}
+          }
+        }
+      }
     }
 
     function openModal(itemId) {
