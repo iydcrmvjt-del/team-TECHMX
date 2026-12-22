@@ -21,6 +21,7 @@ SHEET_PATH = os.path.join(BASE_DIR, 'sheet.html')
 LINKS_PATH = os.path.join(BASE_DIR, 'links.html')
 LEAVES_PATH = os.path.join(BASE_DIR, 'leaves.html')
 EQUIPMENT_PATH = os.path.join(BASE_DIR, 'equipment.html')
+COMMISSION_PATH = os.path.join(BASE_DIR, 'commission.html')
 MANIFEST_PATH = os.path.join(BASE_DIR, 'manifest.json')
 GAS_PATH = os.path.join(BASE_DIR, 'apps_script.gs')
 
@@ -357,6 +358,9 @@ def main():
     with open(EQUIPMENT_PATH, 'r', encoding='utf-8') as f:
         equipment_content = f.read()
 
+    with open(COMMISSION_PATH, 'r', encoding='utf-8') as f:
+        commission_content = f.read()
+
     with open(MANIFEST_PATH, 'r', encoding='utf-8') as f:
         manifest_content = f.read().strip()
 
@@ -369,6 +373,7 @@ def main():
     min_links = minify_html(links_content)
     min_leaves = minify_html(leaves_content)
     min_equipment = minify_html(equipment_content)
+    min_commission = minify_html(commission_content)
     min_sw = minify_js(sw_content)
 
     # 3. Validate JS syntax of every minified bundle BEFORE writing worker.js
@@ -377,6 +382,7 @@ def main():
     validate_html_scripts('minified links.html', min_links)
     validate_html_scripts('minified leaves.html', min_leaves)
     validate_html_scripts('minified equipment.html', min_equipment)
+    validate_html_scripts('minified commission.html', min_commission)
     validate_js_syntax('minified sw.js', min_sw)
 
     # 4. Embed into worker.js
@@ -395,6 +401,7 @@ def main():
         'const LINKS_HTML = ' + js_dumps(min_links) + ';\n'
         'const LEAVES_HTML = ' + js_dumps(min_leaves) + ';\n'
         'const EQUIPMENT_HTML = ' + js_dumps(min_equipment) + ';\n'
+        'const COMMISSION_HTML = ' + js_dumps(min_commission) + ';\n'
         'const APPS_SCRIPT_CODE = ' + js_dumps(gas_content) + ';'
     )
 

@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>TECHMX — ส่วนแบ่งรายได้ (YouTube x Shopee)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Prompt', 'Sarabun', 'sans-serif'] }
+        }
+      }
+    };
+    (function () {
+      try {
+        var sp = new URLSearchParams(window.location.search);
+        if (sp.get('embed') === '1') document.documentElement.classList.add('is-embed');
+        var theme = localStorage.getItem('team_taskflow_theme') || 'dark';
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    html, body { font-family: 'Prompt', 'Sarabun', sans-serif; margin: 0; padding: 0; }
+    html.dark body { background: #07070b; color: #f1f5f9; }
+    html:not(.dark) body { background: #f8fafc; color: #0f172a; }
+    html.is-embed #standaloneHeader { display: none !important; }
+    .btn-satin-slate {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+    }
+    html.dark .btn-satin-slate {
+      background: linear-gradient(180deg, #1b1d2b 0%, #141521 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: #e2e8f0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .btn-satin-primary {
+      background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 12px -2px rgba(99, 102, 241, 0.45);
+    }
+    .chk-yt:checked { accent-color: #f43f5e; }
+    .chk-sp:checked { accent-color: #f97316; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Standalone Header (hidden when embedded in index.html) -->
+  <header id="standaloneHeader" class="sticky top-0 z-30 bg-white/95 dark:bg-[#11131e]/95 backdrop-blur-md border-b border-slate-200 dark:border-white/[0.09]">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="/" class="inline-flex items-center gap-1 px-2.5 h-[30px] rounded-[9px] btn-satin-slate text-[11px] font-extrabold shrink-0">
+          <span>←</span><span class="hidden sm:inline">ปฏิทิน</span>
+        </a>
+        <div class="w-7 h-7 rounded-[9px] bg-gradient-to-b from-amber-500 to-orange-600 text-white flex items-center justify-center text-sm shadow-sm shrink-0">💸</div>
+        <h1 class="text-[13px] sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">ส่วนแบ่งรายได้ (YouTube x Shopee)</h1>
+      </div>
+      <button type="button" onclick="toggleTheme()" class="w-[30px] h-[30px] rounded-[9px] btn-satin-slate text-xs inline-flex items-center justify-center cursor-pointer" title="สลับโหมดสว่าง/มืด">🌙</button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-5 space-y-4 flex-1">
+    <!-- Top Control Bar + Month/Year Popover Trigger -->
+    <div class="flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex flex-wrap items-center gap-2 relative">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">💸</span>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">ส่วนแบ่งรายได้</h2>
+        </div>
+
+        <!-- Month & Year Popover Trigger -->
+        <div class="relative" id="monthPickerWrap">
+          <button type="button" id="btnMonthPicker" onclick="toggleMonthPopover(event)" class="inline-flex items-center gap-2 px-3 h-9 rounded-xl bg-white dark:bg-[#141624] border border-indigo-400/50 dark:border-indigo-400/50 text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white shadow-xs hover:brightness-105 cursor-pointer transition">
+            <span>📅</span>
+            <span id="btnMonthPickerLabel">พ.ย. 2026</span>
+            <span class="text-[10px] opacity-70">▾</span>
+          </button>
+
+          <!-- Month & Year Popover -->
+          <div id="monthPopover" class="hidden fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-24 sm:top-11 sm:w-[310px] z-50 rounded-2xl bg-white dark:bg-[#151724] border border-slate-200 dark:border-white/15 shadow-2xl p-3.5 space-y-3">
+            <!-- Year Switcher -->
+            <div class="flex items-center justify-between px-1">
+              <button type="button" onclick="shiftPickerYear(-1)" class="w-8 h-8 rounded-lg btn-satin-slate text-xs font-extrabold cursor-pointer">◀</button>
+              <span id="pickerYearLabel" class="text-sm font-extrabold text-slate-900 dark:text-white">2026</span>
+              <button type="button" onclick="shiftPickerYear(1)" class="w-8 h-8 rounded-lg btn-satin-slate text-xs font-extrabold cursor-pointer">▶</button>
+            </div>
+
+            <!-- Quick Period H1 / H2 -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-[#0b0c12] border border-slate-200 dark:border-white/[0.08]">
+              <button type="button" id="popBtnH1" onclick="jumpToPeriodHalf('H1')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold cursor-pointer transition">H1 (เม.ย.–ก.ย.)</button>
+              <button type="button" id="popBtnH2" onclick="jumpToPeriodHalf('H2')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold cursor-pointer transition">H2 (ต.ค.–มี.ค.)</button>
+            </div>
+
+            <!-- 12 Months Grid -->
+            <div id="pickerMonthsGrid" class="grid grid-cols-4 gap-1.5"></div>
+
+            <!-- View Full Cycle Summary Shortcut -->
+            <button type="button" onclick="selectSummaryMode()" class="w-full py-2 px-3 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 border border-indigo-200 dark:border-indigo-400/35 text-xs font-extrabold text-indigo-700 dark:text-indigo-200 cursor-pointer transition flex items-center justify-center gap-1.5">
+              <span>📊</span>
+              <span id="popSummaryBtnLabel">ดูสรุปรวมทั้งรอบ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Toggle Summary Mode -->
+        <button type="button" id="btnToggleSummaryMode" onclick="toggleSummaryMode()" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-xl btn-satin-slate text-xs font-extrabold cursor-pointer transition">
+          <span>📊</span>
+          <span class="hidden sm:inline">สรุปรวมทั้งรอบ</span>
+          <span class="sm:hidden">รวมรอบ</span>
+        </button>
+      </div>
+
+      <!-- Right Action Buttons -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" id="btnCopyPrevMonth" onclick="copyFromPrevMonth()" title="คัดลอกรายชื่อที่ติ๊กไว้จากเดือนก่อนหน้า" class="inline-flex items-center gap-1 px-2.5 h-9 rounded-xl btn-satin-slate text-[11px] sm:text-xs font-bold cursor-pointer">
+          <span>⚡</span><span class="hidden md:inline">ใช้คนเดียวกับเดือนก่อน</span><span class="md:hidden">เหมือนเดือนก่อน</span>
+        </button>
+        <button type="button" onclick="copySummaryText()" class="inline-flex items-center gap-1 px-2.5 h-9 rounded-xl btn-satin-slate text-[11px] sm:text-xs font-bold cursor-pointer">
+          <span>📋</span><span class="hidden sm:inline">คัดลอกสรุป</span>
+        </button>
+        <button type="button" onclick="openAddMemberModal()" class="inline-flex items-center gap-1 px-3 h-9 rounded-xl btn-satin-primary text-[11px] sm:text-xs font-extrabold cursor-pointer">
+          <span>+ เพิ่มชื่อ</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3 Bento Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <!-- YouTube Pool Card -->
+      <div class="bg-white dark:bg-[#111218] border border-rose-200 dark:border-rose-500/30 rounded-2xl p-4 space-y-2 shadow-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-rose-600 dark:text-rose-300" id="cardYtTitle">🎬 YouTube Affiliate (20%)</span>
+          <span id="cardYtBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-400/30">หาร 0 คน</span>
+        </div>
+        <div class="flex items-baseline justify-between gap-2 flex-wrap">
+          <div id="cardYtShare" class="text-2xl font-black text-slate-900 dark:text-white">0.00 ฿</div>
+          <div id="ytGrossInputWrap" class="flex items-center gap-1">
+            <span class="text-[10.5px] text-slate-400">ยอดเต็ม:</span>
+            <input id="inpYtGross" type="number" step="0.01" placeholder="0" onchange="onGrossInput('yt', this.value)" class="w-28 text-right px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/10 text-xs font-mono font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+        </div>
+        <div id="cardYtPerHead" class="text-xs text-slate-500 dark:text-slate-400">ตกคนละ <b class="text-rose-600 dark:text-rose-300">0.00 ฿</b></div>
+      </div>
+
+      <!-- Shopee Pool Card -->
+      <div class="bg-white dark:bg-[#111218] border border-orange-200 dark:border-orange-500/30 rounded-2xl p-4 space-y-2 shadow-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-orange-600 dark:text-orange-300" id="cardSpTitle">🧡 Shopee mission (50%)</span>
+          <span id="cardSpBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-orange-500/15 text-orange-600 dark:text-orange-300 border border-orange-400/30">หาร 0 คน</span>
+        </div>
+        <div class="flex items-baseline justify-between gap-2 flex-wrap">
+          <div id="cardSpShare" class="text-2xl font-black text-slate-900 dark:text-white">0.00 ฿</div>
+          <div id="spGrossInputWrap" class="flex items-center gap-1">
+            <span class="text-[10.5px] text-slate-400">ยอดเต็ม:</span>
+            <input id="inpSpGross" type="number" step="0.01" placeholder="0" onchange="onGrossInput('sp', this.value)" class="w-28 text-right px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/10 text-xs font-mono font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+        </div>
+        <div id="cardSpPerHead" class="text-xs text-slate-500 dark:text-slate-400">ตกคนละ <b class="text-orange-600 dark:text-orange-300">0.00 ฿</b></div>
+      </div>
+
+      <!-- Grand Total & WHT Toggle Card -->
+      <div class="bg-white dark:bg-[#111218] border border-emerald-200 dark:border-emerald-500/30 rounded-2xl p-4 flex flex-col justify-between shadow-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span id="cardGrandTitle" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-300">💰 รวมจ่ายเดือนนี้</span>
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer bg-slate-100 dark:bg-white/[0.06] px-2 py-0.5 rounded-lg border border-slate-200 dark:border-white/10">
+            <input type="checkbox" id="chkTax3" onchange="onToggleTax3()" class="w-3.5 h-3.5 accent-emerald-500 cursor-pointer" />
+            <span>หัก ณ ที่จ่าย 3%</span>
+          </label>
+        </div>
+        <div id="cardGrandVal" class="text-2xl font-black text-emerald-600 dark:text-emerald-300 mt-1">0.00 ฿</div>
+        <div id="cardGrandSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">สะสมทั้งรอบ: 0.00 ฿</div>
+      </div>
+    </section>
+
+    <!-- Bill-Splitting Matrix Table -->
+    <section class="bg-white dark:bg-[#111218] border border-slate-200 dark:border-white/[0.09] rounded-2xl overflow-hidden shadow-xs">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#151724] flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+          <span>🍽️</span>
+          <span id="tableHeaderTitle">ติ๊กเลือกคนที่ได้ส่วนแบ่งประจำเดือน</span>
+        </div>
+        <div id="bulkCheckBtns" class="flex items-center gap-1.5">
+          <button type="button" onclick="toggleAllPool('yt')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-rose-500/12 hover:bg-rose-500/20 text-rose-600 dark:text-rose-300 border border-rose-400/30 cursor-pointer">ติ๊ก/ล้าง YouTube</button>
+          <button type="button" onclick="toggleAllPool('sp')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-orange-500/12 hover:bg-orange-500/20 text-orange-600 dark:text-orange-300 border border-orange-400/30 cursor-pointer">ติ๊ก/ล้าง Shopee</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead id="splitThead"></thead>
+          <tbody id="splitTbody" class="divide-y divide-slate-100 dark:divide-white/[0.06]"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add Member Modal -->
+  <div id="addMemberModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs items-center justify-center p-4" onclick="if(event.target===this) closeAddMemberModal()">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-[#141624] border border-slate-200 dark:border-white/15 shadow-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">+ เพิ่มชื่อผู้รับส่วนแบ่ง</h3>
+        <button type="button" onclick="closeAddMemberModal()" class="w-7 h-7 rounded-lg btn-satin-slate text-xs font-bold cursor-pointer">✕</button>
+      </div>
+      <input id="inpNewMemberName" type="text" placeholder="เช่น แบม, อาร์ต..." class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-[#0b0c12] border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" onkeydown="if(event.key==='Enter') confirmAddMember()" />
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeAddMemberModal()" class="px-3 py-1.5 rounded-xl btn-satin-slate text-xs font-bold cursor-pointer">ยกเลิก</button>
+        <button type="button" onclick="confirmAddMember()" class="px-4 py-1.5 rounded-xl btn-satin-primary text-xs font-extrabold cursor-pointer">เพิ่มชื่อ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shadow-xl z-50"></div>
+
+  <script>
+    const THAI_SHORT_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    const AVATARS = {
+      'หรั่งใหญ่': '🎥', 'ฟาง': '💼', 'ฟร้อง': '🧑‍🎨', 'อาย': '👩‍💻',
+      'นนท์': '🎬', 'หรั่งน้อย': '✂️', 'อั๋น': '📷', 'ธัญญ่า': '📝', 'แบม': '📱'
+    };
+
+    let state = { members: [], months: {}, tax3: false, periodPaid: {} };
+    let selectedYear = 2026;
+    let selectedMonth = 11; // 1-12 (พ.ย. 2026 default)
+    let pickerYear = 2026;
+    let viewMode = 'month'; // 'month' | 'summary'
+    let saveTimer = null;
+
+    function getMonthKey(y, m) {
+      return `${y}-${String(m).padStart(2, '0')}`;
+    }
+
+    // H1 = Apr..Sep of Year Y; H2 = Oct..Dec of Year Y + Jan..Mar of Year Y+1
+    function getCycleInfo(y, m) {
+      if (m >= 4 && m <= 9) {
+        const keys = [4, 5, 6, 7, 8, 9].map(mm => getMonthKey(y, mm));
+        return { id: `H1-${y}`, label: `H1 ${y}`, desc: 'เม.ย.–ก.ย.', baseYear: y, half: 'H1', keys };
+      } else {
+        const baseY = m >= 10 ? y : y - 1;
+        const keys = [
+          getMonthKey(baseY, 10), getMonthKey(baseY, 11), getMonthKey(baseY, 12),
+          getMonthKey(baseY + 1, 1), getMonthKey(baseY + 1, 2), getMonthKey(baseY + 1, 3)
+        ];
+        return { id: `H2-${baseY}`, label: `H2 ${baseY}`, desc: 'ต.ค.–มี.ค.', baseYear: baseY, half: 'H2', keys };
+      }
+    }
+
+    function fmt(n) {
+      return (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, isErr) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl text-white text-xs font-extrabold shadow-xl z-50 ${isErr ? 'bg-rose-600' : 'bg-emerald-600'}`;
+      setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('team_taskflow_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function ensureMonthData(key) {
+      if (!state.months) state.months = {};
+      if (!state.months[key]) {
+        state.months[key] = { ytGross: 0, spGross: 0, splits: {} };
+      }
+      if (!state.months[key].splits) state.months[key].splits = {};
+      return state.months[key];
+    }
+
+    function computeMonthSplit(key) {
+      const md = ensureMonthData(key);
+      const ytPool = (Number(md.ytGross) || 0) * 0.20;
+      const spPool = (Number(md.spGross) || 0) * 0.50;
+      const members = state.members || [];
+      let ytCount = 0;
+      let spCount = 0;
+      members.forEach(name => {
+        const sp = md.splits[name] || {};
+        if (sp.yt) ytCount++;
+        if (sp.sp) spCount++;
+      });
+      const ytPer = ytCount > 0 ? ytPool / ytCount : 0;
+      const spPer = spCount > 0 ? spPool / spCount : 0;
+      return { md, ytPool, spPool, ytCount, spCount, ytPer, spPer };
+    }
+
+    function toggleMonthPopover(e) {
+      if (e) e.stopPropagation();
+      const pop = document.getElementById('monthPopover');
+      const willOpen = pop.classList.contains('hidden');
+      if (willOpen) {
+        pickerYear = selectedYear;
+        renderMonthPopover();
+        pop.classList.remove('hidden');
+      } else {
+        pop.classList.add('hidden');
+      }
+    }
+
+    function shiftPickerYear(delta) {
+      pickerYear += delta;
+      renderMonthPopover();
+    }
+
+    function jumpToPeriodHalf(half) {
+      selectedYear = pickerYear;
+      selectedMonth = half === 'H1' ? 5 : 11;
+      viewMode = 'month';
+      document.getElementById('monthPopover').classList.add('hidden');
+      renderAll();
+    }
+
+    function pickMonth(m) {
+      selectedYear = pickerYear;
+      selectedMonth = m;
+      viewMode = 'month';
+      document.getElementById('monthPopover').classList.add('hidden');
+      renderAll();
+    }
+
+    function selectSummaryMode() {
+      viewMode = 'summary';
+      document.getElementById('monthPopover').classList.add('hidden');
+      renderAll();
+    }
+
+    function toggleSummaryMode() {
+      viewMode = viewMode === 'summary' ? 'month' : 'summary';
+      renderAll();
+    }
+
+    function renderMonthPopover() {
+      document.getElementById('pickerYearLabel').textContent = String(pickerYear);
+      const cycle = getCycleInfo(selectedYear, selectedMonth);
+      const h1Btn = document.getElementById('popBtnH1');
+      const h2Btn = document.getElementById('popBtnH2');
+      const isH1Active = cycle.half === 'H1' && cycle.baseYear === pickerYear;
+      const isH2Active = cycle.half === 'H2' && cycle.baseYear === pickerYear;
+      h1Btn.className = `py-1.5 px-2 rounded-lg text-[11px] font-bold cursor-pointer transition ${isH1Active ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-white/10'}`;
+      h2Btn.className = `py-1.5 px-2 rounded-lg text-[11px] font-bold cursor-pointer transition ${isH2Active ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-white/10'}`;
+      document.getElementById('popSummaryBtnLabel').textContent = `ดูสรุปรวมทั้งรอบ ${cycle.label}`;
+
+      document.getElementById('pickerMonthsGrid').innerHTML = THAI_SHORT_MONTHS.map((label, idx) => {
+        const mNum = idx + 1;
+        const key = getMonthKey(pickerYear, mNum);
+        const md = state.months && state.months[key];
+        const hasData = Boolean(md && ((Number(md.ytGross) || 0) > 0 || (Number(md.spGross) || 0) > 0));
+        const isSelected = viewMode === 'month' && selectedYear === pickerYear && selectedMonth === mNum;
+        return `
+          <button type="button" onclick="pickMonth(${mNum})" class="relative py-2 px-1 rounded-xl text-xs font-extrabold cursor-pointer transition border ${isSelected
+            ? 'bg-gradient-to-b from-indigo-500 to-indigo-600 text-white border-indigo-300/60 shadow-md'
+            : 'bg-slate-50 dark:bg-[#0e101a] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/10 hover:border-indigo-400/50'}">
+            <span>${label}</span>
+            ${hasData ? `<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-emerald-300' : 'bg-emerald-500'}"></span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function scheduleSave() {
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveStateToServer, 350);
+    }
+
+    async function saveStateToServer() {
+      try {
+        const res = await fetch('/api/commission', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        });
+        const data = await res.json();
+        if (!data || !data.success) throw new Error((data && data.error) || 'บันทึกไม่สำเร็จ');
+      } catch (err) {
+        showToast('บันทึกไม่สำเร็จ: ' + err.message, true);
+      }
+    }
+
+    function onGrossInput(pool, val) {
+      const key = getMonthKey(selectedYear, selectedMonth);
+      const md = ensureMonthData(key);
+      const num = parseFloat(val);
+      if (pool === 'yt') md.ytGross = isNaN(num) ? 0 : num;
+      else md.spGross = isNaN(num) ? 0 : num;
+      renderAll();
+      scheduleSave();
+    }
+
+    function onToggleTax3() {
+      state.tax3 = document.getElementById('chkTax3').checked;
+      renderAll();
+      scheduleSave();
+    }
+
+    function toggleMemberSplit(memberName, field) {
+      const key = getMonthKey(selectedYear, selectedMonth);
+      const md = ensureMonthData(key);
+      if (!md.splits[memberName]) md.splits[memberName] = { yt: false, sp: false, adj: 0, note: '' };
+      md.splits[memberName][field] = !md.splits[memberName][field];
+      renderAll();
+      scheduleSave();
+    }
+
+    function updateMemberAdj(memberName, val) {
+      const key = getMonthKey(selectedYear, selectedMonth);
+      const md = ensureMonthData(key);
+      if (!md.splits[memberName]) md.splits[memberName] = { yt: false, sp: false, adj: 0, note: '' };
+      const num = parseFloat(val);
+      md.splits[memberName].adj = isNaN(num) ? 0 : num;
+      renderAll();
+      scheduleSave();
+    }
+
+    function toggleAllPool(field) {
+      const key = getMonthKey(selectedYear, selectedMonth);
+      const md = ensureMonthData(key);
+      const members = state.members || [];
+      const allOn = members.length > 0 && members.every(n => md.splits[n] && md.splits[n][field]);
+      members.forEach(n => {
+        if (!md.splits[n]) md.splits[n] = { yt: false, sp: false, adj: 0, note: '' };
+        md.splits[n][field] = !allOn;
+      });
+      renderAll();
+      scheduleSave();
+    }
+
+    function togglePeriodPaid(cycleId, memberName) {
+      if (!state.periodPaid) state.periodPaid = {};
+      if (!state.periodPaid[cycleId]) state.periodPaid[cycleId] = {};
+      state.periodPaid[cycleId][memberName] = !state.periodPaid[cycleId][memberName];
+      renderAll();
+      scheduleSave();
+    }
+
+    function copyFromPrevMonth() {
+      let prevY = selectedYear;
+      let prevM = selectedMonth - 1;
+      if (prevM < 1) { prevM = 12; prevY -= 1; }
+      const prevKey = getMonthKey(prevY, prevM);
+      const curKey = getMonthKey(selectedYear, selectedMonth);
+      const prevMd = state.months && state.months[prevKey];
+      if (!prevMd || !prevMd.splits || Object.keys(prevMd.splits).length === 0) {
+        showToast(`ไม่พบข้อมูลติ๊กชื่อของเดือน ${THAI_SHORT_MONTHS[prevM - 1]} ${prevY}`, true);
+        return;
+      }
+      const curMd = ensureMonthData(curKey);
+      (state.members || []).forEach(n => {
+        const src = prevMd.splits[n];
+        const cur = curMd.splits[n] || { yt: false, sp: false, adj: 0, note: '' };
+        if (src) {
+          cur.yt = Boolean(src.yt);
+          cur.sp = Boolean(src.sp);
+        }
+        curMd.splits[n] = cur;
+      });
+      renderAll();
+      scheduleSave();
+      showToast(`⚡ ดึงรายชื่อจาก ${THAI_SHORT_MONTHS[prevM - 1]} ${prevY} แล้ว`);
+    }
+
+    function openAddMemberModal() {
+      const m = document.getElementById('addMemberModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      const inp = document.getElementById('inpNewMemberName');
+      inp.value = '';
+      setTimeout(() => inp.focus(), 30);
+    }
+
+    function closeAddMemberModal() {
+      const m = document.getElementById('addMemberModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function confirmAddMember() {
+      const name = document.getElementById('inpNewMemberName').value.trim();
+      if (!name) return;
+      if (!state.members) state.members = [];
+      if (!state.members.includes(name)) state.members.push(name);
+      closeAddMemberModal();
+      renderAll();
+      scheduleSave();
+      showToast(`เพิ่ม «${name}» เรียบร้อยแล้ว`);
+    }
+
+    function getCycleTotals() {
+      const cycle = getCycleInfo(selectedYear, selectedMonth);
+      let ytCyclePool = 0;
+      let spCyclePool = 0;
+      const perMember = {};
+      (state.members || []).forEach(n => { perMember[n] = { yt: 0, sp: 0, adj: 0, net: 0 }; });
+
+      cycle.keys.forEach(k => {
+        const c = computeMonthSplit(k);
+        ytCyclePool += c.ytPool;
+        spCyclePool += c.spPool;
+        (state.members || []).forEach(n => {
+          const sp = c.md.splits[n] || {};
+          const yAmt = sp.yt ? c.ytPer : 0;
+          const sAmt = sp.sp ? c.spPer : 0;
+          const adj = Number(sp.adj) || 0;
+          perMember[n].yt += yAmt;
+          perMember[n].sp += sAmt;
+          perMember[n].adj += adj;
+        });
+      });
+
+      let grandCycle = 0;
+      (state.members || []).forEach(n => {
+        const raw = perMember[n].yt + perMember[n].sp + perMember[n].adj;
+        perMember[n].net = state.tax3 ? raw * 0.97 : raw;
+        grandCycle += perMember[n].net;
+      });
+      return { cycle, ytCyclePool, spCyclePool, grandCycle, perMember };
+    }
+
+    async function copySummaryText() {
+      const cycleRes = getCycleTotals();
+      const lines = [];
+      if (viewMode === 'summary') {
+        lines.push(`💸 สรุปส่วนแบ่งรายได้รอบ ${cycleRes.cycle.label} (${cycleRes.cycle.desc})`);
+        lines.push(`YouTube 20%: ${fmt(cycleRes.ytCyclePool)} ฿ | Shopee 50%: ${fmt(cycleRes.spCyclePool)} ฿`);
+        (state.members || []).forEach(n => {
+          const pm = cycleRes.perMember[n];
+          if (pm.net !== 0) lines.push(`• ${n}: ${fmt(pm.net)} ฿${state.tax3 ? ' (หัก 3%)' : ''}`);
+        });
+        lines.push(`รวมจ่ายทีม: ${fmt(cycleRes.grandCycle)} ฿`);
+      } else {
+        const mLabel = `${THAI_SHORT_MONTHS[selectedMonth - 1]} ${selectedYear}`;
+        const cur = computeMonthSplit(getMonthKey(selectedYear, selectedMonth));
+        lines.push(`💸 ส่วนแบ่งรายได้เดือน ${mLabel}`);
+        lines.push(`YouTube 20%: ${fmt(cur.ytPool)} ฿ (หาร ${cur.ytCount}) | Shopee 50%: ${fmt(cur.spPool)} ฿ (หาร ${cur.spCount})`);
+        (state.members || []).forEach(n => {
+          const sp = cur.md.splits[n] || {};
+          const raw = (sp.yt ? cur.ytPer : 0) + (sp.sp ? cur.spPer : 0) + (Number(sp.adj) || 0);
+          const net = state.tax3 ? raw * 0.97 : raw;
+          if (net !== 0) lines.push(`• ${n}: ${fmt(net)} ฿`);
+        });
+      }
+      const txt = lines.join('\n');
+      try { await navigator.clipboard.writeText(txt); } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      }
+      showToast('📋 คัดลอกสรุปยอดเรียบร้อยแล้ว');
+    }
+
+    function renderAll() {
+      const mLabel = `${THAI_SHORT_MONTHS[selectedMonth - 1]} ${selectedYear}`;
+      const cycleRes = getCycleTotals();
+      const { cycle } = cycleRes;
+
+      document.getElementById('btnMonthPickerLabel').textContent = viewMode === 'summary' ? `สรุป ${cycle.label}` : mLabel;
+      const sumBtn = document.getElementById('btnToggleSummaryMode');
+      sumBtn.className = viewMode === 'summary'
+        ? 'inline-flex items-center gap-1.5 px-3 h-9 rounded-xl btn-satin-primary text-xs font-extrabold cursor-pointer transition'
+        : 'inline-flex items-center gap-1.5 px-3 h-9 rounded-xl btn-satin-slate text-xs font-extrabold cursor-pointer transition';
+      document.getElementById('btnCopyPrevMonth').classList.toggle('hidden', viewMode === 'summary');
+      document.getElementById('bulkCheckBtns').classList.toggle('hidden', viewMode === 'summary');
+      document.getElementById('ytGrossInputWrap').classList.toggle('hidden', viewMode === 'summary');
+      document.getElementById('spGrossInputWrap').classList.toggle('hidden', viewMode === 'summary');
+      document.getElementById('chkTax3').checked = Boolean(state.tax3);
+
+      const members = state.members || [];
+      const paidMap = (state.periodPaid && state.periodPaid[cycle.id]) || {};
+
+      if (viewMode === 'summary') {
+        document.getElementById('cardYtTitle').textContent = `🎬 YouTube รวมรอบ ${cycle.label} (20%)`;
+        document.getElementById('cardYtBadge').textContent = '6 เดือน';
+        document.getElementById('cardYtShare').textContent = fmt(cycleRes.ytCyclePool) + ' ฿';
+        document.getElementById('cardYtPerHead').textContent = `ช่วง ${cycle.desc}`;
+
+        document.getElementById('cardSpTitle').textContent = `🧡 Shopee รวมรอบ ${cycle.label} (50%)`;
+        document.getElementById('cardSpBadge').textContent = '6 เดือน';
+        document.getElementById('cardSpShare').textContent = fmt(cycleRes.spCyclePool) + ' ฿';
+        document.getElementById('cardSpPerHead').textContent = `ช่วง ${cycle.desc}`;
+
+        document.getElementById('cardGrandTitle').textContent = `💰 ยอดโอนทีมรวมทั้งรอบ ${cycle.label}`;
+        document.getElementById('cardGrandVal').textContent = fmt(cycleRes.grandCycle) + ' ฿';
+        const paidCount = members.filter(n => paidMap[n]).length;
+        document.getElementById('cardGrandSub').textContent = `จ่ายแล้ว ${paidCount}/${members.length} คน${state.tax3 ? ' (หักภาษี 3%)' : ''}`;
+        document.getElementById('tableHeaderTitle').textContent = `สรุปยอดโอนสะสมทั้งรอบ ${cycle.label} (${cycle.desc})`;
+
+        document.getElementById('splitThead').innerHTML = `
+          <tr class="border-b border-slate-200 dark:border-white/[0.08] bg-slate-100/70 dark:bg-[#0c0d14] text-[11px] text-slate-500 dark:text-slate-400">
+            <th class="py-2.5 px-4 font-bold">ทีมงาน</th>
+            <th class="py-2.5 px-3 text-right font-bold text-rose-600 dark:text-rose-300">🎬 YouTube รวม</th>
+            <th class="py-2.5 px-3 text-right font-bold text-orange-600 dark:text-orange-300">🧡 Shopee รวม</th>
+            <th class="py-2.5 px-3 text-right font-bold">ปรับยอดรวม</th>
+            <th class="py-2.5 px-4 text-right font-extrabold text-emerald-600 dark:text-emerald-300">รวมรับสุทธิ</th>
+            <th class="py-2.5 px-3 text-center font-bold">สถานะโอน</th>
+          </tr>`;
+
+        document.getElementById('splitTbody').innerHTML = members.map(name => {
+          const pm = cycleRes.perMember[name];
+          const isPaid = Boolean(paidMap[name]);
+          const ico = AVATARS[name] || '👤';
+          return `
+            <tr class="hover:bg-slate-50 dark:hover:bg-white/[0.02]">
+              <td class="py-2.5 px-4">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/[0.07] border border-slate-200 dark:border-white/10 flex items-center justify-center text-sm shrink-0">${ico}</span>
+                  <span class="font-bold text-slate-900 dark:text-white">${escapeHtml(name)}</span>
+                </div>
+              </td>
+              <td class="py-2.5 px-3 text-right font-mono font-semibold text-rose-600 dark:text-rose-200">${fmt(pm.yt)}</td>
+              <td class="py-2.5 px-3 text-right font-mono font-semibold text-orange-600 dark:text-orange-200">${fmt(pm.sp)}</td>
+              <td class="py-2.5 px-3 text-right font-mono text-slate-500 dark:text-slate-400">${fmt(pm.adj)}</td>
+              <td class="py-2.5 px-4 text-right font-mono font-extrabold text-emerald-600 dark:text-emerald-300">${fmt(pm.net)} ฿</td>
+              <td class="py-2.5 px-3 text-center">
+                <button type="button" onclick="togglePeriodPaid('${escapeHtml(cycle.id)}', '${escapeHtml(name)}')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold cursor-pointer transition ${isPaid ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-400/40' : 'bg-slate-100 dark:bg-white/[0.05] text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-white/10'}">${isPaid ? '✅ จ่ายแล้ว' : '⏳ รอโอน'}</button>
+              </td>
+            </tr>`;
+        }).join('');
+        return;
+      }
+
+      // Single Month Mode
+      const key = getMonthKey(selectedYear, selectedMonth);
+      const cur = computeMonthSplit(key);
+      document.getElementById('cardYtTitle').textContent = `🎬 YouTube ${mLabel} (20%)`;
+      document.getElementById('cardYtBadge').textContent = `หาร ${cur.ytCount} คน`;
+      document.getElementById('cardYtShare').textContent = fmt(cur.ytPool) + ' ฿';
+      document.getElementById('inpYtGross').value = cur.md.ytGross || '';
+      document.getElementById('cardYtPerHead').innerHTML = `ตกคนละ <b class="text-rose-600 dark:text-rose-300">${fmt(cur.ytPer)} ฿</b>`;
+
+      document.getElementById('cardSpTitle').textContent = `🧡 Shopee ${mLabel} (50%)`;
+      document.getElementById('cardSpBadge').textContent = `หาร ${cur.spCount} คน`;
+      document.getElementById('cardSpShare').textContent = fmt(cur.spPool) + ' ฿';
+      document.getElementById('inpSpGross').value = cur.md.spGross || '';
+      document.getElementById('cardSpPerHead').innerHTML = `ตกคนละ <b class="text-orange-600 dark:text-orange-300">${fmt(cur.spPer)} ฿</b>`;
+
+      let monthTotal = 0;
+      members.forEach(n => {
+        const sp = cur.md.splits[n] || {};
+        const raw = (sp.yt ? cur.ytPer : 0) + (sp.sp ? cur.spPer : 0) + (Number(sp.adj) || 0);
+        monthTotal += state.tax3 ? raw * 0.97 : raw;
+      });
+      document.getElementById('cardGrandTitle').textContent = `💰 รวมจ่ายเดือน ${THAI_SHORT_MONTHS[selectedMonth - 1]}`;
+      document.getElementById('cardGrandVal').textContent = fmt(monthTotal) + ' ฿';
+      document.getElementById('cardGrandSub').textContent = `สะสมทั้งรอบ ${cycle.label}: ${fmt(cycleRes.grandCycle)} ฿`;
+      document.getElementById('tableHeaderTitle').textContent = `ติ๊กเลือกคนที่ได้ส่วนแบ่งประจำเดือน ${mLabel}`;
+
+      document.getElementById('splitThead').innerHTML = `
+        <tr class="border-b border-slate-200 dark:border-white/[0.08] bg-slate-100/70 dark:bg-[#0c0d14] text-[11px] text-slate-500 dark:text-slate-400">
+          <th class="py-2.5 px-4 font-bold">ทีมงาน</th>
+          <th class="py-2.5 px-3 text-center font-bold text-rose-600 dark:text-rose-300">🎬 YouTube (${THAI_SHORT_MONTHS[selectedMonth - 1]})</th>
+          <th class="py-2.5 px-3 text-center font-bold text-orange-600 dark:text-orange-300">🧡 Shopee (${THAI_SHORT_MONTHS[selectedMonth - 1]})</th>
+          <th class="py-2.5 px-3 text-right font-bold">ปรับยอด (+/-)</th>
+          <th class="py-2.5 px-4 text-right font-extrabold text-emerald-600 dark:text-emerald-300">รวมเดือนนี้</th>
+          <th class="py-2.5 px-4 text-right font-bold text-indigo-600 dark:text-indigo-300">สะสม ${cycle.label}</th>
+        </tr>`;
+
+      document.getElementById('splitTbody').innerHTML = members.map(name => {
+        const sp = cur.md.splits[name] || {};
+        const ytAmt = sp.yt ? cur.ytPer : 0;
+        const spAmt = sp.sp ? cur.spPer : 0;
+        const adj = Number(sp.adj) || 0;
+        const raw = ytAmt + spAmt + adj;
+        const net = state.tax3 ? raw * 0.97 : raw;
+        const cycleSum = cycleRes.perMember[name] ? cycleRes.perMember[name].net : 0;
+        const ico = AVATARS[name] || '👤';
+
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-white/[0.02]">
+            <td class="py-2.5 px-4">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/[0.07] border border-slate-200 dark:border-white/10 flex items-center justify-center text-sm shrink-0">${ico}</span>
+                <div>
+                  <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(name)}</div>
+                  ${sp.note ? `<div class="text-[10px] text-amber-500">${escapeHtml(sp.note)}</div>` : ''}
+                </div>
+              </div>
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <label class="inline-flex flex-col items-center gap-0.5 cursor-pointer">
+                <input type="checkbox" ${sp.yt ? 'checked' : ''} onchange="toggleMemberSplit('${escapeHtml(name)}', 'yt')" class="chk-yt w-4 h-4 cursor-pointer" />
+                <span class="text-[10px] font-mono ${sp.yt ? 'text-rose-600 dark:text-rose-300 font-bold' : 'text-slate-400 dark:text-slate-600'}">${fmt(ytAmt)}</span>
+              </label>
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <label class="inline-flex flex-col items-center gap-0.5 cursor-pointer">
+                <input type="checkbox" ${sp.sp ? 'checked' : ''} onchange="toggleMemberSplit('${escapeHtml(name)}', 'sp')" class="chk-sp w-4 h-4 cursor-pointer" />
+                <span class="text-[10px] font-mono ${sp.sp ? 'text-orange-600 dark:text-orange-300 font-bold' : 'text-slate-400 dark:text-slate-600'}">${fmt(spAmt)}</span>
+              </label>
+            </td>
+            <td class="py-2.5 px-3 text-right">
+              <input type="number" step="0.01" value="${adj || 0}" onchange="updateMemberAdj('${escapeHtml(name)}', this.value)" class="w-20 sm:w-24 text-right px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/10 text-xs font-mono text-slate-800 dark:text-slate-200" />
+            </td>
+            <td class="py-2.5 px-4 text-right font-mono font-extrabold text-emerald-600 dark:text-emerald-300">${fmt(net)} ฿</td>
+            <td class="py-2.5 px-4 text-right font-mono font-bold text-indigo-600 dark:text-indigo-300">${fmt(cycleSum)} ฿</td>
+          </tr>`;
+      }).join('');
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('monthPickerWrap');
+      const pop = document.getElementById('monthPopover');
+      if (wrap && pop && !pop.classList.contains('hidden') && !wrap.contains(e.target)) {
+        pop.classList.add('hidden');
+      }
+    });
+
+    async function loadCommission() {
+      try {
+        const res = await fetch('/api/commission');
+        const data = await res.json();
+        if (data && data.success && data.state) {
+          state = data.state;
+        }
+      } catch (err) {
+        showToast('โหลดข้อมูลไม่สำเร็จ: ' + err.message, true);
+      }
+      renderAll();
+    }
+
+    loadCommission();
+  </script>
+</body>
+</html>

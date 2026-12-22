@@ -3805,7 +3805,7 @@
         try {
           localStorage.setItem('team_taskflow_theme', theme);
         } catch (e) {}
-        ['processBarEmbedFrame', 'linksEmbedFrame', 'leavesEmbedFrame', 'equipmentEmbedFrame'].forEach((fid) => {
+        ['processBarEmbedFrame', 'linksEmbedFrame', 'leavesEmbedFrame', 'equipmentEmbedFrame', 'commissionEmbedFrame'].forEach((fid) => {
           const embedFrame = document.getElementById(fid);
           if (embedFrame && embedFrame.contentWindow) {
             try { embedFrame.contentWindow.postMessage({ type: 'taskflow_theme', theme }, '*'); } catch (e) {}
@@ -4916,6 +4916,12 @@
                   <span>📦</span>
                   <span>อุปกรณ์</span>
                 </button>
+
+                <!-- 7. ส่วนแบ่งรายได้ -->
+                <button type="button" onclick="window.appActions.setActiveViewTab('commission')" class="flex items-center space-x-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${activeTab === 'commission' ? 'bg-gradient-to-b from-amber-500 to-orange-600 text-white shadow-[0_4px_16px_rgba(245,158,11,0.42)] ring-1 ring-amber-300/40 font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-amber-700 dark:hover:text-amber-300 hover:bg-white/60 dark:hover:bg-slate-700/60 font-medium'}">
+                  <span>💸</span>
+                  <span>ส่วนแบ่งรายได้</span>
+                </button>
               </div>
 
               <!-- Quick Action Shortcuts -->
@@ -4946,7 +4952,7 @@
       const renderMobileBottomNav = (activeTab, tasksCount, todayDueCount, overdueCount, archivedCount) => {
         return `
           <nav id="mobileBottomNav" class="fixed left-3 right-3 bottom-[calc(env(safe-area-inset-bottom,0px)+10px)] z-40 md:hidden cal-m-floating-dock rounded-[18px] select-none">
-            <div class="max-w-md mx-auto grid grid-cols-6 items-stretch h-[54px] px-1 py-1 gap-0.5">
+            <div class="max-w-md mx-auto grid grid-cols-7 items-stretch h-[54px] px-1 py-1 gap-0.5">
               <!-- 1. ปฏิทิน -->
               <button type="button" onclick="window.appActions.setActiveViewTab('calendar')" class="flex flex-col items-center justify-center py-1 px-1 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'calendar' ? 'text-indigo-700 dark:text-white font-bold bg-indigo-500/12 dark:bg-indigo-500/22 border border-indigo-400/35' : 'text-slate-500 dark:text-slate-400'}">
                 <span class="dock-ico text-[16px] leading-none mb-0.5">📅</span>
@@ -4986,6 +4992,12 @@
               <button type="button" onclick="window.appActions.setActiveViewTab('equipment')" class="flex flex-col items-center justify-center py-1 px-0.5 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'equipment' ? 'text-indigo-700 dark:text-indigo-200 font-bold bg-indigo-500/14 dark:bg-indigo-500/22 border border-indigo-400/40' : 'text-slate-500 dark:text-slate-400'}">
                 <span class="dock-ico text-[16px] leading-none mb-0.5">📦</span>
                 <span class="dock-lbl text-[9px] leading-tight font-bold whitespace-nowrap">อุปกรณ์</span>
+              </button>
+
+              <!-- 7. ส่วนแบ่งรายได้ -->
+              <button type="button" onclick="window.appActions.setActiveViewTab('commission')" class="flex flex-col items-center justify-center py-1 px-0.5 rounded-[12px] transition cursor-pointer active:scale-95 ${activeTab === 'commission' ? 'text-amber-700 dark:text-amber-200 font-bold bg-amber-500/14 dark:bg-amber-500/22 border border-amber-400/40' : 'text-slate-500 dark:text-slate-400'}">
+                <span class="dock-ico text-[16px] leading-none mb-0.5">💸</span>
+                <span class="dock-lbl text-[9px] leading-tight font-bold whitespace-nowrap">ส่วนแบ่ง</span>
               </button>
             </div>
           </nav>
@@ -5074,6 +5086,15 @@
             'background:linear-gradient(180deg,#6366f1 0%,#4f46e5 100%);',
             '#4f46e5', plusSvg('#4f46e5'), 'เพิ่มอุปกรณ์ใหม่'
           );
+        } else if (activeViewTab === 'commission') {
+          bannerAvatarEl.textContent = '💸';
+          bannerNameEl.textContent = 'ส่วนแบ่งรายได้ (YouTube x Shopee)';
+          bannerRoleEl.textContent = 'Bill-Split Affiliate';
+          bannerRoleEl.className = 'text-[10px] sm:text-xs px-2 sm:px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-medium shrink-0';
+          bannerDescEl.textContent = 'ติ๊กเลือกคนที่จะได้รับส่วนแบ่ง YouTube 20% และ Shopee 50% แยกรายเดือน พร้อมคำนวณยอดสะสมทั้งรอบอัตโนมัติ';
+          bannerCalActs.classList.add('hidden');
+          bannerToolActs.classList.add('hidden');
+          bannerToolActs.innerHTML = '';
         } else {
           bannerAvatarEl.innerHTML = renderMemberAvatarHtml(currentUser, 'w-8 h-8 sm:w-9 sm:h-9 text-2xl sm:text-3xl');
           bannerAvatarEl.onclick = () => window.appActions.openProfileLightbox(currentUser.id);
@@ -5141,7 +5162,7 @@
         const root = document.getElementById('appRoot');
 
         // Smart Context-Aware Header: Keep Desktop Dark Banner visible across all tabs with page-specific action buttons
-        const isStandaloneToolTab = (activeViewTab === 'sheet' || activeViewTab === 'links' || activeViewTab === 'leaves' || activeViewTab === 'equipment');
+        const isStandaloneToolTab = (activeViewTab === 'sheet' || activeViewTab === 'links' || activeViewTab === 'leaves' || activeViewTab === 'equipment' || activeViewTab === 'commission');
         const mobileRow2 = document.getElementById('mobileHeaderRow2');
         if (mobileRow2) {
           mobileRow2.classList.toggle('hidden', isStandaloneToolTab);
@@ -5176,12 +5197,19 @@
           </div>
         `;
 
+        const commissionEmbedSectionHtml = () => `
+          <div id="commissionEmbedHost" class="bg-white dark:bg-[#111218] rounded-none md:rounded-2xl border-0 md:border border-slate-200/80 dark:border-white/[0.09] shadow-none md:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.45)] overflow-hidden w-full">
+            <iframe id="commissionEmbedFrame" src="/commission?embed=1" title="TECHMX ส่วนแบ่งรายได้" class="w-full h-[calc(100vh-110px)] md:h-[1120px] min-h-[960px] border-0 block bg-slate-50 dark:bg-[#07070b]"></iframe>
+          </div>
+        `;
+
         // Preserve live standalone tool iframe during background D1 sync so user never loses filter/edit state
         const existingSheetFrame = document.getElementById('processBarEmbedFrame');
         const existingLinksFrame = document.getElementById('linksEmbedFrame');
         const existingLeavesFrame = document.getElementById('leavesEmbedFrame');
         const existingEqFrame = document.getElementById('equipmentEmbedFrame');
-        if ((activeViewTab === 'sheet' && existingSheetFrame) || (activeViewTab === 'links' && existingLinksFrame) || (activeViewTab === 'leaves' && existingLeavesFrame) || (activeViewTab === 'equipment' && existingEqFrame)) {
+        const existingCommFrame = document.getElementById('commissionEmbedFrame');
+        if ((activeViewTab === 'sheet' && existingSheetFrame) || (activeViewTab === 'links' && existingLinksFrame) || (activeViewTab === 'leaves' && existingLeavesFrame) || (activeViewTab === 'equipment' && existingEqFrame) || (activeViewTab === 'commission' && existingCommFrame)) {
           const mobileNavContainer = document.getElementById('mobileBottomNavContainer');
           if (mobileNavContainer) {
             mobileNavContainer.innerHTML = renderMobileBottomNav(activeViewTab, displayedTasks.length, todayDueCount, overdueCount, archivedCount);
@@ -5201,6 +5229,8 @@
           contentHtml = leavesEmbedSectionHtml();
         } else if (activeViewTab === 'equipment') {
           contentHtml = equipmentEmbedSectionHtml();
+        } else if (activeViewTab === 'commission') {
+          contentHtml = commissionEmbedSectionHtml();
         } else if (isManager) {
           /* ================= MANAGER VIEW SECTIONS ================= */
           const calendarSectionHtml = () => `
@@ -11297,7 +11327,7 @@ switchUser: (newUserId) => {
           }
         },
         setActiveViewTab: (tab) => {
-          activeViewTab = ['calendar', 'daily', 'sheet', 'links', 'leaves', 'equipment'].includes(tab) ? tab : 'calendar';
+          activeViewTab = ['calendar', 'daily', 'sheet', 'links', 'leaves', 'equipment', 'commission'].includes(tab) ? tab : 'calendar';
           try {
             localStorage.setItem('team_taskflow_active_view', activeViewTab);
           } catch(e) {}
@@ -11984,7 +12014,7 @@ switchUser: (newUserId) => {
         } else if (ev.data && ev.data.type === 'taskflow_open_add_task_from_pb' && ev.data.row) {
           openModalFromProcessBarProduct(ev.data.row);
         } else if (ev.data && ev.data.type === 'taskflow_iframe_modal') {
-          const frameIds = ['processBarEmbedFrame', 'linksEmbedFrame', 'leavesEmbedFrame', 'equipmentEmbedFrame'];
+          const frameIds = ['processBarEmbedFrame', 'linksEmbedFrame', 'leavesEmbedFrame', 'equipmentEmbedFrame', 'commissionEmbedFrame'];
           frameIds.forEach(fid => {
             const fr = document.getElementById(fid);
             if (!fr) return;
