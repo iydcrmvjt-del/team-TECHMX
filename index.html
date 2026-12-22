@@ -4376,10 +4376,6 @@
 
       const sendToLark = async (payload) => {
         const config = getLarkConfig();
-        if (!config.webhookUrl) {
-          console.log('Lark notification skipped: Webhook URL not set.');
-          return { success: false, reason: 'no_webhook' };
-        }
 
         if (window.location.protocol.startsWith('http')) {
           try {
@@ -4387,7 +4383,7 @@
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                webhookUrl: config.webhookUrl,
+                webhookUrl: config.webhookUrl || '',
                 payload: payload
               })
             });
@@ -4794,7 +4790,7 @@
 
       const notifyLarkTaskDone = async (task) => {
         const config = getLarkConfig();
-        if (!config.webhookUrl || !config.notifyOnDone) return;
+        if (config.notifyOnDone === false) return;
         const card = buildLarkDoneCard(task);
         const result = await sendToLark(card);
         if (result && result.success) {
@@ -4804,7 +4800,7 @@
 
       const notifyLarkTaskCreated = async (task) => {
         const config = getLarkConfig();
-        if (!config.webhookUrl || !config.notifyOnCreate) return;
+        if (config.notifyOnCreate === false) return;
         const card = buildLarkCreateCard(task);
         const result = await sendToLark(card);
         if (result && result.success) {
@@ -4813,8 +4809,6 @@
       };
 
       const notifyLarkLeaveCreated = async (leave) => {
-        const config = getLarkConfig();
-        if (!config.webhookUrl) return;
         const mem = TEAM_MEMBERS.find(m => m.id === leave.userId) || { name: leave.userName || 'ทีมงาน', avatar: '👤' };
         const tConf = LEAVE_TYPES[leave.type] || { name: leave.type, icon: '🌴', color: 'orange' };
         const dateRangeStr = leave.startDate === leave.endDate 
