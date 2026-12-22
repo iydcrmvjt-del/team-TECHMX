@@ -300,10 +300,16 @@
       'นนท์': '🎬', 'หรั่งน้อย': '✂️', 'อั๋น': '📷', 'ธัญญ่า': '📝', 'แบม': '📱'
     };
 
+    function getCurrentBkkYearMonth() {
+      const bkk = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }));
+      return { year: bkk.getFullYear(), month: bkk.getMonth() + 1 };
+    }
+    const _initYm = getCurrentBkkYearMonth();
+
     let state = { members: [], months: {}, tax3: false, periodPaid: {} };
-    let selectedYear = 2026;
-    let selectedMonth = 11; // 1-12 (พ.ย. 2026 default)
-    let pickerYear = 2026;
+    let selectedYear = _initYm.year;
+    let selectedMonth = _initYm.month;
+    let pickerYear = _initYm.year;
     let viewMode = 'month'; // 'month' | 'summary'
     let saveTimer = null;
 
