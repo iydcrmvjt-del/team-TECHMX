@@ -50,6 +50,41 @@
     }
     .chk-yt:checked { accent-color: #f43f5e; }
     .chk-sp:checked { accent-color: #f97316; }
+
+    /* Full Satin Solid KPI Cards (matching leaves.html & equipment.html) */
+    .aff-kpi {
+      border-radius: 16px;
+      padding: 14px 16px;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 24px -12px rgba(0, 0, 0, 0.55);
+    }
+    .aff-kpi-yt  { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 58%, #be123c 100%); }
+    .aff-kpi-sp  { background: linear-gradient(135deg, #f59e0b 0%, #ea580c 60%, #c2410c 100%); }
+    .aff-kpi-tot { background: linear-gradient(135deg, #10b981 0%, #059669 58%, #047857 100%); }
+
+    /* Solid Indigo Header Band */
+    .solid-indigo-band {
+      background: linear-gradient(90deg, #4f46e5 0%, #6366f1 55%, #4338ca 100%);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    html.dark .solid-indigo-band {
+      background: linear-gradient(90deg, #312e81 0%, #4338ca 52%, #1e1b4b 100%);
+    }
+
+    /* Footer Total Row */
+    .tot-row td {
+      background: #eef2ff !important;
+      color: #312e81;
+      font-weight: 900;
+      border-top: 2px solid #818cf8;
+    }
+    html.dark .tot-row td {
+      background: #171926 !important;
+      color: #e0e7ff;
+      border-top-color: rgba(99, 102, 241, 0.55);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -105,94 +140,89 @@
       </div>
     </div>
 
-    <!-- 3 Bento Summary Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <!-- 3 Full Satin Solid KPI Cards -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-3">
       <!-- YouTube Pool Card -->
-      <div class="bg-white dark:bg-[#111218] border border-rose-200 dark:border-rose-500/30 rounded-2xl p-4 space-y-2.5 shadow-xs">
+      <div class="aff-kpi aff-kpi-yt flex flex-col justify-between gap-2.5">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold text-rose-600 dark:text-rose-300" id="cardYtTitle">🎬 YouTube Affiliate</span>
-          <span id="cardYtBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-400/30">หาร 0 คน</span>
+          <span class="text-xs sm:text-[13px] font-extrabold text-white/95" id="cardYtTitle">🎬 YouTube Affiliate</span>
+          <span id="cardYtBadge" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-black/25 text-white border border-white/25">หาร 0 คน</span>
         </div>
-        <div id="ytGrossInputWrap" class="grid grid-cols-12 gap-2 items-center">
-          <div class="col-span-8">
-            <label class="block text-[10px] font-bold text-slate-400 mb-0.5">ยอดรายได้รวม (บาท)</label>
-            <div class="relative">
-              <input id="inpYtGross" type="number" step="0.01" placeholder="0.00" oninput="onGrossInput('yt', this.value)" class="w-full h-9 pl-2.5 pr-7 rounded-xl bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/15 text-xs sm:text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500" />
-              <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] opacity-55">✏️</span>
-            </div>
-          </div>
-          <div class="col-span-4">
-            <label class="block text-[10px] font-bold text-slate-400 mb-0.5">% ส่วนแบ่ง</label>
-            <div class="relative">
-              <input id="inpYtPct" type="number" step="1" min="0" max="100" value="20" oninput="onPctInput('yt', this.value)" class="w-full h-9 pl-2 pr-6 rounded-xl bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/15 text-xs sm:text-sm font-mono font-bold text-slate-900 dark:text-white text-right focus:outline-none focus:ring-2 focus:ring-rose-500" />
-              <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-bold">%</span>
-            </div>
+        <div>
+          <div class="text-[10.5px] font-bold text-white/80">ส่วนแบ่งทีม</div>
+          <div class="flex items-center gap-2 flex-wrap mt-0.5">
+            <div id="cardYtShare" class="text-2xl sm:text-3xl font-black text-white tracking-tight">0.00 ฿</div>
+            <div id="cardYtPerHead" class="px-2 py-0.5 rounded-full bg-black/20 border border-white/20 text-[11px] font-bold text-white">ตกคนละ 0.00 ฿</div>
           </div>
         </div>
-        <div class="pt-1 border-t border-slate-100 dark:border-white/[0.06] flex items-baseline justify-between gap-2 flex-wrap">
-          <div>
-            <span class="text-[10.5px] text-slate-400">ส่วนแบ่งทีม: </span>
-            <span id="cardYtShare" class="text-lg font-black text-slate-900 dark:text-white">0.00 ฿</span>
+        <div id="ytGrossInputWrap" class="grid grid-cols-12 gap-2 items-center pt-1">
+          <div class="col-span-8 relative">
+            <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-white/70">ยอดเต็ม</span>
+            <input id="inpYtGross" type="number" step="0.01" placeholder="0" oninput="onGrossInput('yt', this.value)" class="w-full h-8 pl-14 pr-6 rounded-xl bg-black/25 border border-white/20 text-xs font-mono font-bold text-white text-right placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-white/50" />
+            <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] opacity-80">✏️</span>
           </div>
-          <div id="cardYtPerHead" class="text-[11px] text-slate-500 dark:text-slate-400">ตกคนละ <b class="text-rose-600 dark:text-rose-300">0.00 ฿</b></div>
+          <div class="col-span-4 relative">
+            <span class="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-white/70">%</span>
+            <input id="inpYtPct" type="number" step="1" min="0" max="100" value="20" oninput="onPctInput('yt', this.value)" class="w-full h-8 pl-5 pr-5 rounded-xl bg-black/25 border border-white/20 text-xs font-mono font-bold text-white text-right focus:outline-none focus:ring-2 focus:ring-white/50" />
+            <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-white/80 font-bold">%</span>
+          </div>
         </div>
       </div>
 
       <!-- Shopee Pool Card -->
-      <div class="bg-white dark:bg-[#111218] border border-orange-200 dark:border-orange-500/30 rounded-2xl p-4 space-y-2.5 shadow-xs">
+      <div class="aff-kpi aff-kpi-sp flex flex-col justify-between gap-2.5">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold text-orange-600 dark:text-orange-300" id="cardSpTitle">🧡 Shopee mission</span>
-          <span id="cardSpBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-orange-500/15 text-orange-600 dark:text-orange-300 border border-orange-400/30">หาร 0 คน</span>
+          <span class="text-xs sm:text-[13px] font-extrabold text-white/95" id="cardSpTitle">🧡 Shopee mission</span>
+          <span id="cardSpBadge" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-black/25 text-white border border-white/25">หาร 0 คน</span>
         </div>
-        <div id="spGrossInputWrap" class="grid grid-cols-12 gap-2 items-center">
-          <div class="col-span-8">
-            <label class="block text-[10px] font-bold text-slate-400 mb-0.5">ยอดรายได้รวม (บาท)</label>
-            <div class="relative">
-              <input id="inpSpGross" type="number" step="0.01" placeholder="0.00" oninput="onGrossInput('sp', this.value)" class="w-full h-9 pl-2.5 pr-7 rounded-xl bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/15 text-xs sm:text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500" />
-              <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] opacity-55">✏️</span>
-            </div>
-          </div>
-          <div class="col-span-4">
-            <label class="block text-[10px] font-bold text-slate-400 mb-0.5">% ส่วนแบ่ง</label>
-            <div class="relative">
-              <input id="inpSpPct" type="number" step="1" min="0" max="100" value="50" oninput="onPctInput('sp', this.value)" class="w-full h-9 pl-2 pr-6 rounded-xl bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/15 text-xs sm:text-sm font-mono font-bold text-slate-900 dark:text-white text-right focus:outline-none focus:ring-2 focus:ring-orange-500" />
-              <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-bold">%</span>
-            </div>
+        <div>
+          <div class="text-[10.5px] font-bold text-white/80">ส่วนแบ่งทีม</div>
+          <div class="flex items-center gap-2 flex-wrap mt-0.5">
+            <div id="cardSpShare" class="text-2xl sm:text-3xl font-black text-white tracking-tight">0.00 ฿</div>
+            <div id="cardSpPerHead" class="px-2 py-0.5 rounded-full bg-black/20 border border-white/20 text-[11px] font-bold text-white">ตกคนละ 0.00 ฿</div>
           </div>
         </div>
-        <div class="pt-1 border-t border-slate-100 dark:border-white/[0.06] flex items-baseline justify-between gap-2 flex-wrap">
-          <div>
-            <span class="text-[10.5px] text-slate-400">ส่วนแบ่งทีม: </span>
-            <span id="cardSpShare" class="text-lg font-black text-slate-900 dark:text-white">0.00 ฿</span>
+        <div id="spGrossInputWrap" class="grid grid-cols-12 gap-2 items-center pt-1">
+          <div class="col-span-8 relative">
+            <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-white/70">ยอดเต็ม</span>
+            <input id="inpSpGross" type="number" step="0.01" placeholder="0" oninput="onGrossInput('sp', this.value)" class="w-full h-8 pl-14 pr-6 rounded-xl bg-black/25 border border-white/20 text-xs font-mono font-bold text-white text-right placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-white/50" />
+            <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] opacity-80">✏️</span>
           </div>
-          <div id="cardSpPerHead" class="text-[11px] text-slate-500 dark:text-slate-400">ตกคนละ <b class="text-orange-600 dark:text-orange-300">0.00 ฿</b></div>
+          <div class="col-span-4 relative">
+            <span class="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-white/70">%</span>
+            <input id="inpSpPct" type="number" step="1" min="0" max="100" value="50" oninput="onPctInput('sp', this.value)" class="w-full h-8 pl-5 pr-5 rounded-xl bg-black/25 border border-white/20 text-xs font-mono font-bold text-white text-right focus:outline-none focus:ring-2 focus:ring-white/50" />
+            <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-white/80 font-bold">%</span>
+          </div>
         </div>
       </div>
 
       <!-- Grand Total & WHT Toggle Card -->
-      <div class="bg-white dark:bg-[#111218] border border-emerald-200 dark:border-emerald-500/30 rounded-2xl p-4 flex flex-col justify-between shadow-xs">
+      <div class="aff-kpi aff-kpi-tot flex flex-col justify-between gap-2.5">
         <div class="flex items-center justify-between gap-2">
-          <span id="cardGrandTitle" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-300">💰 รวมจ่ายเดือนนี้</span>
-          <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer bg-slate-100 dark:bg-white/[0.06] px-2 py-0.5 rounded-lg border border-slate-200 dark:border-white/10">
-            <input type="checkbox" id="chkTax3" onchange="onToggleTax3()" class="w-3.5 h-3.5 accent-emerald-500 cursor-pointer" />
+          <span id="cardGrandTitle" class="text-xs sm:text-[13px] font-extrabold text-white/95">💰 รวมจ่ายเดือนนี้</span>
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-white cursor-pointer bg-black/25 px-2.5 py-0.5 rounded-full border border-white/25">
+            <input type="checkbox" id="chkTax3" onchange="onToggleTax3()" class="w-3.5 h-3.5 accent-white cursor-pointer" />
             <span>หัก ณ ที่จ่าย 3%</span>
           </label>
         </div>
-        <div id="cardGrandVal" class="text-2xl font-black text-emerald-600 dark:text-emerald-300 mt-1">0.00 ฿</div>
-        <div id="cardGrandSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">สะสมทั้งรอบ: 0.00 ฿</div>
+        <div>
+          <div class="text-[10.5px] font-bold text-white/80">ยอดโอนทีมรวมสุทธิ</div>
+          <div id="cardGrandVal" class="text-2xl sm:text-3xl font-black text-white tracking-tight mt-0.5">0.00 ฿</div>
+        </div>
+        <div id="cardGrandSub" class="text-xs font-semibold text-white/90 bg-black/15 px-2.5 py-1 rounded-xl border border-white/15">สะสมทั้งรอบ: 0.00 ฿</div>
       </div>
     </section>
 
-    <!-- Bill-Splitting Matrix Table -->
-    <section class="bg-white dark:bg-[#111218] border border-slate-200 dark:border-white/[0.09] rounded-2xl overflow-hidden shadow-xs">
-      <div class="px-4 py-3 border-b border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#151724] flex flex-wrap items-center justify-between gap-2">
-        <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+    <!-- Bill-Splitting Matrix Table with Solid Indigo Header Band -->
+    <section class="bg-white dark:bg-[#111218] border border-slate-200 dark:border-white/[0.1] rounded-2xl overflow-hidden shadow-sm">
+      <div class="solid-indigo-band px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs sm:text-sm font-black text-white flex items-center gap-2">
           <span>🍽️</span>
           <span id="tableHeaderTitle">ติ๊กเลือกคนที่ได้ส่วนแบ่งประจำเดือน</span>
         </div>
         <div id="bulkCheckBtns" class="flex items-center gap-1.5">
-          <button type="button" onclick="toggleAllPool('yt')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-rose-500/12 hover:bg-rose-500/20 text-rose-600 dark:text-rose-300 border border-rose-400/30 cursor-pointer">ติ๊ก/ล้าง YouTube</button>
-          <button type="button" onclick="toggleAllPool('sp')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-orange-500/12 hover:bg-orange-500/20 text-orange-600 dark:text-orange-300 border border-orange-400/30 cursor-pointer">ติ๊ก/ล้าง Shopee</button>
+          <button type="button" onclick="toggleAllPool('yt')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold bg-black/25 hover:bg-black/35 text-white border border-white/20 cursor-pointer transition">ติ๊ก/ล้าง YouTube</button>
+          <button type="button" onclick="toggleAllPool('sp')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold bg-black/25 hover:bg-black/35 text-white border border-white/20 cursor-pointer transition">ติ๊ก/ล้าง Shopee</button>
         </div>
       </div>
 
@@ -703,7 +733,7 @@
       if (document.activeElement !== ytGrossInp) ytGrossInp.value = cur.md.ytGross || '';
       const ytPctInp = document.getElementById('inpYtPct');
       if (document.activeElement !== ytPctInp) ytPctInp.value = cur.ytPct;
-      document.getElementById('cardYtPerHead').innerHTML = `ตกคนละ <b class="text-rose-600 dark:text-rose-300">${fmt(cur.ytPer)} ฿</b>`;
+      document.getElementById('cardYtPerHead').textContent = `ตกคนละ ${fmt(cur.ytPer)} ฿`;
 
       document.getElementById('cardSpTitle').textContent = `🧡 Shopee ${mLabel} (${cur.spPct}%)`;
       document.getElementById('cardSpBadge').textContent = `หาร ${cur.spCount} คน`;
@@ -712,12 +742,15 @@
       if (document.activeElement !== spGrossInp) spGrossInp.value = cur.md.spGross || '';
       const spPctInp = document.getElementById('inpSpPct');
       if (document.activeElement !== spPctInp) spPctInp.value = cur.spPct;
-      document.getElementById('cardSpPerHead').innerHTML = `ตกคนละ <b class="text-orange-600 dark:text-orange-300">${fmt(cur.spPer)} ฿</b>`;
+      document.getElementById('cardSpPerHead').textContent = `ตกคนละ ${fmt(cur.spPer)} ฿`;
 
       let monthTotal = 0;
+      let monthAdjTotal = 0;
       members.forEach(n => {
         const sp = cur.md.splits[n] || {};
-        const raw = (sp.yt ? cur.ytPer : 0) + (sp.sp ? cur.spPer : 0) + (Number(sp.adj) || 0);
+        const adj = Number(sp.adj) || 0;
+        monthAdjTotal += adj;
+        const raw = (sp.yt ? cur.ytPer : 0) + (sp.sp ? cur.spPer : 0) + adj;
         monthTotal += state.tax3 ? raw * 0.97 : raw;
       });
       document.getElementById('cardGrandTitle').textContent = `💰 รวมจ่ายเดือน ${THAI_SHORT_MONTHS[selectedMonth - 1]}`;
@@ -771,10 +804,18 @@
             <td class="py-2.5 px-3 text-right">
               <input type="number" step="0.01" value="${adj || 0}" onchange="updateMemberAdj('${escapeHtml(name)}', this.value)" class="w-20 sm:w-24 text-right px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/10 text-xs font-mono text-slate-800 dark:text-slate-200" />
             </td>
-            <td class="py-2.5 px-4 text-right font-mono font-extrabold text-emerald-600 dark:text-emerald-300">${fmt(net)} ฿</td>
-            <td class="py-2.5 px-4 text-right font-mono font-bold text-indigo-600 dark:text-indigo-300">${fmt(cycleSum)} ฿</td>
+            <td class="py-2.5 px-4 text-right font-mono font-black text-sm sm:text-[15px] text-emerald-600 dark:text-emerald-300">${fmt(net)} ฿</td>
+            <td class="py-2.5 px-4 text-right font-mono font-extrabold text-xs sm:text-sm text-indigo-600 dark:text-indigo-300">${fmt(cycleSum)} ฿</td>
           </tr>`;
-      }).join('');
+      }).join('') + `
+        <tr class="tot-row text-xs sm:text-sm">
+          <td class="py-3 px-4">รวมทั้งหมด</td>
+          <td class="py-3 px-3 text-center font-mono">${fmt(cur.ytPool)} ฿</td>
+          <td class="py-3 px-3 text-center font-mono">${fmt(cur.spPool)} ฿</td>
+          <td class="py-3 px-3 text-right font-mono">${fmt(monthAdjTotal)}</td>
+          <td class="py-3 px-4 text-right font-mono text-sm sm:text-[15px] text-emerald-600 dark:text-emerald-300">${fmt(monthTotal)} ฿</td>
+          <td class="py-3 px-4 text-right font-mono">${fmt(cycleRes.grandCycle)} ฿</td>
+        </tr>`;
     }
 
     document.addEventListener('click', (e) => {
