@@ -76,39 +76,12 @@
           <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">ส่วนแบ่งรายได้</h2>
         </div>
 
-        <!-- Month & Year Popover Trigger -->
-        <div class="relative" id="monthPickerWrap">
-          <button type="button" id="btnMonthPicker" onclick="toggleMonthPopover(event)" class="inline-flex items-center gap-2 px-3 h-9 rounded-xl bg-white dark:bg-[#141624] border border-indigo-400/50 dark:border-indigo-400/50 text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white shadow-xs hover:brightness-105 cursor-pointer transition">
-            <span>📅</span>
-            <span id="btnMonthPickerLabel">พ.ย. 2026</span>
-            <span class="text-[10px] opacity-70">▾</span>
-          </button>
-
-          <!-- Month & Year Popover -->
-          <div id="monthPopover" class="hidden fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-24 sm:top-11 sm:w-[310px] z-50 rounded-2xl bg-white dark:bg-[#151724] border border-slate-200 dark:border-white/15 shadow-2xl p-3.5 space-y-3">
-            <!-- Year Switcher -->
-            <div class="flex items-center justify-between px-1">
-              <button type="button" onclick="shiftPickerYear(-1)" class="w-8 h-8 rounded-lg btn-satin-slate text-xs font-extrabold cursor-pointer">◀</button>
-              <span id="pickerYearLabel" class="text-sm font-extrabold text-slate-900 dark:text-white">2026</span>
-              <button type="button" onclick="shiftPickerYear(1)" class="w-8 h-8 rounded-lg btn-satin-slate text-xs font-extrabold cursor-pointer">▶</button>
-            </div>
-
-            <!-- Quick Period H1 / H2 -->
-            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-[#0b0c12] border border-slate-200 dark:border-white/[0.08]">
-              <button type="button" id="popBtnH1" onclick="jumpToPeriodHalf('H1')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold cursor-pointer transition">H1 (เม.ย.–ก.ย.)</button>
-              <button type="button" id="popBtnH2" onclick="jumpToPeriodHalf('H2')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold cursor-pointer transition">H2 (ต.ค.–มี.ค.)</button>
-            </div>
-
-            <!-- 12 Months Grid -->
-            <div id="pickerMonthsGrid" class="grid grid-cols-4 gap-1.5"></div>
-
-            <!-- View Full Cycle Summary Shortcut -->
-            <button type="button" onclick="selectSummaryMode()" class="w-full py-2 px-3 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 border border-indigo-200 dark:border-indigo-400/35 text-xs font-extrabold text-indigo-700 dark:text-indigo-200 cursor-pointer transition flex items-center justify-center gap-1.5">
-              <span>📊</span>
-              <span id="popSummaryBtnLabel">ดูสรุปรวมทั้งรอบ</span>
-            </button>
-          </div>
-        </div>
+        <!-- Month & Year Modal Trigger -->
+        <button type="button" id="btnMonthPicker" onclick="openMonthModal()" class="inline-flex items-center gap-2 px-3.5 h-9 rounded-xl bg-white dark:bg-[#141624] border border-indigo-400/50 dark:border-indigo-400/50 text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white shadow-xs hover:brightness-105 cursor-pointer transition">
+          <span>📅</span>
+          <span id="btnMonthPickerLabel">พ.ย. 2026</span>
+          <span class="text-[10px] opacity-70">▾</span>
+        </button>
 
         <!-- Quick Toggle Summary Mode -->
         <button type="button" id="btnToggleSummaryMode" onclick="toggleSummaryMode()" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-xl btn-satin-slate text-xs font-extrabold cursor-pointer transition">
@@ -135,35 +108,65 @@
     <!-- 3 Bento Summary Cards -->
     <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <!-- YouTube Pool Card -->
-      <div class="bg-white dark:bg-[#111218] border border-rose-200 dark:border-rose-500/30 rounded-2xl p-4 space-y-2 shadow-xs">
+      <div class="bg-white dark:bg-[#111218] border border-rose-200 dark:border-rose-500/30 rounded-2xl p-4 space-y-2.5 shadow-xs">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold text-rose-600 dark:text-rose-300" id="cardYtTitle">🎬 YouTube Affiliate (20%)</span>
+          <span class="text-xs font-extrabold text-rose-600 dark:text-rose-300" id="cardYtTitle">🎬 YouTube Affiliate</span>
           <span id="cardYtBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-400/30">หาร 0 คน</span>
         </div>
-        <div class="flex items-baseline justify-between gap-2 flex-wrap">
-          <div id="cardYtShare" class="text-2xl font-black text-slate-900 dark:text-white">0.00 ฿</div>
-          <div id="ytGrossInputWrap" class="flex items-center gap-1">
-            <span class="text-[10.5px] text-slate-400">ยอดเต็ม:</span>
-            <input id="inpYtGross" type="number" step="0.01" placeholder="0" onchange="onGrossInput('yt', this.value)" class="w-28 text-right px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/10 text-xs font-mono font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        <div id="ytGrossInputWrap" class="grid grid-cols-12 gap-2 items-center">
+          <div class="col-span-8">
+            <label class="block text-[10px] font-bold text-slate-400 mb-0.5">ยอดรายได้รวม (บาท)</label>
+            <div class="relative">
+              <input id="inpYtGross" type="number" step="0.01" placeholder="0.00" oninput="onGrossInput('yt', this.value)" class="w-full h-9 pl-2.5 pr-7 rounded-xl bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/15 text-xs sm:text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500" />
+              <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] opacity-55">✏️</span>
+            </div>
+          </div>
+          <div class="col-span-4">
+            <label class="block text-[10px] font-bold text-slate-400 mb-0.5">% ส่วนแบ่ง</label>
+            <div class="relative">
+              <input id="inpYtPct" type="number" step="1" min="0" max="100" value="20" oninput="onPctInput('yt', this.value)" class="w-full h-9 pl-2 pr-6 rounded-xl bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/15 text-xs sm:text-sm font-mono font-bold text-slate-900 dark:text-white text-right focus:outline-none focus:ring-2 focus:ring-rose-500" />
+              <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-bold">%</span>
+            </div>
           </div>
         </div>
-        <div id="cardYtPerHead" class="text-xs text-slate-500 dark:text-slate-400">ตกคนละ <b class="text-rose-600 dark:text-rose-300">0.00 ฿</b></div>
+        <div class="pt-1 border-t border-slate-100 dark:border-white/[0.06] flex items-baseline justify-between gap-2 flex-wrap">
+          <div>
+            <span class="text-[10.5px] text-slate-400">ส่วนแบ่งทีม: </span>
+            <span id="cardYtShare" class="text-lg font-black text-slate-900 dark:text-white">0.00 ฿</span>
+          </div>
+          <div id="cardYtPerHead" class="text-[11px] text-slate-500 dark:text-slate-400">ตกคนละ <b class="text-rose-600 dark:text-rose-300">0.00 ฿</b></div>
+        </div>
       </div>
 
       <!-- Shopee Pool Card -->
-      <div class="bg-white dark:bg-[#111218] border border-orange-200 dark:border-orange-500/30 rounded-2xl p-4 space-y-2 shadow-xs">
+      <div class="bg-white dark:bg-[#111218] border border-orange-200 dark:border-orange-500/30 rounded-2xl p-4 space-y-2.5 shadow-xs">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold text-orange-600 dark:text-orange-300" id="cardSpTitle">🧡 Shopee mission (50%)</span>
+          <span class="text-xs font-extrabold text-orange-600 dark:text-orange-300" id="cardSpTitle">🧡 Shopee mission</span>
           <span id="cardSpBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-orange-500/15 text-orange-600 dark:text-orange-300 border border-orange-400/30">หาร 0 คน</span>
         </div>
-        <div class="flex items-baseline justify-between gap-2 flex-wrap">
-          <div id="cardSpShare" class="text-2xl font-black text-slate-900 dark:text-white">0.00 ฿</div>
-          <div id="spGrossInputWrap" class="flex items-center gap-1">
-            <span class="text-[10.5px] text-slate-400">ยอดเต็ม:</span>
-            <input id="inpSpGross" type="number" step="0.01" placeholder="0" onchange="onGrossInput('sp', this.value)" class="w-28 text-right px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/10 text-xs font-mono font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-orange-500" />
+        <div id="spGrossInputWrap" class="grid grid-cols-12 gap-2 items-center">
+          <div class="col-span-8">
+            <label class="block text-[10px] font-bold text-slate-400 mb-0.5">ยอดรายได้รวม (บาท)</label>
+            <div class="relative">
+              <input id="inpSpGross" type="number" step="0.01" placeholder="0.00" oninput="onGrossInput('sp', this.value)" class="w-full h-9 pl-2.5 pr-7 rounded-xl bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/15 text-xs sm:text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] opacity-55">✏️</span>
+            </div>
+          </div>
+          <div class="col-span-4">
+            <label class="block text-[10px] font-bold text-slate-400 mb-0.5">% ส่วนแบ่ง</label>
+            <div class="relative">
+              <input id="inpSpPct" type="number" step="1" min="0" max="100" value="50" oninput="onPctInput('sp', this.value)" class="w-full h-9 pl-2 pr-6 rounded-xl bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/15 text-xs sm:text-sm font-mono font-bold text-slate-900 dark:text-white text-right focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-bold">%</span>
+            </div>
           </div>
         </div>
-        <div id="cardSpPerHead" class="text-xs text-slate-500 dark:text-slate-400">ตกคนละ <b class="text-orange-600 dark:text-orange-300">0.00 ฿</b></div>
+        <div class="pt-1 border-t border-slate-100 dark:border-white/[0.06] flex items-baseline justify-between gap-2 flex-wrap">
+          <div>
+            <span class="text-[10.5px] text-slate-400">ส่วนแบ่งทีม: </span>
+            <span id="cardSpShare" class="text-lg font-black text-slate-900 dark:text-white">0.00 ฿</span>
+          </div>
+          <div id="cardSpPerHead" class="text-[11px] text-slate-500 dark:text-slate-400">ตกคนละ <b class="text-orange-600 dark:text-orange-300">0.00 ฿</b></div>
+        </div>
       </div>
 
       <!-- Grand Total & WHT Toggle Card -->
@@ -201,6 +204,47 @@
       </div>
     </section>
   </main>
+
+  <!-- Easy-to-Read Month & Year Selector Modal -->
+  <div id="monthPickerModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeMonthModal()">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-[#141624] border border-slate-200 dark:border-white/15 shadow-2xl p-4 sm:p-5 space-y-4">
+      <!-- Header + Year Switcher -->
+      <div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-white/10 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-base">📅</span>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">เลือกเดือน &amp; รอบบัญชี</h3>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="shiftPickerYear(-1)" class="w-8 h-8 rounded-lg btn-satin-slate text-xs font-extrabold cursor-pointer">◀</button>
+          <span id="pickerYearLabel" class="min-w-[54px] text-center text-sm font-extrabold text-slate-900 dark:text-white">2026</span>
+          <button type="button" onclick="shiftPickerYear(1)" class="w-8 h-8 rounded-lg btn-satin-slate text-xs font-extrabold cursor-pointer">▶</button>
+          <button type="button" onclick="closeMonthModal()" class="ml-1 w-8 h-8 rounded-lg btn-satin-slate text-xs font-bold cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <!-- H1 Section (Apr - Sep) -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span id="modalH1Title" class="text-xs font-extrabold text-slate-700 dark:text-slate-200">รอบ H1 (เม.ย. – ก.ย. 2026)</span>
+          <button type="button" onclick="selectCycleSummary('H1')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 border border-indigo-200 dark:border-indigo-400/35 text-[11px] font-extrabold text-indigo-700 dark:text-indigo-200 cursor-pointer">
+            <span>📊</span><span>ดูสรุปรอบ H1</span>
+          </button>
+        </div>
+        <div id="pickerH1Grid" class="grid grid-cols-3 gap-2"></div>
+      </div>
+
+      <!-- H2 Section (Oct - Mar) -->
+      <div class="space-y-2 pt-1 border-t border-slate-100 dark:border-white/[0.07]">
+        <div class="flex items-center justify-between gap-2">
+          <span id="modalH2Title" class="text-xs font-extrabold text-slate-700 dark:text-slate-200">รอบ H2 (ต.ค. 2026 – มี.ค. 2027)</span>
+          <button type="button" onclick="selectCycleSummary('H2')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 border border-indigo-200 dark:border-indigo-400/35 text-[11px] font-extrabold text-indigo-700 dark:text-indigo-200 cursor-pointer">
+            <span>📊</span><span>ดูสรุปรอบ H2</span>
+          </button>
+        </div>
+        <div id="pickerH2Grid" class="grid grid-cols-3 gap-2"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- Add Member Modal -->
   <div id="addMemberModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs items-center justify-center p-4" onclick="if(event.target===this) closeAddMemberModal()">
@@ -275,16 +319,20 @@
     function ensureMonthData(key) {
       if (!state.months) state.months = {};
       if (!state.months[key]) {
-        state.months[key] = { ytGross: 0, spGross: 0, splits: {} };
+        state.months[key] = { ytGross: 0, spGross: 0, ytPct: 20, spPct: 50, splits: {} };
       }
       if (!state.months[key].splits) state.months[key].splits = {};
+      if (state.months[key].ytPct === undefined) state.months[key].ytPct = 20;
+      if (state.months[key].spPct === undefined) state.months[key].spPct = 50;
       return state.months[key];
     }
 
     function computeMonthSplit(key) {
       const md = ensureMonthData(key);
-      const ytPool = (Number(md.ytGross) || 0) * 0.20;
-      const spPool = (Number(md.spGross) || 0) * 0.50;
+      const ytPct = Number(md.ytPct !== undefined ? md.ytPct : 20);
+      const spPct = Number(md.spPct !== undefined ? md.spPct : 50);
+      const ytPool = (Number(md.ytGross) || 0) * (ytPct / 100);
+      const spPool = (Number(md.spGross) || 0) * (spPct / 100);
       const members = state.members || [];
       let ytCount = 0;
       let spCount = 0;
@@ -295,46 +343,41 @@
       });
       const ytPer = ytCount > 0 ? ytPool / ytCount : 0;
       const spPer = spCount > 0 ? spPool / spCount : 0;
-      return { md, ytPool, spPool, ytCount, spCount, ytPer, spPer };
+      return { md, ytPct, spPct, ytPool, spPool, ytCount, spCount, ytPer, spPer };
     }
 
-    function toggleMonthPopover(e) {
-      if (e) e.stopPropagation();
-      const pop = document.getElementById('monthPopover');
-      const willOpen = pop.classList.contains('hidden');
-      if (willOpen) {
-        pickerYear = selectedYear;
-        renderMonthPopover();
-        pop.classList.remove('hidden');
-      } else {
-        pop.classList.add('hidden');
-      }
+    function openMonthModal() {
+      pickerYear = selectedYear;
+      renderMonthModal();
+      const modal = document.getElementById('monthPickerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMonthModal() {
+      const modal = document.getElementById('monthPickerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     function shiftPickerYear(delta) {
       pickerYear += delta;
-      renderMonthPopover();
+      renderMonthModal();
     }
 
-    function jumpToPeriodHalf(half) {
-      selectedYear = pickerYear;
-      selectedMonth = half === 'H1' ? 5 : 11;
-      viewMode = 'month';
-      document.getElementById('monthPopover').classList.add('hidden');
-      renderAll();
-    }
-
-    function pickMonth(m) {
-      selectedYear = pickerYear;
+    function pickMonth(y, m) {
+      selectedYear = y;
       selectedMonth = m;
       viewMode = 'month';
-      document.getElementById('monthPopover').classList.add('hidden');
+      closeMonthModal();
       renderAll();
     }
 
-    function selectSummaryMode() {
+    function selectCycleSummary(half) {
+      selectedYear = pickerYear;
+      selectedMonth = half === 'H1' ? 5 : 11;
       viewMode = 'summary';
-      document.getElementById('monthPopover').classList.add('hidden');
+      closeMonthModal();
       renderAll();
     }
 
@@ -343,32 +386,31 @@
       renderAll();
     }
 
-    function renderMonthPopover() {
+    function renderMonthModal() {
       document.getElementById('pickerYearLabel').textContent = String(pickerYear);
-      const cycle = getCycleInfo(selectedYear, selectedMonth);
-      const h1Btn = document.getElementById('popBtnH1');
-      const h2Btn = document.getElementById('popBtnH2');
-      const isH1Active = cycle.half === 'H1' && cycle.baseYear === pickerYear;
-      const isH2Active = cycle.half === 'H2' && cycle.baseYear === pickerYear;
-      h1Btn.className = `py-1.5 px-2 rounded-lg text-[11px] font-bold cursor-pointer transition ${isH1Active ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-white/10'}`;
-      h2Btn.className = `py-1.5 px-2 rounded-lg text-[11px] font-bold cursor-pointer transition ${isH2Active ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-white/10'}`;
-      document.getElementById('popSummaryBtnLabel').textContent = `ดูสรุปรวมทั้งรอบ ${cycle.label}`;
+      document.getElementById('modalH1Title').textContent = `รอบ H1 (เม.ย. – ก.ย. ${pickerYear})`;
+      document.getElementById('modalH2Title').textContent = `รอบ H2 (ต.ค. ${pickerYear} – มี.ค. ${pickerYear + 1})`;
 
-      document.getElementById('pickerMonthsGrid').innerHTML = THAI_SHORT_MONTHS.map((label, idx) => {
-        const mNum = idx + 1;
-        const key = getMonthKey(pickerYear, mNum);
+      const renderCell = (y, mNum) => {
+        const label = THAI_SHORT_MONTHS[mNum - 1];
+        const key = getMonthKey(y, mNum);
         const md = state.months && state.months[key];
         const hasData = Boolean(md && ((Number(md.ytGross) || 0) > 0 || (Number(md.spGross) || 0) > 0));
-        const isSelected = viewMode === 'month' && selectedYear === pickerYear && selectedMonth === mNum;
+        const isSelected = viewMode === 'month' && selectedYear === y && selectedMonth === mNum;
         return `
-          <button type="button" onclick="pickMonth(${mNum})" class="relative py-2 px-1 rounded-xl text-xs font-extrabold cursor-pointer transition border ${isSelected
+          <button type="button" onclick="pickMonth(${y}, ${mNum})" class="relative py-3 px-2 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer transition border flex items-center justify-center gap-1.5 ${isSelected
             ? 'bg-gradient-to-b from-indigo-500 to-indigo-600 text-white border-indigo-300/60 shadow-md'
             : 'bg-slate-50 dark:bg-[#0e101a] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/10 hover:border-indigo-400/50'}">
-            <span>${label}</span>
-            ${hasData ? `<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-emerald-300' : 'bg-emerald-500'}"></span>` : ''}
-          </button>
-        `;
-      }).join('');
+            <span>${label}${y !== pickerYear ? ` '${String(y).slice(-2)}` : ''}</span>
+            ${hasData ? `<span class="w-2 h-2 rounded-full ${isSelected ? 'bg-emerald-300' : 'bg-emerald-500'} shrink-0"></span>` : ''}
+          </button>`;
+      };
+
+      document.getElementById('pickerH1Grid').innerHTML = [4, 5, 6, 7, 8, 9].map(m => renderCell(pickerYear, m)).join('');
+      document.getElementById('pickerH2Grid').innerHTML = [
+        [pickerYear, 10], [pickerYear, 11], [pickerYear, 12],
+        [pickerYear + 1, 1], [pickerYear + 1, 2], [pickerYear + 1, 3]
+      ].map(([y, m]) => renderCell(y, m)).join('');
     }
 
     function scheduleSave() {
@@ -396,6 +438,17 @@
       const num = parseFloat(val);
       if (pool === 'yt') md.ytGross = isNaN(num) ? 0 : num;
       else md.spGross = isNaN(num) ? 0 : num;
+      renderAll();
+      scheduleSave();
+    }
+
+    function onPctInput(pool, val) {
+      const key = getMonthKey(selectedYear, selectedMonth);
+      const md = ensureMonthData(key);
+      const num = parseFloat(val);
+      const clamped = isNaN(num) ? (pool === 'yt' ? 20 : 50) : Math.max(0, Math.min(100, num));
+      if (pool === 'yt') md.ytPct = clamped;
+      else md.spPct = clamped;
       renderAll();
       scheduleSave();
     }
@@ -633,16 +686,22 @@
       // Single Month Mode
       const key = getMonthKey(selectedYear, selectedMonth);
       const cur = computeMonthSplit(key);
-      document.getElementById('cardYtTitle').textContent = `🎬 YouTube ${mLabel} (20%)`;
+      document.getElementById('cardYtTitle').textContent = `🎬 YouTube ${mLabel} (${cur.ytPct}%)`;
       document.getElementById('cardYtBadge').textContent = `หาร ${cur.ytCount} คน`;
       document.getElementById('cardYtShare').textContent = fmt(cur.ytPool) + ' ฿';
-      document.getElementById('inpYtGross').value = cur.md.ytGross || '';
+      const ytGrossInp = document.getElementById('inpYtGross');
+      if (document.activeElement !== ytGrossInp) ytGrossInp.value = cur.md.ytGross || '';
+      const ytPctInp = document.getElementById('inpYtPct');
+      if (document.activeElement !== ytPctInp) ytPctInp.value = cur.ytPct;
       document.getElementById('cardYtPerHead').innerHTML = `ตกคนละ <b class="text-rose-600 dark:text-rose-300">${fmt(cur.ytPer)} ฿</b>`;
 
-      document.getElementById('cardSpTitle').textContent = `🧡 Shopee ${mLabel} (50%)`;
+      document.getElementById('cardSpTitle').textContent = `🧡 Shopee ${mLabel} (${cur.spPct}%)`;
       document.getElementById('cardSpBadge').textContent = `หาร ${cur.spCount} คน`;
       document.getElementById('cardSpShare').textContent = fmt(cur.spPool) + ' ฿';
-      document.getElementById('inpSpGross').value = cur.md.spGross || '';
+      const spGrossInp = document.getElementById('inpSpGross');
+      if (document.activeElement !== spGrossInp) spGrossInp.value = cur.md.spGross || '';
+      const spPctInp = document.getElementById('inpSpPct');
+      if (document.activeElement !== spPctInp) spPctInp.value = cur.spPct;
       document.getElementById('cardSpPerHead').innerHTML = `ตกคนละ <b class="text-orange-600 dark:text-orange-300">${fmt(cur.spPer)} ฿</b>`;
 
       let monthTotal = 0;
