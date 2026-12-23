@@ -4374,7 +4374,7 @@
         } catch(e) {}
       };
 
-      const sendToLark = async (payload) => {
+      const sendToLark = async (payload, eventType = '') => {
         const config = getLarkConfig();
 
         if (window.location.protocol.startsWith('http')) {
@@ -4384,6 +4384,7 @@
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 webhookUrl: config.webhookUrl || '',
+                eventType: eventType || '',
                 payload: payload
               })
             });
@@ -4792,7 +4793,7 @@
         const config = getLarkConfig();
         if (config.notifyOnDone === false) return;
         const card = buildLarkDoneCard(task);
-        const result = await sendToLark(card);
+        const result = await sendToLark(card, 'done');
         if (result && result.success) {
           showToast(`ส่งแจ้งเตือนงานเสร็จ "${task.title}" เข้า Lark แล้ว! 🦜`, 'lark');
         }
@@ -4802,7 +4803,7 @@
         const config = getLarkConfig();
         if (config.notifyOnCreate === false) return;
         const card = buildLarkCreateCard(task);
-        const result = await sendToLark(card);
+        const result = await sendToLark(card, 'create');
         if (result && result.success) {
           showToast(`ส่งแจ้งเตือนงานใหม่ "${task.title}" เข้า Lark แล้ว! 🦜`, 'lark');
         }
@@ -12438,6 +12439,15 @@ switchUser: (newUserId) => {
           history.replaceState(null, '', window.location.pathname + (nextQs ? '?' + nextQs : ''));
         }
       } catch (e) {}
+
+      // Sync central D1 Lark config on startup so all devices respect notifyOnDone / notifyOnCreate toggles
+      if (window.location.protocol.startsWith('http')) {
+        fetch('/api/lark-config').then(r => r.ok ? r.json() : null).then(d => {
+          if (d && d.success && d.config) {
+            setLarkConfig({ ...getLarkConfig(), ...d.config });
+          }
+        }).catch(() => {});
+      }
 
       // Mobile Touch Long-Press Drag & Drop for Calendar Task Bars
       (function initMobileCalendarTouchDrag() {
