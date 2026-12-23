@@ -5838,7 +5838,7 @@
                             : (isToday
                                 ? 'cal-m-cell cal-m-cell-today'
                                 : (isWeekend ? 'cal-m-cell cal-m-cell-wknd' : 'cal-m-cell'));
-                          return `<div onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')" class="${cls} h-full cursor-pointer"></div>`;
+                          return `<div data-mob-cal-date="${cell.dateStr}" onclick="window.appActions.openCalendarDayModal('${cell.dateStr}')" class="${cls} h-full cursor-pointer transition-colors"></div>`;
                         }).join('')}
                       </div>
 
@@ -5887,10 +5887,14 @@
                           const overdueCls = isOverdue ? 'ring-1 ring-rose-400' : '';
                           const doneCls = isDone ? 'opacity-60 line-through' : '';
 
+                          const mobOriginDate = (weekDays[startIdx] && weekDays[startIdx].dateStr) || task.date || task.deadline || '';
+
                           return `
                             <div style="grid-column: ${startIdx + 1} / span ${spanCols}; grid-row: ${slotIdx + taskStartRow};"
-                                 onclick="event.stopPropagation(); window.appActions.openTaskDetails('${task.id}')"
-                                 class="pointer-events-auto cursor-pointer cal-m-bar ${colConf.card} ${leftCap} ${rightCap} ${overdueCls} ${doneCls} active:scale-[0.98] transition">
+                                 data-mob-task-id="${task.id}"
+                                 data-mob-origin-date="${mobOriginDate}"
+                                 onclick="if(window.__mobCalSuppressClickUntil && Date.now() < window.__mobCalSuppressClickUntil) return; event.stopPropagation(); window.appActions.openTaskDetails('${task.id}')"
+                                 class="pointer-events-auto cursor-pointer cal-m-bar ${colConf.card} ${leftCap} ${rightCap} ${overdueCls} ${doneCls} active:scale-[0.98] transition select-none">
                               <span class="${barTextMode}">${continuesFromPrevWeek ? '◂' : ''}${isOverdue ? '⚠️' : ''}${escapeHtml(task.title)}</span>
                             </div>
                           `;
@@ -10653,6 +10657,9 @@ switchUser: (newUserId) => {
           if (!taskId) {
             taskId = e.dataTransfer.getData('text/plain');
           }
+          window.appActions.moveCalendarTaskToDate(taskId, originDate, targetDate);
+        },
+        moveCalendarTaskToDate: (taskId, originDate, targetDate) => {
           if (!taskId || !targetDate) return;
 
           const task = tasks.find(t => t.id === taskId);
@@ -12431,6 +12438,144 @@ switchUser: (newUserId) => {
           history.replaceState(null, '', window.location.pathname + (nextQs ? '?' + nextQs : ''));
         }
       } catch (e) {}
+
+      // Mobile Touch Long-Press Drag & Drop for Calendar Task Bars
+      (function initMobileCalendarTouchDrag() {
+        let holdTimer = null;
+        let dragging = false;
+        let startX = 0;
+        let startY = 0;
+        let activeBar = null;
+        let activeTaskId = '';
+        let activeOriginDate = '';
+        let currentTargetDate = '';
+        let ghostEl = null;
+        let bannerEl = null;
+
+        const clearHighlights = () => {
+          document.querySelectorAll('[data-mob-cal-date].mob-drop-hover').forEach(el => {
+            el.classList.remove('mob-drop-hover', 'ring-2', 'ring-indigo-500', 'bg-indigo-500/25');
+          });
+        };
+
+        const cleanup = () => {
+          if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+          if (activeBar) activeBar.classList.remove('opacity-35', 'scale-95');
+          clearHighlights();
+          if (ghostEl) { ghostEl.remove(); ghostEl = null; }
+          if (bannerEl) { bannerEl.remove(); bannerEl = null; }
+          dragging = false;
+          activeBar = null;
+          activeTaskId = '';
+          activeOriginDate = '';
+          currentTargetDate = '';
+        };
+
+        const findDateUnderPoint = (x, y) => {
+          const els = document.elementsFromPoint(x, y);
+          for (const el of els) {
+            if (el && el.hasAttribute && el.hasAttribute('data-mob-cal-date')) {
+              return { el, dateStr: el.getAttribute('data-mob-cal-date') };
+            }
+          }
+          return null;
+        };
+
+        document.addEventListener('touchstart', (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          const bar = e.target && e.target.closest ? e.target.closest('[data-mob-task-id]') : null;
+          if (!bar) return;
+          const t = e.touches[0];
+          startX = t.clientX;
+          startY = t.clientY;
+          activeBar = bar;
+          activeTaskId = bar.getAttribute('data-mob-task-id') || '';
+          activeOriginDate = bar.getAttribute('data-mob-origin-date') || '';
+
+          holdTimer = setTimeout(() => {
+            if (!activeBar || !activeTaskId) return;
+            dragging = true;
+            try { if (navigator.vibrate) navigator.vibrate(25); } catch (err) {}
+            activeBar.classList.add('opacity-35', 'scale-95');
+
+            const rect = activeBar.getBoundingClientRect();
+            ghostEl = activeBar.cloneNode(true);
+            ghostEl.style.position = 'fixed';
+            ghostEl.style.left = Math.round(startX - Math.min(rect.width, 130) / 2) + 'px';
+            ghostEl.style.top = Math.round(startY - 26) + 'px';
+            ghostEl.style.width = Math.max(90, Math.min(rect.width, 160)) + 'px';
+            ghostEl.style.zIndex = '9999';
+            ghostEl.style.pointerEvents = 'none';
+            ghostEl.style.transform = 'scale(1.06)';
+            ghostEl.style.boxShadow = '0 12px 28px rgba(0,0,0,0.55)';
+            ghostEl.classList.remove('opacity-35', 'scale-95');
+            document.body.appendChild(ghostEl);
+
+            bannerEl = document.createElement('div');
+            bannerEl.style.position = 'fixed';
+            bannerEl.style.top = 'calc(env(safe-area-inset-top, 0px) + 10px)';
+            bannerEl.style.left = '50%';
+            bannerEl.style.transform = 'translateX(-50%)';
+            bannerEl.style.zIndex = '9999';
+            bannerEl.style.pointerEvents = 'none';
+            bannerEl.className = 'px-3.5 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-extrabold shadow-xl border border-white/25 whitespace-nowrap';
+            bannerEl.textContent = '📅 ลากไปวางบนวันที่ต้องการ';
+            document.body.appendChild(bannerEl);
+
+            const hit = findDateUnderPoint(startX, startY);
+            if (hit) {
+              currentTargetDate = hit.dateStr;
+              hit.el.classList.add('mob-drop-hover', 'ring-2', 'ring-indigo-500', 'bg-indigo-500/25');
+              bannerEl.textContent = `📅 ย้ายไปวัน: ${formatThaiDate(hit.dateStr)}`;
+            }
+          }, 260);
+        }, { passive: true });
+
+        document.addEventListener('touchmove', (e) => {
+          if (!activeBar || !e.touches || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          if (!dragging) {
+            if (Math.abs(t.clientX - startX) > 8 || Math.abs(t.clientY - startY) > 8) {
+              cleanup();
+            }
+            return;
+          }
+          e.preventDefault();
+          if (ghostEl) {
+            const w = ghostEl.offsetWidth || 120;
+            ghostEl.style.left = Math.round(t.clientX - w / 2) + 'px';
+            ghostEl.style.top = Math.round(t.clientY - 30) + 'px';
+          }
+          clearHighlights();
+          const hit = findDateUnderPoint(t.clientX, t.clientY);
+          if (hit) {
+            currentTargetDate = hit.dateStr;
+            hit.el.classList.add('mob-drop-hover', 'ring-2', 'ring-indigo-500', 'bg-indigo-500/25');
+            if (bannerEl) bannerEl.textContent = `📅 ย้ายไปวัน: ${formatThaiDate(hit.dateStr)}`;
+          } else {
+            currentTargetDate = '';
+            if (bannerEl) bannerEl.textContent = '📅 ลากไปวางบนวันที่ต้องการ';
+          }
+        }, { passive: false });
+
+        const finishTouch = () => {
+          if (!dragging) {
+            cleanup();
+            return;
+          }
+          const tId = activeTaskId;
+          const oDate = activeOriginDate;
+          const tgtDate = currentTargetDate;
+          window.__mobCalSuppressClickUntil = Date.now() + 350;
+          cleanup();
+          if (tId && tgtDate && window.appActions && typeof window.appActions.moveCalendarTaskToDate === 'function') {
+            window.appActions.moveCalendarTaskToDate(tId, oDate, tgtDate);
+          }
+        };
+
+        document.addEventListener('touchend', finishTouch, { passive: true });
+        document.addEventListener('touchcancel', cleanup, { passive: true });
+      })();
     })();
   </script>
 </body>
