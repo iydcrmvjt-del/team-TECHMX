@@ -158,11 +158,11 @@
         <div id="ytGrossInputWrap" class="grid grid-cols-12 gap-2 items-end pt-1">
           <div class="col-span-8">
             <label class="block text-[10px] font-bold text-white/85 mb-1">ยอดรายได้รวม (บาท)</label>
-            <input id="inpYtGross" type="text" inputmode="decimal" placeholder="0" oninput="onGrossInput('yt', this.value)" class="w-full h-9 px-3 rounded-xl bg-black/25 border border-white/25 text-xs sm:text-sm font-mono font-bold text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-white/60" />
+            <input id="inpYtGross" type="text" inputmode="decimal" placeholder="0" oninput="onGrossInput('yt', this.value)" class="w-full h-9 px-3 rounded-xl bg-black/25 border border-white/25 text-xs sm:text-sm tabular-nums font-bold text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-white/60" />
           </div>
           <div class="col-span-4">
             <label class="block text-[10px] font-bold text-white/85 mb-1">ส่วนแบ่ง (%)</label>
-            <input id="inpYtPct" type="text" inputmode="decimal" value="20" oninput="onPctInput('yt', this.value)" class="w-full h-9 px-2.5 rounded-xl bg-black/25 border border-white/25 text-xs sm:text-sm font-mono font-bold text-white text-center focus:outline-none focus:ring-2 focus:ring-white/60" />
+            <input id="inpYtPct" type="text" inputmode="decimal" value="20" oninput="onPctInput('yt', this.value)" class="w-full h-9 px-2.5 rounded-xl bg-black/25 border border-white/25 text-xs sm:text-sm tabular-nums font-bold text-white text-center focus:outline-none focus:ring-2 focus:ring-white/60" />
           </div>
         </div>
       </div>
@@ -183,11 +183,11 @@
         <div id="spGrossInputWrap" class="grid grid-cols-12 gap-2 items-end pt-1">
           <div class="col-span-8">
             <label class="block text-[10px] font-bold text-white/85 mb-1">ยอดรายได้รวม (บาท)</label>
-            <input id="inpSpGross" type="text" inputmode="decimal" placeholder="0" oninput="onGrossInput('sp', this.value)" class="w-full h-9 px-3 rounded-xl bg-black/25 border border-white/25 text-xs sm:text-sm font-mono font-bold text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-white/60" />
+            <input id="inpSpGross" type="text" inputmode="decimal" placeholder="0" oninput="onGrossInput('sp', this.value)" class="w-full h-9 px-3 rounded-xl bg-black/25 border border-white/25 text-xs sm:text-sm tabular-nums font-bold text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-white/60" />
           </div>
           <div class="col-span-4">
             <label class="block text-[10px] font-bold text-white/85 mb-1">ส่วนแบ่ง (%)</label>
-            <input id="inpSpPct" type="text" inputmode="decimal" value="50" oninput="onPctInput('sp', this.value)" class="w-full h-9 px-2.5 rounded-xl bg-black/25 border border-white/25 text-xs sm:text-sm font-mono font-bold text-white text-center focus:outline-none focus:ring-2 focus:ring-white/60" />
+            <input id="inpSpPct" type="text" inputmode="decimal" value="50" oninput="onPctInput('sp', this.value)" class="w-full h-9 px-2.5 rounded-xl bg-black/25 border border-white/25 text-xs sm:text-sm tabular-nums font-bold text-white text-center focus:outline-none focus:ring-2 focus:ring-white/60" />
           </div>
         </div>
       </div>
@@ -713,10 +713,10 @@
                   <span class="font-bold text-slate-900 dark:text-white">${escapeHtml(name)}</span>
                 </div>
               </td>
-              <td class="py-2.5 px-3 text-right font-mono font-semibold text-rose-600 dark:text-rose-200">${fmt(pm.yt)}</td>
-              <td class="py-2.5 px-3 text-right font-mono font-semibold text-orange-600 dark:text-orange-200">${fmt(pm.sp)}</td>
-              <td class="py-2.5 px-3 text-right font-mono text-slate-500 dark:text-slate-400">${fmt(pm.adj)}</td>
-              <td class="py-2.5 px-4 text-right font-mono font-extrabold text-emerald-600 dark:text-emerald-300">${fmt(pm.net)} ฿</td>
+              <td class="py-2.5 px-3 text-right tabular-nums font-semibold text-rose-600 dark:text-rose-200">${fmt(pm.yt)}</td>
+              <td class="py-2.5 px-3 text-right tabular-nums font-semibold text-orange-600 dark:text-orange-200">${fmt(pm.sp)}</td>
+              <td class="py-2.5 px-3 text-right tabular-nums text-slate-500 dark:text-slate-400">${fmt(pm.adj)}</td>
+              <td class="py-2.5 px-4 text-right tabular-nums font-extrabold text-emerald-600 dark:text-emerald-300">${fmt(pm.net)} ฿</td>
               <td class="py-2.5 px-3 text-center">
                 <button type="button" onclick="togglePeriodPaid('${escapeHtml(cycle.id)}', '${escapeHtml(name)}')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold cursor-pointer transition ${isPaid ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-400/40' : 'bg-slate-100 dark:bg-white/[0.05] text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-white/10'}">${isPaid ? '✅ จ่ายแล้ว' : '⏳ รอโอน'}</button>
               </td>
@@ -794,29 +794,29 @@
             <td class="py-2.5 px-3 text-center">
               <label class="inline-flex flex-col items-center gap-0.5 cursor-pointer">
                 <input type="checkbox" ${sp.yt ? 'checked' : ''} onchange="toggleMemberSplit('${escapeHtml(name)}', 'yt')" class="chk-yt w-4 h-4 cursor-pointer" />
-                <span class="text-[10px] font-mono ${sp.yt ? 'text-rose-600 dark:text-rose-300 font-bold' : 'text-slate-400 dark:text-slate-600'}">${fmt(ytAmt)}</span>
+                <span class="text-[10px] tabular-nums ${sp.yt ? 'text-rose-600 dark:text-rose-300 font-bold' : 'text-slate-400 dark:text-slate-600'}">${fmt(ytAmt)}</span>
               </label>
             </td>
             <td class="py-2.5 px-3 text-center">
               <label class="inline-flex flex-col items-center gap-0.5 cursor-pointer">
                 <input type="checkbox" ${sp.sp ? 'checked' : ''} onchange="toggleMemberSplit('${escapeHtml(name)}', 'sp')" class="chk-sp w-4 h-4 cursor-pointer" />
-                <span class="text-[10px] font-mono ${sp.sp ? 'text-orange-600 dark:text-orange-300 font-bold' : 'text-slate-400 dark:text-slate-600'}">${fmt(spAmt)}</span>
+                <span class="text-[10px] tabular-nums ${sp.sp ? 'text-orange-600 dark:text-orange-300 font-bold' : 'text-slate-400 dark:text-slate-600'}">${fmt(spAmt)}</span>
               </label>
             </td>
             <td class="py-2.5 px-3 text-right">
-              <input type="number" step="0.01" value="${adj || 0}" onchange="updateMemberAdj('${escapeHtml(name)}', this.value)" class="w-20 sm:w-24 text-right px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/10 text-xs font-mono text-slate-800 dark:text-slate-200" />
+              <input type="number" step="0.01" value="${adj || 0}" onchange="updateMemberAdj('${escapeHtml(name)}', this.value)" class="w-20 sm:w-24 text-right px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#090a10] border border-slate-200 dark:border-white/10 text-xs tabular-nums text-slate-800 dark:text-slate-200" />
             </td>
-            <td class="py-2.5 px-4 text-right font-mono font-black text-sm sm:text-[15px] text-emerald-600 dark:text-emerald-300">${fmt(net)} ฿</td>
-            <td class="py-2.5 px-4 text-right font-mono font-extrabold text-xs sm:text-sm text-indigo-600 dark:text-indigo-300">${fmt(cycleSum)} ฿</td>
+            <td class="py-2.5 px-4 text-right tabular-nums font-black text-sm sm:text-[15px] text-emerald-600 dark:text-emerald-300">${fmt(net)} ฿</td>
+            <td class="py-2.5 px-4 text-right tabular-nums font-extrabold text-xs sm:text-sm text-indigo-600 dark:text-indigo-300">${fmt(cycleSum)} ฿</td>
           </tr>`;
       }).join('') + `
         <tr class="tot-row text-xs sm:text-sm">
           <td class="py-3 px-4">รวมทั้งหมด</td>
-          <td class="py-3 px-3 text-center font-mono">${fmt(cur.ytPool)} ฿</td>
-          <td class="py-3 px-3 text-center font-mono">${fmt(cur.spPool)} ฿</td>
-          <td class="py-3 px-3 text-right font-mono">${fmt(monthAdjTotal)}</td>
-          <td class="py-3 px-4 text-right font-mono text-sm sm:text-[15px] text-emerald-600 dark:text-emerald-300">${fmt(monthTotal)} ฿</td>
-          <td class="py-3 px-4 text-right font-mono">${fmt(cycleRes.grandCycle)} ฿</td>
+          <td class="py-3 px-3 text-center tabular-nums">${fmt(cur.ytPool)} ฿</td>
+          <td class="py-3 px-3 text-center tabular-nums">${fmt(cur.spPool)} ฿</td>
+          <td class="py-3 px-3 text-right tabular-nums">${fmt(monthAdjTotal)}</td>
+          <td class="py-3 px-4 text-right tabular-nums text-sm sm:text-[15px] text-emerald-600 dark:text-emerald-300">${fmt(monthTotal)} ฿</td>
+          <td class="py-3 px-4 text-right tabular-nums">${fmt(cycleRes.grandCycle)} ฿</td>
         </tr>`;
     }
 
